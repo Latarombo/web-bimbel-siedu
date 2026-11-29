@@ -10,6 +10,23 @@ function datePlusDays(days: number): string {
     return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+function todayWib(): string {
+    return new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+}
+
+export async function syncExpiredPeriodes(): Promise<number> {
+    const hariIniWib = todayWib();
+    const res = await db.runtime().execute(
+        db.raw
+            .sql`update public.periode_pendaftaran
+                 set status = 'selesai', updated_at = now()
+                 where status <> 'selesai' and tanggal_selesai < ${hariIniWib}::date`
+            .affectedCount()
+            .build(),
+    );
+    return res.affectedRows ?? 0;
+}
+
 async function collect<T>(src: AsyncIterable<T>): Promise<T[]> {
     const out: T[] = [];
     for await (const r of src) out.push(r);
@@ -86,16 +103,40 @@ export async function createPendaftaran(input: {
             if (kelas.kuota_terisi >= kelas.kuota_maksimum)
                 return { ok: false, error: 'Kuota kelas sudah penuh.' };
 
-            // --- periode masih dibuka ---
+            // --- periode masih dibuka & belum melewati tanggal_selesai ---
             const [periode] = await collect(
                 tx.query(
                     db.raw
-                        .sql`select status from periode_pendaftaran where id = ${kelas.periode_id}`
-                        .returnsRow({ status: 'pg/text@1' })
+                        .sql`select status, tanggal_selesai::text as tanggal_selesai from periode_pendaftaran where id = ${kelas.periode_id} for update`
+                        .returnsRow({
+                            status: 'pg/text@1',
+                            tanggal_selesai: 'pg/text@1',
+                        })
                         .build(),
                 ),
             );
-            if (!periode || periode.status !== 'dibuka')
+            const hariIniWib = todayWib();
+            if (!periode) {
+                return {
+                    ok: false,
+                    error: 'Pendaftaran semester ini tidak dibuka.',
+                };
+            }
+            if (periode.tanggal_selesai < hariIniWib) {
+                if (periode.status !== 'selesai') {
+                    await tx.execute(
+                        db.raw
+                            .sql`update periode_pendaftaran set status = 'selesai', updated_at = now() where id = ${kelas.periode_id}`
+                            .affectedCount()
+                            .build(),
+                    );
+                }
+                return {
+                    ok: false,
+                    error: 'Pendaftaran semester ini tidak dibuka.',
+                };
+            }
+            if (periode.status !== 'dibuka')
                 return {
                     ok: false,
                     error: 'Pendaftaran semester ini tidak dibuka.',
@@ -237,7 +278,7 @@ export async function processTimeouts(): Promise<{ dibatalkan: number }> {
         for (const p of expired) {
             await tx.execute(
                 db.raw
-                    .sql`update pendaftaran set status = 'dibatalkan_timeout', updated_at = now() where id = ${p.id}`
+                    .sql`update pendaftaran set status = 'dibatalkan', updated_at = now() where id = ${p.id}`
                     .affectedCount()
                     .build(),
             );

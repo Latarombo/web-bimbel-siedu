@@ -10,7 +10,10 @@ import { db } from '@/prisma/db';
 import { auth } from '@/lib/auth';
 import { collect } from '@/lib/collect';
 import bcrypt from 'bcryptjs';
-import { validateIndonesianPhone } from '@/lib/format/phone';
+import {
+    validateIndonesianPhone,
+    getPhoneLookupVariants,
+} from '@/lib/format/phone';
 
 export type AdminState = {
     ok?: boolean;
@@ -56,9 +59,6 @@ const periodeSchema = (t: Translator) =>
             tanggal_selesai: z
                 .string()
                 .regex(/^\d{4}-\d{2}-\d{2}$/, t('validation.dateRequired')),
-            tanggal_tutup_pendaftaran: z
-                .string()
-                .regex(/^\d{4}-\d{2}-\d{2}$/, t('validation.dateRequired')),
             status: z.enum(
                 ['dibuka', 'ditutup', 'selesai'],
                 t('validation.invalid'),
@@ -67,10 +67,6 @@ const periodeSchema = (t: Translator) =>
         .refine((d) => d.tanggal_mulai < d.tanggal_selesai, {
             message: t('validation.periodOrder'),
             path: ['tanggal_selesai'],
-        })
-        .refine((d) => d.tanggal_tutup_pendaftaran <= d.tanggal_selesai, {
-            message: t('validation.closeOrder'),
-            path: ['tanggal_tutup_pendaftaran'],
         });
 
 export async function savePeriode(
@@ -85,9 +81,6 @@ export async function savePeriode(
             nama: formData.get('nama'),
             tanggal_mulai: formData.get('tanggal_mulai'),
             tanggal_selesai: formData.get('tanggal_selesai'),
-            tanggal_tutup_pendaftaran: formData.get(
-                'tanggal_tutup_pendaftaran',
-            ),
             status: formData.get('status'),
         },
         { error: () => t('validation.invalid') },
@@ -95,11 +88,19 @@ export async function savePeriode(
     if (!parsed.success) return fieldErr(parsed, t);
     const periodeId = Number(formData.get('periode_id') ?? 0);
     const d = parsed.data;
+    const todayWib = new Date(Date.now() + 7 * 3600_000)
+        .toISOString()
+        .slice(0, 10);
+    if (d.tanggal_selesai < todayWib && d.status !== 'selesai') {
+        return {
+            error: t('validation.expiredPeriodStatus'),
+            fieldErrors: { status: t('validation.expiredPeriodStatus') },
+        };
+    }
     const values = {
         nama: d.nama,
         tanggalMulai: d.tanggal_mulai,
         tanggalSelesai: d.tanggal_selesai,
-        tanggalTutupPendaftaran: d.tanggal_tutup_pendaftaran,
         status: d.status,
     };
     if (periodeId > 0)
@@ -107,7 +108,8 @@ export async function savePeriode(
             values,
         );
     else await db.orm.public.PeriodePendaftaran.create(values);
-    revalidatePath('/admin/periods');
+    revalidatePath('/[locale]/admin/periods', 'page');
+    revalidatePath('/[locale]/admin/dashboard', 'page');
     return { ok: true };
 }
 
@@ -170,7 +172,7 @@ const guruSchema = (t: Translator) =>
             .string()
             .trim()
             .min(10, t('validation.phoneMin'))
-            .max(20, t('validation.phoneMax')),
+            .max(15, t('validation.phoneMax')),
     });
 
 export async function saveGuru(
@@ -192,7 +194,31 @@ export async function saveGuru(
     );
     if (!parsed.success) return fieldErr(parsed, t);
     const { nama, email, password, alamat, nomor_telepon } = parsed.data;
+    const phoneCheck = validateIndonesianPhone(nomor_telepon);
+    if (!phoneCheck.valid) {
+        return {
+            error: t('validation.checkFields'),
+            fieldErrors: {
+                nomor_telepon: t(
+                    `validation.${phoneCheck.errorKey ?? 'phoneCharacters'}`,
+                ),
+            },
+        };
+    }
+    const normalizedPhone = phoneCheck.normalized!;
     const guruId = Number(formData.get('guru_id') ?? 0);
+    const phoneVariants = getPhoneLookupVariants(normalizedPhone);
+    const phoneConflict = await db.orm.public.User.where((u) =>
+        u.nomorTelepon.in(phoneVariants),
+    ).first();
+    if (phoneConflict && phoneConflict.id !== guruId) {
+        return {
+            error: t('validation.checkFields'),
+            fieldErrors: {
+                nomor_telepon: 'Nomor telepon sudah digunakan akun lain.',
+            },
+        };
+    }
     try {
         if (guruId > 0) {
             await db.orm.public.User.where({ id: guruId, role: 'guru' }).update(
@@ -200,7 +226,7 @@ export async function saveGuru(
                     name: nama,
                     email,
                     alamat: alamat || null,
-                    nomorTelepon: nomor_telepon,
+                    nomorTelepon: normalizedPhone,
                     ...(password
                         ? { password: await bcrypt.hash(password, 10) }
                         : {}),
@@ -218,7 +244,7 @@ export async function saveGuru(
                 email,
                 password: await bcrypt.hash(password, 10),
                 alamat: alamat || null,
-                nomorTelepon: nomor_telepon,
+                nomorTelepon: normalizedPhone,
             });
         }
     } catch (e) {
@@ -352,12 +378,18 @@ const kelasSchema = (t: Translator) =>
                 .max(200, t('validation.maxQuota')),
             biaya_periode: z.coerce
                 .number()
-                .positive(t('validation.positiveFee')),
-            biaya_dp: z.coerce.number().positive().optional(),
+                .positive(t('validation.positiveFee'))
+                .max(999_999_999, t('validation.maxFee')),
+            biaya_dp: z.coerce
+                .number()
+                .positive()
+                .max(999_999_999, t('validation.maxFee'))
+                .optional(),
             tenor_maksimum: z.coerce
                 .number()
                 .int()
                 .min(2, t('validation.minTwo'))
+                .max(12, t('validation.maxTenor'))
                 .optional(),
             status: z.enum(['aktif', 'dibatalkan'], t('validation.invalid')),
         })
@@ -377,6 +409,21 @@ export async function saveKelas(
     const locale = await getLocaleDariCookie();
     const t = await getTranslations({ locale, namespace: 'adminForms' });
     if (!(await guardAdmin())) return { error: t('validation.session') };
+    const paymentMode = formData.get('payment_mode');
+    const rawDp =
+        paymentMode === 'lunas' ? undefined : formData.get('biaya_dp') || undefined;
+    const rawTenor =
+        paymentMode === 'lunas'
+            ? undefined
+            : formData.get('tenor_maksimum') || undefined;
+
+    if (paymentMode === 'dp_cicilan' && (!rawDp || !rawTenor)) {
+        const fieldErrors: Record<string, string> = {};
+        if (!rawDp) fieldErrors.biaya_dp = t('validation.dpRequired');
+        if (!rawTenor) fieldErrors.tenor_maksimum = t('validation.tenorRequired');
+        return { error: t('validation.checkFields'), fieldErrors };
+    }
+
     const parsed = kelasSchema(t).safeParse(
         {
             nama: formData.get('nama'),
@@ -389,8 +436,8 @@ export async function saveKelas(
             kuota_maksimum: formData.get('kuota_maksimum'),
             kuota_minimum: formData.get('kuota_minimum'),
             biaya_periode: formData.get('biaya_periode'),
-            biaya_dp: formData.get('biaya_dp') || undefined,
-            tenor_maksimum: formData.get('tenor_maksimum') || undefined,
+            biaya_dp: rawDp,
+            tenor_maksimum: rawTenor,
             status: formData.get('status'),
         },
         { error: () => t('validation.invalid') },
@@ -505,20 +552,34 @@ export async function saveKelas(
     if (kelasId > 0) {
         const existingJadwal = jadwalLama.filter((j) => j.kelasId === kelasId);
         const existingIds = existingJadwal.map((j) => j.id);
-        const [presensiAda, sesiAda] = existingIds.length
-            ? await Promise.all([
-                  collect(
+        const [existingKelasArr, presensiAda, sesiAda] = await Promise.all([
+            collect(db.orm.public.Kelas.where({ id: kelasId }).all()),
+            existingIds.length
+                ? collect(
                       db.orm.public.Presensi.where((p) =>
                           p.jadwalItemId.in(existingIds),
                       ).all(),
-                  ),
-                  collect(
+                  )
+                : Promise.resolve([]),
+            existingIds.length
+                ? collect(
                       db.orm.public.SesiPertemuan.where((s) =>
                           s.jadwalItemId.in(existingIds),
                       ).all(),
-                  ),
-              ])
-            : [[], []];
+                  )
+                : Promise.resolve([]),
+        ]);
+        const existingKelas = existingKelasArr[0];
+        if (existingKelas && d.kuota_maksimum < existingKelas.kuotaTerisi) {
+            return {
+                error: t('validation.checkFields'),
+                fieldErrors: {
+                    kuota_maksimum: t('validation.maxBelowFilled', {
+                        filled: existingKelas.kuotaTerisi,
+                    }),
+                },
+            };
+        }
         await db.orm.public.Kelas.where({ id: kelasId }).update(values);
         if (presensiAda.length === 0 && sesiAda.length === 0) {
             await db.orm.public.JadwalItem.where((j) =>
@@ -809,6 +870,10 @@ export async function konfirmasiPembayaranManualAdmin(
         db.orm.public.Pendaftaran.where({ id: pembayaran.pendaftaranId }).all(),
     );
     if (!pendaftaran) return { error: 'Data pendaftaran tidak ditemukan' };
+    if (pendaftaran.status === 'dibatalkan')
+        return {
+            error: 'Pendaftaran sudah dibatalkan sehingga pembayaran tidak dapat dikonfirmasi',
+        };
 
     await db.transaction(async (tx) => {
         await tx.orm.public.Pembayaran.where({ id: pembayaranId }).update({
@@ -854,6 +919,274 @@ export async function konfirmasiPembayaranManualAdmin(
     revalidatePath('/[locale]/admin/payments', 'page');
     revalidatePath('/[locale]/admin/reports', 'page');
     revalidatePath('/[locale]/admin/dashboard', 'page');
+    return { ok: true };
+}
+
+function revalidateEnrollmentAndPaymentPaths(
+    pendaftaranId: number,
+    kelasId?: number,
+) {
+    revalidatePath('/[locale]/admin/enrollments', 'page');
+    revalidatePath(`/[locale]/admin/enrollments/${pendaftaranId}`, 'page');
+    revalidatePath('/[locale]/admin/enrollments/flagged', 'page');
+    revalidatePath('/[locale]/admin/payments', 'page');
+    revalidatePath('/[locale]/admin/classes', 'page');
+    if (kelasId) {
+        revalidatePath(`/[locale]/admin/classes/${kelasId}`, 'page');
+    }
+    revalidatePath('/[locale]/admin/reports', 'page');
+    revalidatePath('/[locale]/admin/dashboard', 'page');
+    revalidatePath('/[locale]/admin/audit-logs', 'page');
+    revalidatePath('/[locale]/home', 'page');
+    revalidatePath('/[locale]/enrollments', 'page');
+    revalidatePath(`/[locale]/enrollments/${pendaftaranId}`, 'page');
+    revalidatePath('/[locale]/payments', 'page');
+}
+
+export async function batalkanPendaftaranAdmin(
+    pendaftaranId: number,
+    alasan: string,
+): Promise<{ ok?: boolean; error?: string }> {
+    const adminId = await guardAdmin();
+    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!Number.isInteger(pendaftaranId) || pendaftaranId <= 0) {
+        return { error: 'ID pendaftaran tidak valid' };
+    }
+
+    const cleanReason = alasan.trim();
+    if (cleanReason.length < 3) {
+        return { error: 'Alasan pembatalan wajib diisi minimal 3 karakter' };
+    }
+    if (cleanReason.length > 500) {
+        return { error: 'Alasan pembatalan maksimal 500 karakter' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const res = await db.transaction(async (tx) => {
+        const [pendaftaran] = await collect(
+            tx.query(
+                db.raw
+                    .sql`select id, status, kelas_id from public.pendaftaran where id = ${pendaftaranId} for update`
+                    .returnsRow({
+                        id: 'pg/int4@1',
+                        status: 'pg/text@1',
+                        kelas_id: 'pg/int4@1',
+                    })
+                    .build(),
+            ),
+        );
+        if (!pendaftaran) {
+            return { error: 'Data pendaftaran tidak ditemukan' };
+        }
+        if (pendaftaran.status === 'dibatalkan') {
+            return { error: 'Pendaftaran sudah berstatus dibatalkan' };
+        }
+
+        const pendingBills = await collect(
+            tx.query(
+                db.raw
+                    .sql`select id from public.pembayaran where pendaftaran_id = ${pendaftaranId} and status = 'pending' for update`
+                    .returnsRow({ id: 'pg/int4@1' })
+                    .build(),
+            ),
+        );
+        const pendingIds = pendingBills.map((b) => b.id);
+
+        await tx.execute(
+            db.raw
+                .sql`update public.pendaftaran set status = 'dibatalkan', updated_at = now() where id = ${pendaftaranId}`
+                .affectedCount()
+                .build(),
+        );
+
+        if (pendingIds.length > 0) {
+            await tx.execute(
+                db.raw
+                    .sql`update public.pembayaran set status = 'gagal', updated_at = now() where pendaftaran_id = ${pendaftaranId} and status = 'pending'`
+                    .affectedCount()
+                    .build(),
+            );
+        }
+
+        await tx.execute(
+            db.raw
+                .sql`update public.kelas set kuota_terisi = greatest(kuota_terisi - 1, 0), updated_at = now() where id = ${pendaftaran.kelas_id}`
+                .affectedCount()
+                .build(),
+        );
+
+        await tx.orm.public.AuditPerubahan.create({
+            entitas: 'pendaftaran',
+            entitasId: pendaftaranId,
+            aksi: 'batalkan_pendaftaran_admin',
+            sebelum: JSON.stringify({
+                status: pendaftaran.status,
+                pendingPembayaranIds: pendingIds,
+            }),
+            sesudah: JSON.stringify({
+                status: 'dibatalkan',
+                dibatalkanPembayaranCount: pendingIds.length,
+            }),
+            alasan: cleanReason,
+            aktorId: adminId,
+            createdAt: nowIso,
+        });
+
+        return { ok: true, kelasId: pendaftaran.kelas_id };
+    });
+
+    if ('error' in res) return { error: res.error };
+
+    revalidateEnrollmentAndPaymentPaths(pendaftaranId, res.kelasId);
+    return { ok: true };
+}
+
+export async function batalkanPembayaranAdmin(
+    pembayaranId: number,
+    alasan: string,
+): Promise<{ ok?: boolean; error?: string }> {
+    const adminId = await guardAdmin();
+    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!Number.isInteger(pembayaranId) || pembayaranId <= 0) {
+        return { error: 'ID pembayaran tidak valid' };
+    }
+
+    const cleanReason = alasan.trim();
+    if (cleanReason.length < 3) {
+        return { error: 'Alasan pembatalan wajib diisi minimal 3 karakter' };
+    }
+    if (cleanReason.length > 500) {
+        return { error: 'Alasan pembatalan maksimal 500 karakter' };
+    }
+
+    const nowIso = new Date().toISOString();
+    const todayWib = new Date(Date.now() + 7 * 3600_000)
+        .toISOString()
+        .slice(0, 10);
+
+    const res = await db.transaction(async (tx) => {
+        const [lockedPay] = await collect(
+            tx.query(
+                db.raw
+                    .sql`select id, pendaftaran_id, status from public.pembayaran where id = ${pembayaranId} for update`
+                    .returnsRow({
+                        id: 'pg/int4@1',
+                        pendaftaran_id: 'pg/int4@1',
+                        status: 'pg/text@1',
+                    })
+                    .build(),
+            ),
+        );
+        if (!lockedPay) {
+            return { error: 'Data pembayaran tidak ditemukan' };
+        }
+        if (lockedPay.status === 'gagal') {
+            return { error: 'Pembayaran sudah berstatus gagal/dibatalkan' };
+        }
+
+        const [existingPay] = await collect(
+            tx.orm.public.Pembayaran.where({ id: pembayaranId }).all(),
+        );
+
+        const [lockedReg] = await collect(
+            tx.query(
+                db.raw
+                    .sql`select id, status, kelas_id from public.pendaftaran where id = ${lockedPay.pendaftaran_id} for update`
+                    .returnsRow({
+                        id: 'pg/int4@1',
+                        status: 'pg/text@1',
+                        kelas_id: 'pg/int4@1',
+                    })
+                    .build(),
+            ),
+        );
+        if (!lockedReg) {
+            return { error: 'Data pendaftaran tidak ditemukan' };
+        }
+
+        const wasSuccess = lockedPay.status === 'berhasil';
+        if (wasSuccess) {
+            await tx.execute(
+                db.raw
+                    .sql`update public.pembayaran set status = 'gagal', dibayar_pada = null, updated_at = now() where id = ${pembayaranId}`
+                    .affectedCount()
+                    .build(),
+            );
+        } else {
+            await tx.execute(
+                db.raw
+                    .sql`update public.pembayaran set status = 'gagal', updated_at = now() where id = ${pembayaranId}`
+                    .affectedCount()
+                    .build(),
+            );
+        }
+
+        let nextRegStatus = lockedReg.status;
+        if (wasSuccess && lockedReg.status !== 'dibatalkan') {
+            const bills = await collect(
+                tx.orm.public.Pembayaran.where({
+                    pendaftaranId: lockedReg.id,
+                }).all(),
+            );
+            const remainingSuccess = bills.some(
+                (b) => b.id !== pembayaranId && b.status === 'berhasil',
+            );
+            if (!remainingSuccess) {
+                nextRegStatus = 'menunggu_pembayaran';
+            } else {
+                const hasOverduePending = bills.some(
+                    (b) =>
+                        b.id !== pembayaranId &&
+                        b.status === 'pending' &&
+                        Boolean(b.jatuhTempo) &&
+                        b.jatuhTempo! < todayWib,
+                );
+                nextRegStatus = hasOverduePending ? 'tertunggak' : 'terdaftar';
+            }
+
+            if (nextRegStatus !== lockedReg.status) {
+                await tx.execute(
+                    db.raw
+                        .sql`update public.pendaftaran set status = ${nextRegStatus}, updated_at = now() where id = ${lockedReg.id}`
+                        .affectedCount()
+                        .build(),
+                );
+            }
+        }
+
+        await tx.orm.public.AuditPerubahan.create({
+            entitas: 'pembayaran',
+            entitasId: pembayaranId,
+            aksi: wasSuccess
+                ? 'void_pembayaran_admin'
+                : 'batalkan_pembayaran_admin',
+            sebelum: JSON.stringify({
+                status: lockedPay.status,
+                dibayarPada: existingPay?.dibayarPada ?? null,
+                statusPendaftaran: lockedReg.status,
+            }),
+            sesudah: JSON.stringify({
+                status: 'gagal',
+                dibayarPada: wasSuccess
+                    ? null
+                    : (existingPay?.dibayarPada ?? null),
+                statusPendaftaran: nextRegStatus,
+            }),
+            alasan: cleanReason,
+            aktorId: adminId,
+            createdAt: nowIso,
+        });
+
+        return {
+            ok: true,
+            pendaftaranId: lockedReg.id,
+            kelasId: lockedReg.kelas_id,
+        };
+    });
+
+    if ('error' in res) return { error: res.error };
+
+    revalidateEnrollmentAndPaymentPaths(res.pendaftaranId, res.kelasId);
     return { ok: true };
 }
 
@@ -929,7 +1262,7 @@ const orangTuaSchema = (t: Translator) =>
             .string()
             .trim()
             .min(10, t('validation.phoneMin'))
-            .max(20, t('validation.phoneMax')),
+            .max(15, t('validation.phoneMax')),
     });
 
 export async function saveOrangTuaAdmin(
@@ -959,8 +1292,9 @@ export async function saveOrangTuaAdmin(
         return {
             error: t('validation.checkFields'),
             fieldErrors: {
-                nomor_telepon:
-                    'Nomor telepon harus diawali 08 / +628 (10-13 digit).',
+                nomor_telepon: t(
+                    `validation.${phoneCheck.errorKey ?? 'phoneCharacters'}`,
+                ),
             },
         };
     }
@@ -1132,7 +1466,7 @@ const anakSchema = (t: Translator) =>
         nomor_telepon: z
             .string()
             .trim()
-            .max(20, t('validation.phoneMax'))
+            .max(15, t('validation.phoneMax'))
             .optional()
             .or(z.literal('')),
         email: z
@@ -1182,8 +1516,9 @@ export async function saveAnakAdmin(
             return {
                 error: t('validation.checkFields'),
                 fieldErrors: {
-                    nomor_telepon:
-                        'Nomor telepon harus diawali 08 / +628 (10-13 digit).',
+                    nomor_telepon: t(
+                        `validation.${phoneCheck.errorKey ?? 'phoneCharacters'}`,
+                    ),
                 },
             };
         }

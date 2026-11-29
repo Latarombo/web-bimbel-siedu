@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ajukanKoreksi } from "@/app/actions/teacher";
 import { Button } from "@/components/ui/button";
 import { CardSelect } from "@/components/ui/card-select";
+import { sanitizeDecimalDigits } from "@/lib/format/digits";
 
 export interface LockedEntryItem {
   id: number;
@@ -184,12 +185,11 @@ export function PengajuanKoreksiForm({ lockedEntries, initialKey }: PengajuanKor
                 </label>
                 <input
                   id="proposed-grade"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  max="100"
+                  maxLength={6}
                   value={proposedGrade}
-                  onChange={(e) => setProposedGrade(e.target.value)}
+                  onChange={(e) => setProposedGrade(sanitizeDecimalDigits(e.target.value, 3, 2))}
                   required
                   className="w-full h-11 px-3 sm:px-4 text-base sm:text-sm text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-600 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20 focus-visible:border-blue-600 transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-800"
                 />

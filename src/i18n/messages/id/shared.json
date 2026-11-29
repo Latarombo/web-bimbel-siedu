@@ -11,10 +11,7 @@
     "menunggu_pembayaran": "Menunggu pembayaran",
     "terdaftar": "Terdaftar",
     "tertunggak": "Tertunggak",
-    "dibatalkan_timeout": "Batal (lewat 24 jam)",
-    "dibatalkan_tunggakan": "Batal (tunggakan)",
-    "dibatalkan_orang_tua": "Batal (permintaan orang tua)",
-    "dibatalkan_kelas": "Batal (kelas dibatalkan)"
+    "dibatalkan": "Dibatalkan"
   },
   "back": "Kembali",
   "mainMenuAria": "Menu utama",

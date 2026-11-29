@@ -2,13 +2,18 @@
 
 import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
-import { Eye } from 'lucide-react';
+import { Eye, Ban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
+import { formatPhoneDisplay } from '@/lib/format/phone';
+import { batalkanPendaftaranAdmin } from '@/app/actions/admin';
+import { AdminCancelReasonModal } from '@/components/admin/cancel-reason-modal';
 import {
   AdminPageHeader,
   AdminTableShell,
   AdminSortHeader,
+  RowActionIconBtn,
   type SortDir,
 } from '@/components/admin/admin-table-kit';
 
@@ -44,6 +49,7 @@ export function AdminEnrollmentsView({
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
   const [page, setPage] = useState(1);
+  const [cancelling, setCancelling] = useState<AdminEnrollmentRow | null>(null);
   const [sort, setSort] = useState<{
     key: 'orangTua' | 'anak' | 'kelas' | 'mapel' | 'metode' | 'status' | 'tanggal';
     dir: SortDir;
@@ -70,11 +76,7 @@ export function AdminEnrollmentsView({
     } else if (statusFilter === 'menunggu_pembayaran') {
       res = res.filter((e) => e.rawStatus === 'menunggu_pembayaran');
     } else if (statusFilter === 'bermasalah') {
-      res = res.filter((e) =>
-        ['tertunggak', 'dibatalkan_timeout', 'dibatalkan_tunggakan', 'dibatalkan_kelas'].includes(
-          e.rawStatus,
-        ),
-      );
+      res = res.filter((e) => ['tertunggak', 'dibatalkan'].includes(e.rawStatus));
     }
 
     const q = search.toLowerCase().trim();
@@ -159,13 +161,13 @@ export function AdminEnrollmentsView({
           />
         }
         thead={
-          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+          <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+            <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
               No
             </th>
             <th
               scope="col"
-              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
                 label="Nama Orang Tua"
@@ -227,7 +229,7 @@ export function AdminEnrollmentsView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               Aksi
             </th>
@@ -246,7 +248,7 @@ export function AdminEnrollmentsView({
                 {e.orangTuaNama}
               </p>
               <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                {e.orangTuaTelepon || '—'}
+                {formatPhoneDisplay(e.orangTuaTelepon)}
               </p>
             </td>
             <td className="px-4 py-3 whitespace-nowrap">
@@ -281,19 +283,57 @@ export function AdminEnrollmentsView({
               {e.tanggalDaftarLabel}
             </td>
             <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-              <div className="flex items-center justify-end">
-                <Link
-                  href={`/admin/enrollments/${e.id}`}
-                  aria-label={`Lihat detail pendaftaran ${e.anakNama}`}
-                  title="Lihat detail pendaftaran"
-                  className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-colors"
-                >
-                  <Eye className="size-4" aria-hidden="true" />
-                </Link>
+              <div className="flex items-center justify-end gap-1">
+                <SimpleTooltip content="Lihat detail pendaftaran">
+                  <Link
+                    href={`/admin/enrollments/${e.id}`}
+                    aria-label={`Lihat detail pendaftaran ${e.anakNama}`}
+                    className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <Eye className="size-4" aria-hidden="true" />
+                  </Link>
+                </SimpleTooltip>
+                {e.rawStatus !== 'dibatalkan' ? (
+                  <RowActionIconBtn
+                    onClick={() => setCancelling(e)}
+                    ariaLabel={`Batalkan pendaftaran ${e.anakNama}`}
+                    title="Batalkan pendaftaran"
+                    tone="danger"
+                  >
+                    <Ban className="size-4" aria-hidden="true" />
+                  </RowActionIconBtn>
+                ) : null}
               </div>
             </td>
           </tr>
         ))}
+      />
+
+      <AdminCancelReasonModal
+        isOpen={Boolean(cancelling)}
+        onClose={() => setCancelling(null)}
+        title="Batalkan Pendaftaran"
+        subtitle={
+          cancelling
+            ? `Pendaftaran #${cancelling.id} · ${cancelling.anakNama} (${cancelling.kelasNama})`
+            : undefined
+        }
+        description={
+          cancelling ? (
+            <>
+              Pendaftaran siswa <strong>{cancelling.anakNama}</strong> di kelas{' '}
+              <strong>{cancelling.kelasNama}</strong> akan dibatalkan.
+            </>
+          ) : null
+        }
+        warningNote="Seluruh tagihan berstatus pending akan dibatalkan otomatis (gagal) dan 1 kuota kelas akan dilepaskan."
+        confirmLabel="Ya, Batalkan Pendaftaran"
+        placeholder="Contoh: Permintaan wali murid pindah jadwal / pembatalan administratif"
+        onConfirm={(alasan) =>
+          cancelling
+            ? batalkanPendaftaranAdmin(cancelling.id, alasan)
+            : Promise.resolve({ error: 'Data pendaftaran tidak ditemukan' })
+        }
       />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { Link } from '@/i18n/navigation';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   ChevronLeft,
   ChevronRight,
@@ -189,14 +190,16 @@ export function TeacherScheduleWidget({
             {monthName}
           </h2>
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={handlePrevMonth}
-              aria-label="Bulan sebelumnya"
-              className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer"
-            >
-              <ChevronLeft className="size-4" />
-            </button>
+            <SimpleTooltip content="Bulan sebelumnya">
+              <button
+                type="button"
+                onClick={handlePrevMonth}
+                aria-label="Bulan sebelumnya"
+                className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <ChevronLeft className="size-4" />
+              </button>
+            </SimpleTooltip>
             <button
               type="button"
               onClick={() => {
@@ -206,18 +209,19 @@ export function TeacherScheduleWidget({
                 setSelectedDate(todayStr);
               }}
               className="rounded px-2 py-0.5 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-colors cursor-pointer"
-              title="Kembali ke hari ini"
             >
               Hari Ini
             </button>
-            <button
-              type="button"
-              onClick={handleNextMonth}
-              aria-label="Bulan berikutnya"
-              className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer"
-            >
-              <ChevronRight className="size-4" />
-            </button>
+            <SimpleTooltip content="Bulan berikutnya">
+              <button
+                type="button"
+                onClick={handleNextMonth}
+                aria-label="Bulan berikutnya"
+                className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <ChevronRight className="size-4" />
+              </button>
+            </SimpleTooltip>
           </div>
         </div>
 

@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { SUBJEK } from '@/lib/kontak';
 import { checkRateLimit, checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { validateIndonesianPhone } from '@/lib/format/phone';
 
 /*
  * A7 — Formulir Kontak publik (halaman /contact). Pesan non-registrasi
@@ -25,9 +26,9 @@ const schema = (t: Awaited<ReturnType<typeof getTranslations<'auth'>>>) =>
         telepon: z
             .string({ error: t('invalidField') })
             .trim()
-            .min(8, t('phoneMin'))
-            .max(20, t('phoneMax'))
-            .regex(/^[0-9+\-\s()]*$/, t('phoneCharacters')),
+            .min(10, t('phoneMinDigits'))
+            .max(15, t('phoneMax'))
+            .regex(/^\+?\d+$/, t('phoneCharacters')),
         email: z
             .string({ error: t('invalidField') })
             .trim()
@@ -96,6 +97,17 @@ export async function kirimPesanKontak(
         return { error: t('checkForm'), fieldErrors, ...raw };
     }
 
+    const phoneRes = validateIndonesianPhone(parsed.data.telepon);
+    if (!phoneRes.valid) {
+        return {
+            error: t('checkForm'),
+            fieldErrors: {
+                telepon: t(phoneRes.errorKey ?? 'phoneCharacters'),
+            },
+            ...raw,
+        };
+    }
+
     // Proteksi anti-spam / flooding database
     const headerList = await headers();
     const clientIp = getClientIp(headerList);
@@ -117,7 +129,7 @@ export async function kirimPesanKontak(
     const d = parsed.data;
     await db.orm.public.PesanKontak.create({
         nama: d.nama,
-        telepon: d.telepon,
+        telepon: phoneRes.normalized!,
         email: d.email,
         sekolah: d.sekolah || null,
         jenjang: d.jenjang || null,

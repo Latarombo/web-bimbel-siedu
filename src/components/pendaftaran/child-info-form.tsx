@@ -7,6 +7,12 @@ import { saveChildInfo, type ChildInfoState } from '@/app/actions/child-info';
 import { DatePicker } from '@/components/ui/date-picker';
 import { CardSelect } from '@/components/ui/card-select';
 import { useFormDraft } from '@/hooks/use-form-draft';
+import {
+    PHONE_INPUT_MAX_LENGTH,
+    PHONE_PLACEHOLDER,
+    normalizePhoneForInput,
+    sanitizePhoneInput,
+} from '@/lib/format/phone';
 
 const initial: ChildInfoState = {};
 
@@ -155,7 +161,8 @@ export default function ChildInfoForm({
     const [state, formAction, pending] = useActionState(saveChildInfo, initial);
     const errors = state.fieldErrors ?? {};
 
-    const ortuPunyaHp = parentPhone.trim() !== '';
+    const normalizedParentPhone = normalizePhoneForInput(parentPhone);
+    const ortuPunyaHp = normalizedParentPhone !== '';
 
     const [draft, setDraftField, setMultipleDraft] = useFormDraft<ChildDraft>(
         'siedu_draft_child_info',
@@ -477,13 +484,14 @@ export default function ChildInfoForm({
                             type="tel"
                             inputMode="tel"
                             required
-                            maxLength={20}
+                            maxLength={PHONE_INPUT_MAX_LENGTH}
                             autoComplete="off"
-                            placeholder={t('childPhonePlaceholder')}
-                            value={hpTerkunci ? parentPhone : hpValue}
+                            placeholder={PHONE_PLACEHOLDER}
+                            value={hpTerkunci ? normalizedParentPhone : hpValue}
                             onChange={(e) => {
-                                setHpValue(e.target.value);
-                                setDraftField('nomor_telepon', e.target.value);
+                                const cleaned = sanitizePhoneInput(e.target.value);
+                                setHpValue(cleaned);
+                                setDraftField('nomor_telepon', cleaned);
                             }}
                             readOnly={hpTerkunci}
                             aria-readonly={hpTerkunci}
@@ -520,10 +528,10 @@ export default function ChildInfoForm({
                                             setHpValue('');
                                             setDraftField('nomor_telepon', '');
                                         } else {
-                                            setHpValue(parentPhone);
+                                            setHpValue(normalizedParentPhone);
                                             setDraftField(
                                                 'nomor_telepon',
-                                                parentPhone,
+                                                normalizedParentPhone,
                                             );
                                         }
                                     }}

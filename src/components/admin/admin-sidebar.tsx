@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { TeacherThemeSwitch } from '@/components/teacher/teacher-theme-switch';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
     LayoutGrid,
     BookOpen,
@@ -137,50 +138,50 @@ export function AdminSidebar({
 
                             return (
                                 <li key={item.name} className="relative">
-                                    <Link
-                                        href={item.href}
-                                        prefetch={true}
-                                        aria-current={
-                                            active ? 'page' : undefined
-                                        }
-                                        onClick={() => {
-                                            if (pathname !== item.href)
-                                                setPendingHref(item.href);
-                                        }}
-                                        className={`group relative flex h-10 items-center rounded-md px-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                            active
-                                                ? 'bg-slate-100 text-slate-950 font-semibold dark:bg-slate-800 dark:text-white'
-                                                : 'text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
-                                        }`}
+                                    <SimpleTooltip
+                                        content={item.name}
+                                        side="right"
+                                        disabled={!collapsed}
                                     >
-                                        <div className="flex size-5 shrink-0 items-center justify-center">
-                                            <Icon
-                                                className={`size-4.5 ${
-                                                    active
-                                                        ? 'text-slate-950 dark:text-white stroke-[2.2]'
-                                                        : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
-                                                }`}
-                                            />
-                                        </div>
-
-                                        <div
-                                            className={`flex-1 min-w-0 flex items-center transition-all duration-200 ${
-                                                collapsed
-                                                    ? 'opacity-0 pointer-events-none max-w-0 w-0 overflow-hidden ml-0'
-                                                    : 'opacity-100 max-w-full ml-3'
+                                        <Link
+                                            href={item.href}
+                                            prefetch={true}
+                                            aria-current={
+                                                active ? 'page' : undefined
+                                            }
+                                            onClick={() => {
+                                                if (pathname !== item.href)
+                                                    setPendingHref(item.href);
+                                            }}
+                                            className={`group relative flex h-10 items-center rounded-md px-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                                                active
+                                                    ? 'bg-slate-100 text-slate-950 font-semibold dark:bg-slate-800 dark:text-white'
+                                                    : 'text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
                                             }`}
                                         >
-                                            <span className="truncate text-sm whitespace-nowrap">
-                                                {item.name}
-                                            </span>
-                                        </div>
-
-                                        {collapsed && (
-                                            <div className="pointer-events-none absolute left-full top-1/2 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-900 dark:text-white opacity-0 shadow-xl transition-all duration-150 group-hover:opacity-100 z-50">
-                                                {item.name}
+                                            <div className="flex size-5 shrink-0 items-center justify-center">
+                                                <Icon
+                                                    className={`size-4.5 ${
+                                                        active
+                                                            ? 'text-slate-950 dark:text-white stroke-[2.2]'
+                                                            : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
+                                                    }`}
+                                                />
                                             </div>
-                                        )}
-                                    </Link>
+
+                                            <div
+                                                className={`flex-1 min-w-0 flex items-center transition-all duration-200 ${
+                                                    collapsed
+                                                        ? 'opacity-0 pointer-events-none max-w-0 w-0 overflow-hidden ml-0'
+                                                        : 'opacity-100 max-w-full ml-3'
+                                                }`}
+                                            >
+                                                <span className="truncate text-sm whitespace-nowrap">
+                                                    {item.name}
+                                                </span>
+                                            </div>
+                                        </Link>
+                                    </SimpleTooltip>
                                 </li>
                             );
                         })}
@@ -272,19 +273,23 @@ export function AdminSidebar({
                     isCollapsed ? 'w-[72px]' : 'w-[260px]'
                 }`}
             >
-                <button
-                    type="button"
-                    onClick={onToggleCollapse}
-                    aria-label={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
-                    title={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
-                    className="absolute -right-3 top-5 z-50 grid size-7 place-items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md transition-all duration-200 hover:scale-110 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                <SimpleTooltip
+                    content={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+                    side="right"
                 >
-                    {isCollapsed ? (
-                        <ChevronsRight className="size-4 stroke-[2.2]" />
-                    ) : (
-                        <ChevronsLeft className="size-4 stroke-[2.2]" />
-                    )}
-                </button>
+                    <button
+                        type="button"
+                        onClick={onToggleCollapse}
+                        aria-label={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+                        className="absolute -right-3 top-5 z-50 grid size-7 place-items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md transition-all duration-200 hover:scale-110 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                        {isCollapsed ? (
+                            <ChevronsRight className="size-4 stroke-[2.2]" />
+                        ) : (
+                            <ChevronsLeft className="size-4 stroke-[2.2]" />
+                        )}
+                    </button>
+                </SimpleTooltip>
 
                 {brand(isCollapsed)}
                 {scrollArea(isCollapsed)}

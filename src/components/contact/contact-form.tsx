@@ -7,6 +7,11 @@ import { CheckCircle2 } from 'lucide-react';
 import { kirimPesanKontak, type KontakState } from '@/app/actions/kontak';
 import { SUBJEK } from '@/lib/kontak';
 import { CardSelect } from '@/components/ui/card-select';
+import {
+    PHONE_INPUT_MAX_LENGTH,
+    PHONE_PLACEHOLDER,
+    sanitizePhoneInput,
+} from '@/lib/format/phone';
 
 const initial: KontakState = {};
 
@@ -167,13 +172,13 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
        type="tel"
        inputMode="tel"
        required
-       maxLength={20}
-       placeholder="08XXXXXXXX"
+       maxLength={PHONE_INPUT_MAX_LENGTH}
+       placeholder={PHONE_PLACEHOLDER}
        autoComplete="tel"
        aria-invalid={errors.telepon ? true : undefined}
        aria-describedby={errors.telepon ? "telepon-error" : undefined}
        value={draft.telepon}
-       onChange={(e) => setDraftField("telepon", e.target.value)}
+       onChange={(e) => setDraftField("telepon", sanitizePhoneInput(e.target.value))}
        className={fieldBase}
       />
       <FieldError error={errors.telepon} id="telepon-error" />

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { laporkanFotoStatus } from '@/app/actions/teacher';
 import { WhatsAppStoryRing } from '@/components/common/whatsapp-story-ring';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { formatWhatsAppTime } from '@/lib/whatsapp-time';
 import {
   WhatsAppStoryViewerModal,
@@ -281,31 +282,35 @@ export function LearningStatusInlineStory({ statuses }: Props) {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setIsFullscreenOpen(true)}
-              className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-xs transition-colors hover:bg-black/60 hover:text-white cursor-pointer"
-              title="Buka Layar Penuh (WhatsApp)"
-            >
-              <Maximize2 className="size-3" />
-              <span className="hidden sm:inline">Layar Penuh</span>
-            </button>
+            <SimpleTooltip content="Buka Layar Penuh (WhatsApp)">
+              <button
+                type="button"
+                onClick={() => setIsFullscreenOpen(true)}
+                aria-label="Buka Layar Penuh (WhatsApp)"
+                className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-xs transition-colors hover:bg-black/60 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+              >
+                <Maximize2 className="size-3" />
+                <span className="hidden sm:inline">Layar Penuh</span>
+              </button>
+            </SimpleTooltip>
 
             {/* Report Button */}
             {mediaList.length > 0 && (
-              <button
-                type="button"
-                onClick={() =>
-                  setReportingStatusId(
-                    reportingStatusId === currentStatus.id ? null : currentStatus.id,
-                  )
-                }
-                className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-xs transition-colors hover:bg-black/60 hover:text-white"
-                title={t('reportPhoto')}
-              >
-                <Flag className="h-3 w-3" />
-                <span className="hidden sm:inline">{t('reportPhoto')}</span>
-              </button>
+              <SimpleTooltip content={t('reportPhoto')}>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setReportingStatusId(
+                      reportingStatusId === currentStatus.id ? null : currentStatus.id,
+                    )
+                  }
+                  aria-label={t('reportPhoto')}
+                  className="flex items-center gap-1 rounded-full bg-black/40 px-2.5 py-1 text-[11px] text-white/75 backdrop-blur-xs transition-colors hover:bg-black/60 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                >
+                  <Flag className="h-3 w-3" />
+                  <span className="hidden sm:inline">{t('reportPhoto')}</span>
+                </button>
+              </SimpleTooltip>
             )}
           </div>
         </div>

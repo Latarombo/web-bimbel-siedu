@@ -5,10 +5,7 @@ export type StatusPendaftaran =
   | "menunggu_pembayaran"
   | "terdaftar"
   | "tertunggak"
-  | "dibatalkan_timeout"
-  | "dibatalkan_tunggakan"
-  | "dibatalkan_orang_tua"
-  | "dibatalkan_kelas";
+  | "dibatalkan";
 
 export const STATUS_AKTIF: StatusPendaftaran[] = ["menunggu_pembayaran", "terdaftar", "tertunggak"];
 

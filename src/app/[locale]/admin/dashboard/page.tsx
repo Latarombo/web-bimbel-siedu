@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { rupiah } from '@/lib/format/format';
+import { syncExpiredPeriodes } from '@/lib/services/pendaftaran';
 import { ButtonLink } from '@/components/ui/button';
 import { StatusBadge } from '@/components/common/status-badge';
 import {
@@ -96,6 +97,8 @@ export default async function AdminDashboard() {
             },
             locale,
         });
+
+    await syncExpiredPeriodes();
 
     const [
         users,
@@ -298,12 +301,12 @@ export default async function AdminDashboard() {
         },
     ];
 
-    // Periode dibuka terdekat — hitung hari nyata ke tanggal tutup pendaftaran.
+    // Periode dibuka terdekat — hitung hari nyata ke tanggal selesai.
     const periodeTerkini = periode
         .map((p) => ({
             p,
             sisa: Math.ceil(
-                (tanggalWIB(p.tanggalTutupPendaftaran).getTime() -
+                (tanggalWIB(p.tanggalSelesai).getTime() -
                     now.getTime()) /
                     86_400_000,
             ),

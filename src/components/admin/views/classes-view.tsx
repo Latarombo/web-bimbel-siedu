@@ -6,6 +6,7 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { rupiah } from '@/lib/format/format';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { hapusKelasAction } from '@/app/actions/admin';
 import KelasForm from '@/components/admin/kelas-form';
 import {
@@ -110,7 +111,11 @@ export function AdminClassesView({
         if (key === 'nama') cmp = a.nama.localeCompare(b.nama, 'id');
         else if (key === 'mapel') cmp = a.mapel.localeCompare(b.mapel, 'id');
         else if (key === 'guru') cmp = a.guruNama.localeCompare(b.guruNama, 'id');
-        else if (key === 'kuota') cmp = a.kuotaTerisi - b.kuotaTerisi;
+        else if (key === 'kuota') {
+          const ratioA = a.kuotaTerisi / Math.max(a.kuotaMaksimum, 1);
+          const ratioB = b.kuotaTerisi / Math.max(b.kuotaMaksimum, 1);
+          cmp = ratioA !== ratioB ? ratioA - ratioB : a.kuotaTerisi - b.kuotaTerisi;
+        }
         else if (key === 'biaya') cmp = Number(a.biayaPeriode) - Number(b.biayaPeriode);
         else if (key === 'status') cmp = a.status.localeCompare(b.status, 'id');
         return dir === 'asc' ? cmp : -cmp;
@@ -193,13 +198,13 @@ export function AdminClassesView({
           </>
         }
         thead={
-          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+          <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+            <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
               No
             </th>
             <th
               scope="col"
-              className="sticky left-12 z-20 min-w-[200px] max-w-[260px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="sticky left-12 z-20 min-w-[200px] max-w-[260px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
                 label="Nama Kelas"
@@ -256,7 +261,7 @@ export function AdminClassesView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               Aksi
             </th>
@@ -294,10 +299,10 @@ export function AdminClassesView({
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  {c.kuotaTerisi}/{c.kuotaMaksimum}
+                  {c.kuotaTerisi}/{c.kuotaMaksimum} kursi
                 </span>
                 <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                  {pct}% terisi
+                  {c.kuotaTerisi >= c.kuotaMaksimum ? 'Penuh' : `${pct}% terisi`}
                 </span>
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
@@ -320,14 +325,15 @@ export function AdminClassesView({
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
-                  <Link
-                    href={`/admin/classes/${c.id}`}
-                    aria-label={`Lihat detail ${c.nama}`}
-                    title="Lihat detail kelas"
-                    className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors"
-                  >
-                    <Eye className="size-4" aria-hidden="true" />
-                  </Link>
+                  <SimpleTooltip content="Lihat detail kelas">
+                    <Link
+                      href={`/admin/classes/${c.id}`}
+                      aria-label={`Lihat detail ${c.nama}`}
+                      className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <Eye className="size-4" aria-hidden="true" />
+                    </Link>
+                  </SimpleTooltip>
                   <RowActionIconBtn
                     onClick={() => openEdit(c)}
                     ariaLabel={`Edit ${c.nama}`}

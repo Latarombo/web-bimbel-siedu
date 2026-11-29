@@ -6,6 +6,12 @@ import { updateProfile, type ProfileState } from '@/app/actions/profile';
 import { Field, Input, Textarea } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { useFormDraft } from '@/hooks/use-form-draft';
+import {
+  PHONE_INPUT_MAX_LENGTH,
+  PHONE_PLACEHOLDER,
+  normalizePhoneForInput,
+  sanitizePhoneInput,
+} from '@/lib/format/phone';
 
 const initial: ProfileState = {};
 
@@ -24,9 +30,11 @@ export default function ProfileForm({
   const [state, formAction, pending] = useActionState(updateProfile, initial);
   const errors = state.fieldErrors ?? {};
 
+  const initialPhone = normalizePhoneForInput(nomorTelepon);
+
   const { draft, setDraftField, clearDraft } = useFormDraft('siedu_draft_profile', {
     name,
-    nomor_telepon: nomorTelepon,
+    nomor_telepon: initialPhone,
     alamat,
   });
 
@@ -41,8 +49,8 @@ export default function ProfileForm({
   }, [name, draft.name, setDraftField]);
 
   useEffect(() => {
-    if (nomorTelepon && !draft.nomor_telepon) setDraftField('nomor_telepon', nomorTelepon);
-  }, [nomorTelepon, draft.nomor_telepon, setDraftField]);
+    if (initialPhone && !draft.nomor_telepon) setDraftField('nomor_telepon', initialPhone);
+  }, [initialPhone, draft.nomor_telepon, setDraftField]);
 
   useEffect(() => {
     if (alamat && !draft.alamat) setDraftField('alamat', alamat);
@@ -107,12 +115,13 @@ export default function ProfileForm({
         <Input
           name="nomor_telepon"
           type="tel"
+          inputMode="tel"
           required
-          maxLength={20}
+          maxLength={PHONE_INPUT_MAX_LENGTH}
           value={draft.nomor_telepon}
-          onChange={(e) => setDraftField('nomor_telepon', e.target.value)}
+          onChange={(e) => setDraftField('nomor_telepon', sanitizePhoneInput(e.target.value))}
           autoComplete="tel"
-          placeholder="08xx xxxx xxxx"
+          placeholder={PHONE_PLACEHOLDER}
         />
       </Field>
 

@@ -127,12 +127,12 @@ export function TeacherAttendanceOverview({
   ) =>
     state?.key === key ? (
       state.dir === "asc" ? (
-        <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+        <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
       ) : (
-        <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+        <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
       )
     ) : (
-      <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+      <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
     );
 
   const targetAttendanceSession = useMemo(() => {
@@ -447,17 +447,17 @@ export function TeacherAttendanceOverview({
               >
                 <table className="w-full min-w-[1000px] text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">No</th>
+                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
                       <th
                         scope="col"
                         aria-sort={studentSort?.key === "nama" ? (studentSort.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                       >
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("nama")}
-                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Murid</span>
                           {renderSortIcon(studentSort, "nama")}
@@ -471,7 +471,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("kelas")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Kelas</span>
                           {renderSortIcon(studentSort, "kelas")}
@@ -485,7 +485,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("jenjang")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Jenjang</span>
                           {renderSortIcon(studentSort, "jenjang")}
@@ -499,7 +499,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("hadir")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Hadir</span>
                           {renderSortIcon(studentSort, "hadir")}
@@ -515,7 +515,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("alpa")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Alpa</span>
                           {renderSortIcon(studentSort, "alpa")}
@@ -529,7 +529,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("total")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Total Sesi</span>
                           {renderSortIcon(studentSort, "total")}
@@ -543,13 +543,13 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleStudentSort("persentase")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>% Kehadiran</span>
                           {renderSortIcon(studentSort, "persentase")}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-center bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-center bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Status
                       </th>
                     </tr>
@@ -736,17 +736,17 @@ export function TeacherAttendanceOverview({
               >
                 <table className="w-full min-w-[860px] text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">No</th>
+                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
                       <th
                         scope="col"
                         aria-sort={sessionSort?.key === "tanggal" ? (sessionSort.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="sticky left-12 z-20 min-w-[200px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                        className="sticky left-12 z-20 min-w-[200px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                       >
                         <button
                           type="button"
                           onClick={() => toggleSessionSort("tanggal")}
-                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Tanggal & Waktu</span>
                           {renderSortIcon(sessionSort, "tanggal")}
@@ -760,7 +760,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleSessionSort("kelas")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Kelas</span>
                           {renderSortIcon(sessionSort, "kelas")}
@@ -774,7 +774,7 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleSessionSort("kehadiran")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Kehadiran</span>
                           {renderSortIcon(sessionSort, "kehadiran")}
@@ -788,13 +788,13 @@ export function TeacherAttendanceOverview({
                         <button
                           type="button"
                           onClick={() => toggleSessionSort("status")}
-                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Status Sesi</span>
                           {renderSortIcon(sessionSort, "status")}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Aksi
                       </th>
                     </tr>

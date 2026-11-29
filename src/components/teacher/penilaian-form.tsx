@@ -12,6 +12,7 @@ import { Search, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
 import { UnderlineTabs } from '@/components/ui/underline-tabs';
 import { AnimatePresence, motion } from 'motion/react';
+import { sanitizeDecimalDigits } from '@/lib/format/digits';
 
 export interface StudentAssessmentRow {
     pendaftaranId: number;
@@ -403,16 +404,16 @@ export function PenilaianForm({
                         >
                             <table className="w-full min-w-[700px] text-left text-sm border-collapse">
                                 <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
                                         <th
                                             scope="col"
-                                            className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center"
+                                            className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center"
                                         >
                                             No
                                         </th>
                                         <th
                                             scope="col"
-                                            className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-slate-50 dark:bg-slate-800 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                                            className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-blue-100 dark:bg-blue-950 py-3 px-4 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                                         >
                                             Siswa
                                         </th>
@@ -528,10 +529,9 @@ export function PenilaianForm({
                                                     <td className="py-3 px-4 text-right whitespace-nowrap">
                                                         <div className="flex items-center justify-end">
                                                             <input
-                                                                type="number"
+                                                                type="text"
                                                                 inputMode="decimal"
-                                                                min="0"
-                                                                max={MAX_SCORE}
+                                                                maxLength={6}
                                                                 disabled={
                                                                     cur.statusHasil ===
                                                                     'tidak_ikut'
@@ -542,8 +542,12 @@ export function PenilaianForm({
                                                                 onChange={(e) =>
                                                                     handleNilaiChange(
                                                                         s.pendaftaranId,
-                                                                        e.target
-                                                                            .value,
+                                                                        sanitizeDecimalDigits(
+                                                                            e.target
+                                                                                .value,
+                                                                            3,
+                                                                            2,
+                                                                        ),
                                                                     )
                                                                 }
                                                                 aria-label={`Nilai untuk ${s.nama}`}

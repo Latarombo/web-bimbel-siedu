@@ -128,15 +128,9 @@ export default async function EnrollmentDetailPage({
         : tr("text046");
 
   const alasanBatal =
-    status === "dibatalkan_timeout"
-      ? tr("text034")
-      : status === "dibatalkan_tunggakan"
-        ? tr("text035")
-        : status === "dibatalkan_orang_tua"
-          ? tr("text036")
-          : status === "dibatalkan_kelas"
-            ? tr("enrollCancelledClass")
-            : `${tr("text028")} ${status.replaceAll("_", " ")}.`;
+    status === "dibatalkan"
+      ? tr("enrollCancelled")
+      : `${tr("text028")} ${status.replaceAll("_", " ")}.`;
 
   const targetTingkat = k?.tingkat ?? null;
   const namaTingkat = targetTingkat

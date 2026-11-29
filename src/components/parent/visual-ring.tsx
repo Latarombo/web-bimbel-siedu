@@ -4,6 +4,7 @@
 // (v4 scan statis; jangan bangun class dari string runtime).
 
 import { useTranslations } from 'next-intl';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 
 /** Ring progres persentase (0–100). Tone: amber = perhatian, emerald = aman. */
 export function RingProgres({
@@ -159,13 +160,13 @@ export function GridKehadiran({
                                 ? 'bg-amber-400 text-white'
                                 : 'bg-slate-100 text-slate-600';
                     return (
-                        <span
-                            key={date}
-                            title={st ? `${i + 1}: ${st}` : date}
-                            className={`grid h-6 min-w-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums sm:h-7 sm:text-[11px] ${dot}`}
-                        >
-                            {i + 1}
-                        </span>
+                        <SimpleTooltip key={date} content={st ? `${i + 1}: ${st}` : date}>
+                            <span
+                                className={`grid h-6 min-w-0 place-items-center rounded-full text-[10px] font-semibold tabular-nums sm:h-7 sm:text-[11px] ${dot}`}
+                            >
+                                {i + 1}
+                            </span>
+                        </SimpleTooltip>
                     );
                 })}
             </div>

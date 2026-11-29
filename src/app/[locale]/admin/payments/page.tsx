@@ -77,6 +77,7 @@ export default async function AdminPaymentsPage() {
             return {
                 id: b.id,
                 pendaftaranId: b.pendaftaranId,
+                pendaftaranStatus: p ? String(p.status) : 'dibatalkan',
                 orangTuaNama: ortu?.name ?? '—',
                 anakNama: anak?.nama ?? '—',
                 kelasNama: kelas?.nama ?? '—',

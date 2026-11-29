@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useMemo, useState, useTransition } from 'react';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { UnderlineTabs } from '@/components/ui/underline-tabs';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
+import { Combobox } from '@/components/ui/combobox';
 import { Field, Input, Select } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { saveJadwalAdmin, hapusJadwalAdmin, type AdminState } from '@/app/actions/admin';
@@ -47,6 +48,7 @@ function JadwalForm({
   classOptions: { id: number; label: string }[];
   onSuccess: () => void;
 }) {
+  const [isPendingTransition, startTransition] = useTransition();
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveJadwalAdmin(prev, formData);
@@ -55,20 +57,35 @@ function JadwalForm({
     },
     initial,
   );
+  const isSubmitting = pending || isPendingTransition;
   const err = (k: string) => state.fieldErrors?.[k];
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => {
+          formAction(formData);
+        });
+      }}
+      className="space-y-4"
+      noValidate
+    >
       {jadwal ? <input type="hidden" name="jadwal_id" value={jadwal.id} /> : null}
       <Field label="Kelas" required error={err('kelas_id')}>
-        <Select name="kelas_id" required defaultValue={jadwal?.kelasId ?? ''}>
-          <option value="">— pilih kelas —</option>
-          {classOptions.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
-            </option>
-          ))}
-        </Select>
+        <Combobox
+          name="kelas_id"
+          required
+          defaultValue={jadwal?.kelasId ? String(jadwal.kelasId) : ''}
+          placeholder="— pilih kelas —"
+          searchPlaceholder="Cari nama kelas, mapel, atau guru…"
+          emptyText="Kelas tidak ditemukan."
+          options={classOptions.map((c) => ({
+            value: String(c.id),
+            label: c.label,
+          }))}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Hari" required error={err('hari')}>
@@ -101,8 +118,8 @@ function JadwalForm({
         </p>
       ) : null}
       <div className="flex justify-end pt-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? 'Menyimpan…' : 'Simpan'}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
         </Button>
       </div>
     </form>
@@ -263,13 +280,13 @@ export function AdminScheduleView({
             </>
           }
           thead={
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-              <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+            <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+              <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
                 No
               </th>
               <th
                 scope="col"
-                className="sticky left-12 z-20 min-w-[130px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                className="sticky left-12 z-20 min-w-[130px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
               >
                 <AdminSortHeader
                   label="Hari"
@@ -314,7 +331,7 @@ export function AdminScheduleView({
               </th>
               <th
                 scope="col"
-                className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
               >
                 Aksi
               </th>
@@ -418,7 +435,7 @@ export function AdminScheduleView({
                         <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10px] text-slate-400 dark:border-slate-700/60 dark:text-slate-500">
                           <span className="truncate max-w-[110px]">{j.tempat || '—'}</span>
                           <span className="font-mono tabular-nums">
-                            {j.kuotaTerisi}/{j.kuotaMaksimum}
+                            {j.kuotaTerisi}/{j.kuotaMaksimum} terisi
                           </span>
                         </div>
                       </Link>

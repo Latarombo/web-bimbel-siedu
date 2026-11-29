@@ -91,7 +91,7 @@ const BRAND_DEEP = "#1e3a8a"; /* blue-900: teks judul tab non-aktif, teks banner
 const MAC_DOTS = ["#ff5f57", "#febc2e", "#28c840"];
 
 /* Komponen efek animasi ketik live (Typewriter Effect) untuk kolom form aktif */
-function TypewriterPhone({ fullText = "0812-3456-7890" }: { fullText?: string }) {
+function TypewriterPhone({ fullText = "081234567890" }: { fullText?: string }) {
   const [text, setText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -561,7 +561,7 @@ export default function LangkahTabs() {
                           {isEn ? "Phone Number" : "Nomor HP / WhatsApp"}
                         </span>
                         <div className="flex items-center rounded-lg border border-blue-600 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs ring-2 ring-blue-500/15">
-                          <TypewriterPhone fullText="0812-3456-7890" />
+                          <TypewriterPhone fullText="081234567890" />
                         </div>
                       </div>
                     </div>

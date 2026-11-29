@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'c008938cf5ae112f0ba4822fd8c6049eefb98e767e1ff3456c58ef89e476129e'>;
+  StorageHashBase<'dbee73a57dc3be46f658465a2ba2b0d9331a8aeeaea710ac0615a7b8e710c2ef'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -322,14 +322,7 @@ export type FieldOutputTypes = {
       readonly jenjangSaatDaftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly metodeBayar: 'lunas' | 'dp_cicilan';
       readonly tenorBulan: CodecTypes['pg/int4@1']['output'] | null;
-      readonly status:
-        | 'menunggu_pembayaran'
-        | 'terdaftar'
-        | 'tertunggak'
-        | 'dibatalkan_timeout'
-        | 'dibatalkan_tunggakan'
-        | 'dibatalkan_orang_tua'
-        | 'dibatalkan_kelas';
+      readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly catatanRapor: CodecTypes['pg/text@1']['output'] | null;
       readonly raporDiterbitkanPada: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -368,7 +361,6 @@ export type FieldOutputTypes = {
       readonly nama: CodecTypes['pg/text@1']['output'];
       readonly tanggalMulai: CodecTypes['pg/date-string@1']['output'];
       readonly tanggalSelesai: CodecTypes['pg/date-string@1']['output'];
-      readonly tanggalTutupPendaftaran: CodecTypes['pg/date-string@1']['output'];
       readonly status: 'dibuka' | 'ditutup' | 'selesai';
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -528,14 +520,7 @@ export type FieldInputTypes = {
       readonly jenjangSaatDaftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly metodeBayar: 'lunas' | 'dp_cicilan';
       readonly tenorBulan: CodecTypes['pg/int4@1']['input'] | null;
-      readonly status:
-        | 'menunggu_pembayaran'
-        | 'terdaftar'
-        | 'tertunggak'
-        | 'dibatalkan_timeout'
-        | 'dibatalkan_tunggakan'
-        | 'dibatalkan_orang_tua'
-        | 'dibatalkan_kelas';
+      readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly catatanRapor: CodecTypes['pg/text@1']['input'] | null;
       readonly raporDiterbitkanPada: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -574,7 +559,6 @@ export type FieldInputTypes = {
       readonly nama: CodecTypes['pg/text@1']['input'];
       readonly tanggalMulai: CodecTypes['pg/date-string@1']['input'];
       readonly tanggalSelesai: CodecTypes['pg/date-string@1']['input'];
-      readonly tanggalTutupPendaftaran: CodecTypes['pg/date-string@1']['input'];
       readonly status: 'dibuka' | 'ditutup' | 'selesai';
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -736,14 +720,7 @@ export type StorageColumnTypes = {
       readonly metode_bayar: 'lunas' | 'dp_cicilan';
       readonly periode_id: CodecTypes['pg/int4@1']['output'];
       readonly rapor_diterbitkan_pada: CodecTypes['pg/timestamptz-string@1']['output'] | null;
-      readonly status:
-        | 'menunggu_pembayaran'
-        | 'terdaftar'
-        | 'tertunggak'
-        | 'dibatalkan_timeout'
-        | 'dibatalkan_tunggakan'
-        | 'dibatalkan_orang_tua'
-        | 'dibatalkan_kelas';
+      readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly tenor_bulan: CodecTypes['pg/int4@1']['output'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -782,7 +759,6 @@ export type StorageColumnTypes = {
       readonly status: 'dibuka' | 'ditutup' | 'selesai';
       readonly tanggal_mulai: CodecTypes['pg/date-string@1']['output'];
       readonly tanggal_selesai: CodecTypes['pg/date-string@1']['output'];
-      readonly tanggal_tutup_pendaftaran: CodecTypes['pg/date-string@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly pesan_kontak: {
@@ -942,14 +918,7 @@ export type StorageColumnInputTypes = {
       readonly metode_bayar: 'lunas' | 'dp_cicilan';
       readonly periode_id: CodecTypes['pg/int4@1']['input'];
       readonly rapor_diterbitkan_pada: CodecTypes['pg/timestamptz-string@1']['input'] | null;
-      readonly status:
-        | 'menunggu_pembayaran'
-        | 'terdaftar'
-        | 'tertunggak'
-        | 'dibatalkan_timeout'
-        | 'dibatalkan_tunggakan'
-        | 'dibatalkan_orang_tua'
-        | 'dibatalkan_kelas';
+      readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly tenor_bulan: CodecTypes['pg/int4@1']['input'] | null;
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -988,7 +957,6 @@ export type StorageColumnInputTypes = {
       readonly status: 'dibuka' | 'ditutup' | 'selesai';
       readonly tanggal_mulai: CodecTypes['pg/date-string@1']['input'];
       readonly tanggal_selesai: CodecTypes['pg/date-string@1']['input'];
-      readonly tanggal_tutup_pendaftaran: CodecTypes['pg/date-string@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly pesan_kontak: {
@@ -1806,10 +1774,10 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'pendaftaran_aktif_unique_946279c1';
+                  readonly name: 'pendaftaran_aktif_unique_06df9fd6';
                   readonly prefix: 'pendaftaran_aktif_unique';
                   readonly columns: readonly ['anak_id', 'kelas_id', 'periode_id'];
-                  readonly where: "(status NOT IN ('dibatalkan_timeout','dibatalkan_tunggakan','dibatalkan_orang_tua','dibatalkan_kelas'))";
+                  readonly where: "(status NOT IN ('dibatalkan'))";
                   readonly unique: true;
                 },
               ];
@@ -2140,11 +2108,6 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly tanggal_selesai: {
-                  readonly nativeType: 'date';
-                  readonly codecId: 'pg/date-string@1';
-                  readonly nullable: false;
-                };
-                readonly tanggal_tutup_pendaftaran: {
                   readonly nativeType: 'date';
                   readonly codecId: 'pg/date-string@1';
                   readonly nullable: false;
@@ -2794,10 +2757,7 @@ type ContractBase = Omit<
                 'menunggu_pembayaran',
                 'terdaftar',
                 'tertunggak',
-                'dibatalkan_timeout',
-                'dibatalkan_tunggakan',
-                'dibatalkan_orang_tua',
-                'dibatalkan_kelas',
+                'dibatalkan',
               ];
             };
             readonly StatusPengajuan: {
@@ -3817,10 +3777,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
-              readonly tanggalTutupPendaftaran: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
-              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3872,7 +3828,6 @@ type ContractBase = Omit<
                 readonly nama: { readonly column: 'nama' };
                 readonly tanggalMulai: { readonly column: 'tanggal_mulai' };
                 readonly tanggalSelesai: { readonly column: 'tanggal_selesai' };
-                readonly tanggalTutupPendaftaran: { readonly column: 'tanggal_tutup_pendaftaran' };
                 readonly status: { readonly column: 'status' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
@@ -4521,10 +4476,7 @@ type ContractBase = Omit<
               { readonly name: 'menunggu_pembayaran'; readonly value: 'menunggu_pembayaran' },
               { readonly name: 'terdaftar'; readonly value: 'terdaftar' },
               { readonly name: 'tertunggak'; readonly value: 'tertunggak' },
-              { readonly name: 'dibatalkan_timeout'; readonly value: 'dibatalkan_timeout' },
-              { readonly name: 'dibatalkan_tunggakan'; readonly value: 'dibatalkan_tunggakan' },
-              { readonly name: 'dibatalkan_orang_tua'; readonly value: 'dibatalkan_orang_tua' },
-              { readonly name: 'dibatalkan_kelas'; readonly value: 'dibatalkan_kelas' },
+              { readonly name: 'dibatalkan'; readonly value: 'dibatalkan' },
             ];
           };
           readonly TipePembayaran: {

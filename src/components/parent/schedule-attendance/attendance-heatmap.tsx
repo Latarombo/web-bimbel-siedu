@@ -3,6 +3,7 @@
 import React from "react";
 import { useAttendance, type PresensiRecord } from "./attendance-context";
 import { Card, CardPad } from "@/components/ui/card";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { useTranslations, useLocale } from "next-intl";
 
 export function AttendanceHeatmap() {
@@ -73,15 +74,18 @@ export function AttendanceHeatmap() {
             const hasData = records && records.length > 0;
 
             return (
-              <div
+              <SimpleTooltip
                 key={day.dateString}
-                title={hasData ? `${day.dateString}: ${records.length} sesi` : day.dateString}
-                className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-semibold transition-colors ${colorClass} ${
-                  hasData ? "text-white cursor-pointer hover:opacity-80" : "text-slate-600"
-                }`}
+                content={hasData ? `${day.dateString}: ${records.length} sesi` : day.dateString}
               >
-                {day.date.getDate()}
-              </div>
+                <div
+                  className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-semibold transition-colors ${colorClass} ${
+                    hasData ? "text-white cursor-pointer hover:opacity-80" : "text-slate-600"
+                  }`}
+                >
+                  {day.date.getDate()}
+                </div>
+              </SimpleTooltip>
             );
           })}
         </div>

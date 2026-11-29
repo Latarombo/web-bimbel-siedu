@@ -4,6 +4,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { fmtTanggal } from '@/lib/format/format';
+import { syncExpiredPeriodes } from '@/lib/services/pendaftaran';
 import {
     AdminPeriodsView,
     type AdminPeriodRow,
@@ -30,6 +31,8 @@ export default async function AdminPeriodsPage() {
         });
     }
 
+    await syncExpiredPeriodes();
+
     const [periodeList, kelasList] = await Promise.all([
         collect(db.orm.public.PeriodePendaftaran.all()),
         collect(db.orm.public.Kelas.all()),
@@ -54,8 +57,6 @@ export default async function AdminPeriodsPage() {
             tanggalMulaiLabel: fmtTanggal(p.tanggalMulai, locale),
             tanggalSelesai: p.tanggalSelesai,
             tanggalSelesaiLabel: fmtTanggal(p.tanggalSelesai, locale),
-            tanggalTutupPendaftaran: p.tanggalTutupPendaftaran,
-            tanggalTutupLabel: fmtTanggal(p.tanggalTutupPendaftaran, locale),
             jumlahKelas: kelasCountByPeriode.get(p.id) ?? 0,
         }));
 

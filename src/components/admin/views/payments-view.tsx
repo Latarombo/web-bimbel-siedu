@@ -2,11 +2,16 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter, Link } from '@/i18n/navigation';
-import { Eye, Check } from 'lucide-react';
+import { Eye, Check, Ban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { rupiah } from '@/lib/format/format';
-import { konfirmasiPembayaranManualAdmin } from '@/app/actions/admin';
+import {
+  batalkanPembayaranAdmin,
+  konfirmasiPembayaranManualAdmin,
+} from '@/app/actions/admin';
+import { AdminCancelReasonModal } from '@/components/admin/cancel-reason-modal';
 import {
   AdminPageHeader,
   AdminTableShell,
@@ -19,6 +24,7 @@ import {
 export interface AdminPaymentRow {
   id: number;
   pendaftaranId: number;
+  pendaftaranStatus: string;
   orangTuaNama: string;
   anakNama: string;
   kelasNama: string;
@@ -49,6 +55,7 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
   } | null>({ key: 'dibayarPada', dir: 'desc' });
 
   const [confirming, setConfirming] = useState<AdminPaymentRow | null>(null);
+  const [cancelling, setCancelling] = useState<AdminPaymentRow | null>(null);
   const [catatan, setCatatan] = useState('');
   const [confirmError, setConfirmError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -172,13 +179,13 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
           />
         }
         thead={
-          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+          <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+            <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
               No
             </th>
             <th
               scope="col"
-              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
                 label="Nama Orang Tua"
@@ -257,7 +264,7 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               Aksi
             </th>
@@ -322,15 +329,16 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
-                  <Link
-                    href={`/admin/enrollments/${p.pendaftaranId}`}
-                    aria-label={`Lihat detail pendaftaran ${p.anakNama}`}
-                    title="Lihat detail pendaftaran"
-                    className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-colors"
-                  >
-                    <Eye className="size-4" aria-hidden="true" />
-                  </Link>
-                  {p.status === 'pending' ? (
+                  <SimpleTooltip content="Lihat detail pendaftaran">
+                    <Link
+                      href={`/admin/enrollments/${p.pendaftaranId}`}
+                      aria-label={`Lihat detail pendaftaran ${p.anakNama}`}
+                      className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <Eye className="size-4" aria-hidden="true" />
+                    </Link>
+                  </SimpleTooltip>
+                  {p.status === 'pending' && p.pendaftaranStatus !== 'dibatalkan' ? (
                     <RowActionIconBtn
                       onClick={() => {
                         setCatatan('');
@@ -342,6 +350,24 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
                       tone="success"
                     >
                       <Check className="size-4" aria-hidden="true" />
+                    </RowActionIconBtn>
+                  ) : null}
+                  {p.status === 'pending' || p.status === 'berhasil' ? (
+                    <RowActionIconBtn
+                      onClick={() => setCancelling(p)}
+                      ariaLabel={
+                        p.status === 'berhasil'
+                          ? `Void pembayaran ${p.anakNama}`
+                          : `Batalkan tagihan ${p.anakNama}`
+                      }
+                      title={
+                        p.status === 'berhasil'
+                          ? 'Void pembayaran berhasil'
+                          : 'Batalkan tagihan'
+                      }
+                      tone="danger"
+                    >
+                      <Ban className="size-4" aria-hidden="true" />
                     </RowActionIconBtn>
                   ) : null}
                 </div>
@@ -414,6 +440,60 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
           </div>
         ) : null}
       </AdminModal>
+
+      <AdminCancelReasonModal
+        isOpen={Boolean(cancelling)}
+        onClose={() => setCancelling(null)}
+        title={
+          cancelling?.status === 'berhasil'
+            ? 'Void Pembayaran Berhasil'
+            : 'Batalkan Tagihan Pembayaran'
+        }
+        subtitle={
+          cancelling
+            ? `${cancelling.orangTuaNama} · ${cancelling.cicilanLabel} (${rupiah(cancelling.nominalPembayaran)})`
+            : undefined
+        }
+        description={
+          cancelling ? (
+            cancelling.status === 'berhasil' ? (
+              <>
+                Pembayaran <strong>{cancelling.cicilanLabel}</strong> untuk siswa{' '}
+                <strong>{cancelling.anakNama}</strong> di kelas{' '}
+                <strong>{cancelling.kelasNama}</strong> akan di-void (status menjadi{' '}
+                <strong>gagal</strong>).
+              </>
+            ) : (
+              <>
+                Tagihan <strong>{cancelling.cicilanLabel}</strong> untuk siswa{' '}
+                <strong>{cancelling.anakNama}</strong> di kelas{' '}
+                <strong>{cancelling.kelasNama}</strong> akan dibatalkan (status menjadi{' '}
+                <strong>gagal</strong>).
+              </>
+            )
+          ) : null
+        }
+        warningNote={
+          cancelling?.status === 'berhasil'
+            ? 'Nominal masuk akan dikurangi dan status pendaftaran terkait akan dievaluasi ulang secara otomatis.'
+            : undefined
+        }
+        confirmLabel={
+          cancelling?.status === 'berhasil'
+            ? 'Ya, Void Pembayaran'
+            : 'Ya, Batalkan Tagihan'
+        }
+        placeholder={
+          cancelling?.status === 'berhasil'
+            ? 'Contoh: Kesalahan konfirmasi manual oleh admin'
+            : 'Contoh: Tagihan diganti atau dibatalkan admin'
+        }
+        onConfirm={(alasan) =>
+          cancelling
+            ? batalkanPembayaranAdmin(cancelling.id, alasan)
+            : Promise.resolve({ error: 'Data pembayaran tidak ditemukan' })
+        }
+      />
     </div>
   );
 }

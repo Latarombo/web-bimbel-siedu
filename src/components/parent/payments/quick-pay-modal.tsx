@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { NativeDialog } from "@/components/common/native-dialog";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 
 interface Props {
   bill: PaymentItem | null;
@@ -268,18 +269,20 @@ export function QuickPayModal({
                       <code className="rounded-md bg-slate-100 px-2 py-1 font-mono font-bold text-slate-900">
                         {bankAccount}
                       </code>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(bankAccount, "acc")}
-                        className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
-                        title={t("quickPayCopyAccount")}
-                      >
-                        {copiedField === "acc" ? (
-                          <Check className="size-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="size-3.5" />
-                        )}
-                      </button>
+                      <SimpleTooltip content={t("quickPayCopyAccount")}>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(bankAccount, "acc")}
+                          aria-label={t("quickPayCopyAccount")}
+                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        >
+                          {copiedField === "acc" ? (
+                            <Check className="size-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="size-3.5" />
+                          )}
+                        </button>
+                      </SimpleTooltip>
                     </div>
                   </div>
 
@@ -296,20 +299,22 @@ export function QuickPayModal({
                       <span className="font-bold text-emerald-700">
                         {rupiah(bill.jumlah)}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          copyToClipboard(String(bill.jumlah), "amt")
-                        }
-                        className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
-                        title={t("quickPayCopyAmount")}
-                      >
-                        {copiedField === "amt" ? (
-                          <Check className="size-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="size-3.5" />
-                        )}
-                      </button>
+                      <SimpleTooltip content={t("quickPayCopyAmount")}>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            copyToClipboard(String(bill.jumlah), "amt")
+                          }
+                          aria-label={t("quickPayCopyAmount")}
+                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        >
+                          {copiedField === "amt" ? (
+                            <Check className="size-3.5 text-emerald-600" />
+                          ) : (
+                            <Copy className="size-3.5" />
+                          )}
+                        </button>
+                      </SimpleTooltip>
                     </div>
                   </div>
                 </div>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { saveSingleStudentGrade } from "@/app/actions/teacher";
+import { sanitizeDecimalDigits } from "@/lib/format/digits";
 import { Loader2, Check } from "lucide-react";
 
 interface StudentGradeItemEditorProps {
@@ -149,13 +150,11 @@ export function StudentGradeItemEditor({
             </label>
             <input
               id={`nilai-input-${penilaianId}`}
-              type="number"
+              type="text"
               inputMode="decimal"
-              min="0"
-              max={nilaiMaksimum}
-              step="0.5"
+              maxLength={6}
               value={nilai}
-              onChange={(e) => setNilai(e.target.value)}
+              onChange={(e) => setNilai(sanitizeDecimalDigits(e.target.value, 3, 2))}
               disabled={isPending}
               className="w-full h-9 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 text-base sm:text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors"
             />

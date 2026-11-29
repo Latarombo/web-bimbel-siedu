@@ -6,6 +6,7 @@ import { SITE } from "@/lib/site";
 import type { PaymentItem } from "./payment-types";
 import { X, Printer, CheckCircle2, ShieldCheck, Share2, ExternalLink } from "lucide-react";
 import { NativeDialog } from "@/components/common/native-dialog";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import { createReceiptPaidWaLink } from "@/lib/whatsapp";
 
 interface Props {
@@ -81,27 +82,31 @@ export function ReceiptModal({ bill, parentName, isOpen, onClose }: Props) {
             <span>{t("receiptOfficial")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors"
-              title="Bagikan ke WhatsApp"
-            >
-              <Share2 className="size-3.5" />
-              <span className="hidden sm:inline">WhatsApp</span>
-            </a>
+            <SimpleTooltip content="Bagikan ke WhatsApp">
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Bagikan ke WhatsApp"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <Share2 className="size-3.5" />
+                <span className="hidden sm:inline">WhatsApp</span>
+              </a>
+            </SimpleTooltip>
 
-            <a
-              href={officialReceiptUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
-              title="Buka Dokumen Kuitansi Resmi"
-            >
-              <ExternalLink className="size-3.5 text-slate-500" />
-              <span className="hidden sm:inline">Kuitansi Penuh</span>
-            </a>
+            <SimpleTooltip content="Buka Dokumen Kuitansi Resmi">
+              <a
+                href={officialReceiptUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Buka Dokumen Kuitansi Resmi"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              >
+                <ExternalLink className="size-3.5 text-slate-500" />
+                <span className="hidden sm:inline">Kuitansi Penuh</span>
+              </a>
+            </SimpleTooltip>
 
             <button
               type="button"

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { AdminPageHeader } from '@/components/admin/admin-table-kit';
 import { ConfirmAction } from '@/components/admin/confirm-action';
+import { formatPhoneDisplay } from '@/lib/format/phone';
 import { hapusPesan, ubahStatusPesan } from '@/app/actions/admin';
 
 export interface AdminMessageRow {
@@ -237,7 +238,7 @@ export function AdminMessagesView({
                             >
                               {selected.email}
                             </a>
-                            {selected.telepon ? ` · ${selected.telepon}` : ''}
+                            {selected.telepon ? ` · ${formatPhoneDisplay(selected.telepon)}` : ''}
                           </p>
                         </div>
                       </div>

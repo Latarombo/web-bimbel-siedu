@@ -8,6 +8,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { Link } from '@/i18n/navigation';
 
 export interface CalendarTugasItem {
@@ -468,31 +469,33 @@ export function TeacherCalendarView({
           {/* Center: Navigation Stepper (Chevron Left + Date Range Label + Chevron Right) - ALWAYS CENTERED */}
           <div className="flex items-center justify-center">
             <div className="inline-flex items-center gap-1 sm:gap-2">
-              <button
-                type="button"
-                onClick={handlePrev}
-                disabled={viewMode === 'agenda'}
-                aria-label={t('prevPeriod') || 'Sebelumnya'}
-                title={t('prevPeriod') || 'Sebelumnya'}
-                className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <ChevronLeft className="size-4" />
-              </button>
+              <SimpleTooltip content={t('prevPeriod') || 'Sebelumnya'}>
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  disabled={viewMode === 'agenda'}
+                  aria-label={t('prevPeriod') || 'Sebelumnya'}
+                  className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <ChevronLeft className="size-4" />
+                </button>
+              </SimpleTooltip>
 
               <h2 className="font-display text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base px-1 select-none whitespace-nowrap text-center">
                 {rangeLabel}
               </h2>
 
-              <button
-                type="button"
-                onClick={handleNext}
-                disabled={viewMode === 'agenda'}
-                aria-label={t('nextPeriod') || 'Berikutnya'}
-                title={t('nextPeriod') || 'Berikutnya'}
-                className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <ChevronRight className="size-4" />
-              </button>
+              <SimpleTooltip content={t('nextPeriod') || 'Berikutnya'}>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  disabled={viewMode === 'agenda'}
+                  aria-label={t('nextPeriod') || 'Berikutnya'}
+                  className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <ChevronRight className="size-4" />
+                </button>
+              </SimpleTooltip>
             </div>
           </div>
 

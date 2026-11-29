@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { X } from 'lucide-react';
 import { NativeDialog } from '@/components/common/native-dialog';
+import { formatPhoneDisplay, formatPhoneToWA } from '@/lib/format/phone';
 import type { StudentRosterItem } from './class-detail-view';
 
 interface StudentProfileDrawerProps {
@@ -162,7 +163,7 @@ export function StudentProfileDrawer({
                                 Telepon Siswa
                             </span>
                             <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                                {student.nomorTelepon || "—"}
+                                {formatPhoneDisplay(student.nomorTelepon)}
                             </span>
                         </div>
                         <div className="flex justify-between px-4 py-2.5">
@@ -197,12 +198,12 @@ export function StudentProfileDrawer({
                             <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                                 {student.teleponWali ? (
                                     <a
-                                        href={`https://wa.me/${student.teleponWali.replace(/\D/g, '')}`}
+                                        href={`https://wa.me/${formatPhoneToWA(student.teleponWali)}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="text-blue-600 dark:text-blue-400 hover:underline"
                                     >
-                                        {student.teleponWali}
+                                        {formatPhoneDisplay(student.teleponWali)}
                                     </a>
                                 ) : (
                                     "—"

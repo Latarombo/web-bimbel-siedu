@@ -381,6 +381,7 @@ export default async function TeacherClassDetail({
         jenjang={kelas.jenjang}
         tingkat={kelas.tingkat}
         classStatus={kelas.status}
+        kuotaTerisi={kelas.kuotaTerisi}
         kuotaMaksimum={kelas.kuotaMaksimum}
         kuotaMinimum={kelas.kuotaMinimum}
         periodeNama={periode?.nama}

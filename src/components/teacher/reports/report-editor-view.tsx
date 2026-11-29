@@ -227,7 +227,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
           </h3>
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 font-semibold border-b border-blue-200 dark:border-blue-900">
                 <tr>
                   <th className="py-2.5 px-4 text-left">Total Sesi Pertemuan</th>
                   <th className="py-2.5 px-4 text-center">Hadir</th>
@@ -271,7 +271,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
 
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold border-b border-slate-200 dark:border-slate-800">
+              <thead className="bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 font-semibold border-b border-blue-200 dark:border-blue-900">
                 <tr>
                   <th className="py-2.5 px-4 text-center w-12">#</th>
                   <th className="py-2.5 px-4 text-left">Nama Tugas / Kuis</th>

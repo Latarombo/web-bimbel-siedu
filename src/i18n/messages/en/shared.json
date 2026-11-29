@@ -11,10 +11,7 @@
         "menunggu_pembayaran": "Awaiting payment",
         "terdaftar": "Enrolled",
         "tertunggak": "Overdue",
-        "dibatalkan_timeout": "Cancelled (24-hour deadline passed)",
-        "dibatalkan_tunggakan": "Cancelled (overdue payments)",
-        "dibatalkan_orang_tua": "Cancelled (parent request)",
-        "dibatalkan_kelas": "Cancelled (class cancelled)"
+        "dibatalkan": "Cancelled"
     },
     "back": "Back",
     "mainMenuAria": "Main menu",

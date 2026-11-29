@@ -8,6 +8,10 @@ import { db } from '@/prisma/db';
 import { auth } from '@/lib/auth';
 import { collect } from '@/lib/collect';
 import { hariDariTanggal, tanggalValid } from '@/lib/format/hari';
+import {
+  validateIndonesianPhone,
+  getPhoneLookupVariants,
+} from '@/lib/format/phone';
 
 export type GuruState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string> };
 
@@ -34,7 +38,7 @@ export async function updateGuruProfile(
       .string({ error: t("invalidField") })
       .trim()
       .min(10, t("phoneRequired"))
-      .max(20, t("phoneMax")),
+      .max(15, t("phoneMax")),
   });
 
   const parsed = profilSchema.safeParse({
@@ -50,10 +54,31 @@ export async function updateGuruProfile(
   }
   const d = parsed.data;
 
+  const phoneRes = validateIndonesianPhone(d.nomor_telepon);
+  if (!phoneRes.valid) {
+    return {
+      error: t("checkFields"),
+      fieldErrors: {
+        nomor_telepon: t(phoneRes.errorKey ?? "phoneCharacters"),
+      },
+    };
+  }
+  const normalizedPhone = phoneRes.normalized!;
+  const variants = getPhoneLookupVariants(normalizedPhone);
+  const existingUser = await db.orm.public.User.where((u) =>
+    u.nomorTelepon.in(variants),
+  ).first();
+  if (existingUser && existingUser.id !== guruId) {
+    return {
+      error: t("checkFields"),
+      fieldErrors: { nomor_telepon: t("phoneAlreadyUsed") },
+    };
+  }
+
   await db.orm.public.User.where({ id: guruId }).update({
     name: d.nama,
     alamat: d.alamat || null,
-    nomorTelepon: d.nomor_telepon,
+    nomorTelepon: normalizedPhone,
   });
   revalidatePath('/[locale]/teacher/profile', 'page');
   return { ok: true };

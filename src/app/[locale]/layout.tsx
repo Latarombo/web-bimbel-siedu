@@ -11,6 +11,7 @@ import "lenis/dist/lenis.css";
 import { cn } from "@/lib/utils";
 import { isLocale, routing } from "@/i18n/routing";
 import SmoothScroll from "@/components/common/smooth-scroll";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { SITE } from "@/lib/site";
 
 const geistSans = Geist({ subsets: ["latin"], variable: "--font-geist-sans", display: "swap" });
@@ -132,7 +133,9 @@ export default async function RootLayout({
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider messages={clientMessages}>
-          {children}
+          <TooltipProvider delayDuration={200} skipDelayDuration={100}>
+            {children}
+          </TooltipProvider>
           {/* Structured data organisasi: sinyal mesin pencari bahwa ini entitas
               pendidikan nyata di alamat tetap, bukan situs tanpa identitas. */}
           <script

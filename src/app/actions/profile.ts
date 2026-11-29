@@ -26,7 +26,7 @@ const schema = (t: Awaited<ReturnType<typeof getTranslations<'auth'>>>) =>
             .string({ error: t('invalidField') })
             .trim()
             .min(10, t('phoneMinDigits'))
-            .max(20, t('phoneMax')),
+            .max(15, t('phoneMax')),
     });
 
 export type ProfileState = {

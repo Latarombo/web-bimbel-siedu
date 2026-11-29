@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { Printer, ArrowLeft, CheckCircle2, ShieldCheck, QrCode, Share2 } from 'lucide-react';
 import { rupiah, fmtTanggal } from '@/lib/format/format';
+import { formatPhoneDisplay } from '@/lib/format/phone';
 import { terbilangRupiah } from '@/lib/format/terbilang';
 import { createReceiptPaidWaLink } from '@/lib/whatsapp';
 
@@ -135,7 +136,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
             </span>
             <p className="mt-1 font-bold text-slate-900 text-sm">{data.namaOrangTua}</p>
             <p className="text-slate-600 mt-0.5">{data.emailOrangTua}</p>
-            <p className="text-slate-600">{data.teleponOrangTua}</p>
+            <p className="text-slate-600 tabular-nums">{formatPhoneDisplay(data.teleponOrangTua)}</p>
           </div>
 
           <div>

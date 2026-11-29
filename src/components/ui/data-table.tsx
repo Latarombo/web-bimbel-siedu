@@ -253,7 +253,7 @@ export function DataTable({
                             {caption || 'Tabel data'}
                         </caption>
                         <thead>
-                            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
+                            <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950">
                                 {columns.map((c, idx) => {
                                     const sortable =
                                         c.sortable !== false &&
@@ -270,10 +270,10 @@ export function DataTable({
                                             (c.key === 'aksi' &&
                                                 c.sticky !== 'left'));
                                     const stickyHeaderClass = isFirstSticky
-                                        ? 'sticky top-0 left-0 z-30 bg-slate-50 dark:bg-slate-800 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]'
+                                        ? 'sticky top-0 left-0 z-30 bg-blue-100 dark:bg-blue-950 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]'
                                         : isLastSticky
-                                          ? 'sticky top-0 right-0 z-30 bg-slate-50 dark:bg-slate-800 border-l border-slate-200/80 dark:border-slate-800/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]'
-                                          : 'sticky top-0 z-10 bg-slate-50 dark:bg-slate-800/90';
+                                          ? 'sticky top-0 right-0 z-30 bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]'
+                                          : 'sticky top-0 z-10 bg-blue-100 dark:bg-blue-950';
                                     const alignClass =
                                         c.align === 'right'
                                             ? 'text-right'
@@ -300,11 +300,11 @@ export function DataTable({
                                                     : undefined
                                             }
                                             className={cn(
-                                                'px-3 py-3 text-xs font-semibold whitespace-nowrap text-slate-600 dark:text-slate-300 sm:px-4',
+                                                'px-3 py-3 text-xs font-semibold whitespace-nowrap text-blue-900 dark:text-blue-100 sm:px-4',
                                                 stickyHeaderClass,
                                                 alignClass,
                                                 sortable &&
-                                                    'cursor-pointer select-none hover:text-slate-900 dark:hover:text-slate-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600',
+                                                    'cursor-pointer select-none transition-colors hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600',
                                                 c.className,
                                             )}
                                             onClick={
@@ -334,7 +334,7 @@ export function DataTable({
                                                     <svg
                                                         aria-hidden="true"
                                                         viewBox="0 0 12 12"
-                                                        className={`size-3 ${sort?.key === c.key ? 'text-blue-600 dark:text-blue-400' : 'text-slate-300 dark:text-slate-600'}`}
+                                                        className={`size-3 ${sort?.key === c.key ? 'text-blue-700 dark:text-blue-300' : 'text-blue-500/70 dark:text-blue-300/60'}`}
                                                         fill="none"
                                                         stroke="currentColor"
                                                         strokeWidth="1.8"

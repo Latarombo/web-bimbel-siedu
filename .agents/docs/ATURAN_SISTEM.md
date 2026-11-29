@@ -13,11 +13,11 @@ Katalog aturan bisnis ini adalah logika domain murni bimbel yang berlaku indepen
 | # | Aturan Bisnis | Deskripsi Domain & Ketentuan |
 |:---:|:---|:---|
 | **BR#1** | **Penguncian Kuota Pendaftaran** | Kuota kelas wajib dikunci (`kuota_terisi` bertambah 1) seketika saat wali murid mengajukan pendaftaran anak. Operasi ini wajib dilindungi proteksi konkurensi tingkat baris (*Row-Level Database Lock*) agar aman dari perebutan kuota (*race condition*). |
-| **BR#2** | **Batas Waktu Pembayaran Awal (1×24 Jam)** | Pendaftaran yang baru diajukan memiliki batas waktu 1×24 jam untuk pembayaran awal (DP atau Lunas). Jika melewati batas waktu tanpa pembayaran berhasil, pendaftaran otomatis berubah status menjadi `dibatalkan_timeout`. |
-| **BR#10** | **Evaluasi Kuota Minimum Kelas** | Kuota minimum kelas dievaluasi secara otomatis saat periode pendaftaran resmi ditutup. Jika `kuota_terisi < kuota_minimum`, maka penawaran kelas dibatalkan dan status pendaftaran menjadi `dibatalkan_kelas`. Sistem tidak menyediakan fitur refund otomatis internal; penyelesaian administratif/dana diselesaikan secara manual oleh manajemen lembaga di luar sistem. |
-| **BR#11** | **Pelepasan Kuota Otomatis** | Kuota kelas WAJIB dilepas kembali (`kuota_terisi` berkurang 1) saat pendaftaran berstatus `dibatalkan_timeout`. Pelepasan kuota ini **hanya berlaku** untuk pembatalan sebelum status mencapai `terdaftar`. Pembatalan sukarela setelah status `terdaftar` tidak melepaskan kuota (slot tetap dialokasikan). |
+| **BR#2** | **Batas Waktu Pembayaran Awal (1×24 Jam)** | Pendaftaran yang baru diajukan memiliki batas waktu 1×24 jam untuk pembayaran awal (DP atau Lunas). Jika melewati batas waktu tanpa pembayaran berhasil, pendaftaran otomatis berubah status menjadi `dibatalkan`. |
+| **BR#10** | **Evaluasi Kuota Minimum Kelas** | Kuota minimum kelas dievaluasi secara otomatis saat periode pendaftaran resmi ditutup. Jika `kuota_terisi < kuota_minimum`, maka penawaran kelas dibatalkan dan status pendaftaran menjadi `dibatalkan`. Sistem tidak menyediakan fitur refund otomatis internal; penyelesaian administratif/dana diselesaikan secara manual oleh manajemen lembaga di luar sistem. |
+| **BR#11** | **Pelepasan Kuota Pendaftaran** | Kuota kelas WAJIB dilepas kembali (`kuota_terisi` berkurang 1) saat pendaftaran berstatus `dibatalkan` (baik karena melewati batas waktu 24 jam, tunggakan, maupun pembatalan oleh admin). |
 | **BR#13** | **Kesesuaian Jenjang Pendidikan** | Kelas yang dapat dipilih anak dibatasi secara ketat berdasarkan `anak.jenjang_terakhir` (TK/SD/SMP/SMA). Jika data jenjang anak belum lengkap, sistem wajib mewajibkan pengisian jenjang terlebih dahulu sebelum memilih kelas. |
-| **BR#29** | **Pencegahan Pendaftaran Duplikat & Hak Daftar Ulang** | Pendaftaran aktif dijaga oleh *partial unique constraint* pada kombinasi `(anak_id, kelas_id, periode_id)` selama status bukan kelompok `dibatalkan_*`. Anak yang pendaftarannya pernah dibatalkan (karena *timeout* atau pembatalan sah) **berhak mendaftar ulang** ke kelas dan periode yang sama. |
+| **BR#29** | **Pencegahan Pendaftaran Duplikat & Hak Daftar Ulang** | Pendaftaran aktif dijaga oleh *partial unique constraint* pada kombinasi `(anak_id, kelas_id, periode_id)` selama status bukan `dibatalkan`. Anak yang pendaftarannya pernah dibatalkan **berhak mendaftar ulang** ke kelas dan periode yang sama. |
 
 ---
 
@@ -26,7 +26,7 @@ Katalog aturan bisnis ini adalah logika domain murni bimbel yang berlaku indepen
 | # | Aturan Bisnis | Deskripsi Domain & Ketentuan |
 |:---:|:---|:---|
 | **BR#4** | **Masa Tenggang Keterlambatan Cicilan** | Tagihan cicilan bulanan yang melewati tanggal jatuh tempo diberikan masa tenggang toleransi selama **7 hari kerja** sebelum dinyatakan sebagai tunggakan berat. |
-| **BR#7** | **Konsekuensi Tunggakan Melebihi Tenggang** | Jika tagihan cicilan belum dibayar setelah masa tenggang 7 hari kerja berakhir, status pendaftaran otomatis berubah menjadi `dibatalkan_tunggakan`. Cicilan yang telah dibayarkan sebelumnya tidak dapat dikembalikan (*non-refundable*), dan sisa tagihan cicilan ke depan dibatalkan. |
+| **BR#7** | **Konsekuensi Tunggakan Melebihi Tenggang** | Jika tagihan cicilan belum dibayar setelah masa tenggang 7 hari kerja berakhir, status pendaftaran otomatis berubah menjadi `dibatalkan`. Cicilan yang telah dibayarkan sebelumnya tidak dapat dikembalikan (*non-refundable*), dan sisa tagihan cicilan ke depan dibatalkan. |
 | **BR#12** | **Validasi Skema DP + Cicilan** | Metode pembayaran "DP + Cicilan" wajib ditolak oleh validasi sistem jika kelas yang bersangkutan tidak memiliki konfigurasi biaya uang muka (`kelas.biaya_dp` kosong / bernilai nol). |
 | **BR#14** | **Penerbitan Baris Tagihan Pembayaran** | Begitu pendaftaran diajukan, sistem menerbitkan 1 baris tagihan awal (tipe `dp` atau `lunas`). Baris tagihan cicilan untuk bulan-bulan berikutnya **diterbitkan secara serentak** seketika tagihan DP diverifikasi lunas oleh sistem (bukan dibuat sebelum DP lunas, dan bukan dibuat mencicil per bulan lewat scheduler). |
 | **BR#23** | **Pemisahan Metode Bayar vs Kanal Gateway** | **(a) Metode Bayar:** Skema penagihan internal Siedu (`lunas` atau `dp_cicilan`).<br>**(b) Kanal Pembayaran:** Saluran transfer pada payment gateway (QRIS, VA Bank, E-Wallet, Kartu).<br>⚠️ **Kanal Terlarang:** Fasilitas cicilan kartu kredit bank (*credit card installments*) dan BNPL pihak ketiga (Kredivo, Akulaku, dsb.) **WAJIB DINONAKTIFKAN** pada konfigurasi gateway untuk mencegah bentrok ganda dengan skema cicilan internal Siedu. |
@@ -43,7 +43,7 @@ Katalog aturan bisnis ini adalah logika domain murni bimbel yang berlaku indepen
 | **BR#9** | **Anti-Bentrok Jadwal Belajar Anak** | Seorang anak tidak boleh memiliki dua pendaftaran aktif dengan jadwal belajar yang saling beririsan pada periode yang sama. Validasi dicek pada level item jadwal (`jadwal_item`). |
 | **BR#27** | **Relasi 1:N Item Jadwal & Jenjang pada Kelas** | Jadwal belajar per kelas bersifat 1:N melalui entitas `jadwal_item` (hari, jam mulai, jam selesai per pertemuan). Jenjang pendidikan terikat pada entitas `kelas` (kolom `jenjang`), bukan pada `mata_pelajaran`, memungkinkan 1 mata pelajaran diajarkan pada berbagai jenjang melalui penawaran kelas berbeda. |
 | **BR#30** | **Model Penghapusan Keras (No Soft Deletes)** | Sistem tidak menggunakan *soft delete* (`deleted_at`). Entitas anak dan pendaftaran yang belum memiliki riwayat transaksi kritis dapat dihapus permanen. Entitas dengan riwayat transaksi diawetkan melalui riwayat status, log pembayaran, dan pengajuan pembatalan. |
-| **BR#31** | **Standardisasi Nomenklatur Status Pembatalan** | Pembatalan karena kuota minimum tidak tercapai dibakukan menjadi `dibatalkan_kelas`. Pembatalan otomatis lewat 24 jam adalah `dibatalkan_timeout`. Pembatalan tunggakan cicilan adalah `dibatalkan_tunggakan`. Status tanpa alur bisnis dihapus dari skema. |
+| **BR#31** | **Standardisasi Nomenklatur Status Pembatalan** | Seluruh kondisi pembatalan pendaftaran (lewat batas bayar 24 jam, tunggakan cicilan, penutupan kelas, maupun pembatalan oleh admin) disatukan dalam satu status tunggal `dibatalkan`, sementara penyebab dan alasan pembatalan oleh admin dicatat di tabel `audit_perubahan`. |
 
 ---
 
@@ -112,16 +112,16 @@ Keputusan arsitektur resmi yang menjadi fondasi teknis implementasi Siedu:
 [ Pendaftaran Diajukan ]
            │
            ▼
-   menunggu_pembayaran ──────(Lewat 24 Jam Tanpa Bayar)──────► dibatalkan_timeout (Kuota Dilepas)
+   menunggu_pembayaran ──────(Lewat 24 Jam / Batal Admin)─────► dibatalkan (Kuota Dilepas)
            │
      (Bayar DP/Lunas)
            │
            ▼
        terdaftar
            │
-           ├─────────────────(Cicilan Telat > 7 Hari Kerja)──► dibatalkan_tunggakan (Sisa Batal)
+           ├─────────────────(Cicilan Telat > 7 Hari / Batal)─► dibatalkan (Sisa Batal, Kuota Dilepas)
            │
-           └─────────────────(Kuota Min Kelas Kurang)────────► dibatalkan_kelas
+           └─────────────────(Kuota Min Kelas Kurang)─────────► dibatalkan
 ```
 
 ### B. Mesin Status Pembayaran (`pembayaran.status`)

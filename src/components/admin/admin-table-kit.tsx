@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { NativeDialog } from '@/components/common/native-dialog';
 import { TablePagination } from '@/components/ui/table-pagination';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 
 export function AdminPageHeader({
   title,
@@ -41,17 +42,34 @@ export function AdminPageHeader({
 
 export type SortDir = 'asc' | 'desc';
 
+const SORT_HEADER_TONE = {
+  default: {
+    button:
+      'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white',
+    activeIcon: 'text-blue-600 dark:text-blue-400',
+    idleIcon: 'text-slate-400 opacity-60',
+  },
+  blue: {
+    button:
+      'text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white',
+    activeIcon: 'text-blue-700 dark:text-blue-300',
+    idleIcon: 'text-blue-500/70 dark:text-blue-300/60',
+  },
+} as const;
+
 export function AdminSortHeader({
   label,
   active,
   dir,
   align = 'left',
+  tone = 'blue',
   onClick,
 }: {
   label: string;
   active: boolean;
   dir?: SortDir;
   align?: 'left' | 'right' | 'center';
+  tone?: keyof typeof SORT_HEADER_TONE;
   onClick: () => void;
 }) {
   const justify =
@@ -60,22 +78,23 @@ export function AdminSortHeader({
       : align === 'center'
         ? 'justify-center'
         : 'justify-between';
+  const palette = SORT_HEADER_TONE[tone];
 
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex w-full items-center ${justify} gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600`}
+      className={`inline-flex w-full items-center ${justify} gap-1.5 py-3 px-4 text-xs font-semibold ${palette.button} transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600`}
     >
       <span>{label}</span>
       {active ? (
         dir === 'asc' ? (
-          <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+          <ArrowUp className={`size-3 ${palette.activeIcon} shrink-0`} aria-hidden="true" />
         ) : (
-          <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+          <ArrowDown className={`size-3 ${palette.activeIcon} shrink-0`} aria-hidden="true" />
         )
       ) : (
-        <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+        <ArrowUpDown className={`size-3 ${palette.idleIcon} shrink-0`} aria-hidden="true" />
       )}
     </button>
   );
@@ -367,14 +386,15 @@ export function RowActionIconBtn({
         : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800';
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={ariaLabel}
-      title={title ?? ariaLabel}
-      className={`grid size-8 place-items-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${toneClass}`}
-    >
-      {children}
-    </button>
+    <SimpleTooltip content={title ?? ariaLabel}>
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={ariaLabel}
+        className={`grid size-8 place-items-center rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${toneClass}`}
+      >
+        {children}
+      </button>
+    </SimpleTooltip>
   );
 }

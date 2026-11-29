@@ -66,6 +66,8 @@ export default async function AdminStudentsPage() {
             id: u.id,
             nama: u.name,
             telepon: u.nomorTelepon ?? '',
+            email: u.email,
+            alamat: u.alamat ?? '',
         }));
 
     return (

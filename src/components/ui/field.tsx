@@ -12,6 +12,10 @@ const FieldContext = React.createContext<{
     hasHint: boolean;
 } | null>(null);
 
+export function useFieldContext() {
+    return React.useContext(FieldContext);
+}
+
 /* Label — Siedu DESIGN.md: semibold, slate-800, cursor-pointer */
 export interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
     required?: boolean;

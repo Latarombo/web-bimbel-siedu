@@ -6,6 +6,13 @@ import { Link } from '@/i18n/navigation';
 import { DatePicker } from '@/components/ui/date-picker';
 import { CardSelect } from '@/components/ui/card-select';
 import { updateChild } from '@/app/actions/child-info';
+import {
+    PHONE_INPUT_MAX_LENGTH,
+    PHONE_PLACEHOLDER,
+    formatPhoneDisplay,
+    normalizePhoneForInput,
+    sanitizePhoneInput,
+} from '@/lib/format/phone';
 import { JENJANG_STYLES } from '@/components/parent/children/types';
 import {
     KELAS_OPTIONS,
@@ -73,12 +80,14 @@ export function ChildEditForm({
     );
     const [tingkat, setTingkat] = useState(anak.tingkat);
 
-    const [hpValue, setHpValue] = useState(anak.nomorTelepon);
+    const normalizedParentPhone = normalizePhoneForInput(parentPhone);
+    const normalizedChildPhone = normalizePhoneForInput(anak.nomorTelepon);
+    const [hpValue, setHpValue] = useState(normalizedChildPhone);
     const [hpSama, setHpSama] = useState(
         Boolean(
-            parentPhone &&
-            anak.nomorTelepon &&
-            anak.nomorTelepon === parentPhone,
+            normalizedParentPhone &&
+            normalizedChildPhone &&
+            normalizedChildPhone === normalizedParentPhone,
         ),
     );
     const [emailValue, setEmailValue] = useState(anak.emailNotifikasi);
@@ -159,8 +168,8 @@ export function ChildEditForm({
                                 <Phone className="size-3.5 text-slate-400" />{' '}
                                 {t('childPhone')}
                             </span>
-                            <span className="font-semibold text-slate-900">
-                                {anak.nomorTelepon || '-'}
+                            <span className="font-semibold tabular-nums text-slate-900">
+                                {formatPhoneDisplay(anak.nomorTelepon)}
                             </span>
                         </div>
                         {anak.emailNotifikasi && (
@@ -403,12 +412,12 @@ export function ChildEditForm({
                                     id="nomor_telepon"
                                     name="nomor_telepon"
                                     required
-                                    maxLength={20}
+                                    maxLength={PHONE_INPUT_MAX_LENGTH}
                                     inputMode="tel"
                                     autoComplete="tel"
                                     value={hpValue}
-                                    onChange={(e) => setHpValue(e.target.value)}
-                                    placeholder={t('childPhonePlaceholder')}
+                                    onChange={(e) => setHpValue(sanitizePhoneInput(e.target.value))}
+                                    placeholder={PHONE_PLACEHOLDER}
                                     aria-invalid={
                                         errors.nomor_telepon ? true : undefined
                                     }
@@ -421,7 +430,7 @@ export function ChildEditForm({
                                 />
                             </div>
 
-                            {parentPhone && (
+                            {normalizedParentPhone && (
                                 <div className="mt-2 flex justify-end">
                                     <label
                                         htmlFor="hp_sama"
@@ -438,7 +447,7 @@ export function ChildEditForm({
                                                     e.target.checked;
                                                 setHpSama(checked);
                                                 if (checked) {
-                                                    setHpValue(parentPhone);
+                                                    setHpValue(normalizedParentPhone);
                                                 } else {
                                                     setHpValue('');
                                                 }

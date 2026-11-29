@@ -1,17 +1,12 @@
 import { rupiah, fmtTanggal } from "@/lib/format/format";
+import { formatPhoneToWA } from "@/lib/format/phone";
 
 /**
  * Format nomor telepon Indonesia ke format internasional (mis. 0812... -> 62812...)
  */
 export function formatPhoneNumberToWA(phone?: string | null): string {
   if (!phone) return "";
-  let clean = phone.replace(/[^0-9]/g, "");
-  if (clean.startsWith("0")) {
-    clean = "62" + clean.slice(1);
-  } else if (!clean.startsWith("62")) {
-    clean = "62" + clean;
-  }
-  return clean;
+  return formatPhoneToWA(phone);
 }
 
 /**

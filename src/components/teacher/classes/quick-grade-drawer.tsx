@@ -6,6 +6,7 @@ import { X, ChevronLeft, ChevronRight, Loader2, Check } from "lucide-react";
 import { saveSingleStudentGrade } from "@/app/actions/teacher";
 import { NativeDialog } from "@/components/common/native-dialog";
 import { Select } from "@/components/ui/select";
+import { sanitizeDecimalDigits } from "@/lib/format/digits";
 import type { StudentRosterItem, ClassAssessmentItem } from "./class-detail-view";
 
 interface QuickGradeDrawerProps {
@@ -337,14 +338,12 @@ export function QuickGradeDrawer({
                 </div>
                 <input
                   id="grade-nilai"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  min="0"
-                  max={maxScore}
-                  step="0.5"
+                  maxLength={6}
                   placeholder="Contoh: 85"
                   value={nilai}
-                  onChange={(e) => setNilai(e.target.value)}
+                  onChange={(e) => setNilai(sanitizeDecimalDigits(e.target.value, 3, 2))}
                   disabled={isPending}
                   className="w-full h-11 sm:h-10 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 text-base sm:text-lg font-bold tabular-nums text-slate-950 dark:text-slate-50 placeholder:font-normal placeholder:text-sm placeholder:text-slate-400 hover:border-slate-400 dark:hover:border-slate-500 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors"
                 />

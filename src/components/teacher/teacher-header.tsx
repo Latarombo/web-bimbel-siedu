@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LanguageSwitcher } from '@/components/common/language-switcher';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import { useTeacherHeaderAction, type HeaderActionType } from './teacher-header-action-context';
 import {
   Bell,
@@ -143,27 +144,29 @@ export function TeacherHeader({
 
     if (action?.href) {
       return (
-        <Link
-          href={action.href}
-          className={`${baseClasses} ${colorClass}`}
-          aria-label={effectiveLabel}
-          title={effectiveLabel}
-        >
-          {iconElement}
-        </Link>
+        <SimpleTooltip content={effectiveLabel} side="bottom">
+          <Link
+            href={action.href}
+            className={`${baseClasses} ${colorClass}`}
+            aria-label={effectiveLabel}
+          >
+            {iconElement}
+          </Link>
+        </SimpleTooltip>
       );
     }
 
     return (
-      <button
-        type="button"
-        onClick={handleActionClick}
-        className={`${baseClasses} ${colorClass}`}
-        aria-label={effectiveLabel}
-        title={effectiveLabel}
-      >
-        {iconElement}
-      </button>
+      <SimpleTooltip content={effectiveLabel} side="bottom">
+        <button
+          type="button"
+          onClick={handleActionClick}
+          className={`${baseClasses} ${colorClass}`}
+          aria-label={effectiveLabel}
+        >
+          {iconElement}
+        </button>
+      </SimpleTooltip>
     );
   };
 
@@ -246,14 +249,16 @@ export function TeacherHeader({
       {/* Sisi Kiri: Mobile Hamburger + Quick Brand */}
       <div className="flex items-center gap-3">
         {/* Tombol Mobile Drawer Trigger */}
-        <button
-          type="button"
-          onClick={onOpenMobileDrawer}
-          aria-label="Buka navigasi menu"
-          className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden cursor-pointer"
-        >
-          <Menu className="size-5" />
-        </button>
+        <SimpleTooltip content="Buka navigasi menu" side="bottom">
+          <button
+            type="button"
+            onClick={onOpenMobileDrawer}
+            aria-label="Buka navigasi menu"
+            className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden cursor-pointer"
+          >
+            <Menu className="size-5" />
+          </button>
+        </SimpleTooltip>
 
         {/* Mobile Brand Logo */}
         <div className="flex items-center lg:hidden">
@@ -290,23 +295,25 @@ export function TeacherHeader({
 
         {/* Popover Notifikasi */}
         <div ref={notifRef} className="relative">
-          <button
-            type="button"
-            onClick={handleToggleNotif}
-            aria-label={
-              unreadCount > 0
-                ? `Notifikasi, ${unreadCount} pesan belum dibaca`
-                : 'Notifikasi'
-            }
-            aria-expanded={isNotifOpen}
-            aria-haspopup="dialog"
-            className="relative grid size-9.5 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
-          >
-            <Bell className="size-4.5" />
-            {unreadCount > 0 && (
-              <span className="absolute right-2 top-2 size-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900" />
-            )}
-          </button>
+          <SimpleTooltip content="Notifikasi" side="bottom">
+            <button
+              type="button"
+              onClick={handleToggleNotif}
+              aria-label={
+                unreadCount > 0
+                  ? `Notifikasi, ${unreadCount} pesan belum dibaca`
+                  : 'Notifikasi'
+              }
+              aria-expanded={isNotifOpen}
+              aria-haspopup="dialog"
+              className="relative grid size-9.5 place-items-center rounded-lg border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+            >
+              <Bell className="size-4.5" />
+              {unreadCount > 0 && (
+                <span className="absolute right-2 top-2 size-2 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900" />
+              )}
+            </button>
+          </SimpleTooltip>
 
           {/* Panel Dropdown Notifikasi */}
           {isNotifOpen && (

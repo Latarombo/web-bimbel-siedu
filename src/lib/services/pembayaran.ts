@@ -133,6 +133,16 @@ async function terbitkanCicilanBerikutnya(
  *   pembayaran sama sekali — itu syarat cron pembatalan-24-jam.
  */
 async function setelahBerhasil(tx: Tx, pendaftaranId: number) {
+    const [pendaftaran] = await collect(
+        tx.query(
+            db.raw
+                .sql`select status from pendaftaran where id = ${pendaftaranId}`
+                .returnsRow({ status: 'pg/text@1' })
+                .build(),
+        ),
+    );
+    if (!pendaftaran || pendaftaran.status === 'dibatalkan') return;
+
     await terbitkanCicilanBerikutnya(tx, pendaftaranId);
 
     const [belumLunas] = await collect(
@@ -143,15 +153,6 @@ async function setelahBerhasil(tx: Tx, pendaftaranId: number) {
                 .build(),
         ),
     );
-    const [pendaftaran] = await collect(
-        tx.query(
-            db.raw
-                .sql`select status from pendaftaran where id = ${pendaftaranId}`
-                .returnsRow({ status: 'pg/text@1' })
-                .build(),
-        ),
-    );
-    if (!pendaftaran) return;
     // Lunas semua → aktif.
     if (belumLunas?.n === 0) {
         if (
@@ -319,7 +320,7 @@ export async function terapkanStatusMidtrans(
  * 1) tagihan pending lewat jatuh tempo, pendaftaran masih 'terdaftar'
  *    → 'tertunggak'.
  * 2) 'tertunggak' yang tagihan terlambatnya sudah lewat tenggang 7 hari
- *    → 'dibatalkan_tunggakan' + kuota dilepas (pola processTimeouts).
+ *    → 'dibatalkan' + kuota dilepas (pola processTimeouts).
  * Per pendaftaran: satu kegagalan tidak membatalkan seluruh batch.
  */
 export async function processTunggakan(): Promise<{
@@ -365,7 +366,7 @@ export async function processTunggakan(): Promise<{
             await db.transaction(async (tx) => {
                 await tx.execute(
                     db.raw
-                        .sql`update pendaftaran set status = 'dibatalkan_tunggakan', updated_at = now()
+                        .sql`update pendaftaran set status = 'dibatalkan', updated_at = now()
                      where id = ${p.id}`
                         .affectedCount()
                         .build(),

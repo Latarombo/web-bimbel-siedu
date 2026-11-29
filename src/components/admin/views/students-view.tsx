@@ -1,13 +1,21 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
+import { Combobox } from '@/components/ui/combobox';
 import { Field, Input, Select } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { saveAnakAdmin, hapusAnakAdmin, type AdminState } from '@/app/actions/admin';
+import {
+  PHONE_INPUT_MAX_LENGTH,
+  PHONE_PLACEHOLDER,
+  formatPhoneDisplay,
+  normalizePhoneForInput,
+  sanitizePhoneInput,
+} from '@/lib/format/phone';
 import {
   AdminPageHeader,
   AdminTableShell,
@@ -37,15 +45,34 @@ export interface AdminStudentRow {
 const initial: AdminState = {};
 const ITEMS_PER_PAGE = 10;
 
+type ParentOption = {
+  id: number;
+  nama: string;
+  telepon: string;
+  email: string;
+  alamat: string;
+};
+
 function AnakForm({
   student,
   parentOptions,
   onSuccess,
 }: {
   student: AdminStudentRow | null;
-  parentOptions: { id: number; nama: string; telepon: string }[];
+  parentOptions: ParentOption[];
   onSuccess: () => void;
 }) {
+  const [selectedParentId, setSelectedParentId] = useState(
+    student?.orangTuaId ? String(student.orangTuaId) : '',
+  );
+  const [emailValue, setEmailValue] = useState(
+    student ? student.email || student.parentFallbackEmail : '',
+  );
+  const [alamatValue, setAlamatValue] = useState(
+    student ? student.alamat || student.parentFallbackAlamat : '',
+  );
+
+  const [isPendingTransition, startTransition] = useTransition();
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveAnakAdmin(prev, formData);
@@ -54,20 +81,60 @@ function AnakForm({
     },
     initial,
   );
+  const isSubmitting = pending || isPendingTransition;
   const err = (k: string) => state.fieldErrors?.[k];
 
+  const handleParentChange = (nextParentId: string) => {
+    const prevParent = parentOptions.find((p) => String(p.id) === selectedParentId);
+    const nextParent = parentOptions.find((p) => String(p.id) === nextParentId);
+    setSelectedParentId(nextParentId);
+
+    if (!nextParent) return;
+
+    const emailIsAutoOrEmpty =
+      !emailValue.trim() || (prevParent !== undefined && emailValue === prevParent.email);
+    if (emailIsAutoOrEmpty && nextParent.email) {
+      setEmailValue(nextParent.email);
+    }
+
+    const alamatIsAutoOrEmpty =
+      !alamatValue.trim() || (prevParent !== undefined && alamatValue === prevParent.alamat);
+    if (alamatIsAutoOrEmpty && nextParent.alamat) {
+      setAlamatValue(nextParent.alamat);
+    }
+  };
+
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => {
+          formAction(formData);
+        });
+      }}
+      className="space-y-4"
+      noValidate
+    >
       {student ? <input type="hidden" name="anak_id" value={student.id} /> : null}
       <Field label="Orang Tua / Wali" required error={err('orang_tua_id')}>
-        <Select name="orang_tua_id" required defaultValue={student?.orangTuaId ?? ''}>
-          <option value="">— pilih orang tua —</option>
-          {parentOptions.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.nama} ({o.telepon})
-            </option>
-          ))}
-        </Select>
+        <Combobox
+          name="orang_tua_id"
+          required
+          value={selectedParentId}
+          onValueChange={handleParentChange}
+          placeholder="— pilih orang tua —"
+          searchPlaceholder="Cari nama atau nomor telepon orang tua…"
+          emptyText="Orang tua tidak ditemukan."
+          options={parentOptions.map((o) => {
+            const phoneDisplay = o.telepon ? formatPhoneDisplay(o.telepon, '') : '';
+            return {
+              value: String(o.id),
+              label: phoneDisplay ? `${o.nama} (${phoneDisplay})` : o.nama,
+              keywords: phoneDisplay ? [o.nama, phoneDisplay, o.telepon] : [o.nama],
+            };
+          })}
+        />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nama Anak" required error={err('nama')}>
@@ -92,14 +159,38 @@ function AnakForm({
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nomor Telepon" error={err('nomor_telepon')}>
-          <Input name="nomor_telepon" maxLength={20} placeholder="08xxxxxxxxxx (opsional)" defaultValue={student?.nomorTelepon ?? ''} />
+          <Input
+            name="nomor_telepon"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            maxLength={PHONE_INPUT_MAX_LENGTH}
+            placeholder={`${PHONE_PLACEHOLDER} (opsional)`}
+            defaultValue={normalizePhoneForInput(student?.nomorTelepon)}
+            onInput={(e) => {
+              e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
+            }}
+          />
         </Field>
         <Field label="Email" error={err('email')}>
-          <Input type="email" name="email" maxLength={255} placeholder="Email anak (opsional)" defaultValue={student?.email ?? ''} />
+          <Input
+            type="email"
+            name="email"
+            maxLength={255}
+            placeholder="Email anak (opsional)"
+            value={emailValue}
+            onChange={(e) => setEmailValue(e.target.value)}
+          />
         </Field>
       </div>
       <Field label="Alamat" error={err('alamat')}>
-        <Input name="alamat" maxLength={500} placeholder="Alamat anak (opsional)" defaultValue={student?.alamat ?? ''} />
+        <Input
+          name="alamat"
+          maxLength={500}
+          placeholder="Alamat anak (opsional)"
+          value={alamatValue}
+          onChange={(e) => setAlamatValue(e.target.value)}
+        />
       </Field>
       {state.error ? (
         <p className="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs text-rose-700 dark:text-rose-300" role="alert">
@@ -107,8 +198,8 @@ function AnakForm({
         </p>
       ) : null}
       <div className="flex justify-end pt-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? 'Menyimpan…' : 'Simpan'}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
         </Button>
       </div>
     </form>
@@ -120,7 +211,7 @@ export function AdminStudentsView({
   parentOptions,
 }: {
   students: AdminStudentRow[];
-  parentOptions: { id: number; nama: string; telepon: string }[];
+  parentOptions: ParentOption[];
 }) {
   const router = useRouter();
   const [search, setSearch] = useState('');
@@ -243,16 +334,17 @@ export function AdminStudentsView({
           </>
         }
         thead={
-          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+          <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+            <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
               No
             </th>
             <th
               scope="col"
-              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
                 label="Nama Anak"
+                tone="blue"
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('nama')}
@@ -261,6 +353,7 @@ export function AdminStudentsView({
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
                 label="Nama Orang Tua"
+                tone="blue"
                 active={sort?.key === 'orangTua'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('orangTua')}
@@ -269,6 +362,7 @@ export function AdminStudentsView({
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
                 label="Jenjang"
+                tone="blue"
                 align="center"
                 active={sort?.key === 'jenjang'}
                 dir={sort?.dir}
@@ -287,6 +381,7 @@ export function AdminStudentsView({
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
                 label="Tanggal Lahir"
+                tone="blue"
                 align="right"
                 active={sort?.key === 'tanggalLahir'}
                 dir={sort?.dir}
@@ -296,6 +391,7 @@ export function AdminStudentsView({
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
                 label="Tingkat / Kelas"
+                tone="blue"
                 active={sort?.key === 'tingkat'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('tingkat')}
@@ -303,7 +399,7 @@ export function AdminStudentsView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               Aksi
             </th>
@@ -338,7 +434,7 @@ export function AdminStudentsView({
                 <Badge tone="slate">{s.jenjang || '—'}</Badge>
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                {s.nomorTelepon || '—'}
+                {formatPhoneDisplay(s.nomorTelepon)}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {emailDisplay ? (

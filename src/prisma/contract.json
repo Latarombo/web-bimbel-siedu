@@ -216,20 +216,8 @@
                 "value": "tertunggak"
               },
               {
-                "name": "dibatalkan_timeout",
-                "value": "dibatalkan_timeout"
-              },
-              {
-                "name": "dibatalkan_tunggakan",
-                "value": "dibatalkan_tunggakan"
-              },
-              {
-                "name": "dibatalkan_orang_tua",
-                "value": "dibatalkan_orang_tua"
-              },
-              {
-                "name": "dibatalkan_kelas",
-                "value": "dibatalkan_kelas"
+                "name": "dibatalkan",
+                "value": "dibatalkan"
               }
             ]
           },
@@ -1958,13 +1946,6 @@
                   "kind": "scalar"
                 }
               },
-              "tanggalTutupPendaftaran": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/date-string@1",
-                  "kind": "scalar"
-                }
-              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -2024,9 +2005,6 @@
                 },
                 "tanggalSelesai": {
                   "column": "tanggal_selesai"
-                },
-                "tanggalTutupPendaftaran": {
-                  "column": "tanggal_tutup_pendaftaran"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -3980,8 +3958,8 @@
                   "prefix": "pendaftaran_metode_bayar_check"
                 },
                 {
-                  "expression": "\"status\" IN ('menunggu_pembayaran', 'terdaftar', 'tertunggak', 'dibatalkan_timeout', 'dibatalkan_tunggakan', 'dibatalkan_orang_tua', 'dibatalkan_kelas')",
-                  "name": "pendaftaran_status_check_d52f5656",
+                  "expression": "\"status\" IN ('menunggu_pembayaran', 'terdaftar', 'tertunggak', 'dibatalkan')",
+                  "name": "pendaftaran_status_check_6f165100",
                   "prefix": "pendaftaran_status_check"
                 },
                 {
@@ -4146,10 +4124,10 @@
                     "kelas_id",
                     "periode_id"
                   ],
-                  "name": "pendaftaran_aktif_unique_946279c1",
+                  "name": "pendaftaran_aktif_unique_06df9fd6",
                   "prefix": "pendaftaran_aktif_unique",
                   "unique": true,
-                  "where": "(status NOT IN ('dibatalkan_timeout','dibatalkan_tunggakan','dibatalkan_orang_tua','dibatalkan_kelas'))"
+                  "where": "(status NOT IN ('dibatalkan'))"
                 },
                 {
                   "columns": [
@@ -4578,11 +4556,6 @@
                   "expression": "tanggal_mulai < tanggal_selesai",
                   "name": "periode_range_2aedd500",
                   "prefix": "periode_range"
-                },
-                {
-                  "expression": "tanggal_tutup_pendaftaran <= tanggal_selesai",
-                  "name": "periode_tutup_dbl_selesai_dfb105c1",
-                  "prefix": "periode_tutup_dbl_selesai"
                 }
               ],
               "columns": {
@@ -4630,11 +4603,6 @@
                   "nullable": false
                 },
                 "tanggal_selesai": {
-                  "codecId": "pg/date-string@1",
-                  "nativeType": "date",
-                  "nullable": false
-                },
-                "tanggal_tutup_pendaftaran": {
                   "codecId": "pg/date-string@1",
                   "nativeType": "date",
                   "nullable": false
@@ -5580,10 +5548,7 @@
                 "menunggu_pembayaran",
                 "terdaftar",
                 "tertunggak",
-                "dibatalkan_timeout",
-                "dibatalkan_tunggakan",
-                "dibatalkan_orang_tua",
-                "dibatalkan_kelas"
+                "dibatalkan"
               ]
             },
             "StatusPengajuan": {
@@ -5658,7 +5623,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "c008938cf5ae112f0ba4822fd8c6049eefb98e767e1ff3456c58ef89e476129e"
+    "storageHash": "dbee73a57dc3be46f658465a2ba2b0d9331a8aeeaea710ac0615a7b8e710c2ef"
   },
   "capabilities": {
     "postgres": {

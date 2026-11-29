@@ -23,6 +23,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from '@/components/ui/dropdown-menu';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   Camera,
   Plus,
@@ -388,16 +389,17 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
 
               {/* Plus Badge with Popover Dropdown (Foto & Video / Teks) */}
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="absolute -bottom-0.5 -right-0.5 z-20 grid size-5.5 place-items-center rounded-full bg-emerald-500 text-white shadow-sm hover:bg-emerald-400 hover:scale-110 active:scale-95 transition-all cursor-pointer"
-                    title="Buat Pembaruan Status"
-                    aria-label="Buat pembaruan status"
-                  >
-                    <Plus className="size-3.5 stroke-[3]" />
-                  </button>
-                </DropdownMenuTrigger>
+                <SimpleTooltip content="Buat Pembaruan Status">
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className="absolute -bottom-0.5 -right-0.5 z-20 grid size-5.5 place-items-center rounded-full bg-emerald-500 text-white shadow-sm hover:bg-emerald-400 hover:scale-110 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      aria-label="Buat pembaruan status"
+                    >
+                      <Plus className="size-3.5 stroke-[3]" />
+                    </button>
+                  </DropdownMenuTrigger>
+                </SimpleTooltip>
                 <DropdownMenuContent
                   align="start"
                   className="w-48 p-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl"
@@ -577,16 +579,17 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                       <Eye className="size-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
                       <span>Dilihat oleh {item.viewCount ?? 0}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      disabled={isPending}
-                      className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                      title="Hapus status ini"
-                      aria-label={`Hapus status ${item.kelasNama}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    <SimpleTooltip content="Hapus status ini">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={isPending}
+                        className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label={`Hapus status ${item.kelasNama}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </SimpleTooltip>
                   </div>
                 </div>
               );
@@ -672,16 +675,17 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                       <Eye className="size-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
                       <span>Dilihat oleh {item.viewCount ?? 0}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(item.id)}
-                      disabled={isPending}
-                      className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer"
-                      title="Hapus status kedaluwarsa ini"
-                      aria-label={`Hapus status kedaluwarsa kelas ${item.kelasNama}`}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+                    <SimpleTooltip content="Hapus status kedaluwarsa ini">
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(item.id)}
+                        disabled={isPending}
+                        className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label={`Hapus status kedaluwarsa kelas ${item.kelasNama}`}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </SimpleTooltip>
                   </div>
                 </div>
               ))}
@@ -744,15 +748,16 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   {viewersModalClassName}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setViewersModalStatusId(null)}
-                className="grid size-8 place-items-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                title="Tutup"
-                aria-label="Tutup"
-              >
-                <X className="size-4" />
-              </button>
+              <SimpleTooltip content="Tutup">
+                <button
+                  type="button"
+                  onClick={() => setViewersModalStatusId(null)}
+                  className="grid size-8 place-items-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  aria-label="Tutup"
+                >
+                  <X className="size-4" />
+                </button>
+              </SimpleTooltip>
             </header>
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2">

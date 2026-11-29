@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback, useTransition } from 'react';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   X,
   ArrowLeft,
@@ -228,52 +229,56 @@ export function WhatsAppStoryViewerModal({
       {/* 2. OUTSIDE CONTROLS: TOP-LEFT BACK ARROW (←) & TOP-RIGHT CLOSE (✕)      */}
       {/* ======================================================================= */}
       {/* Pojok Kiri Atas Viewport Luar Card: Tombol Panah Kembali (←) */}
-      <button
-        type="button"
-        onClick={onClose}
-        className="fixed top-3 left-4 sm:top-4 sm:left-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-        title="Kembali"
-        aria-label="Kembali"
-      >
-        <ArrowLeft className="size-6" />
-      </button>
+      <SimpleTooltip content="Kembali" side="right">
+        <button
+          type="button"
+          onClick={onClose}
+          className="fixed top-3 left-4 sm:top-4 sm:left-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Kembali"
+        >
+          <ArrowLeft className="size-6" />
+        </button>
+      </SimpleTooltip>
 
       {/* Pojok Kanan Atas Viewport Luar Card: Tombol Silang Tutup (✕) */}
-      <button
-        type="button"
-        onClick={onClose}
-        className="fixed top-3 right-4 sm:top-4 sm:right-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-        title="Tutup (Esc)"
-        aria-label="Tutup penampil status"
-      >
-        <X className="size-6" />
-      </button>
+      <SimpleTooltip content="Tutup (Esc)" side="left">
+        <button
+          type="button"
+          onClick={onClose}
+          className="fixed top-3 right-4 sm:top-4 sm:right-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          aria-label="Tutup penampil status"
+        >
+          <X className="size-6" />
+        </button>
+      </SimpleTooltip>
 
       {/* ======================================================================= */}
       {/* 3. DESKTOP FLOATING NAVIGATION ARROWS (Left < and Right >)              */}
       {/* ======================================================================= */}
       {currentIdx > 0 ? (
-        <button
-          type="button"
-          onClick={goToPrevSlide}
-          className="hidden md:grid absolute left-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-          title="Status sebelumnya"
-          aria-label="Status sebelumnya"
-        >
-          <ChevronLeft className="size-6" />
-        </button>
+        <SimpleTooltip content="Status sebelumnya" side="right">
+          <button
+            type="button"
+            onClick={goToPrevSlide}
+            className="hidden md:grid absolute left-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+            aria-label="Status sebelumnya"
+          >
+            <ChevronLeft className="size-6" />
+          </button>
+        </SimpleTooltip>
       ) : null}
 
       {currentIdx < slides.length - 1 ? (
-        <button
-          type="button"
-          onClick={goToNextSlide}
-          className="hidden md:grid absolute right-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-          title="Status berikutnya"
-          aria-label="Status berikutnya"
-        >
-          <ChevronRight className="size-6" />
-        </button>
+        <SimpleTooltip content="Status berikutnya" side="left">
+          <button
+            type="button"
+            onClick={goToNextSlide}
+            className="hidden md:grid absolute right-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+            aria-label="Status berikutnya"
+          >
+            <ChevronRight className="size-6" />
+          </button>
+        </SimpleTooltip>
       ) : null}
 
       {/* ======================================================================= */}
@@ -384,37 +389,40 @@ export function WhatsAppStoryViewerModal({
 
             {/* SISI KANAN: Pause/Play, Mute/Unmute, Three Dots Menu */}
             <div className="flex items-center gap-1 sm:gap-2 relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setIsPaused((prev) => !prev)}
-                className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title={isPaused ? 'Lanjutkan (Spasi)' : 'Jeda (Spasi)'}
-                aria-label={isPaused ? 'Lanjutkan status' : 'Jeda status'}
-              >
-                {isPaused ? <Play className="size-4.5" /> : <Pause className="size-4.5" />}
-              </button>
+              <SimpleTooltip content={isPaused ? 'Lanjutkan (Spasi)' : 'Jeda (Spasi)'} side="bottom">
+                <button
+                  type="button"
+                  onClick={() => setIsPaused((prev) => !prev)}
+                  className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  aria-label={isPaused ? 'Lanjutkan status' : 'Jeda status'}
+                >
+                  {isPaused ? <Play className="size-4.5" /> : <Pause className="size-4.5" />}
+                </button>
+              </SimpleTooltip>
 
-              <button
-                type="button"
-                onClick={() => setIsMuted((prev) => !prev)}
-                className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                title={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
-                aria-label="Bisukan suara"
-              >
-                {isMuted ? <VolumeX className="size-4.5" /> : <Volume2 className="size-4.5" />}
-              </button>
+              <SimpleTooltip content={isMuted ? 'Nyalakan suara' : 'Bisukan suara'} side="bottom">
+                <button
+                  type="button"
+                  onClick={() => setIsMuted((prev) => !prev)}
+                  className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                  aria-label={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
+                >
+                  {isMuted ? <VolumeX className="size-4.5" /> : <Volume2 className="size-4.5" />}
+                </button>
+              </SimpleTooltip>
 
               {/* Three Dots More Menu */}
               <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setShowMenu((prev) => !prev)}
-                  className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  title="Menu lainnya"
-                  aria-label="Menu lainnya"
-                >
-                  <MoreVertical className="size-4.5" />
-                </button>
+                <SimpleTooltip content="Menu lainnya" side="bottom">
+                  <button
+                    type="button"
+                    onClick={() => setShowMenu((prev) => !prev)}
+                    className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                    aria-label="Menu lainnya"
+                  >
+                    <MoreVertical className="size-4.5" />
+                  </button>
+                </SimpleTooltip>
 
                 {showMenu ? (
                   <div className="absolute right-0 top-full mt-1.5 w-48 rounded-xl bg-[#111b21] border border-[#2a3942] p-1 shadow-2xl z-50 text-xs">
@@ -510,35 +518,41 @@ export function WhatsAppStoryViewerModal({
             {isViewerParent ? (
               // WhatsApp Reply Bar for Parents
               <div className="w-full flex items-center gap-3">
-                <button
-                  type="button"
-                  className="grid size-10 place-items-center rounded-full text-white/70 hover:text-white transition-colors"
-                  title="Emoji"
-                >
-                  <Smile className="size-6" />
-                </button>
+                <SimpleTooltip content="Emoji">
+                  <button
+                    type="button"
+                    aria-label="Emoji"
+                    className="grid size-10 place-items-center rounded-full text-white/70 hover:text-white transition-colors"
+                  >
+                    <Smile className="size-6" />
+                  </button>
+                </SimpleTooltip>
                 <div className="flex-1 flex items-center h-11 px-4 rounded-full bg-white/20 text-white/70 text-xs sm:text-sm backdrop-blur-md border border-white/10">
                   <span>Ketik balasan...</span>
                 </div>
-                <button
-                  type="button"
-                  className="grid size-10 place-items-center rounded-full text-white/70 hover:text-rose-400 transition-colors"
-                  title="Sukai"
-                >
-                  <Heart className="size-6" />
-                </button>
+                <SimpleTooltip content="Sukai">
+                  <button
+                    type="button"
+                    aria-label="Sukai"
+                    className="grid size-10 place-items-center rounded-full text-white/70 hover:text-rose-400 transition-colors"
+                  >
+                    <Heart className="size-6" />
+                  </button>
+                </SimpleTooltip>
               </div>
             ) : (
               // WhatsApp Eye View Indicator for Teacher (Direct match: 👁 0)
-              <button
-                type="button"
-                onClick={handleOpenViewers}
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-                title="Klik untuk melihat siapa saja yang telah membuka status ini"
-              >
-                <Eye className="size-4 text-white/90" />
-                <span className="tabular-nums font-bold">{liveViewCount}</span>
-              </button>
+              <SimpleTooltip content="Klik untuk melihat siapa saja yang telah membuka status ini">
+                <button
+                  type="button"
+                  onClick={handleOpenViewers}
+                  aria-label="Lihat daftar penonton status"
+                  className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
+                >
+                  <Eye className="size-4 text-white/90" />
+                  <span className="tabular-nums font-bold">{liveViewCount}</span>
+                </button>
+              </SimpleTooltip>
             )}
           </div>
         </footer>
@@ -558,14 +572,16 @@ export function WhatsAppStoryViewerModal({
                   Wali murid yang telah membuka status kegiatan ini
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setIsViewersOpen(false)}
-                className="grid size-8 place-items-center rounded-full hover:bg-white/10 text-[#8696a0] hover:text-white transition-colors cursor-pointer"
-                title="Tutup daftar penonton"
-              >
-                <X className="size-4" />
-              </button>
+              <SimpleTooltip content="Tutup daftar penonton">
+                <button
+                  type="button"
+                  onClick={() => setIsViewersOpen(false)}
+                  aria-label="Tutup daftar penonton"
+                  className="grid size-8 place-items-center rounded-full hover:bg-white/10 text-[#8696a0] hover:text-white transition-colors cursor-pointer"
+                >
+                  <X className="size-4" />
+                </button>
+              </SimpleTooltip>
             </div>
 
             <div className="flex-1 overflow-y-auto divide-y divide-[#202c33] py-2">

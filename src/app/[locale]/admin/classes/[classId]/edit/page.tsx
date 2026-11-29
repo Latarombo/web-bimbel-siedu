@@ -21,19 +21,16 @@ export default async function AdminClassesEdit({ params }: { params: Promise<{ c
   const kelasId = Number(classId);
   if (!Number.isInteger(kelasId)) notFound();
 
-  const [kelasSemua, guru, periode, jadwal, pendaftaran] = await Promise.all([
+  const [kelasSemua, guru, periode, jadwal] = await Promise.all([
     collect(db.orm.public.Kelas.where((k) => k.id.eq(kelasId)).all()),
     collect(db.orm.public.User.where((u) => u.role.eq("guru")).all()),
     collect(db.orm.public.PeriodePendaftaran.all()),
     collect(db.orm.public.JadwalItem.where((j) => j.kelasId.eq(kelasId)).all()),
-    collect(db.orm.public.Pendaftaran.all()),
   ]);
   const kelas = kelasSemua[0];
   if (!kelas) notFound();
   const mapelNama = kelas.nama || kelas.mapel || t("text11");
-  const terisi = pendaftaran.filter(
-    (p) => p.kelasId === kelas.id && ["terdaftar", "tertunggak", "menunggu_pembayaran"].includes(p.status),
-  ).length;
+  const terisi = kelas.kuotaTerisi;
 
   return (
     <PageShell>

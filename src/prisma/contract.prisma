@@ -47,10 +47,7 @@ enum StatusPendaftaran {
   menunggu_pembayaran
   terdaftar
   tertunggak
-  dibatalkan_timeout
-  dibatalkan_tunggakan
-  dibatalkan_orang_tua
-  dibatalkan_kelas
+  dibatalkan
 }
 
 enum TipePembayaran {
@@ -140,21 +137,19 @@ model Anak {
 }
 
 model PeriodePendaftaran {
-  id                      Int               @id @default(autoincrement())
-  nama                    String
-  tanggalMulai            DateString        @map("tanggal_mulai")
-  tanggalSelesai          DateString        @map("tanggal_selesai")
-  tanggalTutupPendaftaran DateString        @map("tanggal_tutup_pendaftaran")
-  status                  StatusPeriode     @default(dibuka)
-  createdAt               TimestamptzString @default(now()) @map("created_at")
-  updatedAt               TimestamptzString @default(now()) @map("updated_at")
+  id             Int               @id @default(autoincrement())
+  nama           String
+  tanggalMulai   DateString        @map("tanggal_mulai")
+  tanggalSelesai DateString        @map("tanggal_selesai")
+  status         StatusPeriode     @default(dibuka)
+  createdAt      TimestamptzString @default(now()) @map("created_at")
+  updatedAt      TimestamptzString @default(now()) @map("updated_at")
 
   kelas       Kelas[]
   pendaftaran Pendaftaran[]
 
   @@index([status])
   @@check(expression: "tanggal_mulai < tanggal_selesai", name: "periode_range")
-  @@check(expression: "tanggal_tutup_pendaftaran <= tanggal_selesai", name: "periode_tutup_dbl_selesai")
   @@check(expression: "length(nama) <= 100", name: "periode_nama_len")
   @@map("periode_pendaftaran")
 }
@@ -249,7 +244,7 @@ model Pendaftaran {
   // Cron BR#2: cuma baris menunggu_pembayaran yang discan tiap 5 menit
   @@index([createdAt], where: "(status = 'menunggu_pembayaran')", name: "pendaftaran_cron_timeout")
   // BR#29: partial unique — anak boleh daftar ulang hanya kalau pendaftaran sebelumnya dibatalkan
-  @@index([anakId, kelasId, periodeId], unique: true, where: "(status NOT IN ('dibatalkan_timeout','dibatalkan_tunggakan','dibatalkan_orang_tua','dibatalkan_kelas'))", name: "pendaftaran_aktif_unique")
+  @@index([anakId, kelasId, periodeId], unique: true, where: "(status NOT IN ('dibatalkan'))", name: "pendaftaran_aktif_unique")
   // BR#28: dp_cicilan wajib tenor; lunas tidak pakai tenor
   @@check(expression: "(metode_bayar = 'dp_cicilan' AND tenor_bulan IS NOT NULL AND tenor_bulan >= 2) OR (metode_bayar = 'lunas' AND tenor_bulan IS NULL)", name: "pendaftaran_tenor_konsisten")
   @@check(expression: "catatan_rapor IS NULL OR length(catatan_rapor) <= 2000", name: "pendaftaran_catatan_rapor_len")

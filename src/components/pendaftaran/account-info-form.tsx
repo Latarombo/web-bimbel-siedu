@@ -10,12 +10,14 @@ import {
 } from '@/app/actions/account-info';
 import { CardSelect } from '@/components/ui/card-select';
 import { useFormDraft } from '@/hooks/use-form-draft';
+import {
+    PHONE_INPUT_MAX_LENGTH,
+    PHONE_PLACEHOLDER,
+    normalizePhoneForInput,
+    sanitizePhoneInput,
+} from '@/lib/format/phone';
 
 const initial: AccountInfoState = {};
-
-// Backfill migrasi BR#32 untuk akun lama:
-// nomor placeholder tidak boleh di-prefill apa adanya ke form.
-const PHONE_PLACEHOLDER = /^\+62-000-0000-0000$/;
 
 export const WILAYAH_OPTIONS = [
     { value: 'Kecamatan Klojen, Kota Malang', label: 'Klojen (Kota Malang)' },
@@ -56,9 +58,7 @@ export default function AccountInfoForm({
         initial,
     );
     const errors = state.fieldErrors ?? {};
-    const teleponAwal = PHONE_PLACEHOLDER.test(telepon.trim())
-        ? ''
-        : telepon.trim();
+    const teleponAwal = normalizePhoneForInput(telepon);
 
     const [step, setStep] = useState<1 | 2>(1);
     const [isValidatingStep1, setIsValidatingStep1] = useState(false);
@@ -338,15 +338,15 @@ export default function AccountInfoForm({
                                 name="nomor_telepon"
                                 type="tel"
                                 required
-                                maxLength={20}
+                                maxLength={PHONE_INPUT_MAX_LENGTH}
                                 inputMode="tel"
                                 autoComplete="tel"
-                                placeholder="08xxxxxxxxxx"
+                                placeholder={PHONE_PLACEHOLDER}
                                 value={draft.nomor_telepon}
                                 onChange={(e) => {
                                     setDraftField(
                                         'nomor_telepon',
-                                        e.target.value,
+                                        sanitizePhoneInput(e.target.value),
                                     );
                                     setClientErrors((prev) => ({
                                         ...prev,

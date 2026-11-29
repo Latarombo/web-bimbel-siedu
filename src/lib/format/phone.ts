@@ -2,13 +2,37 @@
  * Utilitas Normalisasi & Validasi Nomor Telepon Seluler Indonesia
  * Sesuai Standar Kominfo RI dan Operator Telekomunikasi Indonesia
  * (Telkomsel, Indosat, XL Axiata, Smartfren, Tri):
- * - Awalan seluler: 08..., +628..., 628...
- * - Panjang nomor: 10 s/d 13 digit
- * - Karakter diizinkan saat ketik: angka, +, -, spasi, tanda kurung
+ * - Awalan seluler konsisten: 08... atau +628... (serta 628.../8... saat normalisasi)
+ * - Panjang nomor setelah dinormalisasi: 10 s/d 13 digit (format 08xxxxxxxxxx)
+ * - Karakter konsisten saat ketik: hanya digit 0-9 dan tanda + di awal
  */
 
+export const PHONE_INPUT_MAX_LENGTH = 15; // +628 + maks 11 digit = 15 karakter
+export const PHONE_PLACEHOLDER = '08xxxxxxxxxx / +628xxxxxxxxxx';
+const PHONE_MIGRATION_PLACEHOLDER = /^\+62-000-0000-0000$/;
+
 /**
- * Menghapus pemisah (spasi, tanda hubung, kurung, titik) dari input nomor telepon.
+ * Membersihkan input nomor telepon saat pengguna mengetik:
+ * - Hanya mengizinkan '+' di posisi awal dan digit 0-9.
+ * - Membatasi digit:
+ *   - Awalan '+' (mis. +628...): maks 14 digit (total 15 karakter dengan '+').
+ *   - Awalan '62': maks 14 digit.
+ *   - Awalan '0' ('08...') atau lainnya: maks 13 digit.
+ */
+export function sanitizePhoneInput(raw: string): string {
+  const trimmedStart = raw.trimStart();
+  const hasPlus = trimmedStart.startsWith('+');
+  const digits = raw.replace(/\D/g, '');
+
+  if (hasPlus) {
+    return `+${digits.slice(0, 14)}`;
+  }
+  const maxDigits = digits.startsWith('62') ? 14 : 13;
+  return digits.slice(0, maxDigits);
+}
+
+/**
+ * Menghapus pemisah lama (spasi, tanda hubung, kurung, titik) bila ada.
  */
 export function cleanPhoneInput(phone: string): string {
   return phone.trim().replace(/[\s\-().]/g, '');
@@ -19,7 +43,6 @@ export function cleanPhoneInput(phone: string): string {
  * Contoh:
  * - "+6281234567890" -> "081234567890"
  * - "6281234567890"  -> "081234567890"
- * - "0812-3456-7890" -> "081234567890"
  * - "81234567890"    -> "081234567890"
  */
 export function normalizeIndonesianPhone(phone: string): string {
@@ -36,6 +59,29 @@ export function normalizeIndonesianPhone(phone: string): string {
     return '0' + clean;
   }
   return clean;
+}
+
+/**
+ * Format tampilan nomor telepon read-only secara seragam ("08xxxxxxxxxx").
+ * Mengembalikan fallback ('—') jika kosong atau placeholder migrasi lama.
+ */
+export function formatPhoneDisplay(
+  phone?: string | null,
+  fallback = '—',
+): string {
+  const raw = phone?.trim() ?? '';
+  if (!raw || PHONE_MIGRATION_PLACEHOLDER.test(raw)) return fallback;
+  const normalized = normalizeIndonesianPhone(raw);
+  return normalized || fallback;
+}
+
+/**
+ * Menyiapkan nilai awal input telepon agar selalu bersih & konsisten ("08xxxxxxxxxx").
+ */
+export function normalizePhoneForInput(phone?: string | null): string {
+  const raw = phone?.trim() ?? '';
+  if (!raw || PHONE_MIGRATION_PLACEHOLDER.test(raw)) return '';
+  return sanitizePhoneInput(normalizeIndonesianPhone(raw));
 }
 
 /**
@@ -56,8 +102,8 @@ export type PhoneValidationResult = {
 };
 
 /**
- * Memvalidasi nomor HP Indonesia:
- * 1. Karakter hanya angka, spasi, tanda hubung, tanda kurung, dan tanda + di awal.
+ * Memvalidasi nomor HP Indonesia secara konsisten:
+ * 1. Karakter hanya digit 0-9 dan opsional '+' di karakter pertama (tanpa spasi/strip/huruf).
  * 2. Harus merupakan nomor seluler Indonesia (diawali 08, +628, 628, atau 8).
  * 3. Panjang digit setelah dinormalisasi harus antara 10 sampai 13 digit.
  */
@@ -67,29 +113,23 @@ export function validateIndonesianPhone(phone: string): PhoneValidationResult {
     return { valid: false, errorKey: 'phoneMinDigits' };
   }
 
-  // Cek karakter terlarang
-  if (!/^[0-9+\-\s()]*$/.test(trimmed)) {
-    return { valid: false, errorKey: 'phoneCharacters' };
-  }
-
-  const clean = cleanPhoneInput(trimmed);
-  // Tanda + hanya boleh berada di karakter pertama
-  if (clean.includes('+') && !clean.startsWith('+')) {
+  // Karakter konsisten: hanya angka 0-9 dan opsional '+' di posisi awal
+  if (!/^\+?\d+$/.test(trimmed)) {
     return { valid: false, errorKey: 'phoneCharacters' };
   }
 
   // Cek awalan nomor seluler Indonesia
   const isPrefixValid =
-    clean.startsWith('08') ||
-    clean.startsWith('+628') ||
-    clean.startsWith('628') ||
-    clean.startsWith('8');
+    trimmed.startsWith('08') ||
+    trimmed.startsWith('+628') ||
+    trimmed.startsWith('628') ||
+    trimmed.startsWith('8');
 
   if (!isPrefixValid) {
     return { valid: false, errorKey: 'phonePrefixInvalid' };
   }
 
-  const normalized = normalizeIndonesianPhone(clean);
+  const normalized = normalizeIndonesianPhone(trimmed);
 
   // Pastikan hasil normalisasi murni angka
   if (!/^\d+$/.test(normalized)) {

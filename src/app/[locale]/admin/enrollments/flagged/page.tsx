@@ -10,8 +10,8 @@ import { PageShell, PageHeader, Panel, FilterTabs, Notice } from "@/components/a
 
 export const dynamic = "force-dynamic";
 
-// E6 — pendaftaran bermasalah: tunggakan & pembatalan otomatis.
-const STATUS_MASALAH = ["tertunggak", "dibatalkan_timeout", "dibatalkan_tunggakan", "dibatalkan_kelas"];
+// E6 — pendaftaran bermasalah: tunggakan & pembatalan.
+const STATUS_MASALAH = ["tertunggak", "dibatalkan"];
 
 export default async function AdminFlagged({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const locale = await getLocale();

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing, type Locale } from '@/i18n/routing';
 import { Languages, ChevronDown, Check } from 'lucide-react';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 
 /**
  * Dropdown ganti bahasa ala next-intl resmi: Link dengan prop `locale`
@@ -155,20 +156,21 @@ export function LanguageSwitcher({
                 />
             )}
             {isIconButton ? (
-                <button
-                    type="button"
-                    aria-haspopup="listbox"
-                    aria-expanded={open}
-                    aria-label={t('label')}
-                    title={t('label')}
-                    onClick={() => {
-                        setSuffix(window.location.search + window.location.hash);
-                        setOpen((v) => !v);
-                    }}
-                    className="relative z-20 grid size-9 place-items-center rounded-full border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
-                >
-                    <Languages className="size-4 shrink-0 stroke-[1.8]" />
-                </button>
+                <SimpleTooltip content={t('label')} side="bottom">
+                    <button
+                        type="button"
+                        aria-haspopup="listbox"
+                        aria-expanded={open}
+                        aria-label={t('label')}
+                        onClick={() => {
+                            setSuffix(window.location.search + window.location.hash);
+                            setOpen((v) => !v);
+                        }}
+                        className="relative z-20 grid size-9 place-items-center rounded-full border border-slate-200 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white cursor-pointer"
+                    >
+                        <Languages className="size-4 shrink-0 stroke-[1.8]" />
+                    </button>
+                </SimpleTooltip>
             ) : (
                 <button
                     type="button"

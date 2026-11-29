@@ -7,10 +7,7 @@ export const LABEL_PENDAFTARAN: Record<string, string> = {
     menunggu_pembayaran: 'Menunggu pembayaran',
     terdaftar: 'Terdaftar',
     tertunggak: 'Tertunggak',
-    dibatalkan_timeout: 'Batal (lewat 24 jam)',
-    dibatalkan_tunggakan: 'Batal (tunggakan)',
-    dibatalkan_orang_tua: 'Batal (permintaan orang tua)',
-    dibatalkan_kelas: 'Batal (kelas dibatalkan)',
+    dibatalkan: 'Dibatalkan',
 };
 
 export const LABEL_PERIODE: Record<string, string> = {
@@ -85,10 +82,7 @@ const LABEL_MAPS_EN: typeof LABEL_MAPS_ID = {
         menunggu_pembayaran: 'Awaiting payment',
         terdaftar: 'Enrolled',
         tertunggak: 'Overdue',
-        dibatalkan_timeout: 'Cancelled (24-hour deadline passed)',
-        dibatalkan_tunggakan: 'Cancelled (overdue payment)',
-        dibatalkan_orang_tua: 'Cancelled (parent request)',
-        dibatalkan_kelas: 'Cancelled (class cancelled)',
+        dibatalkan: 'Cancelled',
     },
     LABEL_PERIODE: { dibuka: 'Open', ditutup: 'Closed', selesai: 'Completed' },
     LABEL_KELAS: { aktif: 'Active', dibatalkan: 'Cancelled' },

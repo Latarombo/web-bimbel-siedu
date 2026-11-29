@@ -5,6 +5,7 @@ import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { rupiah } from '@/lib/format/format';
+import { formatPhoneDisplay } from '@/lib/format/phone';
 import { Badge } from '@/components/ui/badge';
 import { ButtonLink } from '@/components/ui/button';
 import {
@@ -114,9 +115,7 @@ export default async function AdminClassDetail({
         pendaftaranIds.has(pr.pendaftaranId),
     );
 
-    const terisi = pendaftaranAll.filter((p) =>
-        ['terdaftar', 'tertunggak', 'menunggu_pembayaran'].includes(p.status),
-    ).length;
+    const terisi = kelas.kuotaTerisi;
     const pctKuota = Math.min(
         100,
         Math.round((terisi / Math.max(kelas.kuotaMaksimum, 1)) * 100),
@@ -155,7 +154,7 @@ export default async function AdminClassDetail({
                 id: p.id,
                 values: {
                     anak: `${anakNama} ${a?.jenjangTerakhir ?? ''}`,
-                    wali: `${waliNama} ${wali?.nomorTelepon ?? ''}`,
+                    wali: `${waliNama} ${formatPhoneDisplay(wali?.nomorTelepon, '')}`,
                     metode: p.metodeBayar,
                     pembayaran: totalBayar,
                     status: p.status,
@@ -179,7 +178,7 @@ export default async function AdminClassDetail({
                                 {waliNama}
                             </p>
                             <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                                {wali?.nomorTelepon || '-'}
+                                {formatPhoneDisplay(wali?.nomorTelepon)}
                             </p>
                         </div>
                     ),
@@ -239,7 +238,7 @@ export default async function AdminClassDetail({
                 backHref="/admin/classes"
                 title={`${mapelNama} - ${kelas.jenjang}${kelas.tingkat ? ` · ${kelas.tingkat}` : ''}`}
                 desc={`Pengajar: ${guru?.name ?? '-'} · Ruangan: ${kelas.ruangan || 'Belum ditentukan'}`}
-                meta={`${terisi}/${kelas.kuotaMaksimum} siswa terdaftar`}
+                meta={`${terisi}/${kelas.kuotaMaksimum} kursi terisi`}
             >
                 <div className="flex items-center gap-2">
                     <Badge
@@ -452,7 +451,7 @@ export default async function AdminClassDetail({
                                             Nomor Telepon:
                                         </span>{' '}
                                         <span className="tabular-nums font-semibold">
-                                            {guru.nomorTelepon || '-'}
+                                            {formatPhoneDisplay(guru.nomorTelepon)}
                                         </span>
                                     </p>
                                     <p>
@@ -494,8 +493,7 @@ export default async function AdminClassDetail({
                                     Kapasitas Kuota
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                    {terisi} / {kelas.kuotaMaksimum} kursi (
-                                    {pctKuota}%)
+                                    {terisi}/{kelas.kuotaMaksimum} kursi ({pctKuota}%)
                                 </span>
                             </div>
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
@@ -544,12 +542,6 @@ export default async function AdminClassDetail({
                                 <p className="mt-0.5 tabular-nums">
                                     Rentang: {fmtTanggal(periode.tanggalMulai)}{' '}
                                     – {fmtTanggal(periode.tanggalSelesai)}
-                                </p>
-                                <p className="mt-0.5 tabular-nums text-slate-500 dark:text-slate-400">
-                                    Batas Pendaftaran:{' '}
-                                    {fmtTanggal(
-                                        periode.tanggalTutupPendaftaran,
-                                    )}
                                 </p>
                             </div>
                         ) : null}

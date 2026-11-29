@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { bagikanStatusPembelajaran } from '@/app/actions/teacher';
 import type { ClassOption } from '@/components/teacher/status-form';
 import { compressImageFile } from '@/lib/image-compress';
+import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   X,
   RotateCcw,
@@ -1155,140 +1156,148 @@ export function WhatsappStoryCreatorModal({
         <header className="h-16 px-4 sm:px-6 flex items-center justify-between z-30 shrink-0 border-b border-white/5 bg-[#0c1317]">
           {/* Sisi Kiri: Tombol Tutup X */}
           <div className="flex items-center">
-            <button
-              type="button"
-              onClick={onClose}
-              className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              title="Tutup editor"
-              aria-label="Tutup editor"
-            >
-              <X className="size-5" />
-            </button>
+            <SimpleTooltip content="Tutup editor" side="bottom">
+              <button
+                type="button"
+                onClick={onClose}
+                className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Tutup editor"
+              >
+                <X className="size-5" />
+              </button>
+            </SimpleTooltip>
           </div>
 
           {/* Sisi Tengah: Grouped Creative Toolbar (Persis Screenshot) */}
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Undo */}
-            <button
-              type="button"
-              onClick={handleUndo}
-              disabled={historyStack.length <= 1}
-              className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-              title="Batalkan perubahan (Undo)"
-              aria-label="Undo"
-            >
-              <RotateCcw className="size-5" />
-            </button>
+            <SimpleTooltip content="Batalkan perubahan (Undo)" side="bottom">
+              <button
+                type="button"
+                onClick={handleUndo}
+                disabled={historyStack.length <= 1}
+                className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                aria-label="Undo"
+              >
+                <RotateCcw className="size-5" />
+              </button>
+            </SimpleTooltip>
 
             {/* Redo */}
-            <button
-              type="button"
-              onClick={handleRedo}
-              disabled={redoStack.length === 0}
-              className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-              title="Ulangi perubahan (Redo)"
-              aria-label="Redo"
-            >
-              <RotateCw className="size-5" />
-            </button>
+            <SimpleTooltip content="Ulangi perubahan (Redo)" side="bottom">
+              <button
+                type="button"
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
+                className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                aria-label="Redo"
+              >
+                <RotateCw className="size-5" />
+              </button>
+            </SimpleTooltip>
 
             {/* Rotate / Crop */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsCropMode(!isCropMode);
-                setShowFilterCarousel(false);
-                setShowShapePicker(false);
-              }}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                isCropMode
-                  ? 'text-white bg-[#00a884]'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title="Potong & Putar Foto (Crop & Rotate)"
-              aria-label="Potong dan putar foto"
-            >
-              <Crop className="size-5" />
-            </button>
-
-            {/* Filter Kamera */}
-            <button
-              type="button"
-              onClick={() => {
-                setShowFilterCarousel(!showFilterCarousel);
-                setIsCropMode(false);
-                setShowShapePicker(false);
-              }}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                showFilterCarousel || activeFilterIdx > 0
-                  ? 'text-[#00a884] bg-white/15'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title={`Filter Kamera: ${PHOTO_FILTERS[activeFilterIdx].name}`}
-              aria-label="Filter warna kamera"
-            >
-              <Sparkles className="size-5" />
-            </button>
-
-            {/* Pencil / Draw Tool */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsPenActive(!isPenActive);
-                setShowPenPalette(!showPenPalette);
-                setSelectedElementId(null);
-                setShowFilterCarousel(false);
-                setShowShapePicker(false);
-                setIsCropMode(false);
-                setShowEmojiPicker(false);
-              }}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                isPenActive
-                  ? 'text-white bg-[#00a884]'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title="Alat Gambar / Pensil"
-              aria-label="Alat gambar pensil"
-            >
-              <Pencil className="size-5" />
-            </button>
-
-            {/* Text Overlay Tool (Aa) */}
-            <button
-              type="button"
-              onClick={handleAddTextElement}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                selectedElement?.type === 'text'
-                  ? 'text-white bg-[#00a884]'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title="Tambahkan Teks di atas Foto (Aa)"
-              aria-label="Tambahkan teks"
-            >
-              <Type className="size-5" />
-            </button>
-
-            {/* Shape Tool (Square, Circle, Line, Arrow) with 2x2 Popover (Screenshot 2026-11-24 230459.png) */}
-            <div className="relative">
+            <SimpleTooltip content="Potong & Putar Foto (Crop & Rotate)" side="bottom">
               <button
                 type="button"
                 onClick={() => {
-                  setIsPenActive(false);
-                  setShowPenPalette(false);
-                  setShowShapePicker(!showShapePicker);
+                  setIsCropMode(!isCropMode);
                   setShowFilterCarousel(false);
-                  setIsCropMode(false);
+                  setShowShapePicker(false);
                 }}
                 className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                  showShapePicker || selectedElement?.type === 'shape'
+                  isCropMode
                     ? 'text-white bg-[#00a884]'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                title="Pilih Bentuk Penyorot (Kotak, Lingkaran, Garis, Panah)"
-                aria-label="Pilih bentuk penyorot"
+                aria-label="Potong dan putar foto"
               >
-                <Square className="size-5" />
+                <Crop className="size-5" />
               </button>
+            </SimpleTooltip>
+
+            {/* Filter Kamera */}
+            <SimpleTooltip content={`Filter Kamera: ${PHOTO_FILTERS[activeFilterIdx].name}`} side="bottom">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowFilterCarousel(!showFilterCarousel);
+                  setIsCropMode(false);
+                  setShowShapePicker(false);
+                }}
+                className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                  showFilterCarousel || activeFilterIdx > 0
+                    ? 'text-[#00a884] bg-white/15'
+                    : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                }`}
+                aria-label="Filter warna kamera"
+              >
+                <Sparkles className="size-5" />
+              </button>
+            </SimpleTooltip>
+
+            {/* Pencil / Draw Tool */}
+            <SimpleTooltip content="Alat Gambar / Pensil" side="bottom">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPenActive(!isPenActive);
+                  setShowPenPalette(!showPenPalette);
+                  setSelectedElementId(null);
+                  setShowFilterCarousel(false);
+                  setShowShapePicker(false);
+                  setIsCropMode(false);
+                  setShowEmojiPicker(false);
+                }}
+                className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                  isPenActive
+                    ? 'text-white bg-[#00a884]'
+                    : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                }`}
+                aria-label="Alat gambar pensil"
+              >
+                <Pencil className="size-5" />
+              </button>
+            </SimpleTooltip>
+
+            {/* Text Overlay Tool (Aa) */}
+            <SimpleTooltip content="Tambahkan Teks di atas Foto (Aa)" side="bottom">
+              <button
+                type="button"
+                onClick={handleAddTextElement}
+                className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                  selectedElement?.type === 'text'
+                    ? 'text-white bg-[#00a884]'
+                    : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                }`}
+                aria-label="Tambahkan teks"
+              >
+                <Type className="size-5" />
+              </button>
+            </SimpleTooltip>
+
+            {/* Shape Tool (Square, Circle, Line, Arrow) with 2x2 Popover (Screenshot 2026-11-24 230459.png) */}
+            <div className="relative">
+              <SimpleTooltip content="Pilih Bentuk Penyorot (Kotak, Lingkaran, Garis, Panah)" side="bottom">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsPenActive(false);
+                    setShowPenPalette(false);
+                    setShowShapePicker(!showShapePicker);
+                    setShowFilterCarousel(false);
+                    setIsCropMode(false);
+                  }}
+                  className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                    showShapePicker || selectedElement?.type === 'shape'
+                      ? 'text-white bg-[#00a884]'
+                      : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                  }`}
+                  aria-label="Pilih bentuk penyorot"
+                >
+                  <Square className="size-5" />
+                </button>
+              </SimpleTooltip>
 
               {/* Popover 2x2 Shape Picker matching Screenshot 2026-11-24 230459.png */}
               {showShapePicker ? (
@@ -1335,60 +1344,64 @@ export function WhatsappStoryCreatorModal({
             </div>
 
             {/* Blur / Sensor Tool dengan WhatsApp Mosaic Icon */}
-            <button
-              type="button"
-              onClick={handleToggleBlurTool}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                selectedElement?.type === 'blur'
-                  ? 'text-white bg-[#00a884]'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title="Sensor / Buramkan area foto"
-              aria-label="Sensor foto"
-            >
-              <WhatsAppBlurIcon className="size-5" />
-            </button>
+            <SimpleTooltip content="Sensor / Buramkan area foto" side="bottom">
+              <button
+                type="button"
+                onClick={handleToggleBlurTool}
+                className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                  selectedElement?.type === 'blur'
+                    ? 'text-white bg-[#00a884]'
+                    : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                }`}
+                aria-label="Sensor foto"
+              >
+                <WhatsAppBlurIcon className="size-5" />
+              </button>
+            </SimpleTooltip>
 
             {/* Emoji Tool */}
-            <button
-              type="button"
-              onClick={() => {
-                setIsPenActive(false);
-                setShowPenPalette(false);
-                setShowShapePicker(false);
-                setShowEmojiPicker(!showEmojiPicker);
-              }}
-              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-                showEmojiPicker || selectedElement?.type === 'emoji'
-                  ? 'text-[#00a884] bg-white/15'
-                  : 'text-[#8696a0] hover:text-white hover:bg-white/10'
-              }`}
-              title="Pilih Stiker & Emoji"
-              aria-label="Pilih stiker emoji"
-            >
-              <Smile className="size-5" />
-            </button>
+            <SimpleTooltip content="Pilih Stiker & Emoji" side="bottom">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsPenActive(false);
+                  setShowPenPalette(false);
+                  setShowShapePicker(false);
+                  setShowEmojiPicker(!showEmojiPicker);
+                }}
+                className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                  showEmojiPicker || selectedElement?.type === 'emoji'
+                    ? 'text-[#00a884] bg-white/15'
+                    : 'text-[#8696a0] hover:text-white hover:bg-white/10'
+                }`}
+                aria-label="Pilih stiker emoji"
+              >
+                <Smile className="size-5" />
+              </button>
+            </SimpleTooltip>
           </div>
 
           {/* Sisi Kanan: Columns / Layout Toggle & Unduh Foto */}
           <div className="flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              title="Tata letak kanvas"
-              aria-label="Tata letak kanvas"
-            >
-              <Columns className="size-5" />
-            </button>
-            <button
-              type="button"
-              onClick={handleDownloadActivePhoto}
-              className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-              title="Unduh foto"
-              aria-label="Unduh foto"
-            >
-              <Download className="size-5" />
-            </button>
+            <SimpleTooltip content="Tata letak kanvas" side="bottom">
+              <button
+                type="button"
+                className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Tata letak kanvas"
+              >
+                <Columns className="size-5" />
+              </button>
+            </SimpleTooltip>
+            <SimpleTooltip content="Unduh foto" side="bottom">
+              <button
+                type="button"
+                onClick={handleDownloadActivePhoto}
+                className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                aria-label="Unduh foto"
+              >
+                <Download className="size-5" />
+              </button>
+            </SimpleTooltip>
           </div>
         </header>
 
@@ -2508,53 +2521,60 @@ export function WhatsappStoryCreatorModal({
       {/* ------------------------------------------------------------- */}
       <header className="h-16 px-6 flex items-center justify-between z-30 shrink-0 bg-black/10 backdrop-blur-xs border-b border-white/10">
         {/* Sisi Kiri: Tombol Tutup X Putih Bersih */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          title="Tutup editor"
-          aria-label="Tutup"
-        >
-          <X className="size-6" />
-        </button>
+        <SimpleTooltip content="Tutup editor" side="bottom">
+          <button
+            type="button"
+            onClick={onClose}
+            className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            aria-label="Tutup"
+          >
+            <X className="size-6" />
+          </button>
+        </SimpleTooltip>
 
         {/* Sisi Kanan: Emoji, Ganti Font (Aa), Ganti Warna Latar (Palette) */}
         <div className="flex items-center gap-3">
           {/* Emoji Button */}
-          <button
-            type="button"
-            onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-              showEmojiPicker ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
-            }`}
-            title="Pilih Emoji"
-          >
-            <Smile className="size-6" />
-          </button>
+          <SimpleTooltip content="Pilih Emoji" side="bottom">
+            <button
+              type="button"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              aria-label="Pilih Emoji"
+              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                showEmojiPicker ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Smile className="size-6" />
+            </button>
+          </SimpleTooltip>
 
           {/* Ganti Font (Aa) */}
-          <button
-            type="button"
-            onClick={() => setTextFontIdx((prev) => (prev + 1) % TEXT_FONTS.length)}
-            className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 text-lg font-bold transition-colors cursor-pointer"
-            title={`Font: ${activeFont.name}`}
-          >
-            Aa
-          </button>
+          <SimpleTooltip content={`Font: ${activeFont.name}`} side="bottom">
+            <button
+              type="button"
+              onClick={() => setTextFontIdx((prev) => (prev + 1) % TEXT_FONTS.length)}
+              aria-label={`Font: ${activeFont.name}`}
+              className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 text-lg font-bold transition-colors cursor-pointer"
+            >
+              Aa
+            </button>
+          </SimpleTooltip>
 
           {/* Ganti Tema Warna & Gradien Latar (Palette) */}
-          <button
-            type="button"
-            onClick={() => {
-              setShowThemePalette(!showThemePalette);
-            }}
-            className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
-              showThemePalette ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
-            }`}
-            title={`Tema: ${activeBg.name} (Klik untuk buka palet tema)`}
-          >
-            <Palette className="size-6" />
-          </button>
+          <SimpleTooltip content={`Tema: ${activeBg.name} (Klik untuk buka palet tema)`} side="bottom">
+            <button
+              type="button"
+              onClick={() => {
+                setShowThemePalette(!showThemePalette);
+              }}
+              aria-label={`Tema: ${activeBg.name}`}
+              className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
+                showThemePalette ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              <Palette className="size-6" />
+            </button>
+          </SimpleTooltip>
         </div>
       </header>
 

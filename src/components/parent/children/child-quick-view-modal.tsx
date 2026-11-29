@@ -21,6 +21,7 @@ import {
 import { ChildData, JENJANG_STYLES } from './types';
 import { StudentAvatar } from '@/components/parent/student-avatar';
 import { NativeDialog } from '@/components/common/native-dialog';
+import { formatPhoneDisplay } from '@/lib/format/phone';
 
 interface ChildQuickViewModalProps {
   child: ChildData | null;
@@ -254,8 +255,8 @@ export function ChildQuickViewModal({
                     <Phone className="size-3.5 text-slate-600" />
                     <span>{t('modalPhone')}</span>
                   </div>
-                  <p className="text-sm font-bold text-slate-900 truncate">
-                    {child.nomorTelepon ?? (
+                  <p className="text-sm font-bold tabular-nums text-slate-900 truncate">
+                    {formatPhoneDisplay(child.nomorTelepon, '') || (
                       <span className="text-slate-600 font-normal italic">
                         {t('modalNotSet')}
                       </span>

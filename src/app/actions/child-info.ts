@@ -43,7 +43,7 @@ const schema = (t: Awaited<ReturnType<typeof getTranslations<'auth'>>>) =>
             .string({ error: t('phoneRequired') })
             .trim()
             .min(10, t('phoneMinDigits'))
-            .max(20, t('phoneMax')),
+            .max(15, t('phoneMax')),
     });
 
 export type ChildInfoState = {
@@ -251,8 +251,8 @@ export async function updateChild(
             .string({ error: t('phoneRequired') })
             .trim()
             .min(10, t('phoneMinDigits') || 'Nomor HP minimal 10 digit')
-            .max(20, t('phoneMax'))
-            .regex(/^[0-9+\-\s()]*$/, t('phoneCharacters')),
+            .max(15, t('phoneMax'))
+            .regex(/^\+?\d+$/, t('phoneCharacters')),
     });
 
     const parsedContact = contactSchema.safeParse({

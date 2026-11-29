@@ -5,10 +5,15 @@ import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { rupiah } from "@/lib/format/format";
+import { formatPhoneDisplay } from "@/lib/format/phone";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge, type StatusPendaftaran } from "@/components/common/status-badge";
 import { PageShell, PageHeader, Panel, PanelHead } from "@/components/admin/ui";
 import { ManualPaymentDialog } from "@/components/admin/manual-payment-dialog";
+import {
+  CancelEnrollmentButton,
+  CancelPaymentButton,
+} from "@/components/admin/cancel-reason-modal";
 
 export const dynamic = "force-dynamic";
 
@@ -94,8 +99,15 @@ export default async function AdminEnrollmentDetail({
         desc={`Siswa: ${anak.nama} · Kelas: ${kelas.nama || kelas.mapel} (${kelas.jenjang})`}
         backHref="/admin/enrollments"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <StatusBadge status={pendaftaran.status as StatusPendaftaran} />
+          {pendaftaran.status !== "dibatalkan" ? (
+            <CancelEnrollmentButton
+              pendaftaranId={pendaftaran.id}
+              anakNama={anak.nama}
+              kelasNama={kelas.nama || kelas.mapel}
+            />
+          ) : null}
         </div>
       </PageHeader>
 
@@ -139,7 +151,7 @@ export default async function AdminEnrollmentDetail({
               </div>
               <div>
                 <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Nomor Telepon / WhatsApp</dt>
-                <dd className="tabular-nums text-slate-800 dark:text-slate-200">{wali?.nomorTelepon ?? "—"}</dd>
+                <dd className="tabular-nums text-slate-800 dark:text-slate-200">{formatPhoneDisplay(wali?.nomorTelepon)}</dd>
               </div>
               {wali?.alamat ? (
                 <div>
@@ -231,17 +243,17 @@ export default async function AdminEnrollmentDetail({
             </div>
 
             {/* Tabel Termin */}
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+              <table className="w-full text-left text-sm border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                    <th className="pb-2.5">Termin</th>
-                    <th className="pb-2.5 text-right">Nominal</th>
-                    <th className="pb-2.5 text-center">Status</th>
-                    <th className="pb-2.5">Jatuh Tempo</th>
-                    <th className="pb-2.5">Dibayar Pada</th>
-                    <th className="pb-2.5">Referensi</th>
-                    <th className="pb-2.5 text-right">Aksi</th>
+                  <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                    <th className="px-3 py-2.5">Termin</th>
+                    <th className="px-3 py-2.5 text-right">Nominal</th>
+                    <th className="px-3 py-2.5 text-center">Status</th>
+                    <th className="px-3 py-2.5">Jatuh Tempo</th>
+                    <th className="px-3 py-2.5">Dibayar Pada</th>
+                    <th className="px-3 py-2.5">Referensi</th>
+                    <th className="px-3 py-2.5 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -252,31 +264,48 @@ export default async function AdminEnrollmentDetail({
 
                     return (
                       <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                        <td className="py-3 font-medium text-slate-900 dark:text-slate-100">{labelTermin}</td>
-                        <td className="py-3 text-right font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                        <td className="px-3 py-3 font-medium text-slate-900 dark:text-slate-100">{labelTermin}</td>
+                        <td className="px-3 py-3 text-right font-bold tabular-nums text-slate-900 dark:text-slate-100">
                           {rupiah(Number(p.jumlah))}
                         </td>
-                        <td className="py-3 text-center">
+                        <td className="px-3 py-3 text-center">
                           <Badge tone={isSuccess ? "emerald" : isPending ? "amber" : "red"}>
                             {p.status}
                           </Badge>
                         </td>
-                        <td className="py-3 tabular-nums text-slate-600 dark:text-slate-400">
+                        <td className="px-3 py-3 tabular-nums text-slate-600 dark:text-slate-400">
                           {fmtTanggal(p.jatuhTempo)}
                         </td>
-                        <td className="py-3 tabular-nums text-slate-600 dark:text-slate-400">
+                        <td className="px-3 py-3 tabular-nums text-slate-600 dark:text-slate-400">
                           {p.dibayarPada ? fmtWaktu(p.dibayarPada) : "—"}
                         </td>
-                        <td className="py-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                        <td className="px-3 py-3 font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           {p.referensiGateway || "—"}
                         </td>
-                        <td className="py-3 text-right">
+                        <td className="px-3 py-3 text-right">
                           {isPending ? (
-                            <ManualPaymentDialog
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              {pendaftaran.status !== "dibatalkan" ? (
+                                <ManualPaymentDialog
+                                  pembayaranId={p.id}
+                                  nominal={Number(p.jumlah)}
+                                  cicilanKe={p.cicilanKe}
+                                  tipe={p.tipe}
+                                />
+                              ) : null}
+                              <CancelPaymentButton
+                                pembayaranId={p.id}
+                                labelTermin={labelTermin}
+                                nominal={Number(p.jumlah)}
+                                status="pending"
+                              />
+                            </div>
+                          ) : isSuccess ? (
+                            <CancelPaymentButton
                               pembayaranId={p.id}
+                              labelTermin={labelTermin}
                               nominal={Number(p.jumlah)}
-                              cicilanKe={p.cicilanKe}
-                              tipe={p.tipe}
+                              status="berhasil"
                             />
                           ) : (
                             <span className="text-slate-400 dark:text-slate-500">—</span>

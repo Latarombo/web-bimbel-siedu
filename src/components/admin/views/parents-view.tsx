@@ -1,12 +1,19 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Field, Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { saveOrangTuaAdmin, hapusOrangTuaAdmin, type AdminState } from '@/app/actions/admin';
+import {
+  PHONE_INPUT_MAX_LENGTH,
+  PHONE_PLACEHOLDER,
+  formatPhoneDisplay,
+  normalizePhoneForInput,
+  sanitizePhoneInput,
+} from '@/lib/format/phone';
 import {
   AdminPageHeader,
   AdminTableShell,
@@ -50,6 +57,7 @@ function OrangTuaForm({
   parent: AdminParentRow | null;
   onSuccess: () => void;
 }) {
+  const [isPendingTransition, startTransition] = useTransition();
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveOrangTuaAdmin(prev, formData);
@@ -58,17 +66,40 @@ function OrangTuaForm({
     },
     initial,
   );
+  const isSubmitting = pending || isPendingTransition;
   const err = (k: string) => state.fieldErrors?.[k];
 
   return (
-    <form action={formAction} className="space-y-4" noValidate>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        startTransition(() => {
+          formAction(formData);
+        });
+      }}
+      className="space-y-4"
+      noValidate
+    >
       {parent ? <input type="hidden" name="user_id" value={parent.id} /> : null}
       <Field label="Nama Orang Tua" required error={err('nama')}>
         <Input name="nama" required maxLength={100} defaultValue={parent?.nama ?? ''} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Nomor Telepon" required error={err('nomor_telepon')}>
-          <Input name="nomor_telepon" required maxLength={20} placeholder="08xxxxxxxxxx" defaultValue={parent?.nomorTelepon ?? ''} />
+          <Input
+            name="nomor_telepon"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            required
+            maxLength={PHONE_INPUT_MAX_LENGTH}
+            placeholder={PHONE_PLACEHOLDER}
+            defaultValue={normalizePhoneForInput(parent?.nomorTelepon)}
+            onInput={(e) => {
+              e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
+            }}
+          />
         </Field>
         <Field label="Email" required error={err('email')}>
           <Input type="email" name="email" required maxLength={255} defaultValue={parent?.email ?? ''} />
@@ -97,8 +128,8 @@ function OrangTuaForm({
         </p>
       ) : null}
       <div className="flex justify-end pt-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? 'Menyimpan…' : 'Simpan'}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
         </Button>
       </div>
     </form>
@@ -203,13 +234,13 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
           </button>
         }
         thead={
-          <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">
+          <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+            <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
               No
             </th>
             <th
               scope="col"
-              className="sticky left-12 z-20 min-w-[185px] max-w-[240px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="sticky left-12 z-20 min-w-[185px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
                 label="Nama Orang Tua"
@@ -245,7 +276,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               Aksi
             </th>
@@ -277,7 +308,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                 </div>
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                {p.nomorTelepon || '—'}
+                {formatPhoneDisplay(p.nomorTelepon)}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {p.email}
@@ -361,7 +392,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                 </div>
                 <div>
                   <dt className="text-slate-500 dark:text-slate-400">Nomor Telepon</dt>
-                  <dd className="mt-0.5 font-semibold tabular-nums text-slate-900 dark:text-slate-100">{detailRow.nomorTelepon || '—'}</dd>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-slate-900 dark:text-slate-100">{formatPhoneDisplay(detailRow.nomorTelepon)}</dd>
                 </div>
                 <div>
                   <dt className="text-slate-500 dark:text-slate-400">Email</dt>
@@ -403,7 +434,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                         </div>
                         <div>
                           <dt className="text-[11px] text-slate-400">Nomor Telepon</dt>
-                          <dd className="tabular-nums">{anak.nomorTelepon || detailRow.nomorTelepon || '—'}</dd>
+                          <dd className="tabular-nums">{formatPhoneDisplay(anak.nomorTelepon || detailRow.nomorTelepon)}</dd>
                         </div>
                         <div>
                           <dt className="text-[11px] text-slate-400">Email</dt>

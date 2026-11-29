@@ -4,6 +4,7 @@ import { useState, useMemo, useTransition, useRef, useEffect } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { hapusPenilaian } from "@/app/actions/teacher";
 import { useSetTeacherHeaderAction } from "@/components/teacher/teacher-header-action-context";
+import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   Search,
   Eye,
@@ -86,6 +87,7 @@ export interface ClassDetailViewProps {
   jenjang: string;
   tingkat?: string | null;
   classStatus: string;
+  kuotaTerisi: number;
   kuotaMaksimum: number;
   kuotaMinimum: number;
   periodeNama?: string;
@@ -123,6 +125,7 @@ export function ClassDetailView({
   jenjang,
   tingkat,
   classStatus,
+  kuotaTerisi,
   kuotaMaksimum,
   kuotaMinimum,
   periodeNama,
@@ -551,7 +554,7 @@ export function ClassDetailView({
 
   const capacityPct =
     kuotaMaksimum > 0
-      ? Math.min(100, Math.round((students.length / kuotaMaksimum) * 100))
+      ? Math.min(100, Math.round((kuotaTerisi / kuotaMaksimum) * 100))
       : 0;
 
   // Active student for QuickGradeDrawer
@@ -728,27 +731,27 @@ export function ClassDetailView({
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">No</th>
+                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
                       <th
                         scope="col"
                         aria-sort={sortState?.key === "nama" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                       >
                         <button
                           type="button"
                           onClick={() => toggleSort("nama")}
-                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Siswa</span>
                           {sortState?.key === "nama" ? (
                             sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -760,17 +763,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleSort("kehadiran")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Kehadiran</span>
                           {sortState?.key === "kehadiran" ? (
                             sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -782,17 +785,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleSort("tugas")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Tugas Dinilai</span>
                           {sortState?.key === "tugas" ? (
                             sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -804,21 +807,21 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleSort("nilai")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Nilai Rata-rata</span>
                           {sortState?.key === "nilai" ? (
                             sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Aksi
                       </th>
                     </tr>
@@ -883,25 +886,27 @@ export function ClassDetailView({
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
                           <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
-                              <button
-                                type="button"
-                                onClick={() => setProfileStudentId(s.id)}
-                                aria-label={`Rincian profil ${s.nama}`}
-                                title="Profil Lengkap Siswa"
-                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer"
-                              >
-                                <Eye className="size-3.5" aria-hidden="true" />
-                              </button>
+                              <SimpleTooltip content="Profil Lengkap Siswa">
+                                <button
+                                  type="button"
+                                  onClick={() => setProfileStudentId(s.id)}
+                                  aria-label={`Rincian profil ${s.nama}`}
+                                  className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                >
+                                  <Eye className="size-3.5" aria-hidden="true" />
+                                </button>
+                              </SimpleTooltip>
 
-                              <button
-                                type="button"
-                                onClick={() => setGradingStudentId(s.id)}
-                                aria-label={`Input nilai cepat untuk ${s.nama}`}
-                                title="Input Nilai Cepat"
-                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer"
-                              >
-                                <Pencil className="size-3.5" aria-hidden="true" />
-                              </button>
+                              <SimpleTooltip content="Input Nilai Cepat">
+                                <button
+                                  type="button"
+                                  onClick={() => setGradingStudentId(s.id)}
+                                  aria-label={`Input nilai cepat untuk ${s.nama}`}
+                                  className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                >
+                                  <Pencil className="size-3.5" aria-hidden="true" />
+                                </button>
+                              </SimpleTooltip>
                             </div>
                           </td>
                         </tr>
@@ -1089,27 +1094,27 @@ export function ClassDetailView({
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">No</th>
+                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
                       <th
                         scope="col"
                         aria-sort={attendanceSortState?.key === "tanggal" ? (attendanceSortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                        className="sticky left-12 z-20 min-w-[170px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                       >
                         <button
                           type="button"
                           onClick={() => toggleAttendanceSort("tanggal")}
-                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Tanggal Pertemuan</span>
                           {attendanceSortState?.key === "tanggal" ? (
                             attendanceSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1121,17 +1126,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAttendanceSort("waktu")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Waktu Sesi</span>
                           {attendanceSortState?.key === "waktu" ? (
                             attendanceSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1143,17 +1148,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAttendanceSort("status")}
-                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Status Sesi</span>
                           {attendanceSortState?.key === "status" ? (
                             attendanceSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1165,21 +1170,21 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAttendanceSort("presensi")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Kehadiran Siswa</span>
                           {attendanceSortState?.key === "presensi" ? (
                             attendanceSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Aksi
                       </th>
                     </tr>
@@ -1280,18 +1285,19 @@ export function ClassDetailView({
                           <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
                               {session.statusSesi !== "dibatalkan" ? (
-                                <Link
-                                  href={sessionUrl}
-                                  className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer"
-                                  title={isCompleted ? "Ubah Presensi Siswa" : "Isi Presensi Siswa"}
-                                  aria-label={`${isCompleted ? "Ubah" : "Isi"} presensi sesi ${session.tanggalPertemuan}`}
-                                >
-                                  {isCompleted ? (
-                                    <Pencil className="size-3.5" aria-hidden="true" />
-                                  ) : (
-                                    <ClipboardCheck className="size-3.5" aria-hidden="true" />
-                                  )}
-                                </Link>
+                                <SimpleTooltip content={isCompleted ? "Ubah Presensi Siswa" : "Isi Presensi Siswa"}>
+                                  <Link
+                                    href={sessionUrl}
+                                    className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                    aria-label={`${isCompleted ? "Ubah" : "Isi"} presensi sesi ${session.tanggalPertemuan}`}
+                                  >
+                                    {isCompleted ? (
+                                      <Pencil className="size-3.5" aria-hidden="true" />
+                                    ) : (
+                                      <ClipboardCheck className="size-3.5" aria-hidden="true" />
+                                    )}
+                                  </Link>
+                                </SimpleTooltip>
                               ) : (
                                 <span className="text-xs text-slate-400 dark:text-slate-600 px-2">—</span>
                               )}
@@ -1474,27 +1480,27 @@ export function ClassDetailView({
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs font-semibold text-slate-600 dark:text-slate-300">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-center">No</th>
+                    <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
                       <th
                         scope="col"
                         aria-sort={assessmentSortState?.key === "nama" ? (assessmentSortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="sticky left-12 z-20 min-w-[160px] max-w-[240px] bg-slate-50 dark:bg-slate-800 p-0 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                        className="sticky left-12 z-20 min-w-[160px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                       >
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("nama")}
-                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Nama Tugas</span>
                           {assessmentSortState?.key === "nama" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1506,17 +1512,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("dinilai")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Dinilai</span>
                           {assessmentSortState?.key === "dinilai" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1528,17 +1534,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("status")}
-                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Status</span>
                           {assessmentSortState?.key === "status" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1550,17 +1556,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("pertemuan")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Pertemuan</span>
                           {assessmentSortState?.key === "pertemuan" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1572,17 +1578,17 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("tanggalPertemuan")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Tanggal Pertemuan</span>
                           {assessmentSortState?.key === "tanggalPertemuan" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
@@ -1594,21 +1600,21 @@ export function ClassDetailView({
                         <button
                           type="button"
                           onClick={() => toggleAssessmentSort("tanggal")}
-                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                          className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
                           <span>Tanggal Penilaian</span>
                           {assessmentSortState?.key === "tanggal" ? (
                             assessmentSortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             ) : (
-                              <ArrowDown className="size-3 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
+                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
                             )
                           ) : (
-                            <ArrowUpDown className="size-3 text-slate-400 opacity-60 shrink-0" aria-hidden="true" />
+                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-slate-50 dark:bg-slate-800 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1682,33 +1688,36 @@ export function ClassDetailView({
                         {/* 7. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
                         <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                           <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
-                            <button
-                              type="button"
-                              onClick={() => setEditingAssessment(a)}
-                              className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer"
-                              title="Ubah Rincian Tugas"
-                              aria-label={`Ubah rincian tugas ${a.nama}`}
-                            >
-                              <Pencil className="size-3.5" />
-                            </button>
-                            <Link
-                              href={`/teacher/grades/assessment/${a.id}?from=class`}
-                              className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer"
-                              title="Nilai Siswa"
-                              aria-label={`Nilai siswa untuk tugas ${a.nama}`}
-                            >
-                              <ClipboardCheck className="size-3.5" />
-                            </Link>
-                            <button
-                              type="button"
-                              disabled={isDeletingAssessmentId === a.id || isPendingDelete}
-                              onClick={() => handleDeleteAssessment(a.id, a.nama)}
-                              className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-rose-300 dark:border-rose-900/60 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-400 p-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
-                              title="Hapus Tugas"
-                              aria-label={`Hapus tugas ${a.nama}`}
-                            >
-                              <Trash2 className="size-3.5" />
-                            </button>
+                            <SimpleTooltip content="Ubah Rincian Tugas">
+                              <button
+                                type="button"
+                                onClick={() => setEditingAssessment(a)}
+                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                aria-label={`Ubah rincian tugas ${a.nama}`}
+                              >
+                                <Pencil className="size-3.5" />
+                              </button>
+                            </SimpleTooltip>
+                            <SimpleTooltip content="Nilai Siswa">
+                              <Link
+                                href={`/teacher/grades/assessment/${a.id}?from=class`}
+                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                aria-label={`Nilai siswa untuk tugas ${a.nama}`}
+                              >
+                                <ClipboardCheck className="size-3.5" />
+                              </Link>
+                            </SimpleTooltip>
+                            <SimpleTooltip content="Hapus Tugas">
+                              <button
+                                type="button"
+                                disabled={isDeletingAssessmentId === a.id || isPendingDelete}
+                                onClick={() => handleDeleteAssessment(a.id, a.nama)}
+                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-rose-300 dark:border-rose-900/60 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-400 p-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 shadow-2xs transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                                aria-label={`Hapus tugas ${a.nama}`}
+                              >
+                                <Trash2 className="size-3.5" />
+                              </button>
+                            </SimpleTooltip>
                           </div>
                         </td>
                       </tr>
@@ -1773,7 +1782,7 @@ export function ClassDetailView({
               <div className="flex items-center justify-between py-2">
                 <dt className="text-slate-600 dark:text-slate-400">Kapasitas Kuota</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {students.length}/{kuotaMaksimum} ({capacityPct}%)
+                  {kuotaTerisi}/{kuotaMaksimum} kursi ({capacityPct}%)
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">

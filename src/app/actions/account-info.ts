@@ -33,7 +33,7 @@ const schema = (t: Awaited<ReturnType<typeof getTranslations<'auth'>>>) =>
             .string({ error: t('invalidField') })
             .trim()
             .min(10, t('phoneMinDigits'))
-            .max(20, t('phoneMax')),
+            .max(15, t('phoneMax')),
         // Consent PRD F1/BR#25 — wajib HANYA jika belum pernah disetujui
         // (akun Google melewati step 1, jadi consent ditagih di sini).
         consent_privasi: z.boolean().optional(),

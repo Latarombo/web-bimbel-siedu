@@ -4,6 +4,12 @@ import { useActionState } from "react";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { updateGuruProfile, type GuruState } from "@/app/actions/teacher";
+import {
+  PHONE_INPUT_MAX_LENGTH,
+  PHONE_PLACEHOLDER,
+  normalizePhoneForInput,
+  sanitizePhoneInput,
+} from "@/lib/format/phone";
 
 const initial: GuruState = {};
 
@@ -24,7 +30,19 @@ export default function GuruProfilForm({
         <Textarea name="alamat" autoComplete="street-address" rows={2} maxLength={500} defaultValue={defaults.alamat} />
       </Field>
       <Field label={t("phone")} required error={err("nomor_telepon")}>
-        <Input name="nomor_telepon" autoComplete="tel" required maxLength={20} inputMode="tel" defaultValue={defaults.nomorTelepon} />
+        <Input
+          name="nomor_telepon"
+          type="tel"
+          autoComplete="tel"
+          required
+          maxLength={PHONE_INPUT_MAX_LENGTH}
+          inputMode="tel"
+          placeholder={PHONE_PLACEHOLDER}
+          defaultValue={normalizePhoneForInput(defaults.nomorTelepon)}
+          onInput={(e) => {
+            e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
+          }}
+        />
       </Field>
       {state.error ? (
         <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.error}</p>

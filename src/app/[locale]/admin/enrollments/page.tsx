@@ -24,10 +24,7 @@ function summarizePaymentStatus(
     label: string;
     tone: AdminEnrollmentRow['paymentStatusTone'];
 } {
-    if (rawStatus === 'dibatalkan_tunggakan') {
-        return { label: 'Dibatalkan', tone: 'red' };
-    }
-    if (rawStatus.startsWith('dibatalkan_')) {
+    if (rawStatus === 'dibatalkan' || rawStatus.startsWith('dibatalkan_')) {
         return { label: 'Dibatalkan', tone: 'slate' };
     }
     if (rawStatus === 'tertunggak') {
