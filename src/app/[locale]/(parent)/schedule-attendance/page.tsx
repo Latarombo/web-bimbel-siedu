@@ -60,7 +60,7 @@ export default async function ScheduleAttendancePage({
 
     const pendaftaran = await collect(
         db.orm.public.Pendaftaran.include('kelas', (b) =>
-            b.select('id', 'nama', 'mapel', 'guruId', 'ruangan'),
+            b.select('id', 'nama', 'mapel', 'guruId'),
         ).all(),
     );
     const pendaftaranAktifSemua = pendaftaran.filter(
@@ -121,7 +121,7 @@ export default async function ScheduleAttendancePage({
         jamSelesai: j.jamSelesai,
         mapel: p.kelas.mapel ?? `Kelas #${p.kelasId}`,
         guru: guru.get(p.kelas.guruId) ?? '-',
-        ruangan: j.tempat ?? p.kelas.ruangan,
+        ruangan: j.tempat ?? null,
         anak: namaAnak.get(p.anakId) ?? tr('text162'),
         jenjang: p.jenjangSaatDaftar,
     }));

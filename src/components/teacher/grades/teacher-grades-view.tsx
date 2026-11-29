@@ -5,14 +5,20 @@ import { useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { QuickAssessmentModal } from "@/components/teacher/classes/quick-assessment-modal";
 import { FilterDropdown } from "@/components/ui/filter-dropdown";
+import { TruncatedText } from "@/components/ui/tooltip";
 import {
   Search,
   FileEdit,
   BookOpen,
+  Eye,
+  Pencil,
+  ClipboardCheck,
   X,
 } from "lucide-react";
 import { UnderlineTabs } from "@/components/ui/underline-tabs";
 import { TablePagination } from "@/components/ui/table-pagination";
+import { Badge } from "@/components/ui/badge";
+import { TableActionIconLink } from "@/components/ui/table-action-button";
 
 export interface AssessmentItem {
   id: number;
@@ -180,7 +186,7 @@ export function TeacherGradesView({
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
       {/* 1. Page Header (Clean, zero gradients) */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
             Penilaian & Nilai
@@ -256,7 +262,7 @@ export function TeacherGradesView({
                     setAssessmentSearch(e.target.value);
                     setAssessmentPage(1);
                   }}
-                  className="h-10 sm:h-9 w-48 sm:w-64 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                  className="h-10 sm:h-9 w-full sm:w-72 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
                 />
                 {assessmentSearch ? (
                   <button
@@ -317,7 +323,7 @@ export function TeacherGradesView({
                     <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Tanggal</th>
                     <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Siswa Dinilai</th>
                     <th scope="col" className="py-3 px-4 text-center whitespace-nowrap">Status</th>
-                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -336,18 +342,22 @@ export function TeacherGradesView({
                             {(assessmentPage - 1) * ITEMS_PER_PAGE + idx + 1}
                           </td>
 
-                          {/* 2. Nama Asesmen (Sticky Left 12, Truncate, Title) */}
+                          {/* 2. Nama Asesmen (Sticky Left 12, Truncate) */}
                           <td className="sticky left-12 z-10 min-w-[160px] max-w-[240px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 sm:px-6 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <p className="font-semibold text-slate-950 dark:text-slate-50 truncate text-sm" title={a.nama}>
-                              {a.nama}
-                            </p>
+                            <TruncatedText
+                              text={a.nama}
+                              maxWidthClass="max-w-[192px]"
+                              className="font-semibold text-slate-950 dark:text-slate-50 text-sm"
+                            />
                           </td>
 
                           {/* 3. Kelas (1 Data) */}
-                          <td className="py-3 px-4">
-                            <span className="font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm truncate max-w-[160px] block" title={a.kelasNama}>
-                              {a.kelasNama}
-                            </span>
+                          <td className="py-3 px-4 max-w-[180px]">
+                            <TruncatedText
+                              text={a.kelasNama}
+                              maxWidthClass="max-w-[160px]"
+                              className="font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm"
+                            />
                           </td>
 
                           {/* 4. Tanggal (1 Data) */}
@@ -362,38 +372,30 @@ export function TeacherGradesView({
 
                           {/* 6. Status (1 Data) */}
                           <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <span className="inline-flex items-center gap-2 text-xs font-medium">
-                              <span
-                                className={`size-1.5 rounded-full ${
-                                  a.draf ? "bg-amber-500" : "bg-emerald-500"
-                                }`}
-                              />
-                              <span className="text-slate-700 dark:text-slate-300">
-                                {a.draf ? "Draf" : "Terbit"}
-                              </span>
-                            </span>
+                            <Badge tone={a.draf ? "amber" : "emerald"}>
+                              {a.draf ? "Draf" : "Terbit"}
+                            </Badge>
                           </td>
 
                           {/* 7. Aksi (Sticky Right 0) */}
-                          <td className="sticky right-0 z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 border-l border-slate-200/80 dark:border-slate-800/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <div className="inline-flex items-center gap-2 opacity-70 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150 max-sm:opacity-100">
-                              <Link
+                          <td className="sticky right-0 z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 border-l border-slate-200/80 dark:border-slate-800/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                            <div className="flex items-center justify-end gap-1">
+                              <TableActionIconLink
                                 href={`/teacher/classes/${a.kelasId}`}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs transition-colors cursor-pointer"
-                                title="Buka Detail Kelas"
+                                ariaLabel={`Buka detail kelas ${a.kelasNama}`}
+                                tooltip="Buka Detail Kelas"
                               >
-                                <BookOpen className="size-3.5" aria-hidden="true" />
-                                <span>Detail</span>
-                              </Link>
+                                <Eye className="size-4" aria-hidden="true" />
+                              </TableActionIconLink>
 
-                              <Link
+                              <TableActionIconLink
                                 href={`/teacher/grades/assessment/${a.id}`}
-                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs transition-colors cursor-pointer"
-                                title="Input Nilai Asesmen"
+                                ariaLabel={`Input nilai ${a.nama}`}
+                                tooltip="Input Nilai Asesmen"
+                                tone="primary"
                               >
-                                <FileEdit className="size-3.5" aria-hidden="true" />
-                                <span>Input Nilai</span>
-                              </Link>
+                                <ClipboardCheck className="size-4" aria-hidden="true" />
+                              </TableActionIconLink>
                             </div>
                           </td>
                         </tr>
@@ -437,16 +439,11 @@ export function TeacherGradesView({
                           </div>
                         </div>
 
-                        <span className="inline-flex items-center gap-2 text-xs font-medium shrink-0 pt-0.5">
-                          <span
-                            className={`size-2 rounded-full ${
-                              a.draf ? "bg-amber-500" : "bg-emerald-500"
-                            }`}
-                          />
-                          <span className="text-slate-700 dark:text-slate-300">
+                        <div className="shrink-0">
+                          <Badge tone={a.draf ? "amber" : "emerald"}>
                             {a.draf ? "Draf" : "Terbit"}
-                          </span>
-                        </span>
+                          </Badge>
+                        </div>
                       </div>
 
                       {/* Meta info & Progress Bar */}
@@ -531,7 +528,7 @@ export function TeacherGradesView({
                     setStudentSearch(e.target.value);
                     setStudentPage(1);
                   }}
-                  className="h-10 sm:h-9 w-48 sm:w-64 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                  className="h-10 sm:h-9 w-full sm:w-72 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
                 />
                 {studentSearch ? (
                   <button
@@ -592,7 +589,7 @@ export function TeacherGradesView({
                     <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Tugas Dinilai</th>
                     <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Rata-rata Nilai</th>
                     <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Terakhir Dinilai</th>
-                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -611,18 +608,21 @@ export function TeacherGradesView({
                             {(studentPage - 1) * ITEMS_PER_PAGE + idx + 1}
                           </td>
 
-                          {/* 2. Siswa (Sticky Left 12, Truncate, Title) */}
+                          {/* 2. Siswa (Sticky Left 12, Truncate) */}
                           <td className="sticky left-12 z-10 min-w-[150px] max-w-[220px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 sm:px-6 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <span className="font-semibold text-slate-950 dark:text-slate-50 truncate block text-sm" title={s.nama}>
-                              {s.nama}
-                            </span>
+                            <TruncatedText
+                              text={s.nama}
+                              maxWidthClass="max-w-[172px]"
+                              className="font-semibold text-slate-950 dark:text-slate-50 text-sm"
+                            />
                           </td>
 
                           {/* 3. Kelas (1 Data) */}
-                          <td className="py-3 px-4 font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
-                            <span className="truncate max-w-[160px] block" title={s.kelasNama}>
-                              {s.kelasNama}
-                            </span>
+                          <td className="py-3 px-4 font-medium text-slate-900 dark:text-slate-100 text-xs sm:text-sm max-w-[180px]">
+                            <TruncatedText
+                              text={s.kelasNama}
+                              maxWidthClass="max-w-[160px]"
+                            />
                           </td>
 
                           {/* 4. Tugas Dinilai */}
@@ -653,14 +653,20 @@ export function TeacherGradesView({
                           </td>
 
                           {/* 7. Aksi (Sticky Right 0) */}
-                          <td className="sticky right-0 z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 border-l border-slate-200/80 dark:border-slate-800/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <div className="flex items-center justify-end opacity-70 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150 max-sm:opacity-100">
-                              <Link
+                          <td className="sticky right-0 z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 border-l border-slate-200/80 dark:border-slate-800/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                            <div className="flex items-center justify-end gap-1">
+                              <TableActionIconLink
                                 href={`/teacher/grades/${s.id}`}
-                                className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-slate-400 dark:hover:border-slate-600 transition-colors shadow-2xs cursor-pointer"
+                                ariaLabel={`${s.jumlahNilai === 0 ? "Input" : "Kelola"} nilai ${s.nama}`}
+                                tooltip={s.jumlahNilai === 0 ? "Input Nilai" : "Kelola Nilai"}
+                                tone="primary"
                               >
-                                <span>{s.jumlahNilai === 0 ? "Input Nilai" : "Kelola"}</span>
-                              </Link>
+                                {s.jumlahNilai === 0 ? (
+                                  <ClipboardCheck className="size-4" aria-hidden="true" />
+                                ) : (
+                                  <Pencil className="size-4" aria-hidden="true" />
+                                )}
+                              </TableActionIconLink>
                             </div>
                           </td>
                         </tr>

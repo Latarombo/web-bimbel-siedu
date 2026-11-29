@@ -50,7 +50,9 @@ export default function GuruProfilForm({
       {state.ok && !state.error ? (
         <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{t("profileSaved")}</p>
       ) : null}
-      <Button type="submit" disabled={pending}>{pending ? t("saving") : t("saveProfile")}</Button>
+      <div className="flex justify-end pt-2">
+        <Button type="submit" disabled={pending}>{pending ? t("saving") : t("saveProfile")}</Button>
+      </div>
     </form>
   );
 }

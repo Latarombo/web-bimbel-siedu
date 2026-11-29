@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useTransition } from "react";
 import Form from "next/form";
 import { useRouter } from "@/i18n/navigation";
 import { FilterKatalogModal } from "./filter-katalog-modal";
-import { Search, ChevronDown, Loader2 } from "lucide-react";
+import { Search, ChevronDown, Loader2, X } from "lucide-react";
 
 export type KatalogFilterBarProps = {
   currentJenjang: string;
@@ -207,6 +207,19 @@ export function KatalogFilterBar({
               autoComplete="off"
               className="w-full bg-transparent py-2 text-sm outline-none placeholder:text-muted text-foreground"
             />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setIsDropdownOpen(false);
+                }}
+                aria-label="Hapus kata kunci pencarian"
+                className="shrink-0 rounded p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            ) : null}
           </label>
 
           {/* Menu saran pencarian kelas */}

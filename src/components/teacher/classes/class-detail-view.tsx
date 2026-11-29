@@ -4,7 +4,12 @@ import { useState, useMemo, useTransition, useRef, useEffect } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { hapusPenilaian } from "@/app/actions/teacher";
 import { useSetTeacherHeaderAction } from "@/components/teacher/teacher-header-action-context";
-import { SimpleTooltip } from "@/components/ui/tooltip";
+import { OverflowTooltip, SimpleTooltip, TruncatedText } from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
+import {
+  TableActionIconButton,
+  TableActionIconLink,
+} from "@/components/ui/table-action-button";
 import {
   Search,
   Eye,
@@ -681,7 +686,6 @@ export function ClassDetailView({
                   setIsExportModalOpen(true);
                 }}
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 shadow-2xs transition-all duration-150 cursor-pointer"
-                title="Ekspor data siswa (CSV)"
               >
                 <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
                 <span>Ekspor</span>
@@ -821,7 +825,7 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Aksi
                       </th>
                     </tr>
@@ -844,20 +848,22 @@ export function ClassDetailView({
                             {(currentPage - 1) * ITEMS_PER_PAGE + idx + 1}
                           </td>
 
-                          {/* 2. Siswa (Sticky Left 12, Initial Avatar, Truncate, Title) */}
+                          {/* 2. Siswa (Sticky Left 12, Initial Avatar, Truncate) */}
                           <td className="sticky left-12 z-10 min-w-[170px] max-w-[240px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 sm:px-6 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center gap-2.5 min-w-0">
                               <div className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
                                 {initial}
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => setProfileStudentId(s.id)}
-                                className="font-semibold text-slate-950 dark:text-slate-50 hover:text-blue-600 dark:hover:text-blue-400 truncate block text-sm text-left cursor-pointer transition-colors"
-                                title={`Buka profil ${s.nama}`}
-                              >
-                                {s.nama}
-                              </button>
+                              <OverflowTooltip content={s.nama} wrapperClassName="max-w-[165px]">
+                                <button
+                                  type="button"
+                                  onClick={() => setProfileStudentId(s.id)}
+                                  data-truncate
+                                  className="font-semibold text-slate-950 dark:text-slate-50 hover:text-blue-600 dark:hover:text-blue-400 truncate block w-full text-sm text-left cursor-pointer transition-colors"
+                                >
+                                  {s.nama}
+                                </button>
+                              </OverflowTooltip>
                             </div>
                           </td>
 
@@ -884,29 +890,24 @@ export function ClassDetailView({
                           </td>
 
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
-                              <SimpleTooltip content="Profil Lengkap Siswa">
-                                <button
-                                  type="button"
-                                  onClick={() => setProfileStudentId(s.id)}
-                                  aria-label={`Rincian profil ${s.nama}`}
-                                  className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                >
-                                  <Eye className="size-3.5" aria-hidden="true" />
-                                </button>
-                              </SimpleTooltip>
+                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                            <div className="flex items-center justify-end gap-1">
+                              <TableActionIconButton
+                                onClick={() => setProfileStudentId(s.id)}
+                                ariaLabel={`Rincian profil ${s.nama}`}
+                                tooltip="Profil Lengkap Siswa"
+                              >
+                                <Eye className="size-4" aria-hidden="true" />
+                              </TableActionIconButton>
 
-                              <SimpleTooltip content="Input Nilai Cepat">
-                                <button
-                                  type="button"
-                                  onClick={() => setGradingStudentId(s.id)}
-                                  aria-label={`Input nilai cepat untuk ${s.nama}`}
-                                  className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                >
-                                  <Pencil className="size-3.5" aria-hidden="true" />
-                                </button>
-                              </SimpleTooltip>
+                              <TableActionIconButton
+                                onClick={() => setGradingStudentId(s.id)}
+                                ariaLabel={`Input nilai cepat untuk ${s.nama}`}
+                                tooltip="Input Nilai Cepat"
+                                tone="primary"
+                              >
+                                <Pencil className="size-4" aria-hidden="true" />
+                              </TableActionIconButton>
                             </div>
                           </td>
                         </tr>
@@ -1184,7 +1185,7 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         Aksi
                       </th>
                     </tr>
@@ -1215,16 +1216,17 @@ export function ClassDetailView({
                           {/* 2. Tanggal Pertemuan (Sticky Left 12) */}
                           <td className="sticky left-12 z-10 min-w-[170px] max-w-[240px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 sm:px-6 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="min-w-0">
-                              <span
-                                className="font-medium text-slate-950 dark:text-slate-50 text-sm truncate block"
-                                title={session.tanggalPertemuan}
-                              >
-                                {session.tanggalPertemuan}
-                              </span>
+                              <TruncatedText
+                                text={session.tanggalPertemuan}
+                                maxWidthClass="max-w-[192px]"
+                                className="font-medium text-slate-950 dark:text-slate-50 text-sm"
+                              />
                               {shortMeetingName ? (
-                                <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
-                                  {shortMeetingName}
-                                </span>
+                                <TruncatedText
+                                  text={shortMeetingName}
+                                  maxWidthClass="max-w-[192px]"
+                                  className="text-[11px] text-slate-500 dark:text-slate-400"
+                                />
                               ) : null}
                             </div>
                           </td>
@@ -1236,28 +1238,25 @@ export function ClassDetailView({
 
                           {/* 4. Status Sesi */}
                           <td className="py-3 px-4 text-center whitespace-nowrap">
-                            <span className="inline-flex items-center gap-2 text-xs font-medium">
-                              <span
-                                className={`size-1.5 rounded-full ${
-                                  session.statusSesi === "dibatalkan"
-                                    ? "bg-rose-500"
-                                    : isCompleted
-                                    ? "bg-emerald-500"
-                                    : isUnrecorded
-                                    ? "bg-amber-500"
-                                    : "bg-slate-400"
-                                }`}
-                              />
-                              <span className="text-slate-700 dark:text-slate-300">
-                                {session.statusSesi === "dibatalkan"
-                                  ? "Dibatalkan"
+                            <Badge
+                              tone={
+                                session.statusSesi === "dibatalkan"
+                                  ? "red"
                                   : isCompleted
+                                    ? "emerald"
+                                    : isUnrecorded
+                                      ? "amber"
+                                      : "slate"
+                              }
+                            >
+                              {session.statusSesi === "dibatalkan"
+                                ? "Dibatalkan"
+                                : isCompleted
                                   ? "Terisi"
                                   : isUnrecorded
-                                  ? "Belum Presensi"
-                                  : "Terjadwal"}
-                              </span>
-                            </span>
+                                    ? "Belum Presensi"
+                                    : "Terjadwal"}
+                            </Badge>
                           </td>
 
                           {/* 5. Pencatatan Kehadiran */}
@@ -1282,24 +1281,23 @@ export function ClassDetailView({
                           </td>
 
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                            <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
+                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                            <div className="flex items-center justify-end gap-1">
                               {session.statusSesi !== "dibatalkan" ? (
-                                <SimpleTooltip content={isCompleted ? "Ubah Presensi Siswa" : "Isi Presensi Siswa"}>
-                                  <Link
-                                    href={sessionUrl}
-                                    className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                    aria-label={`${isCompleted ? "Ubah" : "Isi"} presensi sesi ${session.tanggalPertemuan}`}
-                                  >
-                                    {isCompleted ? (
-                                      <Pencil className="size-3.5" aria-hidden="true" />
-                                    ) : (
-                                      <ClipboardCheck className="size-3.5" aria-hidden="true" />
-                                    )}
-                                  </Link>
-                                </SimpleTooltip>
+                                <TableActionIconLink
+                                  href={sessionUrl}
+                                  ariaLabel={`${isCompleted ? "Ubah" : "Isi"} presensi sesi ${session.tanggalPertemuan}`}
+                                  tooltip={isCompleted ? "Ubah Presensi Siswa" : "Isi Presensi Siswa"}
+                                  tone="primary"
+                                >
+                                  {isCompleted ? (
+                                    <Pencil className="size-4" aria-hidden="true" />
+                                  ) : (
+                                    <ClipboardCheck className="size-4" aria-hidden="true" />
+                                  )}
+                                </TableActionIconLink>
                               ) : (
-                                <span className="text-xs text-slate-400 dark:text-slate-600 px-2">—</span>
+                                <span className="text-xs text-slate-400 dark:text-slate-500 px-2">—</span>
                               )}
                             </div>
                           </td>
@@ -1614,7 +1612,7 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 sm:px-6 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1630,12 +1628,11 @@ export function ClassDetailView({
 
                         {/* 2. Nama Tugas (Sticky Left 12, Truncate, Plain Text) */}
                         <td className="sticky left-12 z-10 min-w-[160px] max-w-[240px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 sm:px-6 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                          <span
-                            className="font-medium text-slate-950 dark:text-slate-50 text-sm truncate block"
-                            title={a.nama}
-                          >
-                            {a.nama}
-                          </span>
+                          <TruncatedText
+                            text={a.nama}
+                            maxWidthClass="max-w-[192px]"
+                            className="font-medium text-slate-950 dark:text-slate-50 text-sm"
+                          />
                         </td>
 
                         {/* 3. Dinilai */}
@@ -1645,29 +1642,21 @@ export function ClassDetailView({
 
                         {/* 4. Status */}
                         <td className="py-3 px-4 text-center whitespace-nowrap">
-                          <span className="inline-flex items-center gap-2 text-xs font-medium">
-                            <span
-                              className={`size-1.5 rounded-full ${
-                                a.draf ? "bg-amber-500" : "bg-emerald-500"
-                              }`}
-                            />
-                            <span className="text-slate-700 dark:text-slate-300">
-                              {a.draf ? "Draf" : "Terbit"}
-                            </span>
-                          </span>
+                          <Badge tone={a.draf ? "amber" : "emerald"}>
+                            {a.draf ? "Draf" : "Terbit"}
+                          </Badge>
                         </td>
 
                         {/* 5. Pertemuan */}
-                        <td className="py-3 px-4 whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">
+                        <td className="py-3 px-4 whitespace-nowrap text-xs">
                           {a.sesiLabel ? (
-                            <span
-                              className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-medium text-slate-700 dark:text-slate-300 cursor-default"
-                              title={a.sesiLabel}
-                            >
-                              {a.sesiLabel.match(/^(Pertemuan\s*#\d+)/i)?.[1] ?? a.sesiLabel}
-                            </span>
+                            <SimpleTooltip content={a.sesiLabel}>
+                              <span className="font-medium text-slate-900 dark:text-slate-100 cursor-default">
+                                {a.sesiLabel.match(/^(Pertemuan\s*#\d+)/i)?.[1] ?? a.sesiLabel}
+                              </span>
+                            </SimpleTooltip>
                           ) : (
-                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                            <span className="text-slate-400 dark:text-slate-500">—</span>
                           )}
                         </td>
 
@@ -1676,7 +1665,7 @@ export function ClassDetailView({
                           {a.tanggalPertemuan ? (
                             <span>{a.tanggalPertemuan}</span>
                           ) : (
-                            <span className="text-slate-400 dark:text-slate-600">-</span>
+                            <span className="text-slate-400 dark:text-slate-500">—</span>
                           )}
                         </td>
 
@@ -1685,39 +1674,33 @@ export function ClassDetailView({
                           {a.tanggal}
                         </td>
 
-                        {/* 7. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                        <td className="md:sticky md:right-0 md:z-10 py-3 px-4 sm:px-6 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                          <div className="flex items-center justify-end gap-1.5 sm:gap-2 opacity-90 group-hover/row:opacity-100 focus-within:opacity-100 transition-opacity duration-150">
-                            <SimpleTooltip content="Ubah Rincian Tugas">
-                              <button
-                                type="button"
-                                onClick={() => setEditingAssessment(a)}
-                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                aria-label={`Ubah rincian tugas ${a.nama}`}
-                              >
-                                <Pencil className="size-3.5" />
-                              </button>
-                            </SimpleTooltip>
-                            <SimpleTooltip content="Nilai Siswa">
-                              <Link
-                                href={`/teacher/grades/assessment/${a.id}?from=class`}
-                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-blue-600 dark:hover:text-blue-400 hover:border-slate-400 dark:hover:border-slate-600 p-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                aria-label={`Nilai siswa untuk tugas ${a.nama}`}
-                              >
-                                <ClipboardCheck className="size-3.5" />
-                              </Link>
-                            </SimpleTooltip>
-                            <SimpleTooltip content="Hapus Tugas">
-                              <button
-                                type="button"
-                                disabled={isDeletingAssessmentId === a.id || isPendingDelete}
-                                onClick={() => handleDeleteAssessment(a.id, a.nama)}
-                                className="size-8 sm:size-7.5 inline-flex items-center justify-center rounded-lg border border-rose-300 dark:border-rose-900/60 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/30 hover:border-rose-400 p-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 shadow-2xs transition-colors cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                                aria-label={`Hapus tugas ${a.nama}`}
-                              >
-                                <Trash2 className="size-3.5" />
-                              </button>
-                            </SimpleTooltip>
+                        {/* 8. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
+                        <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                          <div className="flex items-center justify-end gap-1">
+                            <TableActionIconButton
+                              onClick={() => setEditingAssessment(a)}
+                              ariaLabel={`Ubah rincian tugas ${a.nama}`}
+                              tooltip="Ubah Rincian Tugas"
+                            >
+                              <Pencil className="size-4" aria-hidden="true" />
+                            </TableActionIconButton>
+                            <TableActionIconLink
+                              href={`/teacher/grades/assessment/${a.id}?from=class`}
+                              ariaLabel={`Nilai siswa untuk tugas ${a.nama}`}
+                              tooltip="Nilai Siswa"
+                              tone="primary"
+                            >
+                              <ClipboardCheck className="size-4" aria-hidden="true" />
+                            </TableActionIconLink>
+                            <TableActionIconButton
+                              onClick={() => handleDeleteAssessment(a.id, a.nama)}
+                              disabled={isDeletingAssessmentId === a.id || isPendingDelete}
+                              ariaLabel={`Hapus tugas ${a.nama}`}
+                              tooltip="Hapus Tugas"
+                              tone="danger"
+                            >
+                              <Trash2 className="size-4" aria-hidden="true" />
+                            </TableActionIconButton>
                           </div>
                         </td>
                       </tr>

@@ -114,6 +114,7 @@ export interface InputProps extends Omit<
     'size'
 > {
     size?: 'sm' | 'md';
+    showCount?: boolean;
 }
 
 /* Input — Siedu DESIGN.md & Web Interface Guidelines:
@@ -126,21 +127,48 @@ export interface InputProps extends Omit<
 export function Input({
     className,
     size = 'md',
+    showCount = false,
     id,
     'aria-describedby': ariaDescribedby,
+    maxLength,
+    value,
+    defaultValue,
+    onChange,
     ...props
 }: InputProps) {
     const ctx = React.useContext(FieldContext);
     const resolvedId = id ?? ctx?.id;
     const isSm = size === 'sm';
+    const shouldShowCounter = showCount && maxLength !== undefined;
+
+    const [charCount, setCharCount] = React.useState<number>(() => {
+        if (typeof value === 'string') return value.length;
+        if (typeof defaultValue === 'string') return defaultValue.length;
+        return 0;
+    });
+
+    React.useEffect(() => {
+        if (typeof value === 'string') {
+            setCharCount(value.length);
+        }
+    }, [value]);
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (shouldShowCounter) setCharCount(e.target.value.length);
+        onChange?.(e);
+    };
 
     const resolvedDescribedBy =
         ariaDescribedby ??
         (ctx?.hasError ? ctx.errorId : ctx?.hasHint ? ctx.hintId : undefined);
 
-    return (
+    const inputEl = (
         <input
             id={resolvedId}
+            maxLength={maxLength}
+            value={value}
+            defaultValue={defaultValue}
+            onChange={handleChange}
             aria-describedby={resolvedDescribedBy}
             aria-invalid={ctx?.hasError || undefined}
             {...props}
@@ -149,11 +177,26 @@ export function Input({
                 isSm
                     ? 'h-9 px-3 text-sm font-medium'
                     : 'h-11 sm:h-10 px-3 sm:px-4 text-base sm:text-sm',
+                shouldShowCounter && 'pr-16',
                 ctx?.hasError &&
                     'border-rose-500 focus-visible:border-rose-600 focus-visible:ring-rose-500/20',
                 className,
             )}
         />
+    );
+
+    if (!shouldShowCounter) return inputEl;
+
+    return (
+        <div className="relative w-full">
+            {inputEl}
+            <span
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono tabular-nums text-slate-400 dark:text-slate-500"
+                aria-live="polite"
+            >
+                {charCount} / {maxLength}
+            </span>
+        </div>
     );
 }
 

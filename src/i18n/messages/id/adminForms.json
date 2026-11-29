@@ -70,7 +70,7 @@
     "start": "Jam mulai",
     "end": "Jam selesai",
     "save": "Simpan kelas",
-    "rules": "Sistem menolak jadwal yang bentrok dengan kelas aktif lain guru yang sama (BR#6). Kelas DP wajib isi DP + tenor (BR#12)."
+    "rules": "Sistem menolak jadwal yang bentrok dengan kelas aktif lain guru yang sama. Kelas DP wajib isi DP + tenor."
   },
   "periodStatus": {
     "dibuka": "Dibuka",
@@ -124,7 +124,7 @@
     "phoneCharacters": "Nomor telepon hanya boleh berisi angka 0-9 dan tanda + di awal",
     "phonePrefixInvalid": "Nomor telepon harus diawali 08 atau +628",
     "gradeMax": "Tingkat maksimal 30 karakter",
-    "roomMax": "Ruangan maksimal 50 karakter",
+    "roomMax": "Ruang kelas maksimal 150 karakter",
     "adminNoteMax": "Catatan admin maksimal 1000 karakter",
     "required": "Wajib diisi",
     "newTeacherPassword": "Password wajib untuk guru baru.",
@@ -140,13 +140,13 @@
     "quotaOrder": "Kuota minimum tidak boleh lewat maksimum.",
     "maxBelowFilled": "Kuota maksimum tidak boleh lebih kecil dari kursi terisi ({filled}).",
     "depositOrder": "DP harus lebih kecil dari biaya semester.",
-    "depositTerm": "Kelas DP wajib punya tenor; kelas non-DP tidak boleh punya tenor (BR#12).",
+    "depositTerm": "Kelas DP wajib punya tenor; kelas non-DP tidak boleh punya tenor.",
     "dpRequired": "Biaya DP wajib diisi saat mode DP & Cicilan aktif.",
     "tenorRequired": "Tenor maksimum wajib diisi saat mode DP & Cicilan aktif.",
     "scheduleInvalid": "Baris jadwal {number} tidak lengkap/valid (hari, jam mulai, jam selesai).",
     "scheduleOrder": "Baris jadwal {number}: jam mulai harus sebelum jam selesai.",
     "scheduleRequired": "Minimal satu sesi jadwal per minggu.",
-    "scheduleConflict": "Jadwal bentrok: guru sudah mengajar {day} {start}–{end} (BR#6).",
+    "scheduleConflict": "Jadwal bentrok: guru sudah mengajar {day} {start}–{end}.",
     "subjectDuplicate": "Nama mata pelajaran sudah dipakai.",
     "emailDuplicate": "Email sudah dipakai akun lain.",
     "reasonMin": "Jelaskan minimal 10 karakter.",

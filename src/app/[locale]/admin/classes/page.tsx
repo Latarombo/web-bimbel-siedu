@@ -4,6 +4,11 @@ import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import {
+    parseJudulDeskripsiList,
+    parseTargetPembelajaran,
+    type KetentuanItem,
+} from '@/lib/kelas-konten';
+import {
     AdminClassesView,
     type AdminClassRow,
 } from '@/components/admin/views/classes-view';
@@ -101,13 +106,21 @@ export default async function AdminClassesPage({
                 periodeNama: periode?.nama ?? '—',
                 jenjang: String(k.jenjang),
                 tingkat: k.tingkat ?? null,
-                ruangan: k.ruangan ?? null,
+                deskripsi: k.deskripsi ?? null,
                 kuotaTerisi: k.kuotaTerisi,
                 kuotaMinimum: k.kuotaMinimum,
                 kuotaMaksimum: k.kuotaMaksimum,
                 biayaPeriode: String(k.biayaPeriode),
                 biayaDp: k.biayaDp !== null && k.biayaDp !== undefined ? String(k.biayaDp) : null,
                 tenorMaksimum: k.tenorMaksimum ?? null,
+                lokasiNama: k.lokasiNama ?? null,
+                lokasiAlamat: k.lokasiAlamat ?? null,
+                lokasiLat: k.lokasiLat !== null && k.lokasiLat !== undefined ? String(k.lokasiLat) : null,
+                lokasiLng: k.lokasiLng !== null && k.lokasiLng !== undefined ? String(k.lokasiLng) : null,
+                lokasiMapsUrl: k.lokasiMapsUrl ?? null,
+                targetPembelajaran: parseTargetPembelajaran(k.targetPembelajaran) ?? undefined,
+                fasilitas: (parseJudulDeskripsiList(k.fasilitas) ?? undefined) as KetentuanItem[] | undefined,
+                ketentuan: (parseJudulDeskripsiList(k.ketentuan) ?? undefined) as KetentuanItem[] | undefined,
                 status: String(k.status),
                 jadwal,
                 jadwalSummary,

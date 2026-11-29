@@ -12,6 +12,7 @@ import * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
 import { TablePagination } from '@/components/ui/table-pagination';
+import { TruncatedText } from '@/components/ui/tooltip';
 
 export type TableColumn = {
     key: string;
@@ -137,7 +138,7 @@ export function DataTable({
         <div>
             {searchPlaceholder ? (
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <label className="relative block w-full max-w-xs sm:max-w-64">
+                    <label className="relative block w-full sm:max-w-80">
                         <span className="sr-only">{t('search')}</span>
                         <svg
                             aria-hidden="true"
@@ -413,19 +414,14 @@ export function DataTable({
                                                   (c.truncate ||
                                                       typeof rawVal ===
                                                           'string') ? (
-                                                    <div
-                                                        className={cn(
-                                                            'truncate whitespace-nowrap',
+                                                    <TruncatedText
+                                                        text={textToDisplay}
+                                                        fallback=""
+                                                        maxWidthClass={
                                                             c.maxWidth ??
-                                                                'max-w-[220px] sm:max-w-[280px]',
-                                                        )}
-                                                        title={
-                                                            textToDisplay ??
-                                                            undefined
+                                                            'max-w-[220px] sm:max-w-[280px]'
                                                         }
-                                                    >
-                                                        {textToDisplay}
-                                                    </div>
+                                                    />
                                                 ) : (
                                                     (renderedCell ?? textToDisplay)
                                                 )}

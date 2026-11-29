@@ -901,6 +901,20 @@
                   "kind": "scalar"
                 }
               },
+              "deskripsi": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "fasilitas": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "guruId": {
                 "nullable": false,
                 "type": {
@@ -928,6 +942,13 @@
                   "plane": "domain"
                 }
               },
+              "ketentuan": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "kuotaMaksimum": {
                 "nullable": false,
                 "type": {
@@ -946,6 +967,41 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "lokasiAlamat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lokasiLat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "lokasiLng": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/numeric@1",
+                  "kind": "scalar"
+                }
+              },
+              "lokasiMapsUrl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lokasiNama": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -970,13 +1026,6 @@
                   "kind": "scalar"
                 }
               },
-              "ruangan": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -988,6 +1037,13 @@
                   "entityName": "StatusKelas",
                   "namespaceId": "public",
                   "plane": "domain"
+                }
+              },
+              "targetPembelajaran": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
                 }
               },
               "tenorMaksimum": {
@@ -1100,6 +1156,12 @@
                 "createdAt": {
                   "column": "created_at"
                 },
+                "deskripsi": {
+                  "column": "deskripsi"
+                },
+                "fasilitas": {
+                  "column": "fasilitas"
+                },
                 "guruId": {
                   "column": "guru_id"
                 },
@@ -1108,6 +1170,9 @@
                 },
                 "jenjang": {
                   "column": "jenjang"
+                },
+                "ketentuan": {
+                  "column": "ketentuan"
                 },
                 "kuotaMaksimum": {
                   "column": "kuota_maksimum"
@@ -1118,6 +1183,21 @@
                 "kuotaTerisi": {
                   "column": "kuota_terisi"
                 },
+                "lokasiAlamat": {
+                  "column": "lokasi_alamat"
+                },
+                "lokasiLat": {
+                  "column": "lokasi_lat"
+                },
+                "lokasiLng": {
+                  "column": "lokasi_lng"
+                },
+                "lokasiMapsUrl": {
+                  "column": "lokasi_maps_url"
+                },
+                "lokasiNama": {
+                  "column": "lokasi_nama"
+                },
                 "mapel": {
                   "column": "mapel"
                 },
@@ -1127,11 +1207,11 @@
                 "periodeId": {
                   "column": "periode_id"
                 },
-                "ruangan": {
-                  "column": "ruangan"
-                },
                 "status": {
                   "column": "status"
+                },
+                "targetPembelajaran": {
+                  "column": "target_pembelajaran"
                 },
                 "tenorMaksimum": {
                   "column": "tenor_maksimum"
@@ -2417,6 +2497,13 @@
                   "kind": "scalar"
                 }
               },
+              "tempat": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "updatedAt": {
                 "nullable": false,
                 "type": {
@@ -2509,6 +2596,9 @@
                 },
                 "tanggalPertemuan": {
                   "column": "tanggal_pertemuan"
+                },
+                "tempat": {
+                  "column": "tempat"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -3492,14 +3582,29 @@
                   "prefix": "kelas_biaya_pos"
                 },
                 {
+                  "expression": "deskripsi IS NULL OR length(deskripsi) <= 1000",
+                  "name": "kelas_deskripsi_len_2eca2091",
+                  "prefix": "kelas_deskripsi_len"
+                },
+                {
                   "expression": "biaya_dp IS NULL OR (biaya_dp > 0 AND biaya_dp < biaya_periode)",
                   "name": "kelas_dp_range_66d1fb8a",
                   "prefix": "kelas_dp_range"
                 },
                 {
+                  "expression": "fasilitas IS NULL OR length(fasilitas) <= 6000",
+                  "name": "kelas_fasilitas_len_add2a641",
+                  "prefix": "kelas_fasilitas_len"
+                },
+                {
                   "expression": "\"jenjang\" IN ('TK', 'SD', 'SMP', 'SMA')",
                   "name": "kelas_jenjang_check_2be2c303",
                   "prefix": "kelas_jenjang_check"
+                },
+                {
+                  "expression": "ketentuan IS NULL OR length(ketentuan) <= 6000",
+                  "name": "kelas_ketentuan_len_5aac7b78",
+                  "prefix": "kelas_ketentuan_len"
                 },
                 {
                   "expression": "kuota_minimum <= kuota_maksimum",
@@ -3512,6 +3617,31 @@
                   "prefix": "kelas_kuota_terisi"
                 },
                 {
+                  "expression": "lokasi_alamat IS NULL OR length(lokasi_alamat) <= 500",
+                  "name": "kelas_lokasi_alamat_len_a3cedfa6",
+                  "prefix": "kelas_lokasi_alamat_len"
+                },
+                {
+                  "expression": "lokasi_lat IS NULL OR (lokasi_lat >= -90 AND lokasi_lat <= 90)",
+                  "name": "kelas_lokasi_lat_range_612b61da",
+                  "prefix": "kelas_lokasi_lat_range"
+                },
+                {
+                  "expression": "lokasi_lng IS NULL OR (lokasi_lng >= -180 AND lokasi_lng <= 180)",
+                  "name": "kelas_lokasi_lng_range_82074a68",
+                  "prefix": "kelas_lokasi_lng_range"
+                },
+                {
+                  "expression": "lokasi_maps_url IS NULL OR length(lokasi_maps_url) <= 500",
+                  "name": "kelas_lokasi_maps_url_len_8a3ad719",
+                  "prefix": "kelas_lokasi_maps_url_len"
+                },
+                {
+                  "expression": "lokasi_nama IS NULL OR length(lokasi_nama) <= 120",
+                  "name": "kelas_lokasi_nama_len_83559d42",
+                  "prefix": "kelas_lokasi_nama_len"
+                },
+                {
                   "expression": "length(mapel) <= 100",
                   "name": "kelas_mapel_len_d9120fb6",
                   "prefix": "kelas_mapel_len"
@@ -3522,14 +3652,14 @@
                   "prefix": "kelas_nama_len"
                 },
                 {
-                  "expression": "ruangan IS NULL OR length(ruangan) <= 50",
-                  "name": "kelas_ruangan_len_1fcacb5c",
-                  "prefix": "kelas_ruangan_len"
-                },
-                {
                   "expression": "\"status\" IN ('aktif', 'dibatalkan')",
                   "name": "kelas_status_check_744c4bc7",
                   "prefix": "kelas_status_check"
+                },
+                {
+                  "expression": "target_pembelajaran IS NULL OR length(target_pembelajaran) <= 4000",
+                  "name": "kelas_target_len_3aa9839b",
+                  "prefix": "kelas_target_len"
                 },
                 {
                   "expression": "(biaya_dp IS NULL) = (tenor_maksimum IS NULL)",
@@ -3567,6 +3697,16 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
+                "deskripsi": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "fasilitas": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "guru_id": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
@@ -3592,6 +3732,11 @@
                     "plane": "storage"
                   }
                 },
+                "ketentuan": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "kuota_maksimum": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
@@ -3611,6 +3756,31 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
+                "lokasi_alamat": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "lokasi_lat": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true
+                },
+                "lokasi_lng": {
+                  "codecId": "pg/numeric@1",
+                  "nativeType": "numeric",
+                  "nullable": true
+                },
+                "lokasi_maps_url": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "lokasi_nama": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
                 "mapel": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3626,11 +3796,6 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "ruangan": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "status": {
                   "codecId": "pg/text@1",
                   "default": {
@@ -3645,6 +3810,11 @@
                     "namespaceId": "public",
                     "plane": "storage"
                   }
+                },
+                "target_pembelajaran": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "tenor_maksimum": {
                   "codecId": "pg/int4@1",
@@ -5007,6 +5177,11 @@
                   "expression": "catatan_pr IS NULL OR length(catatan_pr) <= 1000",
                   "name": "sesi_pr_len_1ba5d569",
                   "prefix": "sesi_pr_len"
+                },
+                {
+                  "expression": "tempat IS NULL OR length(tempat) <= 150",
+                  "name": "sesi_tempat_len_09599b24",
+                  "prefix": "sesi_tempat_len"
                 }
               ],
               "columns": {
@@ -5091,6 +5266,11 @@
                   "codecId": "pg/date-string@1",
                   "nativeType": "date",
                   "nullable": false
+                },
+                "tempat": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
                 },
                 "updated_at": {
                   "codecId": "pg/timestamptz-string@1",
@@ -5623,7 +5803,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "dbee73a57dc3be46f658465a2ba2b0d9331a8aeeaea710ac0615a7b8e710c2ef"
+    "storageHash": "021d3b74c7767372b87f0702e3c7b427554f61efb4ecd7d2e42a51d1cc68e7a4"
   },
   "capabilities": {
     "postgres": {

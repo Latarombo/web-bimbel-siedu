@@ -23,8 +23,9 @@ export interface ClassTicketProps {
   grade: string;
   teacherName: string;
   ruangan?: string | null;
-  jadwal: { hari: string; mulai: string; selesai: string }[];
+  jadwal: { hari: string; mulai: string; selesai: string; ruangan?: string | null }[];
   firstSessionDate?: string | null;
+  branchName?: string;
   branchAddress?: readonly string[];
   mapsUrl?: string;
   whatsappNumber?: string;
@@ -40,6 +41,7 @@ export function ClassTicket({
   ruangan,
   jadwal,
   firstSessionDate,
+  branchName = SITE.nama,
   branchAddress = SITE.alamat,
   mapsUrl = MAPS_SEARCH_URL,
   whatsappNumber = SITE.whatsapp,
@@ -130,10 +132,15 @@ export function ClassTicket({
                     jadwal.map((j, i) => (
                       <div
                         key={i}
-                        className="flex items-center justify-between text-xs font-medium text-slate-800"
+                        className="flex items-center justify-between gap-2 text-xs font-medium text-slate-800"
                       >
                         <span className="font-semibold text-blue-700">
                           {j.hari}
+                          {j.ruangan ? (
+                            <span className="ml-1.5 font-normal text-slate-500">
+                              ({j.ruangan})
+                            </span>
+                          ) : null}
                         </span>
                         <span className="tabular-nums text-slate-600">
                           {j.mulai.slice(0, 5)} - {j.selesai.slice(0, 5)} WIB
@@ -172,7 +179,7 @@ export function ClassTicket({
                 <div className="flex items-center gap-2 text-slate-700">
                   <MapPin className="size-4 text-rose-500" />
                   <span className="text-xs font-semibold">
-                    {tr("ticketLocationLabel")}
+                    {tr("ticketLocationLabel")} — {branchName}
                   </span>
                 </div>
                 <div className="mt-2 text-xs leading-relaxed text-slate-600">

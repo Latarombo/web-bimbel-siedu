@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
+import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { rupiah } from '@/lib/format/format';
 import {
@@ -257,19 +258,24 @@ export function AdminReportsView({
               {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
             </td>
             <td className="sticky left-12 z-10 min-w-[220px] max-w-[280px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-              <Link
-                href={`/admin/classes?periodeId=${pr.id}`}
-                className="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
-              >
-                {pr.nama}
-              </Link>
-              <p className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                {t('periodEnrollmentSummary', {
+              <OverflowTooltip content={pr.nama} wrapperClassName="max-w-[248px]">
+                <Link
+                  href={`/admin/classes?periodeId=${pr.id}`}
+                  data-truncate
+                  className="block truncate font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+                >
+                  {pr.nama}
+                </Link>
+              </OverflowTooltip>
+              <TruncatedText
+                text={t('periodEnrollmentSummary', {
                   start: pr.tanggalMulaiLabel,
                   end: pr.tanggalSelesaiLabel,
                   count: pr.totalPendaftar,
                 })}
-              </p>
+                maxWidthClass="max-w-[248px]"
+                className="mt-0.5 text-xs tabular-nums text-slate-500 dark:text-slate-400"
+              />
             </td>
             <td className="px-4 py-3 text-center whitespace-nowrap">
               <Badge

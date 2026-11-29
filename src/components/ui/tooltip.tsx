@@ -55,7 +55,7 @@ function TooltipContent({
       data-slot="tooltip-content"
       sideOffset={sideOffset}
       className={cn(
-        "z-[60] max-w-xs whitespace-nowrap rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1 text-xs font-semibold text-slate-900 dark:text-white shadow-xl select-none",
+        "z-[60] w-max max-w-xs sm:max-w-sm whitespace-normal break-words rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-900 dark:text-white shadow-xl select-none",
         "animate-in fade-in-0 zoom-in-95 duration-150",
         "data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
         "data-[side=bottom]:slide-in-from-top-1 data-[side=left]:slide-in-from-right-1 data-[side=right]:slide-in-from-left-1 data-[side=top]:slide-in-from-bottom-1",
@@ -116,10 +116,119 @@ function SimpleTooltip({
   );
 }
 
+/**
+ * Membungkus elemen yang memiliki teks terpotong (`truncate`) dan hanya membuka
+ * Radix Tooltip saat elemen target benar-benar overflow (`...`) ketika di-hover/fokus.
+ */
+function OverflowTooltip({
+  content,
+  side = "top",
+  align = "start",
+  sideOffset = 6,
+  className,
+  wrapperClassName,
+  children,
+}: {
+  content?: React.ReactNode;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  className?: string;
+  wrapperClassName?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const triggerRef = React.useRef<HTMLSpanElement>(null);
+
+  if (content === undefined || content === null || content === "") {
+    return <>{children}</>;
+  }
+
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      setOpen(false);
+      return;
+    }
+    const root = triggerRef.current;
+    if (!root) return;
+    const target = root.matches("[data-truncate]")
+      ? root
+      : root.querySelector<HTMLElement>("[data-truncate]") ?? root;
+    const overflows =
+      target.scrollWidth > target.clientWidth + 1 ||
+      target.scrollHeight > target.clientHeight + 1;
+    if (overflows) {
+      setOpen(true);
+    }
+  };
+
+  return (
+    <Tooltip open={open} onOpenChange={handleOpenChange}>
+      <TooltipTrigger asChild>
+        <span
+          ref={triggerRef}
+          className={cn("block min-w-0 max-w-full", wrapperClassName)}
+        >
+          {children}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent
+        side={side}
+        align={align}
+        sideOffset={sideOffset}
+        className={cn("font-normal leading-snug select-text", className)}
+      >
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/**
+ * Sel teks 1-baris dengan batas lebar (`maxWidthClass`) + ellipsis (`...`) dan
+ * tooltip otomatis ketika teks terpotong.
+ */
+function TruncatedText({
+  text,
+  fallback = "—",
+  tooltip,
+  maxWidthClass = "max-w-[220px]",
+  className,
+  side = "top",
+  align = "start",
+}: {
+  text?: string | null;
+  fallback?: string;
+  tooltip?: React.ReactNode;
+  maxWidthClass?: string;
+  className?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+}) {
+  const clean = typeof text === "string" ? text.trim() : "";
+  const display = clean || fallback;
+  const resolvedTooltip = clean ? (tooltip ?? clean) : undefined;
+
+  return (
+    <OverflowTooltip
+      content={resolvedTooltip}
+      side={side}
+      align={align}
+      wrapperClassName={maxWidthClass}
+    >
+      <span data-truncate className={cn("block truncate", className)}>
+        {display}
+      </span>
+    </OverflowTooltip>
+  );
+}
+
 export {
+  OverflowTooltip,
   SimpleTooltip,
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
+  TruncatedText,
 };

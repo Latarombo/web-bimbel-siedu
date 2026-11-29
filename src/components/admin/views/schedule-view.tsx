@@ -8,6 +8,7 @@ import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { Combobox } from '@/components/ui/combobox';
 import { Field, Input, Select } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
+import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { saveJadwalAdmin, hapusJadwalAdmin, type AdminState } from '@/app/actions/admin';
 import {
   AdminPageHeader,
@@ -18,6 +19,7 @@ import {
   RowActionIconBtn,
   type SortDir,
 } from '@/components/admin/admin-table-kit';
+import { AdminCalendarView } from './admin-calendar-view';
 
 const HARI_LIST = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'] as const;
 
@@ -104,11 +106,16 @@ function JadwalForm({
           <Input type="time" name="jam_selesai" required defaultValue={jadwal?.jamSelesai.slice(0, 5) ?? ''} />
         </Field>
       </div>
-      <Field label="Tempat / Alamat" error={err('tempat')}>
+      <Field
+        label="Tempat / Alamat"
+        hint="Maksimal 150 karakter sesuai batas penyimpanan."
+        error={err('tempat')}
+      >
         <Input
           name="tempat"
           maxLength={150}
-          placeholder="cth. Ruang Galileo Lt. 2 / Jl. Merdeka No. 10"
+          showCount
+          placeholder="cth. Gedung A - Ruang Galileo Lt. 2"
           defaultValue={jadwal?.tempat ?? ''}
         />
       </Field>
@@ -195,25 +202,12 @@ export function AdminScheduleView({
     safePage * ITEMS_PER_PAGE,
   );
 
-  const jadwalByHari = useMemo(() => {
-    const map = new Map<string, AdminScheduleRow[]>();
-    for (const h of HARI_LIST) map.set(h, []);
-    for (const s of filtered) {
-      const list = map.get(s.hari) ?? [];
-      list.push(s);
-      map.set(s.hari, list);
-    }
-    for (const h of HARI_LIST) {
-      map.get(h)?.sort((a, b) => a.jamMulai.localeCompare(b.jamMulai));
-    }
-    return map;
-  }, [filtered]);
-
   return (
     <div className="space-y-6">
       <AdminPageHeader
         title="Jadwal Belajar"
         description="Kelola slot jadwal kelas, jam pertemuan, tempat pelaksanaan, dan matriks mingguan."
+        noBorder
       />
 
       <UnderlineTabs
@@ -234,7 +228,7 @@ export function AdminScheduleView({
             setSearch(val);
             setPage(1);
           }}
-          searchPlaceholder="Cari hari, tempat, kelas, atau guru…"
+          searchPlaceholder="Cari hari, ruang, kelas, atau guru…"
           searchAriaLabel="Cari jadwal"
           tableAriaLabel="Tabel daftar jadwal"
           minWidthClass="min-w-[860px]"
@@ -355,18 +349,23 @@ export function AdminScheduleView({
                 {s.jamSelesai.slice(0, 5)} WIB
               </td>
               <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 max-w-[240px]">
-                <span className="line-clamp-2">{s.tempat || '—'}</span>
+                <TruncatedText text={s.tempat} maxWidthClass="max-w-[220px]" />
               </td>
-              <td className="px-4 py-3 text-xs">
-                <Link
-                  href={`/admin/classes/${s.kelasId}`}
-                  className="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
-                >
-                  {s.kelasNama}
-                </Link>
-                <p className="text-slate-500 dark:text-slate-400">
-                  {s.guruNama} · {s.jenjang}
-                </p>
+              <td className="px-4 py-3 text-xs max-w-[240px]">
+                <OverflowTooltip content={s.kelasNama} wrapperClassName="max-w-[220px]">
+                  <Link
+                    href={`/admin/classes/${s.kelasId}`}
+                    data-truncate
+                    className="block truncate font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+                  >
+                    {s.kelasNama}
+                  </Link>
+                </OverflowTooltip>
+                <TruncatedText
+                  text={`${s.guruNama} · ${s.jenjang}`}
+                  maxWidthClass="max-w-[220px]"
+                  className="text-slate-500 dark:text-slate-400"
+                />
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
@@ -394,69 +393,17 @@ export function AdminScheduleView({
           ))}
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-7">
-          {HARI_LIST.map((hari) => {
-            const list = jadwalByHari.get(hari) ?? [];
-            return (
-              <div
-                key={hari}
-                className="flex flex-col rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden"
-              >
-                <div className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2.5 flex items-center justify-between">
-                  <span className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
-                    {hari}
-                  </span>
-                  <span className="rounded-full bg-slate-200/80 dark:bg-slate-700 px-2 py-0.5 text-[11px] font-bold tabular-nums text-slate-700 dark:text-slate-300">
-                    {list.length}
-                  </span>
-                </div>
-                <div className="flex-1 p-2 space-y-2 min-h-[140px]">
-                  {list.length > 0 ? (
-                    list.map((j) => (
-                      <Link
-                        key={j.id}
-                        href={`/admin/classes/${j.kelasId}`}
-                        className="group block rounded-lg border border-slate-200/90 bg-white p-2.5 transition-all hover:border-blue-400 hover:shadow-2xs dark:border-slate-700/80 dark:bg-slate-800/80 dark:hover:border-blue-500"
-                      >
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span className="font-mono font-bold tabular-nums text-blue-700 dark:text-blue-400">
-                            {j.jamMulai.slice(0, 5)} - {j.jamSelesai.slice(0, 5)}
-                          </span>
-                          <span className="rounded bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 font-bold uppercase text-[10px] text-slate-700 dark:text-slate-300">
-                            {j.jenjang}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs font-semibold text-slate-900 dark:text-slate-100 group-hover:text-blue-600 dark:group-hover:text-blue-400 line-clamp-1">
-                          {j.kelasNama}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1">
-                          {j.guruNama}
-                        </p>
-                        <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-1.5 text-[10px] text-slate-400 dark:border-slate-700/60 dark:text-slate-500">
-                          <span className="truncate max-w-[110px]">{j.tempat || '—'}</span>
-                          <span className="font-mono tabular-nums">
-                            {j.kuotaTerisi}/{j.kuotaMaksimum} terisi
-                          </span>
-                        </div>
-                      </Link>
-                    ))
-                  ) : (
-                    <div className="flex h-full items-center justify-center py-8 text-center text-xs text-slate-400 dark:text-slate-500">
-                      Tidak ada sesi
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <AdminCalendarView
+          schedules={schedules}
+          classOptions={classOptions}
+        />
       )}
 
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
         title={editing ? `Edit Jadwal: ${editing.hari}` : 'Tambah Jadwal Baru'}
-        subtitle="Sistem memvalidasi jam mulai/selesai dan mencegah bentrok jadwal pengajar (BR#6)."
+        subtitle="Sistem memvalidasi jam mulai/selesai dan mencegah bentrok jadwal pengajar."
         maxWidthClass="sm:max-w-lg"
       >
         <JadwalForm

@@ -22,6 +22,21 @@ export type KelasKatalog = {
     mapelDeskripsi: string | null;
 };
 
+/**
+ * Menghitung ringkasan status kuota kelas secara konsisten.
+ * Standar tunggal "hampir penuh": rasio keterisian >= 85% (aman saat maksimum <= 0).
+ */
+export function hitungStatusKuota(kuota: { terisi: number; maksimum: number }) {
+    const maksimum = Math.max(0, kuota.maksimum);
+    const terisi = Math.max(0, kuota.terisi);
+    const sisa = Math.max(0, maksimum - terisi);
+    const rasio = maksimum > 0 ? terisi / maksimum : 0;
+    const pct = Math.min(100, Math.round(rasio * 100));
+    const penuh = sisa <= 0;
+    const hampirPenuh = !penuh && rasio >= 0.85;
+    return { terisi, maksimum, sisa, rasio, pct, penuh, hampirPenuh };
+}
+
 type RowKelas = Awaited<ReturnType<typeof kelasAktifPublik>>[number];
 
 function jamPendek(t: string) {

@@ -6,19 +6,19 @@ import {
   Check,
   ExternalLink,
 } from "lucide-react";
-import { SITE, MAPS_SEARCH_URL, LOKASI_LAT, LOKASI_LNG } from "@/lib/site";
 import PetaLokasi from "@/components/contact/peta-lokasi";
 import { SkemaPembayaran } from "@/components/kelas/skema-pembayaran";
-import { kelasAktifPublik, toKelasKatalog } from "@/lib/kelas";
+import { hitungStatusKuota, kelasAktifPublik, toKelasKatalog } from "@/lib/kelas";
 import { labelHari } from "@/lib/format/label";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { ModalPilihKelas } from "@/components/kelas/modal-pilih-kelas";
 import {
-  FASILITAS_KELAS,
-  getKetentuanPendaftaran,
-  targetPembelajaran,
+  resolveFasilitasKelas,
+  resolveKetentuanPendaftaran,
+  resolveLokasiKelas,
+  resolveTargetPembelajaran,
 } from "@/lib/kelas-konten";
 
 export const dynamic = "force-dynamic";
@@ -41,15 +41,23 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
   if (!k) return notFound();
   const kc = toKelasKatalog(k, locale);
   const allClasses = all.map((item) => toKelasKatalog(item, locale));
-  const sisaKuota = Math.max(0, kc.kuota.maksimum - kc.kuota.terisi);
-  const pct = Math.round((kc.kuota.terisi / kc.kuota.maksimum) * 100);
+  const {
+    terisi: kuotaTerisi,
+    maksimum: kuotaMaksimum,
+    sisa: sisaKuota,
+    pct,
+    hampirPenuh,
+  } = hitungStatusKuota(kc.kuota);
   const kuotaTone =
-    pct >= 85
+    hampirPenuh || sisaKuota <= 0
       ? { bar: "bg-rose-500", text: "text-rose-600" }
       : pct >= 50
         ? { bar: "bg-amber-500", text: "text-amber-600" }
         : { bar: "bg-emerald-500", text: "text-emerald-600" };
-  const targets = targetPembelajaran(kc.mapel, kc.jenjang);
+  const targets = resolveTargetPembelajaran(k.targetPembelajaran, kc.mapel, kc.jenjang);
+  const fasilitasList = resolveFasilitasKelas(k.fasilitas);
+  const ketentuanList = resolveKetentuanPendaftaran(k.ketentuan, kc.kuotaMinimum);
+  const lokasi = resolveLokasiKelas(k);
 
   const session = await auth();
   const isOrtu = session?.user?.role === "orang_tua";
@@ -288,6 +296,18 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
 
               {/* Body Card */}
               <div className="p-5 sm:p-7 space-y-6">
+                {/* 0. Tentang / Deskripsi Kelas (tampil jika terisi) */}
+                {k.deskripsi?.trim() ? (
+                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:p-5 space-y-1.5">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+                      Tentang Kelas
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                      {k.deskripsi.trim()}
+                    </p>
+                  </div>
+                ) : null}
+
                 {/* 1. Jadwal & Kuota */}
                 <div className="space-y-3">
                   {/* Jadwal Sesi Belajar */}
@@ -339,9 +359,16 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                         {tr("text208")}
                       </h3>
                       <span className="text-xs text-slate-600">
-                        <strong className={`font-bold ${kuotaTone.text}`}>{kc.kuota.terisi}</strong> dari{" "}
-                        <strong className="font-bold text-slate-800">{kc.kuota.maksimum}</strong>{" "}
-                        {locale === "en" ? "students" : "siswa"}
+                        {tr.rich("detailQuotaStudents", {
+                          filled: kuotaTerisi,
+                          total: kuotaMaksimum,
+                          filledTag: (chunks) => (
+                            <strong className={`font-bold ${kuotaTone.text}`}>{chunks}</strong>
+                          ),
+                          totalTag: (chunks) => (
+                            <strong className="font-bold text-slate-800">{chunks}</strong>
+                          ),
+                        })}
                       </span>
                     </div>
 
@@ -362,12 +389,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                     <div className="flex items-center justify-between text-xs text-slate-600 pt-0.5">
                       <span>
                         {sisaKuota > 0
-                          ? locale === "en"
-                            ? `Available ${sisaKuota} empty seats for this semester.`
-                            : `Tersedia ${sisaKuota} kursi kosong untuk semester ini.`
-                          : locale === "en"
-                          ? "Class is fully booked."
-                          : "Kuota telah terisi penuh."}
+                          ? tr("detailSeatsRemaining", {
+                              available: sisaKuota,
+                              total: kuotaMaksimum,
+                            })
+                          : tr("detailSeatsFull", { total: kuotaMaksimum })}
                       </span>
                       <span className={`font-bold ${kuotaTone.text}`}>{pct}%</span>
                     </div>
@@ -406,16 +432,18 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                   </h3>
                   <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:p-5">
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
-                      {FASILITAS_KELAS.map((item) => (
-                        <li key={item.id} className="flex items-start gap-2.5">
+                      {fasilitasList.map((item, idx) => (
+                        <li key={`${item.judul}-${idx}`} className="flex items-start gap-2.5">
                           <span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full bg-emerald-500" aria-hidden="true">
                             <Check className="size-3 text-white" strokeWidth={3} />
                           </span>
                           <div>
                             <strong className="text-xs sm:text-sm font-semibold text-slate-900 block">{item.judul}</strong>
-                            <span className="text-xs text-slate-500 leading-relaxed block mt-0.5">
-                              {item.deskripsi}
-                            </span>
+                            {item.deskripsi ? (
+                              <span className="text-xs text-slate-500 leading-relaxed block mt-0.5">
+                                {item.deskripsi}
+                              </span>
+                            ) : null}
                           </div>
                         </li>
                       ))}
@@ -431,11 +459,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                   <div className="rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                       <div>
-                        <strong className="text-xs sm:text-sm font-bold text-slate-900 block">{SITE.nama}</strong>
-                        <span className="text-xs text-slate-500 block leading-relaxed mt-0.5">{SITE.alamat.join(", ")}</span>
+                        <strong className="text-xs sm:text-sm font-bold text-slate-900 block">{lokasi.nama}</strong>
+                        <span className="text-xs text-slate-500 block leading-relaxed mt-0.5">{lokasi.alamat}</span>
                       </div>
                       <a
-                        href={MAPS_SEARCH_URL}
+                        href={lokasi.mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors shadow-2xs cursor-pointer"
@@ -448,9 +476,9 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                     {/* Interactive Leaflet Map Preview */}
                     <div className="relative h-[260px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
                       <PetaLokasi
-                        lat={LOKASI_LAT}
-                        lng={LOKASI_LNG}
-                        mapsHref={MAPS_SEARCH_URL}
+                        lat={lokasi.lat}
+                        lng={lokasi.lng}
+                        mapsHref={lokasi.mapsUrl}
                         className="h-full w-full z-0 cursor-grab active:cursor-grabbing"
                       />
                     </div>
@@ -464,12 +492,12 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                   </h3>
                   <div className="rounded-xl sm:rounded-2xl bg-amber-50/80 border border-amber-200/90 p-4 sm:p-5">
                     <ul className="space-y-3 text-xs sm:text-sm text-slate-700">
-                      {getKetentuanPendaftaran(kc.kuotaMinimum).map((k, idx) => (
+                      {ketentuanList.map((ket, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
                           <span className="font-bold shrink-0 text-amber-600 leading-5">•</span>
                           <span className="leading-relaxed">
-                            <strong className="text-slate-900 font-semibold">{k.judul}:</strong>{" "}
-                            {k.deskripsi}
+                            <strong className="text-slate-900 font-semibold">{ket.judul}:</strong>{" "}
+                            {ket.deskripsi}
                           </span>
                         </li>
                       ))}

@@ -68,7 +68,7 @@ export default async function AdminSchedulePage() {
                 hari: String(j.hari),
                 jamMulai: j.jamMulai.slice(0, 5),
                 jamSelesai: j.jamSelesai.slice(0, 5),
-                tempat: j.tempat ?? kelas?.ruangan ?? '',
+                tempat: j.tempat ?? '',
                 kuotaTerisi: kelas?.kuotaTerisi ?? 0,
                 kuotaMaksimum: kelas?.kuotaMaksimum ?? 0,
             };

@@ -3,7 +3,9 @@ import { notFound, redirect } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { auth } from '@/lib/auth';
 import { getRaporKelas } from '@/lib/rapor';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Eye, Pencil } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { TableActionIconLink } from '@/components/ui/table-action-button';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -127,7 +129,7 @@ export default async function TeacherClassReportsPage({
             </div>
 
             {/* Roster Rapor Table */}
-            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
+            <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
                 <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                     <h2 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
                         Daftar Evaluasi Rapor Siswa
@@ -139,11 +141,11 @@ export default async function TeacherClassReportsPage({
                 </div>
 
                 <div className="overflow-x-auto">
-                    <table className="w-full text-xs">
-                        <thead className="bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 font-semibold border-b border-blue-200 dark:border-blue-900">
+                    <table className="w-full text-sm border-collapse">
+                        <thead className="bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100 border-b border-blue-200 dark:border-blue-900">
                             <tr>
                                 <th className="py-3 px-4 text-center w-12">
-                                    #
+                                    No
                                 </th>
                                 <th className="py-3 px-4 text-left">
                                     Nama Siswa
@@ -178,23 +180,23 @@ export default async function TeacherClassReportsPage({
                                 raporData.students.map((s, idx) => (
                                     <tr
                                         key={s.pendaftaranId}
-                                        className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
+                                        className="group/row border-b border-slate-100 dark:border-slate-800/60 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors"
                                     >
-                                        <td className="py-3 px-4 text-center text-slate-500 tabular-nums">
+                                        <td className="py-3 px-4 text-center text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                                             {idx + 1}
                                         </td>
                                         <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">
                                             {s.nama}
                                         </td>
-                                        <td className="py-3 px-4 text-right tabular-nums">
+                                        <td className="py-3 px-4 text-right tabular-nums text-xs sm:text-sm">
                                             <span className="font-medium text-slate-900 dark:text-slate-100">
                                                 {s.hadir}/{s.totalSesi}
                                             </span>{' '}
-                                            <span className="text-slate-500">
+                                            <span className="text-xs text-slate-500 dark:text-slate-400">
                                                 ({s.persenKehadiran}%)
                                             </span>
                                         </td>
-                                        <td className="py-3 px-4 text-right tabular-nums text-slate-700 dark:text-slate-300">
+                                        <td className="py-3 px-4 text-right tabular-nums text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                                             {s.totalTugasDinilai} tugas
                                         </td>
                                         <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums text-sm">
@@ -202,36 +204,52 @@ export default async function TeacherClassReportsPage({
                                                 ? s.rataRataNilai
                                                 : '—'}
                                         </td>
-                                        <td className="py-3 px-4 text-center">
-                                            {s.statusRapor === 'diterbitkan' ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-2xs font-semibold text-emerald-700 dark:text-emerald-300">
-                                                    <span className="size-1.5 rounded-full bg-emerald-500" />
-                                                    Diterbitkan
-                                                </span>
-                                            ) : s.statusRapor === 'draf' ? (
-                                                <span className="inline-flex items-center gap-1.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-2xs font-semibold text-amber-700 dark:text-amber-300">
-                                                    <span className="size-1.5 rounded-full bg-amber-500" />
-                                                    Draf Catatan
-                                                </span>
-                                            ) : (
-                                                <span className="inline-flex items-center gap-1.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-0.5 text-2xs font-medium text-slate-600 dark:text-slate-400">
-                                                    Belum Diisi
-                                                </span>
-                                            )}
+                                        <td className="py-3 px-4 text-center whitespace-nowrap">
+                                            <Badge
+                                                tone={
+                                                    s.statusRapor ===
+                                                    'diterbitkan'
+                                                        ? 'emerald'
+                                                        : s.statusRapor ===
+                                                            'draf'
+                                                          ? 'amber'
+                                                          : 'slate'
+                                                }
+                                            >
+                                                {s.statusRapor === 'diterbitkan'
+                                                    ? 'Diterbitkan'
+                                                    : s.statusRapor === 'draf'
+                                                      ? 'Draf Catatan'
+                                                      : 'Belum Diisi'}
+                                            </Badge>
                                         </td>
                                         <td className="py-3 px-4 text-right">
-                                            <Link
-                                                href={`/teacher/classes/${kid}/reports/${s.pendaftaranId}`}
-                                                className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors"
-                                            >
-                                                <span>
+                                            <div className="flex items-center justify-end gap-1">
+                                                <TableActionIconLink
+                                                    href={`/teacher/classes/${kid}/reports/${s.pendaftaranId}`}
+                                                    ariaLabel={`${s.statusRapor === 'belum_diisi' ? 'Isi' : 'Buka'} rapor ${s.nama}`}
+                                                    tooltip={
+                                                        s.statusRapor ===
+                                                        'belum_diisi'
+                                                            ? 'Isi Rapor'
+                                                            : 'Buka Rapor'
+                                                    }
+                                                    tone="primary"
+                                                >
                                                     {s.statusRapor ===
-                                                    'belum_diisi'
-                                                        ? 'Isi Rapor'
-                                                        : 'Buka Rapor'}
-                                                </span>
-                                                <ExternalLink className="size-3 text-slate-400" />
-                                            </Link>
+                                                    'belum_diisi' ? (
+                                                        <Pencil
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                    ) : (
+                                                        <Eye
+                                                            className="size-4"
+                                                            aria-hidden="true"
+                                                        />
+                                                    )}
+                                                </TableActionIconLink>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))

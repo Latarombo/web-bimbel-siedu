@@ -137,9 +137,11 @@ export default function ProfileForm({
         />
       </Field>
 
-      <Button type="submit" disabled={pending} className="min-h-11 w-full sm:w-auto">
-        {pending ? t('saving') : t('saveChanges')}
-      </Button>
+      <div className="flex justify-end pt-2">
+        <Button type="submit" disabled={pending} className="min-h-11 w-full sm:w-auto">
+          {pending ? t('saving') : t('saveChanges')}
+        </Button>
+      </div>
     </form>
   );
 }

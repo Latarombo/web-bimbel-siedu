@@ -9,6 +9,8 @@ import { ButtonLink } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { rupiah, fmtTanggal } from '@/lib/format/format';
 import { SITE } from '@/lib/site';
+import { ringkasanRuanganJadwal } from '@/lib/format/ruangan';
+import { resolveLokasiKelas } from '@/lib/kelas-konten';
 import { midtransConfigured, snapStatus, isFinalStatus } from '@/lib/midtrans';
 import {
     ORDER_ID,
@@ -238,23 +240,30 @@ export default async function PaymentResultPage({
             </Card>
 
             {/* 2. TIKET KELAS & PANDUAN RUANGAN (Tampil saat pembayaran berhasil & terdaftar) */}
-            {ok && isTerdaftar && kelasItem && (
-                <div className="pt-2">
-                    <ClassTicket
-                        enrollmentId={p.id}
-                        childName={anak.nama}
-                        subjectName={subjectName}
-                        grade={kelasItem.jenjang}
-                        teacherName={teacherName}
-                        ruangan={kelasItem.ruangan}
-                        jadwal={jadwalRows.map((j) => ({
-                            hari: j.hari,
-                            mulai: j.jamMulai,
-                            selesai: j.jamSelesai,
-                        }))}
-                    />
-                </div>
-            )}
+            {ok && isTerdaftar && kelasItem && (() => {
+                const lokasi = resolveLokasiKelas(kelasItem);
+                return (
+                    <div className="pt-2">
+                        <ClassTicket
+                            enrollmentId={p.id}
+                            childName={anak.nama}
+                            subjectName={subjectName}
+                            grade={kelasItem.jenjang}
+                            teacherName={teacherName}
+                            ruangan={ringkasanRuanganJadwal(jadwalRows, locale)}
+                            branchName={lokasi.nama}
+                            branchAddress={lokasi.alamatLines}
+                            mapsUrl={lokasi.mapsUrl}
+                            jadwal={jadwalRows.map((j) => ({
+                                hari: j.hari,
+                                mulai: j.jamMulai,
+                                selesai: j.jamSelesai,
+                                ruangan: j.tempat ?? null,
+                            }))}
+                        />
+                    </div>
+                );
+            })()}
 
             <p className="text-center text-xs text-muted print:hidden">
                 {tr('text076')} {SITE.email} / {SITE.telepon}.

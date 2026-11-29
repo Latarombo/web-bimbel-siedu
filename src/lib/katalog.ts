@@ -43,7 +43,7 @@ export async function kelasKatalogHalaman(
     const plan = db.raw.sql`
     with jadwal_teks as (
       select j.kelas_id, string_agg(
-        (${hariLabels}::jsonb ->> j.hari) || ' ' || left(j.jam_mulai::text, 5) || '-' || left(j.jam_selesai::text, 5),
+        (${hariLabels}::jsonb ->> j.hari) || ' ' || left(j.jam_mulai::text, 5) || '-' || left(j.jam_selesai::text, 5) || ' ' || coalesce(j.tempat, ''),
         ', ' order by j.hari
       ) as teks
       from jadwal_item j
@@ -52,7 +52,7 @@ export async function kelasKatalogHalaman(
       select
         k.id, k.jenjang, k.tingkat, k.biaya_periode, k.created_at, k.status,
         k.nama as kelas_nama, k.mapel as mapel_nama,
-        lower(k.nama || ' ' || k.mapel || ' ' || k.jenjang::text || ' ' || coalesce(k.tingkat, '') || ' ' || coalesce(k.ruangan, '') || ' ' || g.name || ' ' || coalesce(jt.teks, ${belumAdaJadwal})) as searchable
+        lower(k.nama || ' ' || k.mapel || ' ' || k.jenjang::text || ' ' || coalesce(k.tingkat, '') || ' ' || g.name || ' ' || coalesce(jt.teks, ${belumAdaJadwal})) as searchable
       from kelas k
       join users g on g.id = k.guru_id
       left join jadwal_teks jt on jt.kelas_id = k.id

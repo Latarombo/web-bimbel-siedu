@@ -86,55 +86,37 @@ export function TeacherSidebar({
     }
   };
 
-  // Grouped Navigation for Siedu Teacher Portal
-  interface NavSectionDef {
-    id: string;
-    title: string;
-    items: NavItemDef[];
-  }
-
-  const NAV_SECTIONS: NavSectionDef[] = [
+  // Primary Navigation for Siedu Teacher Portal
+  const NAV_ITEMS: NavItemDef[] = [
     {
-      id: 'teaching',
-      title: 'Pembelajaran',
-      items: [
-        {
-          id: 'dashboard',
-          name: t('navDashboard') || 'Dashboard',
-          href: '/teacher/dashboard',
-          icon: LayoutGrid,
-        },
-        {
-          id: 'schedule',
-          name: t('navSchedule') || 'Jadwal',
-          href: '/teacher/calendar',
-          icon: Calendar,
-        },
-        {
-          id: 'attendance',
-          name: t('navAttendance') || 'Presensi',
-          href: '/teacher/attendance',
-          icon: ClipboardCheck,
-        },
-      ],
+      id: 'dashboard',
+      name: t('navDashboard') || 'Dashboard',
+      href: '/teacher/dashboard',
+      icon: LayoutGrid,
     },
     {
-      id: 'administration',
-      title: 'Administrasi',
-      items: [
-        {
-          id: 'grades',
-          name: t('navGrades') || 'Nilai & Rapor',
-          href: '/teacher/grades',
-          icon: Award,
-        },
-        {
-          id: 'status',
-          name: t('navStatus') || 'Status Pembelajaran',
-          href: '/teacher/status',
-          icon: Camera,
-        },
-      ],
+      id: 'schedule',
+      name: t('navSchedule') || 'Jadwal',
+      href: '/teacher/calendar',
+      icon: Calendar,
+    },
+    {
+      id: 'attendance',
+      name: t('navAttendance') || 'Presensi',
+      href: '/teacher/attendance',
+      icon: ClipboardCheck,
+    },
+    {
+      id: 'grades',
+      name: t('navGrades') || 'Nilai & Rapor',
+      href: '/teacher/grades',
+      icon: Award,
+    },
+    {
+      id: 'status',
+      name: t('navStatus') || 'Status Pembelajaran',
+      href: '/teacher/status',
+      icon: Camera,
     },
   ];
 
@@ -207,7 +189,15 @@ export function TeacherSidebar({
                 alt="Siedu"
                 width={32}
                 height={32}
-                className="size-7 object-contain"
+                className="size-7 object-contain dark:hidden"
+                priority
+              />
+              <Image
+                src="/svg/symbol_siedu_white.svg"
+                alt="Siedu"
+                width={32}
+                height={32}
+                className="size-7 object-contain hidden dark:block"
                 priority
               />
             </Link>
@@ -252,121 +242,104 @@ export function TeacherSidebar({
           className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain px-3 py-3 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] dark:[scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300 dark:hover:[&::-webkit-scrollbar-thumb]:bg-slate-700"
         >
           <nav className="space-y-4 pb-4">
-            {NAV_SECTIONS.map((section, sectionIdx) => (
-              <div key={section.id} className="space-y-1">
-                {/* Category Header */}
-                {!isCollapsed ? (
-                  <div
-                    className={`px-3 text-sm font-medium text-slate-800 dark:text-slate-300 ${
-                      sectionIdx > 0 ? 'pt-3 pb-1' : 'pb-1'
-                    }`}
-                  >
-                    {section.title}
-                  </div>
-                ) : (
-                  sectionIdx > 0 && <div className="my-2 border-t border-slate-200 dark:border-slate-800" />
-                )}
+            <ul className="space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = isRouteActive(item.href);
 
-                <ul className="space-y-1">
-                  {section.items.map((item) => {
-                    const Icon = item.icon;
-                    const active = isRouteActive(item.href);
+                return (
+                  <li key={item.id} className="relative">
+                    <SimpleTooltip
+                      content={item.name}
+                      side="right"
+                      disabled={!isCollapsed}
+                    >
+                      <Link
+                        href={item.href}
+                        prefetch={true}
+                        aria-current={active ? 'page' : undefined}
+                        onClick={() => {
+                          if (pathname !== item.href) setPendingHref(item.href);
+                        }}
+                        className={`group relative flex h-10 items-center rounded-md px-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                          active
+                            ? 'bg-slate-100 text-slate-950 font-semibold dark:bg-slate-800 dark:text-white'
+                            : 'text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+                        }`}
+                      >
+                        {/* Icon at rock-solid fixed anchor */}
+                        <div className="flex size-5 shrink-0 items-center justify-center">
+                          <Icon
+                            className={`size-4.5 ${
+                              active
+                                ? 'text-slate-950 dark:text-white stroke-[2.2]'
+                                : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
+                            }`}
+                          />
+                        </div>
 
-                    return (
-                      <li key={item.id} className="relative">
-                        <SimpleTooltip
-                          content={item.name}
-                          side="right"
-                          disabled={!isCollapsed}
+                        {/* Text label: zero width when collapsed to eliminate horizontal overflow */}
+                        <div
+                          className={`flex-1 min-w-0 flex items-center transition-all duration-200 ${
+                            isCollapsed
+                              ? 'opacity-0 pointer-events-none max-w-0 w-0 overflow-hidden ml-0'
+                              : 'opacity-100 max-w-full ml-3'
+                          }`}
                         >
+                          <span className="truncate text-sm whitespace-nowrap">
+                            {item.name}
+                          </span>
+                        </div>
+                      </Link>
+                    </SimpleTooltip>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Classes Navigation below main menu (Only in expanded desktop mode) */}
+            {!isCollapsed && (
+              <div className="space-y-1">
+                <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
+                  {t('navClasses') || 'Kelas'}
+                </div>
+                {teacherClasses.length > 0 ? (
+                  <ul className="space-y-0.5">
+                    {teacherClasses.map((cls) => {
+                      const classHref = `/teacher/classes/${cls.id}`;
+                      const active = isRouteActive(classHref);
+
+                      return (
+                        <li key={cls.id}>
                           <Link
-                            href={item.href}
+                            href={classHref}
                             prefetch={true}
                             aria-current={active ? 'page' : undefined}
                             onClick={() => {
-                              if (pathname !== item.href) setPendingHref(item.href);
+                              if (pathname !== classHref) setPendingHref(classHref);
                             }}
-                            className={`group relative flex h-10 items-center rounded-md px-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                            className={`group flex h-9 items-center rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                               active
-                                ? 'bg-slate-100 text-slate-950 font-semibold dark:bg-slate-800 dark:text-white'
-                                : 'text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
+                                ? 'bg-slate-100 font-semibold text-slate-950 dark:bg-slate-800 dark:text-white'
+                                : 'text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
                             }`}
                           >
-                            {/* Icon at rock-solid fixed anchor */}
-                            <div className="flex size-5 shrink-0 items-center justify-center">
-                              <Icon
-                                className={`size-4.5 ${
-                                  active
-                                    ? 'text-slate-950 dark:text-white stroke-[2.2]'
-                                    : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
-                                }`}
-                              />
-                            </div>
-
-                            {/* Text label: zero width when collapsed to eliminate horizontal overflow */}
-                            <div
-                              className={`flex-1 min-w-0 flex items-center transition-all duration-200 ${
-                                isCollapsed
-                                  ? 'opacity-0 pointer-events-none max-w-0 w-0 overflow-hidden ml-0'
-                                  : 'opacity-100 max-w-full ml-3'
-                              }`}
-                            >
-                              <span className="truncate text-sm whitespace-nowrap">
-                                {item.name}
-                              </span>
-                            </div>
+                            <span className="truncate min-w-0">
+                              {cls.name}
+                              {cls.tingkat ? ` · ${cls.tingkat}` : ''}
+                            </span>
                           </Link>
-                        </SimpleTooltip>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                {/* AI-Style Classes Navigation right below Pembelajaran (Only in expanded desktop mode) */}
-                {section.id === 'teaching' && !isCollapsed && (
-                  <div className="space-y-1 pt-3">
-                    <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
-                      {t('navClasses') || 'Kelas'}
-                    </div>
-                    {teacherClasses.length > 0 ? (
-                      <ul className="space-y-0.5">
-                        {teacherClasses.map((cls) => {
-                          const classHref = `/teacher/classes/${cls.id}`;
-                          const active = isRouteActive(classHref);
-
-                          return (
-                            <li key={cls.id}>
-                              <Link
-                                href={classHref}
-                                prefetch={true}
-                                aria-current={active ? 'page' : undefined}
-                                onClick={() => {
-                                  if (pathname !== classHref) setPendingHref(classHref);
-                                }}
-                                className={`group flex h-9 items-center rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                  active
-                                    ? 'bg-slate-100 font-semibold text-slate-950 dark:bg-slate-800 dark:text-white'
-                                    : 'text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-100'
-                                }`}
-                              >
-                                <span className="truncate min-w-0">
-                                  {cls.name}
-                                  {cls.tingkat ? ` · ${cls.tingkat}` : ''}
-                                </span>
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    ) : (
-                      <p className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400">
-                        Belum ada kelas aktif
-                      </p>
-                    )}
-                  </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    Belum ada kelas aktif
+                  </p>
                 )}
               </div>
-            ))}
+            )}
           </nav>
         </div>
 
@@ -424,98 +397,85 @@ export function TeacherSidebar({
               className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-4 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] dark:[scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-200 dark:[&::-webkit-scrollbar-thumb]:bg-slate-800 hover:[&::-webkit-scrollbar-thumb]:bg-slate-300 dark:hover:[&::-webkit-scrollbar-thumb]:bg-slate-700"
             >
               <nav className="space-y-4 pb-6">
-                {NAV_SECTIONS.map((section, sectionIdx) => (
-                  <div key={section.id} className="space-y-1">
-                    <div
-                      className={`px-3 text-sm font-medium text-slate-800 dark:text-slate-300 ${
-                        sectionIdx > 0 ? 'pt-2 pb-1' : 'pb-1'
-                      }`}
-                    >
-                      {section.title}
-                    </div>
-                    <ul className="space-y-1">
-                      {section.items.map((item) => {
-                        const Icon = item.icon;
-                        const active = isRouteActive(item.href);
+                <ul className="space-y-1">
+                  {NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const active = isRouteActive(item.href);
+
+                    return (
+                      <li key={item.id} className="relative">
+                        <Link
+                          href={item.href}
+                          prefetch={true}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={() => {
+                            if (pathname !== item.href) setPendingHref(item.href);
+                            handleCloseDrawer();
+                          }}
+                          className={`group relative flex items-center justify-between rounded-md px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors ${
+                            active
+                              ? 'bg-slate-100 font-semibold text-slate-950 dark:bg-slate-800 dark:text-white'
+                              : 'font-medium text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <Icon
+                              className={`size-4.5 ${
+                                active
+                                  ? 'text-slate-950 dark:text-white stroke-[2.2]'
+                                  : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
+                              }`}
+                            />
+                            <span>{item.name}</span>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+
+                {/* Classes Navigation below main menu in Mobile Drawer */}
+                <div className="space-y-1">
+                  <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
+                    {t('navClasses') || 'Kelas'}
+                  </div>
+                  {teacherClasses.length > 0 ? (
+                    <ul className="space-y-0.5">
+                      {teacherClasses.map((cls) => {
+                        const classHref = `/teacher/classes/${cls.id}`;
+                        const active = isRouteActive(classHref);
 
                         return (
-                          <li key={item.id} className="relative">
+                          <li key={cls.id}>
                             <Link
-                              href={item.href}
+                              href={classHref}
                               prefetch={true}
                               aria-current={active ? 'page' : undefined}
                               onClick={() => {
-                                if (pathname !== item.href) setPendingHref(item.href);
+                                if (pathname !== classHref) setPendingHref(classHref);
                                 handleCloseDrawer();
                               }}
-                              className={`group relative flex items-center justify-between rounded-md px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors ${
+                              className={`group flex h-9 items-center rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                 active
                                   ? 'bg-slate-100 font-semibold text-slate-950 dark:bg-slate-800 dark:text-white'
-                                  : 'font-medium text-slate-800 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
+                                  : 'font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
                               }`}
                             >
-                              <div className="flex items-center gap-3">
-                                <Icon
-                                  className={`size-4.5 ${
-                                    active
-                                      ? 'text-slate-950 dark:text-white stroke-[2.2]'
-                                      : 'text-slate-800 group-hover:text-slate-950 dark:text-slate-300 dark:group-hover:text-slate-100 stroke-[1.8]'
-                                  }`}
-                                />
-                                <span>{item.name}</span>
-                              </div>
+                              <span className="truncate min-w-0">
+                                {cls.name}
+                                {cls.tingkat ? ` · ${cls.tingkat}` : ''}
+                              </span>
                             </Link>
                           </li>
                         );
                       })}
                     </ul>
-
-                    {/* AI-Style Classes Navigation right below Pembelajaran in Mobile Drawer */}
-                    {section.id === 'teaching' && (
-                      <div className="space-y-1 pt-3">
-                        <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
-                          {t('navClasses') || 'Kelas'}
-                        </div>
-                        {teacherClasses.length > 0 ? (
-                          <ul className="space-y-0.5">
-                            {teacherClasses.map((cls) => {
-                              const classHref = `/teacher/classes/${cls.id}`;
-                              const active = isRouteActive(classHref);
-
-                              return (
-                                <li key={cls.id}>
-                                  <Link
-                                    href={classHref}
-                                    prefetch={true}
-                                    aria-current={active ? 'page' : undefined}
-                                    onClick={() => {
-                                      if (pathname !== classHref) setPendingHref(classHref);
-                                      handleCloseDrawer();
-                                    }}
-                                    className={`group flex h-9 items-center rounded-md px-3 text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                                      active
-                                        ? 'bg-slate-100 font-semibold text-slate-950 dark:bg-slate-800 dark:text-white'
-                                        : 'font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white'
-                                    }`}
-                                  >
-                                    <span className="truncate min-w-0">
-                                      {cls.name}
-                                      {cls.tingkat ? ` · ${cls.tingkat}` : ''}
-                                    </span>
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        ) : (
-                          <p className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400">
-                            Belum ada kelas aktif
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
+                  ) : (
+                    <p className="px-3 py-1.5 text-xs text-slate-600 dark:text-slate-400">
+                      Belum ada kelas aktif
+                    </p>
+                  )}
+                </div>
               </nav>
             </div>
 

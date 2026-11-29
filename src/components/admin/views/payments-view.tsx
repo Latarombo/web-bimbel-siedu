@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from 'react';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Eye, Check, Ban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { SimpleTooltip } from '@/components/ui/tooltip';
+import { SimpleTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { rupiah } from '@/lib/format/format';
 import {
@@ -143,7 +143,7 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama orang tua, siswa, atau kelas…"
+        searchPlaceholder="Cari orang tua, siswa, atau kelas…"
         searchAriaLabel="Cari pembayaran"
         tableAriaLabel="Tabel daftar pembayaran"
         minWidthClass="min-w-[1260px]"
@@ -293,15 +293,19 @@ export function AdminPaymentsView({ payments }: { payments: AdminPaymentRow[] })
                 {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
               </td>
               <td className="sticky left-12 z-10 min-w-[175px] max-w-[230px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                <p className="truncate font-semibold text-slate-900 dark:text-slate-100" title={p.orangTuaNama}>
-                  {p.orangTuaNama}
-                </p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  Siswa: {p.anakNama}
-                </p>
+                <TruncatedText
+                  text={p.orangTuaNama}
+                  maxWidthClass="max-w-[198px]"
+                  className="font-semibold text-slate-900 dark:text-slate-100"
+                />
+                <TruncatedText
+                  text={`Siswa: ${p.anakNama}`}
+                  maxWidthClass="max-w-[198px]"
+                  className="text-xs text-slate-500 dark:text-slate-400"
+                />
               </td>
-              <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200">
-                {p.kelasNama}
+              <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200 max-w-[220px]">
+                <TruncatedText text={p.kelasNama} maxWidthClass="max-w-[200px]" />
               </td>
               <td className="px-4 py-3 text-center text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {p.metodeBayar === 'dp_cicilan' ? 'DP + Cicilan' : 'Lunas'}

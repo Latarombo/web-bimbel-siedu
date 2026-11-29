@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ArrowLeft, Printer, Check, Loader2 } from "lucide-react";
+import { TruncatedText } from "@/components/ui/tooltip";
 import { simpanRaporSiswa, tarikRaporSiswa } from "@/app/actions/teacher";
 import type { RaporDetailData } from "@/lib/rapor";
 
@@ -294,20 +295,23 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
                       <td className="py-2.5 px-4 text-center font-medium text-slate-500 tabular-nums">
                         {idx + 1}
                       </td>
-                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100">
-                        {a.nama}
+                      <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 max-w-[220px]">
+                        <TruncatedText text={a.nama} maxWidthClass="max-w-[200px]" />
                       </td>
-                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 tabular-nums">
+                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
                         {a.tanggal}
                       </td>
-                      <td className="py-2.5 px-4 text-right text-slate-500 tabular-nums">
+                      <td className="py-2.5 px-4 text-right text-slate-500 tabular-nums whitespace-nowrap">
                         {a.nilaiMaksimum}
                       </td>
-                      <td className="py-2.5 px-4 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums text-sm">
+                      <td className="py-2.5 px-4 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums text-sm whitespace-nowrap">
                         {a.nilai != null ? a.nilai : a.statusHasil === "tidak_ikut" ? "Tidak Ikut" : "—"}
                       </td>
-                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 italic">
-                        {a.catatanSiswa || a.catatanTugas || "—"}
+                      <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 italic max-w-[260px]">
+                        <TruncatedText
+                          text={a.catatanSiswa || a.catatanTugas}
+                          maxWidthClass="max-w-[240px]"
+                        />
                       </td>
                     </tr>
                   ))

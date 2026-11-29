@@ -6,7 +6,11 @@ import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { rupiah } from '@/lib/format/format';
 import { formatPhoneDisplay } from '@/lib/format/phone';
+import { ringkasanRuanganJadwal } from '@/lib/format/ruangan';
+import { resolveLokasiKelas } from '@/lib/kelas-konten';
+import { rencanakanSesi } from '@/lib/rencana-sesi';
 import { Badge } from '@/components/ui/badge';
+import { SessionRoomOverridePanel, type AdminSessionRoomRow } from '@/components/admin/session-room-override';
 import { ButtonLink } from '@/components/ui/button';
 import {
     StatusBadge,
@@ -83,6 +87,7 @@ export default async function AdminClassDetail({
         usersAll,
         pembayaranAll,
         presensiAll,
+        sesiAll,
     ] = await Promise.all([
         collect(db.orm.public.Kelas.where((k) => k.id.eq(kId)).all()),
         collect(db.orm.public.User.where((u) => u.role.eq('guru')).all()),
@@ -95,6 +100,7 @@ export default async function AdminClassDetail({
         collect(db.orm.public.User.all()),
         collect(db.orm.public.Pembayaran.all()),
         collect(db.orm.public.Presensi.all()),
+        collect(db.orm.public.SesiPertemuan.all()),
     ]);
 
     const kelas = kelasArr[0];
@@ -231,13 +237,69 @@ export default async function AdminClassDetail({
     );
 
     const mapelNama = kelas.nama || kelas.mapel || `Kelas #${kelas.id}`;
+    const ruanganRingkasan = ringkasanRuanganJadwal(jadwalAll, locale);
+
+    const jadwalById = new Map(jadwalAll.map((j) => [j.id, j]));
+    const sesiKelas = sesiAll.filter((s) => jadwalById.has(s.jadwalItemId));
+    const plannedSessions =
+        periode && jadwalAll.length > 0
+            ? rencanakanSesi(
+                  periode.tanggalMulai,
+                  periode.tanggalSelesai,
+                  jadwalAll.map((j) => ({
+                      id: j.id,
+                      hari: j.hari,
+                      jamMulai: j.jamMulai,
+                      jamSelesai: j.jamSelesai,
+                  })),
+                  sesiKelas.map((s) => ({
+                      jadwalItemId: s.jadwalItemId,
+                      tanggalPertemuan: s.tanggalPertemuan,
+                  })),
+              )
+            : [];
+    const sessionRoomRows: AdminSessionRoomRow[] = [
+        ...sesiKelas.map((s) => {
+            const slot = jadwalById.get(s.jadwalItemId);
+            return {
+                jadwalItemId: s.jadwalItemId,
+                tanggalPertemuan: s.tanggalPertemuan,
+                hari: slot ? dayLabel(slot.hari) : '-',
+                jamMulai: s.jamMulai.slice(0, 5),
+                jamSelesai: s.jamSelesai.slice(0, 5),
+                defaultRoom: slot?.tempat ?? null,
+                overrideRoom: s.tempat ?? null,
+                statusSesi: s.statusSesi,
+            };
+        }),
+        ...plannedSessions.map((p) => {
+            const slot = jadwalById.get(p.jadwalItemId);
+            return {
+                jadwalItemId: p.jadwalItemId,
+                tanggalPertemuan: p.tanggalPertemuan,
+                hari: slot ? dayLabel(slot.hari) : '-',
+                jamMulai: p.jamMulai.slice(0, 5),
+                jamSelesai: p.jamSelesai.slice(0, 5),
+                defaultRoom: slot?.tempat ?? null,
+                overrideRoom: null,
+                statusSesi: 'terjadwal',
+            };
+        }),
+    ].sort(
+        (a, b) =>
+            a.tanggalPertemuan.localeCompare(b.tanggalPertemuan) ||
+            a.jamMulai.localeCompare(b.jamMulai),
+    );
+    const todayWib = new Date().toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Jakarta',
+    });
 
     return (
         <PageShell wide>
             <PageHeader
                 backHref="/admin/classes"
                 title={`${mapelNama} - ${kelas.jenjang}${kelas.tingkat ? ` · ${kelas.tingkat}` : ''}`}
-                desc={`Pengajar: ${guru?.name ?? '-'} · Ruangan: ${kelas.ruangan || 'Belum ditentukan'}`}
+                desc={`Pengajar: ${guru?.name ?? '-'} · Ruang Kelas: ${ruanganRingkasan || 'Belum ditentukan'}`}
                 meta={`${terisi}/${kelas.kuotaMaksimum} kursi terisi`}
             >
                 <div className="flex items-center gap-2">
@@ -354,7 +416,7 @@ export default async function AdminClassDetail({
                                             </div>
                                         </div>
                                         <span className="text-xs text-slate-600 dark:text-slate-300">
-                                            {kelas.ruangan || 'Ruangan standar'}
+                                            {j.tempat || 'Belum ditentukan'}
                                         </span>
                                     </li>
                                 ))}
@@ -413,6 +475,16 @@ export default async function AdminClassDetail({
                             .
                         </p>
                     </Panel>
+                </div>
+            )}
+
+            {tab === 'jadwal' && (
+                <div className="mt-5">
+                    <SessionRoomOverridePanel
+                        kelasId={kelas.id}
+                        sessions={sessionRoomRows}
+                        todayStr={todayWib}
+                    />
                 </div>
             )}
 
@@ -498,7 +570,7 @@ export default async function AdminClassDetail({
                             </div>
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Kuota Minimum (BR#10)
+                                    Kuota Minimum
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                                     {kelas.kuotaMinimum} kursi
@@ -545,6 +617,29 @@ export default async function AdminClassDetail({
                                 </p>
                             </div>
                         ) : null}
+
+                        {(() => {
+                            const lokasi = resolveLokasiKelas(kelas);
+                            return (
+                                <div className="mt-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-600 dark:text-slate-300">
+                                    <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                        Lokasi Belajar: {lokasi.nama}
+                                    </p>
+                                    <p className="mt-0.5 leading-relaxed">
+                                        {lokasi.alamat}
+                                    </p>
+                                </div>
+                            );
+                        })()}
+
+                        <div className="mt-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-600 dark:text-slate-300">
+                            <p className="font-semibold text-slate-900 dark:text-slate-100">
+                                Deskripsi Kelas
+                            </p>
+                            <p className="mt-0.5 leading-relaxed whitespace-pre-line">
+                                {kelas.deskripsi?.trim() || 'Belum ada deskripsi kelas.'}
+                            </p>
+                        </div>
                     </Panel>
                 </div>
             )}

@@ -6,6 +6,7 @@ import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { rupiah } from "@/lib/format/format";
 import { formatPhoneDisplay } from "@/lib/format/phone";
+import { ringkasanRuanganJadwal } from "@/lib/format/ruangan";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge, type StatusPendaftaran } from "@/components/common/status-badge";
 import { PageShell, PageHeader, Panel, PanelHead } from "@/components/admin/ui";
@@ -185,8 +186,8 @@ export default async function AdminEnrollmentDetail({
                 <dd className="text-slate-800 dark:text-slate-200">{periode?.nama ?? "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Ruangan</dt>
-                <dd className="text-slate-800 dark:text-slate-200">{kelas.ruangan ?? "Online / Utama"}</dd>
+                <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">Ruang Kelas</dt>
+                <dd className="text-slate-800 dark:text-slate-200">{ringkasanRuanganJadwal(jadwal, locale) ?? "Online / Utama"}</dd>
               </div>
             </div>
 

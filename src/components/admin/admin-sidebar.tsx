@@ -213,7 +213,15 @@ export function AdminSidebar({
                         alt="Siedu"
                         width={32}
                         height={32}
-                        className="size-7 object-contain"
+                        className="size-7 object-contain dark:hidden"
+                        priority
+                    />
+                    <Image
+                        src="/svg/symbol_siedu_white.svg"
+                        alt="Siedu"
+                        width={32}
+                        height={32}
+                        className="size-7 object-contain hidden dark:block"
                         priority
                     />
                 </Link>

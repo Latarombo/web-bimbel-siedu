@@ -70,7 +70,7 @@
     "start": "Start time",
     "end": "End time",
     "save": "Save class",
-    "rules": "The system rejects schedules that overlap with another active class taught by the same teacher (BR#6). Installment classes require a down payment and term (BR#12)."
+    "rules": "The system rejects schedules that overlap with another active class taught by the same teacher. Installment classes require a down payment and term."
   },
   "periodStatus": {
     "dibuka": "Open",
@@ -124,7 +124,7 @@
     "phoneCharacters": "Phone number can only contain digits 0-9 and a leading +",
     "phonePrefixInvalid": "Phone number must start with 08 or +628",
     "gradeMax": "Grade level must be at most 30 characters",
-    "roomMax": "Room must be at most 50 characters",
+    "roomMax": "Classroom must be at most 150 characters",
     "adminNoteMax": "Admin notes must be at most 1,000 characters",
     "required": "Required",
     "newTeacherPassword": "Password is required for a new teacher.",
@@ -140,13 +140,13 @@
     "quotaOrder": "Minimum capacity must not exceed maximum capacity.",
     "maxBelowFilled": "Maximum capacity cannot be less than filled seats ({filled}).",
     "depositOrder": "Down payment must be less than the semester fee.",
-    "depositTerm": "Installment classes require a term; non-installment classes must not have one (BR#12).",
+    "depositTerm": "Installment classes require a term; non-installment classes must not have one.",
     "dpRequired": "Down payment is required when installment mode is enabled.",
     "tenorRequired": "Maximum term is required when installment mode is enabled.",
     "scheduleInvalid": "Schedule row {number} is incomplete or invalid (day, start time, end time).",
     "scheduleOrder": "Schedule row {number}: start time must be before end time.",
     "scheduleRequired": "At least one scheduled session per week is required.",
-    "scheduleConflict": "Schedule conflict: the teacher already teaches on {day} {start}–{end} (BR#6).",
+    "scheduleConflict": "Schedule conflict: the teacher already teaches on {day} {start}–{end}.",
     "subjectDuplicate": "Subject name is already in use.",
     "emailDuplicate": "Email is already used by another account.",
     "reasonMin": "Explain in at least 10 characters.",

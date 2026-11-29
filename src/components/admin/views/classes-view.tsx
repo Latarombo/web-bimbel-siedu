@@ -6,8 +6,9 @@ import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { rupiah } from '@/lib/format/format';
-import { SimpleTooltip } from '@/components/ui/tooltip';
+import { OverflowTooltip, SimpleTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { hapusKelasAction } from '@/app/actions/admin';
+import type { KetentuanItem } from '@/lib/kelas-konten';
 import KelasForm from '@/components/admin/kelas-form';
 import {
   AdminPageHeader,
@@ -29,13 +30,21 @@ export interface AdminClassRow {
   periodeNama: string;
   jenjang: string;
   tingkat: string | null;
-  ruangan: string | null;
+  deskripsi?: string | null;
   kuotaTerisi: number;
   kuotaMinimum: number;
   kuotaMaksimum: number;
   biayaPeriode: string;
   biayaDp: string | null;
   tenorMaksimum: number | null;
+  lokasiNama?: string | null;
+  lokasiAlamat?: string | null;
+  lokasiLat?: string | null;
+  lokasiLng?: string | null;
+  lokasiMapsUrl?: string | null;
+  targetPembelajaran?: string[];
+  fasilitas?: KetentuanItem[];
+  ketentuan?: KetentuanItem[];
   status: string;
   jadwal: {
     hari: string;
@@ -278,24 +287,26 @@ export function AdminClassesView({
                 {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
               </td>
               <td className="sticky left-12 z-10 min-w-[200px] max-w-[260px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                <Link
-                  href={`/admin/classes/${c.id}`}
-                  className="block truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400"
-                  title={c.nama}
-                >
-                  {c.nama}
-                </Link>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                  {c.jenjang}
-                  {c.tingkat ? ` · ${c.tingkat}` : ''}
-                  {c.periodeNama ? ` · ${c.periodeNama}` : ''}
-                </p>
+                <OverflowTooltip content={c.nama} wrapperClassName="max-w-[228px]">
+                  <Link
+                    href={`/admin/classes/${c.id}`}
+                    data-truncate
+                    className="block truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400"
+                  >
+                    {c.nama}
+                  </Link>
+                </OverflowTooltip>
+                <TruncatedText
+                  text={`${c.jenjang}${c.tingkat ? ` · ${c.tingkat}` : ''}${c.periodeNama ? ` · ${c.periodeNama}` : ''}`}
+                  maxWidthClass="max-w-[228px]"
+                  className="text-xs text-slate-500 dark:text-slate-400"
+                />
               </td>
-              <td className="px-4 py-3 text-slate-700 dark:text-slate-300 font-medium">
-                {c.mapel}
+              <td className="px-4 py-3 text-slate-700 dark:text-slate-300 font-medium max-w-[190px]">
+                <TruncatedText text={c.mapel} maxWidthClass="max-w-[170px]" />
               </td>
-              <td className="px-4 py-3 text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                {c.guruNama}
+              <td className="px-4 py-3 text-slate-700 dark:text-slate-300 max-w-[190px]">
+                <TruncatedText text={c.guruNama} maxWidthClass="max-w-[170px]" />
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -316,7 +327,11 @@ export function AdminClassesView({
                 ) : null}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
-                <span className="line-clamp-2">{c.jadwalSummary || 'Belum ada jadwal'}</span>
+                <TruncatedText
+                  text={c.jadwalSummary}
+                  fallback="Belum ada jadwal"
+                  maxWidthClass="max-w-[200px]"
+                />
               </td>
               <td className="px-4 py-3 text-center whitespace-nowrap">
                 <Badge tone={c.status === 'aktif' ? 'emerald' : 'slate'}>
@@ -360,8 +375,8 @@ export function AdminClassesView({
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
         title={editing ? `Edit Kelas: ${editing.nama}` : 'Tambah Kelas Baru'}
-        subtitle="Lengkapi identitas kelas, pengajar, kuota, biaya, dan slot jadwal."
-        maxWidthClass="sm:max-w-2xl"
+        subtitle="Lengkapi identitas kelas, pengajar, kuota, biaya, jadwal, dan informasi pelaksanaan."
+        maxWidthClass="sm:max-w-3xl"
       >
         <KelasForm
           key={editing?.id ?? 'new-class'}
@@ -377,13 +392,21 @@ export function AdminClassesView({
                   periodeId: editing.periodeId,
                   jenjang: editing.jenjang,
                   tingkat: editing.tingkat ?? '',
-                  ruangan: editing.ruangan ?? '',
+                  deskripsi: editing.deskripsi ?? '',
                   kuotaMaksimum: editing.kuotaMaksimum,
                   kuotaMinimum: editing.kuotaMinimum,
                   biayaPeriode: editing.biayaPeriode,
                   biayaDp: editing.biayaDp ?? '',
                   tenorMaksimum: editing.tenorMaksimum ? String(editing.tenorMaksimum) : '',
                   status: editing.status,
+                  lokasiNama: editing.lokasiNama ?? '',
+                  lokasiAlamat: editing.lokasiAlamat ?? '',
+                  lokasiLat: editing.lokasiLat ?? '',
+                  lokasiLng: editing.lokasiLng ?? '',
+                  lokasiMapsUrl: editing.lokasiMapsUrl ?? '',
+                  targetPembelajaran: editing.targetPembelajaran,
+                  fasilitas: editing.fasilitas,
+                  ketentuan: editing.ketentuan,
                 }
               : undefined
           }

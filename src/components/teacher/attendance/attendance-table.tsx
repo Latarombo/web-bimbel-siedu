@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useActionState, useState, useMemo } from 'react';
 import { savePresensi, type GuruState } from '@/app/actions/teacher';
 import { StudentAvatar } from '@/components/parent/student-avatar';
-import { SimpleTooltip } from '@/components/ui/tooltip';
+import { SimpleTooltip, TruncatedText } from '@/components/ui/tooltip';
 import {
   Search,
   CheckCircle2,
@@ -273,9 +273,11 @@ export function AttendanceTable({
 
                       {/* 2. Nama Siswa (Sticky Left 12) */}
                       <td className="sticky left-12 z-10 min-w-[150px] max-w-[220px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 px-4 py-3 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                        <span className="font-semibold text-slate-950 dark:text-slate-50 truncate block" title={s.nama}>
-                          {s.nama}
-                        </span>
+                        <TruncatedText
+                          text={s.nama}
+                          maxWidthClass="max-w-[188px]"
+                          className="font-semibold text-slate-950 dark:text-slate-50"
+                        />
                       </td>
 
                     {/* 3. Segmented Status Button Toggles (H, I, S, A) */}

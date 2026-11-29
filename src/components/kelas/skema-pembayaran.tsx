@@ -1,10 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { ChevronRight, Plus, UserPlus, CheckCircle2, AlertTriangle } from "lucide-react";
+import { ChevronRight, Plus, UserPlus, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
+import { daftarKelas, type DaftarState } from "@/app/actions/pendaftaran";
 import { rupiah } from "@/lib/format/format";
+import { hitungSkemaCicilan } from "@/lib/kelas-konten";
 
 export type PilihanAnak = {
   id: number;
@@ -65,6 +67,20 @@ export function SkemaPembayaran({
 }: Props) {
   const tr = useTranslations("public");
   const router = useRouter();
+  const [daftarState, formAction, pending] = useActionState<DaftarState, FormData>(
+    daftarKelas,
+    {},
+  );
+  const [isPendingTransition, startTransition] = useTransition();
+  const redirectedRef = useRef(false);
+  const isSubmitting = pending || isPendingTransition;
+
+  useEffect(() => {
+    if (daftarState.ok && daftarState.pendaftaranId && !redirectedRef.current) {
+      redirectedRef.current = true;
+      router.push(`/enrollments/${daftarState.pendaftaranId}/pay`);
+    }
+  }, [daftarState, router]);
 
   // Cari anak yang jenjangnya cocok dengan jenjang kelas
   const matchingChild = anak.find(
@@ -78,9 +94,20 @@ export function SkemaPembayaran({
     anak.length > 0 ? String((matchingChild ?? anak[0]).id) : "";
   const resolvedAnakId = selectedAnakId || fallbackAnakId;
 
-  const cicilanAda = biayaDp != null && tenorMaksimum != null;
   const [skema, setSkema] = useState<Skema>(() => globalSkemaState.skema);
-  const [tenor, setTenor] = useState(() => globalSkemaState.tenor);
+  const [rawTenor, setRawTenor] = useState(() => globalSkemaState.tenor);
+  const {
+    cicilanTersedia: cicilanAda,
+    tenor,
+    nCicilan,
+    opsiTenor,
+    estimasiCicilan,
+  } = hitungSkemaCicilan({
+    biayaPeriode,
+    biayaDp,
+    tenorMaksimum,
+    tenorDipilih: rawTenor,
+  });
 
   const handleSelectSkema = (s: Skema) => {
     setSkema(s);
@@ -88,15 +115,9 @@ export function SkemaPembayaran({
   };
 
   const handleSelectTenor = (t: number) => {
-    setTenor(t);
+    setRawTenor(t);
     persistSkema(skema, t);
   };
-
-  const opsiTenor = Array.from({ length: (tenorMaksimum ?? 2) - 1 }, (_, i) => i + 2);
-  const nCicilan = Math.max(tenor - 1, 1);
-  const estimasiCicilan = cicilanAda
-    ? Math.floor((biayaPeriode - (biayaDp ?? 0)) / (tenor - 1))
-    : 0;
 
   const pakaiDp = skema === "dp" && cicilanAda;
   const bayarSekarang = pakaiDp ? (biayaDp ?? 0) : biayaPeriode;
@@ -115,12 +136,22 @@ export function SkemaPembayaran({
 
   const handleLanjutCheckout = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resolvedAnakId || isSelectedAlreadyEnrolled || isSelectedScheduleConflict) return;
-    const search = new URLSearchParams();
-    search.set("anakId", resolvedAnakId);
-    search.set("metode", pakaiDp ? "dp_cicilan" : "lunas");
-    if (pakaiDp) search.set("tenor", String(tenor));
-    router.push(`/classes/${kelasId}/daftar?${search.toString()}`);
+    if (
+      !resolvedAnakId ||
+      isSelectedAlreadyEnrolled ||
+      isSelectedScheduleConflict ||
+      isSubmitting
+    ) {
+      return;
+    }
+    const fd = new FormData();
+    fd.set("anak_id", resolvedAnakId);
+    fd.set("kelas_id", String(kelasId));
+    fd.set("metode_bayar", pakaiDp ? "dp_cicilan" : "lunas");
+    if (pakaiDp) fd.set("tenor_bulan", String(tenor));
+    startTransition(() => {
+      formAction(fd);
+    });
   };
 
   return (
@@ -132,7 +163,7 @@ export function SkemaPembayaran({
           <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
             <h3 className="font-extrabold text-slate-900 text-base">Pendaftaran Kelas</h3>
             <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-brand">
-              {pakaiDp ? "DP & Cicilan" : "Bayar Penuh"}
+              {pakaiDp ? tr("text199") : tr("text203")}
             </span>
           </div>
 
@@ -379,7 +410,7 @@ export function SkemaPembayaran({
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-slate-600">{tr("text222")}</span>
                 <span className="text-xs text-brand font-bold">
-                  {tenor} bulan ({nCicilan}x cicilan)
+                  {tr("tenorSummary", { tenor, count: nCicilan })}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -416,7 +447,9 @@ export function SkemaPembayaran({
             {pakaiDp ? (
               <div className="flex justify-between items-center text-xs sm:text-sm text-brand">
                 <span>{tr("text205")}</span>
-                <span className="font-bold">± {rupiah(estimasiCicilan)} / bln</span>
+                <span className="font-bold">
+                  {tr("monthlyEstimate", { amount: rupiah(estimasiCicilan) })}
+                </span>
               </div>
             ) : null}
           </div>
@@ -437,10 +470,20 @@ export function SkemaPembayaran({
                 {rupiah(bayarSekarang)}
               </p>
               <span className="text-xs font-semibold text-muted">
-                {pakaiDp ? "/ uang muka (DP)" : tr("text191")}
+                {pakaiDp ? tr("perDownPayment") : tr("text191")}
               </span>
             </div>
           </div>
+
+          {daftarState.error ? (
+            <div
+              className="mt-4 rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 flex items-start gap-2"
+              role="alert"
+            >
+              <AlertCircle className="size-4 shrink-0 text-rose-600 mt-0.5" aria-hidden="true" />
+              <span>{daftarState.error}</span>
+            </div>
+          ) : null}
 
           {/* 5. Tombol Aksi Utama */}
           {!isLoggedIn ? (
@@ -509,11 +552,11 @@ export function SkemaPembayaran({
             <button
               id="cta-utama"
               type="submit"
-              disabled={!resolvedAnakId}
+              disabled={!resolvedAnakId || isSubmitting}
               className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl py-3 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               style={{ backgroundColor: "#c2410c" }}
             >
-              Lanjut ke Pembayaran
+              {isSubmitting ? tr("processing") : tr("enrollAndPay")}
             </button>
           )}
 
@@ -522,6 +565,13 @@ export function SkemaPembayaran({
             <Link href="/#faq" className="text-brand font-semibold hover:underline">
               {tr("text217")}
             </Link>
+          </p>
+          <p className="mt-1.5 text-center text-[11px] text-slate-500 leading-snug">
+            {tr("termsConsentPrefix")}
+            <Link href="/terms" target="_blank" className="text-brand font-semibold hover:underline">
+              {tr("termsConsentLink")}
+            </Link>
+            {tr("termsConsentSuffix")}
           </p>
         </form>
       </div>
@@ -536,6 +586,8 @@ export function SkemaPembayaran({
         isOrangTua={isOrangTua}
         hasAnak={anak.length > 0}
         hasSelectedAnak={Boolean(resolvedAnakId)}
+        isSubmitting={isSubmitting}
+        submitLabel={isSubmitting ? tr("processing") : tr("enrollAndPay")}
         isSelectedAlreadyEnrolled={isSelectedAlreadyEnrolled}
         isSelectedScheduleConflict={isSelectedScheduleConflict}
         enrolledPendaftaranId={selectedAnak?.statusPendaftaran?.pendaftaranId}
@@ -557,6 +609,8 @@ function BarHargaLengket({
   isOrangTua,
   hasAnak,
   hasSelectedAnak,
+  isSubmitting,
+  submitLabel,
   isSelectedAlreadyEnrolled,
   isSelectedScheduleConflict,
   enrolledPendaftaranId,
@@ -571,6 +625,8 @@ function BarHargaLengket({
   isOrangTua: boolean;
   hasAnak: boolean;
   hasSelectedAnak: boolean;
+  isSubmitting: boolean;
+  submitLabel: string;
   isSelectedAlreadyEnrolled?: boolean;
   isSelectedScheduleConflict?: boolean;
   enrolledPendaftaranId?: number;
@@ -642,13 +698,13 @@ function BarHargaLengket({
           <button
             form={formId}
             type="submit"
-            disabled={!hasSelectedAnak}
+            disabled={!hasSelectedAnak || isSubmitting}
             aria-hidden={!show}
             tabIndex={show ? 0 : -1}
             className="shrink-0 rounded-xl px-6 py-2.5 text-xs font-bold text-white shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
             style={{ backgroundColor: "#c2410c" }}
           >
-            Lanjut
+            {submitLabel}
           </button>
         )}
       </div>

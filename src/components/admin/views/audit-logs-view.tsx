@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
+import { TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { AuditDetailDialog } from '@/components/admin/audit-detail-dialog';
 import {
@@ -210,12 +211,11 @@ export function AdminAuditLogsView({
               {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
             </td>
             <td className="sticky left-12 z-10 min-w-[190px] max-w-[240px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-              <p
-                className="truncate font-semibold text-slate-900 dark:text-slate-100"
-                title={log.aktorNama}
-              >
-                {log.aktorNama}
-              </p>
+              <TruncatedText
+                text={log.aktorNama}
+                maxWidthClass="max-w-[208px]"
+                className="font-semibold text-slate-900 dark:text-slate-100"
+              />
               <span className="mt-0.5 inline-block rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:text-slate-300">
                 {log.aktorRole}
               </span>
@@ -228,15 +228,19 @@ export function AdminAuditLogsView({
                 </span>
               </div>
             </td>
-            <td className="px-4 py-3 whitespace-nowrap">
-              <span className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
-                {log.aksi}
-              </span>
+            <td className="px-4 py-3 max-w-[220px]">
+              <TruncatedText
+                text={log.aksi}
+                maxWidthClass="max-w-[200px]"
+                className="font-mono text-xs font-semibold text-slate-800 dark:text-slate-200"
+              />
             </td>
-            <td className="px-4 py-3">
-              <p className="line-clamp-2 max-w-sm text-xs text-slate-600 dark:text-slate-400">
-                {log.alasan || '—'}
-              </p>
+            <td className="px-4 py-3 max-w-[280px]">
+              <TruncatedText
+                text={log.alasan}
+                maxWidthClass="max-w-[260px]"
+                className="text-xs text-slate-600 dark:text-slate-400"
+              />
             </td>
             <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
               {log.createdAtLabel}

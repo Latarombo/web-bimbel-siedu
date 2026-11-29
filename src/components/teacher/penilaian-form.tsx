@@ -10,6 +10,7 @@ import {
 } from '@/app/actions/teacher';
 import { Search, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
+import { TruncatedText } from '@/components/ui/tooltip';
 import { UnderlineTabs } from '@/components/ui/underline-tabs';
 import { AnimatePresence, motion } from 'motion/react';
 import { sanitizeDecimalDigits } from '@/lib/format/digits';
@@ -468,12 +469,11 @@ export function PenilaianForm({
 
                                                     {/* 2. Nama Siswa (Sticky Left 12) */}
                                                     <td className="sticky left-12 z-10 min-w-[150px] max-w-[220px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
-                                                        <span
-                                                            className="font-medium text-slate-950 dark:text-slate-50 text-sm truncate block"
-                                                            title={s.nama}
-                                                        >
-                                                            {s.nama}
-                                                        </span>
+                                                        <TruncatedText
+                                                            text={s.nama}
+                                                            maxWidthClass="max-w-[188px]"
+                                                            className="font-medium text-slate-950 dark:text-slate-50 text-sm"
+                                                        />
                                                     </td>
 
                                                     {/* 3. Status Penilaian (Radio Button: Dinilai & Tidak Ikut) */}

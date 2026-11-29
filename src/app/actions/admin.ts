@@ -14,6 +14,11 @@ import {
     validateIndonesianPhone,
     getPhoneLookupVariants,
 } from '@/lib/format/phone';
+import { hariDariTanggal } from '@/lib/format/hari';
+import {
+    parseJudulDeskripsiList,
+    parseTargetPembelajaran,
+} from '@/lib/kelas-konten';
 
 export type AdminState = {
     ok?: boolean;
@@ -360,10 +365,10 @@ const kelasSchema = (t: Translator) =>
                 .max(30, t('validation.gradeMax'))
                 .optional()
                 .or(z.literal('')),
-            ruangan: z
+            deskripsi: z
                 .string()
                 .trim()
-                .max(50, t('validation.roomMax'))
+                .max(1000, 'Deskripsi kelas maksimal 1000 karakter')
                 .optional()
                 .or(z.literal('')),
             kuota_maksimum: z.coerce
@@ -392,6 +397,46 @@ const kelasSchema = (t: Translator) =>
                 .max(12, t('validation.maxTenor'))
                 .optional(),
             status: z.enum(['aktif', 'dibatalkan'], t('validation.invalid')),
+            lokasi_nama: z
+                .string()
+                .trim()
+                .max(120, 'Nama lokasi maksimal 120 karakter')
+                .optional()
+                .or(z.literal('')),
+            lokasi_alamat: z
+                .string()
+                .trim()
+                .max(500, 'Alamat lokasi maksimal 500 karakter')
+                .optional()
+                .or(z.literal('')),
+            lokasi_lat: z.coerce
+                .number()
+                .min(-90, 'Latitude harus antara -90 dan 90')
+                .max(90, 'Latitude harus antara -90 dan 90')
+                .optional(),
+            lokasi_lng: z.coerce
+                .number()
+                .min(-180, 'Longitude harus antara -180 dan 180')
+                .max(180, 'Longitude harus antara -180 dan 180')
+                .optional(),
+            lokasi_maps_url: z
+                .string()
+                .trim()
+                .max(500, 'Link Google Maps maksimal 500 karakter')
+                .refine(
+                    (val) => {
+                        if (!val) return true;
+                        try {
+                            const u = new URL(val);
+                            return u.protocol === 'http:' || u.protocol === 'https:';
+                        } catch {
+                            return false;
+                        }
+                    },
+                    { message: 'Link Google Maps harus berupa URL http/https yang valid' },
+                )
+                .optional()
+                .or(z.literal('')),
         })
         .refine((d) => d.kuota_minimum <= d.kuota_maksimum, {
             message: t('validation.quotaOrder'),
@@ -424,6 +469,9 @@ export async function saveKelas(
         return { error: t('validation.checkFields'), fieldErrors };
     }
 
+    const rawLat = String(formData.get('lokasi_lat') ?? '').trim();
+    const rawLng = String(formData.get('lokasi_lng') ?? '').trim();
+
     const parsed = kelasSchema(t).safeParse(
         {
             nama: formData.get('nama'),
@@ -432,18 +480,52 @@ export async function saveKelas(
             periode_id: formData.get('periode_id'),
             jenjang: formData.get('jenjang'),
             tingkat: formData.get('tingkat') ?? '',
-            ruangan: formData.get('ruangan') ?? '',
+            deskripsi: formData.get('deskripsi') ?? '',
             kuota_maksimum: formData.get('kuota_maksimum'),
             kuota_minimum: formData.get('kuota_minimum'),
             biaya_periode: formData.get('biaya_periode'),
             biaya_dp: rawDp,
             tenor_maksimum: rawTenor,
             status: formData.get('status'),
+            lokasi_nama: formData.get('lokasi_nama') ?? '',
+            lokasi_alamat: formData.get('lokasi_alamat') ?? '',
+            lokasi_lat: rawLat === '' ? undefined : rawLat,
+            lokasi_lng: rawLng === '' ? undefined : rawLng,
+            lokasi_maps_url: formData.get('lokasi_maps_url') ?? '',
         },
         { error: () => t('validation.invalid') },
     );
     if (!parsed.success) return fieldErr(parsed, t);
     const d = parsed.data;
+
+    const targetList = parseTargetPembelajaran(
+        String(formData.get('target_pembelajaran_json') ?? ''),
+    );
+    const fasilitasList = parseJudulDeskripsiList(
+        String(formData.get('fasilitas_json') ?? ''),
+    );
+    const ketentuanList = parseJudulDeskripsiList(
+        String(formData.get('ketentuan_json') ?? ''),
+    );
+    const targetJson = targetList ? JSON.stringify(targetList) : null;
+    const fasilitasJson = fasilitasList ? JSON.stringify(fasilitasList) : null;
+    const ketentuanJson = ketentuanList ? JSON.stringify(ketentuanList) : null;
+
+    if (
+        (targetJson && targetJson.length > 4000) ||
+        (fasilitasJson && fasilitasJson.length > 6000) ||
+        (ketentuanJson && ketentuanJson.length > 6000)
+    ) {
+        const fieldErrors: Record<string, string> = {};
+        if (targetJson && targetJson.length > 4000)
+            fieldErrors.target_pembelajaran_json =
+                'Daftar target pembelajaran terlalu panjang.';
+        if (fasilitasJson && fasilitasJson.length > 6000)
+            fieldErrors.fasilitas_json = 'Daftar fasilitas terlalu panjang.';
+        if (ketentuanJson && ketentuanJson.length > 6000)
+            fieldErrors.ketentuan_json = 'Daftar ketentuan terlalu panjang.';
+        return { error: t('validation.checkFields'), fieldErrors };
+    }
     // BR#12 dijaga CHECK DB: biaya_dp NULL ⇔ tenor_maksimum NULL
     if ((d.biaya_dp == null) !== (d.tenor_maksimum == null))
         return {
@@ -475,11 +557,16 @@ export async function saveKelas(
             return {
                 error: t('validation.scheduleOrder', { number: i + 1 }),
             };
+        if (tempat.length > 150)
+            return {
+                error: t('validation.checkFields'),
+                fieldErrors: { [`jadwal_tempat_${i}`]: t('validation.roomMax') },
+            };
         jadwalBaru.push({
             hari,
             jamMulai,
             jamSelesai,
-            tempat: tempat || (d.ruangan?.trim() ? d.ruangan.trim() : null),
+            tempat: tempat || null,
         });
     }
     if (jadwalBaru.length === 0)
@@ -540,12 +627,20 @@ export async function saveKelas(
         periodeId: d.periode_id,
         jenjang: d.jenjang,
         tingkat: d.tingkat?.trim() ? d.tingkat.trim() : null,
-        ruangan: d.ruangan?.trim() ? d.ruangan.trim() : null,
+        deskripsi: d.deskripsi?.trim() ? d.deskripsi.trim() : null,
         kuotaMaksimum: d.kuota_maksimum,
         kuotaMinimum: d.kuota_minimum,
         biayaPeriode: String(d.biaya_periode),
         biayaDp: d.biaya_dp == null ? null : String(d.biaya_dp),
         tenorMaksimum: d.tenor_maksimum ?? null,
+        lokasiNama: d.lokasi_nama?.trim() ? d.lokasi_nama.trim() : null,
+        lokasiAlamat: d.lokasi_alamat?.trim() ? d.lokasi_alamat.trim() : null,
+        lokasiLat: d.lokasi_lat != null ? String(d.lokasi_lat) : null,
+        lokasiLng: d.lokasi_lng != null ? String(d.lokasi_lng) : null,
+        lokasiMapsUrl: d.lokasi_maps_url?.trim() ? d.lokasi_maps_url.trim() : null,
+        targetPembelajaran: targetJson,
+        fasilitas: fasilitasJson,
+        ketentuan: ketentuanJson,
         status: d.status,
     };
     let id = kelasId;
@@ -580,8 +675,30 @@ export async function saveKelas(
                 },
             };
         }
+        const hasHistory = presensiAda.length > 0 || sesiAda.length > 0;
+        const slotKey = (hari: string, mulai: string, selesai: string) =>
+            `${hari}|${mulai.slice(0, 5)}|${selesai.slice(0, 5)}`;
+        const existingByKey = new Map(
+            existingJadwal.map((j) => [
+                slotKey(String(j.hari), j.jamMulai, j.jamSelesai),
+                j,
+            ]),
+        );
+        if (hasHistory) {
+            const newKeys = new Set(
+                jadwalBaru.map((j) => slotKey(j.hari, j.jamMulai, j.jamSelesai)),
+            );
+            const sameSlots =
+                existingByKey.size === newKeys.size &&
+                [...newKeys].every((k) => existingByKey.has(k));
+            if (!sameSlots) {
+                return {
+                    error: 'Hari dan jam jadwal tidak dapat diubah karena kelas sudah memiliki catatan presensi atau sesi pertemuan. Anda tetap dapat memperbarui Ruang Kelas pada jadwal yang ada.',
+                };
+            }
+        }
         await db.orm.public.Kelas.where({ id: kelasId }).update(values);
-        if (presensiAda.length === 0 && sesiAda.length === 0) {
+        if (!hasHistory) {
             await db.orm.public.JadwalItem.where((j) =>
                 j.kelasId.eq(kelasId),
             ).delete();
@@ -593,6 +710,17 @@ export async function saveKelas(
                     jamSelesai: j.jamSelesai,
                     tempat: j.tempat,
                 });
+            }
+        } else {
+            for (const j of jadwalBaru) {
+                const existing = existingByKey.get(
+                    slotKey(j.hari, j.jamMulai, j.jamSelesai),
+                );
+                if (existing && (existing.tempat ?? null) !== j.tempat) {
+                    await db.orm.public.JadwalItem.where({
+                        id: existing.id,
+                    }).update({ tempat: j.tempat });
+                }
             }
         }
     } else {
@@ -609,7 +737,10 @@ export async function saveKelas(
         }
     }
     revalidatePath('/admin/classes');
+    revalidatePath(`/admin/classes/${id}`);
     revalidatePath('/admin/schedule');
+    revalidatePath('/classes');
+    revalidatePath(`/classes/${id}`);
     return { ok: true };
 }
 
@@ -1540,7 +1671,7 @@ export async function saveAnakAdmin(
     );
     if (dup) {
         return {
-            error: 'Anak dengan nama dan tanggal lahir yang sama sudah terdaftar pada akun orang tua tersebut (BR#16).',
+            error: 'Anak dengan nama dan tanggal lahir yang sama sudah terdaftar pada akun orang tua tersebut.',
         };
     }
 
@@ -1804,5 +1935,99 @@ export async function hapusJadwalAdmin(jadwalId: number): Promise<AdminState> {
 
     revalidatePath('/[locale]/admin/schedule', 'page');
     revalidatePath('/[locale]/admin/classes', 'page');
+    return { ok: true };
+}
+
+const ruangSesiSchema = z.object({
+    kelas_id: z.coerce.number().int().positive(),
+    jadwal_item_id: z.coerce.number().int().positive(),
+    tanggal_pertemuan: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    tempat: z
+        .string()
+        .trim()
+        .max(150, 'Ruang kelas maksimal 150 karakter')
+        .optional()
+        .or(z.literal('')),
+});
+
+export async function simpanRuangSesiPertemuan(
+    _prev: AdminState,
+    formData: FormData,
+): Promise<AdminState> {
+    const adminId = await guardAdmin();
+    if (!adminId) return { error: 'Sesi admin berakhir.' };
+
+    const parsed = ruangSesiSchema.safeParse({
+        kelas_id: formData.get('kelas_id'),
+        jadwal_item_id: formData.get('jadwal_item_id'),
+        tanggal_pertemuan: formData.get('tanggal_pertemuan'),
+        tempat: formData.get('tempat') ?? '',
+    });
+    if (!parsed.success) {
+        return {
+            error:
+                parsed.error.issues[0]?.message ??
+                'Isian penyesuaian ruang sesi tidak valid.',
+        };
+    }
+
+    const { kelas_id, jadwal_item_id, tanggal_pertemuan, tempat } = parsed.data;
+    const tempatBersih = tempat?.trim() ? tempat.trim() : null;
+
+    const [kelasArr, jadwalArr, sesiArr] = await Promise.all([
+        collect(db.orm.public.Kelas.where({ id: kelas_id }).all()),
+        collect(db.orm.public.JadwalItem.where({ id: jadwal_item_id }).all()),
+        collect(
+            db.orm.public.SesiPertemuan.where({
+                jadwalItemId: jadwal_item_id,
+                tanggalPertemuan: tanggal_pertemuan,
+            }).all(),
+        ),
+    ]);
+    const kelas = kelasArr[0];
+    const slot = jadwalArr[0];
+    if (!kelas || !slot || slot.kelasId !== kelas.id) {
+        return { error: 'Slot jadwal kelas tidak ditemukan.' };
+    }
+
+    const [periode] = await collect(
+        db.orm.public.PeriodePendaftaran.where({ id: kelas.periodeId }).all(),
+    );
+    const existingSesi = sesiArr[0];
+
+    if (!existingSesi) {
+        if (
+            !periode ||
+            tanggal_pertemuan < periode.tanggalMulai ||
+            tanggal_pertemuan > periode.tanggalSelesai
+        ) {
+            return {
+                error: 'Tanggal pertemuan berada di luar rentang periode kelas.',
+            };
+        }
+        if (hariDariTanggal(tanggal_pertemuan) !== slot.hari) {
+            return {
+                error: 'Tanggal pertemuan tidak sesuai dengan hari slot jadwal.',
+            };
+        }
+        if (tempatBersih === null) {
+            return { ok: true };
+        }
+        await db.orm.public.SesiPertemuan.create({
+            jadwalItemId: slot.id,
+            tanggalPertemuan: tanggal_pertemuan,
+            jamMulai: slot.jamMulai,
+            jamSelesai: slot.jamSelesai,
+            tempat: tempatBersih,
+        });
+    } else {
+        await db.orm.public.SesiPertemuan.where({ id: existingSesi.id }).update(
+            { tempat: tempatBersih },
+        );
+    }
+
+    revalidatePath('/admin/classes');
+    revalidatePath(`/admin/classes/${kelas_id}`);
+    revalidatePath('/admin/schedule');
     return { ok: true };
 }

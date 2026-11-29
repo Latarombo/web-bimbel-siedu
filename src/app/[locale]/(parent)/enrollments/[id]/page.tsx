@@ -24,6 +24,8 @@ import {
 } from "lucide-react";
 import { rupiah, fmtTanggal } from "@/lib/format/format";
 import { labelHari } from "@/lib/format/label";
+import { ringkasanRuanganJadwal } from "@/lib/format/ruangan";
+import { resolveLokasiKelas } from "@/lib/kelas-konten";
 import { sisaWaktu24Jam } from "@/lib/format/hari";
 import { ClassTicket } from "@/components/parent/class-ticket";
 import { createBillingReminderWaLink } from "@/lib/whatsapp";
@@ -479,19 +481,28 @@ export default async function EnrollmentDetailPage({
             </div>
 
             {/* Tiket Masuk Kelas Digital Resmi */}
-            <ClassTicket
-              enrollmentId={p.id}
-              childName={a.nama}
-              subjectName={mapelNama}
-              grade={k.jenjang}
-              teacherName={guruNama}
-              ruangan={k.ruangan}
-              jadwal={jadwal.map((j) => ({
-                hari: j.hari,
-                mulai: j.jamMulai,
-                selesai: j.jamSelesai,
-              }))}
-            />
+            {(() => {
+              const lokasi = resolveLokasiKelas(k);
+              return (
+                <ClassTicket
+                  enrollmentId={p.id}
+                  childName={a.nama}
+                  subjectName={mapelNama}
+                  grade={k.jenjang}
+                  teacherName={guruNama}
+                  ruangan={ringkasanRuanganJadwal(jadwal, locale)}
+                  branchName={lokasi.nama}
+                  branchAddress={lokasi.alamatLines}
+                  mapsUrl={lokasi.mapsUrl}
+                  jadwal={jadwal.map((j) => ({
+                    hari: j.hari,
+                    mulai: j.jamMulai,
+                    selesai: j.jamSelesai,
+                    ruangan: j.tempat ?? null,
+                  }))}
+                />
+              );
+            })()}
 
             {/* Banner Akses Rapor Belajar Semester */}
             <div className="mt-6 rounded-2xl border border-blue-200/90 bg-blue-50/80 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">

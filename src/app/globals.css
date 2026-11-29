@@ -381,6 +381,13 @@ dialog::backdrop {
     border-color: var(--success, #10b981);
 }
 
+/* Hilangkan tombol silang (×) bawaan browser pada input[type="search"] agar tidak ganda dengan tombol hapus kustom */
+input[type='search']::-webkit-search-cancel-button,
+input[type='search']::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 @keyframes now-pulse {
     0%,
     100% {

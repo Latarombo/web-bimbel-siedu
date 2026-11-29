@@ -7,6 +7,10 @@ import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { Badge } from "@/components/ui/badge";
 import { PageShell, PageHeader, Panel } from "@/components/admin/ui";
+import {
+  parseJudulDeskripsiList,
+  parseTargetPembelajaran,
+} from "@/lib/kelas-konten";
 import KelasForm from "@/components/admin/kelas-form";
 
 export const dynamic = "force-dynamic";
@@ -57,13 +61,21 @@ export default async function AdminClassesEdit({ params }: { params: Promise<{ c
             periodeId: kelas.periodeId,
             jenjang: kelas.jenjang,
             tingkat: ((kelas as unknown as { tingkat?: string | null }).tingkat) ?? "",
-            ruangan: kelas.ruangan ?? "",
+            deskripsi: kelas.deskripsi ?? "",
             kuotaMaksimum: kelas.kuotaMaksimum,
             kuotaMinimum: kelas.kuotaMinimum,
             biayaPeriode: String(kelas.biayaPeriode),
             biayaDp: kelas.biayaDp ? String(kelas.biayaDp) : "",
             tenorMaksimum: kelas.tenorMaksimum ? String(kelas.tenorMaksimum) : "",
             status: kelas.status,
+            lokasiNama: kelas.lokasiNama ?? "",
+            lokasiAlamat: kelas.lokasiAlamat ?? "",
+            lokasiLat: kelas.lokasiLat !== null && kelas.lokasiLat !== undefined ? String(kelas.lokasiLat) : "",
+            lokasiLng: kelas.lokasiLng !== null && kelas.lokasiLng !== undefined ? String(kelas.lokasiLng) : "",
+            lokasiMapsUrl: kelas.lokasiMapsUrl ?? "",
+            targetPembelajaran: parseTargetPembelajaran(kelas.targetPembelajaran) ?? undefined,
+            fasilitas: parseJudulDeskripsiList(kelas.fasilitas) ?? undefined,
+            ketentuan: parseJudulDeskripsiList(kelas.ketentuan) ?? undefined,
           }}
           defaultJadwal={jadwal
             .sort((a, b) => a.hari.localeCompare(b.hari) || a.jamMulai.localeCompare(b.jamMulai))

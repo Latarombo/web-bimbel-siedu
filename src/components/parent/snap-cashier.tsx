@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useRef } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Script from "next/script";
 import { Button } from "@/components/ui/button";
 import { mulaiPembayaran, konfirmasiManual, type PayState } from "@/app/actions/pembayaran";
@@ -52,11 +52,39 @@ export function SnapCashier({
     mulaiPembayaran,
     { ok: false, error: "" },
   );
+  const [isAutoTransition, startTransition] = useTransition();
 
   const [sisaWaktu, setSisaWaktu] = useState<{ jam: number; menit: number; detik: number; expired: boolean } | null>(null);
   const [menungguBayar, setMenungguBayar] = useState(false);
   const [clientError, setClientError] = useState<string | null>(null);
+  const [snapScriptState, setSnapScriptState] = useState<"loading" | "ready" | "error">("loading");
   const tokenDiproses = useRef<string | null>(null);
+  const autoTriggeredRef = useRef(false);
+  const loadingCashier = isPending || isAutoTransition;
+
+  // Cek apakah snap.js sudah tersedia di window (mis. dari navigasi sebelumnya)
+  useEffect(() => {
+    if (!clientKey || !snapScriptUrl) {
+      setSnapScriptState("error");
+      return;
+    }
+    if (typeof window !== "undefined" && window.snap?.pay) {
+      setSnapScriptState("ready");
+    }
+  }, [clientKey, snapScriptUrl]);
+
+  // Otomatis panggil mulaiPembayaran & buka popup Snap saat halaman kasir siap
+  useEffect(() => {
+    if (!midtransReady || autoTriggeredRef.current) return;
+    if (snapScriptState === "loading") return;
+    if (new Date(batasWaktuTimeoutIso).getTime() <= Date.now()) return;
+    autoTriggeredRef.current = true;
+    startTransition(() => {
+      const fd = new FormData();
+      fd.set("pembayaran_id", String(pembayaranId));
+      formAction(fd);
+    });
+  }, [midtransReady, snapScriptState, batasWaktuTimeoutIso, pembayaranId, formAction]);
 
   // Countdown timer 1x24 jam (BR#2)
   useEffect(() => {
@@ -122,6 +150,8 @@ export function SnapCashier({
           src={snapScriptUrl}
           data-client-key={clientKey}
           strategy="afterInteractive"
+          onLoad={() => setSnapScriptState("ready")}
+          onError={() => setSnapScriptState("error")}
         />
       ) : null}
 
@@ -179,10 +209,10 @@ export function SnapCashier({
               <input type="hidden" name="pembayaran_id" value={pembayaranId} />
               <Button
                 type="submit"
-                disabled={isPending || (sisaWaktu?.expired ?? false)}
+                disabled={loadingCashier || (sisaWaktu?.expired ?? false)}
                 className="w-full min-h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-all shadow-sm"
               >
-                {isPending ? (
+                {loadingCashier ? (
                   <span className="flex items-center justify-center gap-2">
                     <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
                     <span>Menghubungkan ke Kasir...</span>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
+import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { hapusGuruAction } from '@/app/actions/admin';
 import { formatPhoneDisplay } from '@/lib/format/phone';
 import GuruForm from '@/components/admin/guru-form';
@@ -95,7 +96,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama guru, telepon, email, atau kelas…"
+        searchPlaceholder="Cari guru, kontak, atau kelas…"
         searchAriaLabel="Cari guru"
         tableAriaLabel="Tabel daftar guru"
         minWidthClass="min-w-[920px]"
@@ -196,29 +197,32 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
                   <div className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
                     {initial}
                   </div>
-                  <span className="truncate font-semibold text-slate-900 dark:text-slate-100" title={g.nama}>
-                    {g.nama}
-                  </span>
+                  <TruncatedText
+                    text={g.nama}
+                    maxWidthClass="max-w-[175px]"
+                    className="font-semibold text-slate-900 dark:text-slate-100"
+                  />
                 </div>
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {formatPhoneDisplay(g.nomorTelepon)}
               </td>
-              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                {g.email}
+              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
+                <TruncatedText text={g.email} maxWidthClass="max-w-[200px]" />
               </td>
               <td className="px-4 py-3 text-xs max-w-[240px]">
                 {g.kelasList.length > 0 ? (
                   <div className="flex flex-wrap gap-1">
                     {g.kelasList.map((k) => (
-                      <Link
-                        key={k.id}
-                        href={`/admin/classes/${k.id}`}
-                        className="inline-block rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-medium text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/50 dark:hover:text-blue-300 transition-colors truncate max-w-[180px]"
-                        title={k.nama}
-                      >
-                        {k.nama}
-                      </Link>
+                      <OverflowTooltip key={k.id} content={k.nama} wrapperClassName="max-w-[180px]">
+                        <Link
+                          href={`/admin/classes/${k.id}`}
+                          data-truncate
+                          className="block truncate rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-0.5 font-medium text-slate-700 dark:text-slate-300 hover:bg-blue-50 hover:text-blue-700 dark:hover:bg-blue-950/50 dark:hover:text-blue-300 transition-colors"
+                        >
+                          {k.nama}
+                        </Link>
+                      </OverflowTooltip>
                     ))}
                   </div>
                 ) : (
@@ -226,7 +230,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
                 )}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
-                <span className="line-clamp-2">{g.alamat || '—'}</span>
+                <TruncatedText text={g.alamat} maxWidthClass="max-w-[200px]" />
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">

@@ -169,6 +169,9 @@ export default async function AttendancePage({
         </h1>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
           {kelasLabel} · Pukul {jamMulaiText} - {jamSelesaiText} WIB
+          {(sesiTersimpan?.tempat ?? item.tempat)
+            ? ` · ${sesiTersimpan?.tempat ?? item.tempat}`
+            : ""}
         </p>
 
         {/* Multi-session selector (if class has multiple sessions in 1 day) */}

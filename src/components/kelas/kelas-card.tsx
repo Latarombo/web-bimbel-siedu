@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { BookOpen, Calculator, Check } from "lucide-react";
 import { rupiah } from "@/lib/format/format";
-import type { JenjangKatalog, KelasKatalog } from "@/lib/kelas";
+import { hitungStatusKuota, type JenjangKatalog, type KelasKatalog } from "@/lib/kelas";
 
 /**
  * Kartu katalog /classes
@@ -24,12 +24,8 @@ const TEMA: Record<JenjangKatalog, { blok: string; aksen: string }> = {
 const ORANYE = "#c2410c"; // CTA orange-700: putih 5.18:1 (semula #f26d0f = 3.01:1)
 
 function daftarFitur(k: KelasKatalog, tr: (key: string, values?: Record<string, string | number>) => string): string[] {
-  const sisa = Math.max(0, k.kuota.maksimum - k.kuota.terisi);
-  const kursiLabel = sisa <= 0
-    ? "Kuota kelas sudah penuh"
-    : sisa <= 5 && k.kuota.maksimum > 5
-      ? `${tr("cardAvailableSeats", { available: sisa, total: k.kuota.maksimum })} (hampir penuh)`
-      : tr("cardAvailableSeats", { available: sisa, total: k.kuota.maksimum });
+  const { sisa, maksimum } = hitungStatusKuota(k.kuota);
+  const kursiLabel = tr("cardAvailableSeats", { available: sisa, total: maksimum });
 
   const skema =
     k.biayaDp !== null
@@ -37,7 +33,7 @@ function daftarFitur(k: KelasKatalog, tr: (key: string, values?: Record<string, 
           amount: rupiah(k.biayaDp),
           installments: k.tenorMaksimum ? tr("cardInstallments", { count: Math.max(0, k.tenorMaksimum - 1) }) : "",
         })
-      : "Pembayaran lunas satu kali";
+      : tr("cardFullPayment");
 
   return [
     tr("schedule", { value: k.jadwal }),
@@ -51,8 +47,7 @@ function daftarFitur(k: KelasKatalog, tr: (key: string, values?: Record<string, 
 export async function KelasCardView({ k }: { k: KelasKatalog }) {
   const tr = await getTranslations("public");
   const t = TEMA[k.jenjang];
-  const penuh = k.kuota.terisi >= k.kuota.maksimum;
-  const hampir = !penuh && k.kuota.terisi / k.kuota.maksimum >= 0.85;
+  const { penuh, hampirPenuh: hampir } = hitungStatusKuota(k.kuota);
 
   return (
     <Link
@@ -79,7 +74,7 @@ export async function KelasCardView({ k }: { k: KelasKatalog }) {
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-[19px] font-extrabold leading-tight text-[#16213a]">{k.mapel}</h3>
             <div className="flex shrink-0 flex-col items-end gap-1 text-right">
-              <span className="text-xs font-bold text-[#16213a]">Jenjang {k.jenjang}</span>
+              <span className="text-xs font-bold text-[#16213a]">{tr("cardLevel", { level: k.jenjang })}</span>
               {penuh ? (
                 <span className="text-xs font-bold text-slate-700">{tr("text188")}</span>
               ) : hampir ? (

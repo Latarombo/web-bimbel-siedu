@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { Eye, Ban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { SimpleTooltip } from '@/components/ui/tooltip';
+import { OverflowTooltip, SimpleTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { formatPhoneDisplay } from '@/lib/format/phone';
 import { batalkanPendaftaranAdmin } from '@/app/actions/admin';
@@ -125,7 +125,7 @@ export function AdminEnrollmentsView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari orang tua, anak, kelas, atau mapel…"
+        searchPlaceholder="Cari siswa, orang tua, atau kelas…"
         searchAriaLabel="Cari pendaftaran"
         tableAriaLabel="Tabel pendaftaran siswa"
         minWidthClass="min-w-[1040px]"
@@ -244,27 +244,36 @@ export function AdminEnrollmentsView({
               {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
             </td>
             <td className="sticky left-12 z-10 min-w-[175px] max-w-[230px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-              <p className="truncate font-semibold text-slate-900 dark:text-slate-100" title={e.orangTuaNama}>
-                {e.orangTuaNama}
-              </p>
+              <TruncatedText
+                text={e.orangTuaNama}
+                maxWidthClass="max-w-[198px]"
+                className="font-semibold text-slate-900 dark:text-slate-100"
+              />
               <p className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                 {formatPhoneDisplay(e.orangTuaTelepon)}
               </p>
             </td>
-            <td className="px-4 py-3 whitespace-nowrap">
-              <p className="font-medium text-slate-900 dark:text-slate-100">{e.anakNama}</p>
+            <td className="px-4 py-3 max-w-[190px]">
+              <TruncatedText
+                text={e.anakNama}
+                maxWidthClass="max-w-[170px]"
+                className="font-medium text-slate-900 dark:text-slate-100"
+              />
               <p className="text-xs text-slate-500 dark:text-slate-400">{e.jenjangLabel}</p>
             </td>
-            <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">
-              <Link
-                href={`/admin/classes/${e.kelasId}`}
-                className="hover:text-blue-700 dark:hover:text-blue-400 hover:underline"
-              >
-                {e.kelasNama}
-              </Link>
+            <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200 max-w-[220px]">
+              <OverflowTooltip content={e.kelasNama} wrapperClassName="max-w-[200px]">
+                <Link
+                  href={`/admin/classes/${e.kelasId}`}
+                  data-truncate
+                  className="block truncate hover:text-blue-700 dark:hover:text-blue-400 hover:underline"
+                >
+                  {e.kelasNama}
+                </Link>
+              </OverflowTooltip>
             </td>
-            <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
-              {e.mapelNama}
+            <td className="px-4 py-3 text-slate-700 dark:text-slate-300 max-w-[190px]">
+              <TruncatedText text={e.mapelNama} maxWidthClass="max-w-[170px]" />
             </td>
             <td className="px-4 py-3 text-center whitespace-nowrap">
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">

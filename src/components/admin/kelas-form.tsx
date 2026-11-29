@@ -1,15 +1,34 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { rupiah } from "@/lib/format/format";
 import { sanitizeIntegerDigits } from "@/lib/format/digits";
+import {
+  DEFAULT_LOKASI_KELAS,
+  FASILITAS_KELAS,
+  extractCoordsFromMapsUrl,
+  getKetentuanPendaftaran,
+  targetPembelajaran as buildDefaultTargets,
+  type KetentuanItem,
+} from "@/lib/kelas-konten";
 import { saveKelas, type AdminState } from "@/app/actions/admin";
+
+const LokasiPetaPicker = dynamic(
+  () => import("@/components/admin/lokasi-peta-picker"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-52 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 animate-pulse" />
+    ),
+  },
+);
 
 const initial: AdminState = {};
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] as const;
@@ -17,6 +36,7 @@ const MAX_JADWAL_SESI = 7;
 const TENOR_PRESETS = [2, 3, 4, 5, 6] as const;
 const DP_PERCENT_PRESETS = [20, 25, 30, 50] as const;
 const DEFAULT_TENOR = "4";
+const MAX_KONTEN_ITEMS = 12;
 
 type PaymentMode = "lunas" | "dp_cicilan";
 type Jadwal = { hari: string; jamMulai: string; jamSelesai: string; tempat?: string };
@@ -27,6 +47,121 @@ type JadwalRow = {
   jamSelesai: string;
   tempat: string;
 };
+type TargetRow = { uid: number; text: string };
+type PairRow = { uid: number; judul: string; deskripsi: string };
+
+function JudulDeskripsiBuilder({
+  legend,
+  subtitle,
+  hiddenName,
+  items,
+  onAdd,
+  onUpdate,
+  onRemove,
+  onReset,
+  judulPlaceholder,
+  deskripsiPlaceholder,
+  error,
+}: {
+  legend: string;
+  subtitle: string;
+  hiddenName: string;
+  items: PairRow[];
+  onAdd: () => void;
+  onUpdate: (uid: number, patch: Partial<Omit<PairRow, "uid">>) => void;
+  onRemove: (uid: number) => void;
+  onReset: () => void;
+  judulPlaceholder: string;
+  deskripsiPlaceholder: string;
+  error?: string;
+}) {
+  const serialized = JSON.stringify(
+    items
+      .map((item) => ({
+        judul: item.judul.trim(),
+        deskripsi: item.deskripsi.trim(),
+      }))
+      .filter((item) => item.judul.length > 0),
+  );
+
+  return (
+    <fieldset className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+      <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        {legend}
+      </legend>
+      <input type="hidden" name={hiddenName} value={serialized} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-slate-500 dark:text-slate-400">
+          {subtitle}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onReset}
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Reset Default
+          </button>
+          {items.length < MAX_KONTEN_ITEMS ? (
+            <button
+              type="button"
+              onClick={onAdd}
+              className="rounded-lg bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
+            >
+              + Tambah Item
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {items.map((item, idx) => (
+          <div
+            key={item.uid}
+            className="grid gap-2.5 items-start sm:grid-cols-[1fr_1.5fr_auto] rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 p-3"
+          >
+            <Field label={`Judul ${idx + 1}`}>
+              <Input
+                maxLength={100}
+                placeholder={judulPlaceholder}
+                value={item.judul}
+                onChange={(e) => onUpdate(item.uid, { judul: e.target.value })}
+              />
+            </Field>
+            <Field label={`Deskripsi ${idx + 1}`}>
+              <Input
+                maxLength={350}
+                placeholder={deskripsiPlaceholder}
+                value={item.deskripsi}
+                onChange={(e) => onUpdate(item.uid, { deskripsi: e.target.value })}
+              />
+            </Field>
+            {items.length > 1 ? (
+              <SimpleTooltip content={`Hapus item ${idx + 1}`}>
+                <button
+                  type="button"
+                  onClick={() => onRemove(item.uid)}
+                  aria-label={`Hapus item ${idx + 1}`}
+                  className="sm:mt-7 grid size-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              </SimpleTooltip>
+            ) : (
+              <span className="hidden sm:block w-9" aria-hidden="true" />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {error ? (
+        <p className="text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
 
 function makeInitialRows(defaultJadwal: Jadwal[]): JadwalRow[] {
   if (defaultJadwal.length === 0) {
@@ -83,13 +218,21 @@ export default function KelasForm({
     periodeId: number;
     jenjang: string;
     tingkat?: string;
-    ruangan?: string;
+    deskripsi?: string;
     kuotaMaksimum: number;
     kuotaMinimum: number;
     biayaPeriode: string;
     biayaDp: string;
     tenorMaksimum: string;
     status: string;
+    lokasiNama?: string;
+    lokasiAlamat?: string;
+    lokasiLat?: string;
+    lokasiLng?: string;
+    lokasiMapsUrl?: string;
+    targetPembelajaran?: string[];
+    fasilitas?: KetentuanItem[];
+    ketentuan?: KetentuanItem[];
   };
   defaultJadwal?: Jadwal[];
   onSuccess?: () => void;
@@ -97,7 +240,67 @@ export default function KelasForm({
   const t = useTranslations("adminForms");
   const locale = useLocale() === "en" ? "en" : "id";
   const nextUid = useRef(Math.max(1, defaultJadwal.length));
+  const kontenUid = useRef(100);
+  const allocUid = () => {
+    const id = kontenUid.current;
+    kontenUid.current += 1;
+    return id;
+  };
   const [rows, setRows] = useState<JadwalRow[]>(() => makeInitialRows(defaultJadwal));
+
+  const [mapelValue, setMapelValue] = useState(defaults?.mapel ?? "");
+  const [jenjangValue, setJenjangValue] = useState(defaults?.jenjang ?? "SD");
+  const [kuotaMinValue, setKuotaMinValue] = useState(
+    defaults?.kuotaMinimum ? String(defaults.kuotaMinimum) : "",
+  );
+
+  const [lokasiNama, setLokasiNama] = useState(
+    defaults?.lokasiNama || DEFAULT_LOKASI_KELAS.nama,
+  );
+  const [lokasiAlamat, setLokasiAlamat] = useState(
+    defaults?.lokasiAlamat || DEFAULT_LOKASI_KELAS.alamat,
+  );
+  const [lokasiLat, setLokasiLat] = useState(
+    defaults?.lokasiLat || String(DEFAULT_LOKASI_KELAS.lat),
+  );
+  const [lokasiLng, setLokasiLng] = useState(
+    defaults?.lokasiLng || String(DEFAULT_LOKASI_KELAS.lng),
+  );
+  const [lokasiMapsUrl, setLokasiMapsUrl] = useState(defaults?.lokasiMapsUrl ?? "");
+  const [showManualCoords, setShowManualCoords] = useState(false);
+  const [mapQuery, setMapQuery] = useState("");
+  const [mapSearching, setMapSearching] = useState(false);
+  const [mapSearchError, setMapSearchError] = useState<string | null>(null);
+  const [mapResults, setMapResults] = useState<
+    { displayName: string; lat: number; lng: number }[]
+  >([]);
+
+  const hasSavedTargets = Boolean(defaults?.targetPembelajaran?.length);
+  const [targetEdited, setTargetEdited] = useState(hasSavedTargets);
+  const [targetRows, setTargetRows] = useState<TargetRow[]>(() => {
+    const initialList = hasSavedTargets
+      ? defaults!.targetPembelajaran!
+      : buildDefaultTargets(defaults?.mapel || "", defaults?.jenjang || "SD");
+    return initialList.map((text, idx) => ({ uid: idx + 1, text }));
+  });
+
+  const hasSavedFasilitas = Boolean(defaults?.fasilitas?.length);
+  const [fasilitasRows, setFasilitasRows] = useState<PairRow[]>(() => {
+    const initialList = hasSavedFasilitas
+      ? defaults!.fasilitas!
+      : FASILITAS_KELAS.map(({ judul, deskripsi }) => ({ judul, deskripsi }));
+    return initialList.map((item, idx) => ({ uid: idx + 1, ...item }));
+  });
+
+  const hasSavedKetentuan = Boolean(defaults?.ketentuan?.length);
+  const [ketentuanEdited, setKetentuanEdited] = useState(hasSavedKetentuan);
+  const [ketentuanRows, setKetentuanRows] = useState<PairRow[]>(() => {
+    const minQ = defaults?.kuotaMinimum && defaults.kuotaMinimum > 0 ? defaults.kuotaMinimum : 5;
+    const initialList = hasSavedKetentuan
+      ? defaults!.ketentuan!
+      : getKetentuanPendaftaran(minQ);
+    return initialList.map((item, idx) => ({ uid: idx + 1, ...item }));
+  });
 
   const hasInitialDp = Boolean(defaults?.biayaDp && defaults?.tenorMaksimum);
   const [paymentMode, setPaymentMode] = useState<PaymentMode>(
@@ -224,6 +427,109 @@ export default function KelasForm({
     setRows((prev) => (prev.length > 1 ? prev.filter((r) => r.uid !== uid) : prev));
   }
 
+  function handleMapelOrJenjangChange(nextMapel: string, nextJenjang: string) {
+    if (!targetEdited) {
+      const defaultsList = buildDefaultTargets(nextMapel, nextJenjang);
+      setTargetRows(defaultsList.map((text) => ({ uid: allocUid(), text })));
+    }
+  }
+
+  function handleResetTargets() {
+    setTargetEdited(false);
+    const defaultsList = buildDefaultTargets(mapelValue, jenjangValue);
+    setTargetRows(defaultsList.map((text) => ({ uid: allocUid(), text })));
+  }
+
+  function handleResetFasilitas() {
+    setFasilitasRows(
+      FASILITAS_KELAS.map(({ judul, deskripsi }) => ({
+        uid: allocUid(),
+        judul,
+        deskripsi,
+      })),
+    );
+  }
+
+  function handleResetKetentuan() {
+    setKetentuanEdited(false);
+    const minQ = Number(kuotaMinValue) > 0 ? Number(kuotaMinValue) : 5;
+    setKetentuanRows(
+      getKetentuanPendaftaran(minQ).map((item) => ({ uid: allocUid(), ...item })),
+    );
+  }
+
+  function handleResetLokasi() {
+    setLokasiNama(DEFAULT_LOKASI_KELAS.nama);
+    setLokasiAlamat(DEFAULT_LOKASI_KELAS.alamat);
+    setLokasiLat(String(DEFAULT_LOKASI_KELAS.lat));
+    setLokasiLng(String(DEFAULT_LOKASI_KELAS.lng));
+    setLokasiMapsUrl("");
+    setMapResults([]);
+    setMapSearchError(null);
+  }
+
+  function handleMapsUrlChange(nextUrl: string) {
+    setLokasiMapsUrl(nextUrl);
+    const extracted = extractCoordsFromMapsUrl(nextUrl);
+    if (extracted) {
+      setLokasiLat(String(extracted.lat));
+      setLokasiLng(String(extracted.lng));
+      setMapSearchError(null);
+    }
+  }
+
+  async function handleSearchMap(rawQuery?: string) {
+    const q = (rawQuery ?? mapQuery).trim();
+    if (!q) return;
+    setMapSearching(true);
+    setMapSearchError(null);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(q)}`,
+      );
+      if (!res.ok) throw new Error("Search failed");
+      const data = (await res.json()) as Array<{
+        display_name?: string;
+        lat?: string;
+        lon?: string;
+      }>;
+      const items = data
+        .map((item) => ({
+          displayName: item.display_name ?? q,
+          lat: Number(item.lat),
+          lng: Number(item.lon),
+        }))
+        .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng));
+      if (items.length === 0) {
+        setMapResults([]);
+        setMapSearchError(
+          "Lokasi tidak ditemukan. Coba kata kunci lain atau klik langsung pada peta.",
+        );
+      } else {
+        setMapResults(items);
+        setLokasiLat(String(Math.round(items[0].lat * 1_000_000) / 1_000_000));
+        setLokasiLng(String(Math.round(items[0].lng * 1_000_000) / 1_000_000));
+      }
+    } catch {
+      setMapSearchError(
+        "Pencarian peta sedang tidak tersedia. Klik langsung pada peta untuk memilih titik.",
+      );
+    } finally {
+      setMapSearching(false);
+    }
+  }
+
+  const parsedMapLat = Number(lokasiLat);
+  const parsedMapLng = Number(lokasiLng);
+  const safeMapLat =
+    Number.isFinite(parsedMapLat) && parsedMapLat >= -90 && parsedMapLat <= 90
+      ? parsedMapLat
+      : DEFAULT_LOKASI_KELAS.lat;
+  const safeMapLng =
+    Number.isFinite(parsedMapLng) && parsedMapLng >= -180 && parsedMapLng <= 180
+      ? parsedMapLng
+      : DEFAULT_LOKASI_KELAS.lng;
+
   const feeNum = Number(biayaPeriode);
   const dpNum = Number(biayaDp);
   const tenorNum = Number(tenorMaksimum);
@@ -279,7 +585,12 @@ export default function KelasForm({
               required
               maxLength={100}
               placeholder="cth. Matematika"
-              defaultValue={defaults?.mapel ?? ""}
+              value={mapelValue}
+              onChange={(e) => {
+                const next = e.target.value;
+                setMapelValue(next);
+                handleMapelOrJenjangChange(next, jenjangValue);
+              }}
             />
           </Field>
         </div>
@@ -313,9 +624,18 @@ export default function KelasForm({
             />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("kelas.level")} required error={err("jenjang")}>
-            <Select name="jenjang" required defaultValue={defaults?.jenjang ?? "SD"}>
+            <Select
+              name="jenjang"
+              required
+              value={jenjangValue}
+              onChange={(e) => {
+                const next = e.target.value;
+                setJenjangValue(next);
+                handleMapelOrJenjangChange(mapelValue, next);
+              }}
+            >
               {["TK", "SD", "SMP", "SMA"].map((j) => (
                 <option key={j} value={j}>
                   {t(`levels.${j}`)}
@@ -331,15 +651,21 @@ export default function KelasForm({
               defaultValue={defaults?.tingkat ?? ""}
             />
           </Field>
-          <Field label={t("kelas.room")} error={err("ruangan")}>
-            <Input
-              name="ruangan"
-              maxLength={50}
-              placeholder="cth. Ruang Galileo (Lt. 2)"
-              defaultValue={defaults?.ruangan ?? ""}
-            />
-          </Field>
         </div>
+        <Field
+          label="Deskripsi Kelas (Opsional)"
+          hint="Ringkasan fokus materi, metode belajar, atau informasi penting kelas."
+          error={err("deskripsi")}
+        >
+          <Textarea
+            name="deskripsi"
+            rows={3}
+            maxLength={1000}
+            showCount
+            placeholder="cth. Kelas intensif pemahaman konsep dasar hingga soal penalaran HOTS, disertai pembahasan PR mingguan."
+            defaultValue={defaults?.deskripsi ?? ""}
+          />
+        </Field>
       </fieldset>
 
       {/* Bagian 2: Kuota & Status */}
@@ -370,9 +696,19 @@ export default function KelasForm({
               inputMode="numeric"
               className="tabular-nums"
               required
-              defaultValue={defaults?.kuotaMinimum ? String(defaults.kuotaMinimum) : ""}
-              onInput={(e) => {
-                e.currentTarget.value = sanitizeIntegerDigits(e.currentTarget.value, 3);
+              value={kuotaMinValue}
+              onChange={(e) => {
+                const clean = sanitizeIntegerDigits(e.target.value, 3);
+                setKuotaMinValue(clean);
+                if (!ketentuanEdited) {
+                  const minQ = Number(clean) > 0 ? Number(clean) : 5;
+                  setKetentuanRows(
+                    getKetentuanPendaftaran(minQ).map((item) => ({
+                      uid: allocUid(),
+                      ...item,
+                    })),
+                  );
+                }
               }}
             />
           </Field>
@@ -672,11 +1008,11 @@ export default function KelasForm({
                   onChange={(e) => updateRow(row.uid, { jamSelesai: e.target.value })}
                 />
               </Field>
-              <Field label="Tempat / Alamat">
+              <Field label={t("kelas.room")} error={err(`jadwal_tempat_${i}`)}>
                 <Input
                   name={`jadwal_tempat_${i}`}
                   maxLength={150}
-                  placeholder="cth. Ruang 2A"
+                  placeholder="cth. Gedung A - Ruang 2A"
                   value={row.tempat}
                   onChange={(e) => updateRow(row.uid, { tempat: e.target.value })}
                 />
@@ -700,6 +1036,317 @@ export default function KelasForm({
         </div>
       </fieldset>
 
+      {/* Bagian 5: Lokasi Belajar */}
+      <fieldset className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+        <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Lokasi Belajar
+        </legend>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Atur nama lokasi, alamat lengkap, dan titik peta untuk kelas ini.
+          </span>
+          <button
+            type="button"
+            onClick={handleResetLokasi}
+            className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+          >
+            Reset Default
+          </button>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Nama Lokasi / Gedung" error={err("lokasi_nama")}>
+            <Input
+              name="lokasi_nama"
+              maxLength={120}
+              placeholder="cth. Siedu Kampus Pusat"
+              value={lokasiNama}
+              onChange={(e) => setLokasiNama(e.target.value)}
+            />
+          </Field>
+          <Field
+            label="Link Google Maps (Opsional)"
+            hint="Tempel tautan Google Maps untuk otomatis menyesuaikan pin peta, atau kosongkan."
+            error={err("lokasi_maps_url")}
+          >
+            <Input
+              type="url"
+              name="lokasi_maps_url"
+              maxLength={500}
+              placeholder="https://maps.google.com/..."
+              value={lokasiMapsUrl}
+              onChange={(e) => handleMapsUrlChange(e.target.value)}
+            />
+          </Field>
+        </div>
+        <Field label="Alamat Lengkap" error={err("lokasi_alamat")}>
+          <Textarea
+            name="lokasi_alamat"
+            rows={2}
+            maxLength={500}
+            placeholder="Jl. ... (dapat dipisah baris baru)"
+            value={lokasiAlamat}
+            onChange={(e) => setLokasiAlamat(e.target.value)}
+          />
+        </Field>
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
+              Titik Lokasi di Peta
+            </span>
+            {lokasiAlamat.trim() ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMapQuery(lokasiAlamat.trim());
+                  void handleSearchMap(lokasiAlamat.trim());
+                }}
+                disabled={mapSearching}
+                className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                Cari sesuai alamat di atas
+              </button>
+            ) : null}
+          </div>
+          <div className="flex gap-2">
+            <Input
+              placeholder="Cari nama jalan, gedung, atau area di peta..."
+              aria-label="Cari lokasi di peta"
+              value={mapQuery}
+              onChange={(e) => setMapQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  void handleSearchMap();
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => void handleSearchMap()}
+              disabled={mapSearching || !mapQuery.trim()}
+              className="shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
+            >
+              {mapSearching ? "Mencari…" : "Cari di Peta"}
+            </button>
+          </div>
+          {mapSearchError ? (
+            <p className="text-xs text-amber-700 dark:text-amber-400">
+              {mapSearchError}
+            </p>
+          ) : null}
+          {mapResults.length > 1 ? (
+            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 divide-y divide-slate-200/70 dark:divide-slate-700/70">
+              {mapResults.map((res, idx) => (
+                <button
+                  key={`${res.lat}-${res.lng}-${idx}`}
+                  type="button"
+                  onClick={() => {
+                    setLokasiLat(String(Math.round(res.lat * 1_000_000) / 1_000_000));
+                    setLokasiLng(String(Math.round(res.lng * 1_000_000) / 1_000_000));
+                    setMapResults([]);
+                  }}
+                  className="block w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                >
+                  {res.displayName}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Klik pada peta atau seret penanda biru untuk menentukan titik lokasi secara presisi.
+          </p>
+          <LokasiPetaPicker
+            lat={safeMapLat}
+            lng={safeMapLng}
+            onPick={(la, ln) => {
+              setLokasiLat(String(la));
+              setLokasiLng(String(ln));
+            }}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
+            <span className="tabular-nums text-slate-500 dark:text-slate-400">
+              Titik terpilih: {safeMapLat.toFixed(6)}, {safeMapLng.toFixed(6)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowManualCoords((v) => !v)}
+              className="font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
+            >
+              {showManualCoords || err("lokasi_lat") || err("lokasi_lng")
+                ? "Sembunyikan koordinat manual"
+                : "Atur koordinat manual"}
+            </button>
+          </div>
+          {showManualCoords || err("lokasi_lat") || err("lokasi_lng") ? (
+            <div className="grid gap-4 sm:grid-cols-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3">
+              <Field label="Latitude" error={err("lokasi_lat")}>
+                <Input
+                  name="lokasi_lat"
+                  inputMode="decimal"
+                  className="tabular-nums"
+                  value={lokasiLat}
+                  onChange={(e) => setLokasiLat(e.target.value)}
+                />
+              </Field>
+              <Field label="Longitude" error={err("lokasi_lng")}>
+                <Input
+                  name="lokasi_lng"
+                  inputMode="decimal"
+                  className="tabular-nums"
+                  value={lokasiLng}
+                  onChange={(e) => setLokasiLng(e.target.value)}
+                />
+              </Field>
+            </div>
+          ) : (
+            <>
+              <input type="hidden" name="lokasi_lat" value={lokasiLat} />
+              <input type="hidden" name="lokasi_lng" value={lokasiLng} />
+            </>
+          )}
+        </div>
+      </fieldset>
+
+      {/* Bagian 6: Target Pembelajaran */}
+      <fieldset className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+        <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          Target Pembelajaran
+        </legend>
+        <input
+          type="hidden"
+          name="target_pembelajaran_json"
+          value={JSON.stringify(
+            targetRows.map((r) => r.text.trim()).filter(Boolean),
+          )}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Poin capaian belajar siswa pada kelas ini (terisi otomatis sesuai mapel & jenjang).
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleResetTargets}
+              className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              Reset Default
+            </button>
+            {targetRows.length < MAX_KONTEN_ITEMS ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setTargetEdited(true);
+                  setTargetRows((prev) => [...prev, { uid: allocUid(), text: "" }]);
+                }}
+                className="rounded-lg bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                + Tambah Poin
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <div className="space-y-2.5">
+          {targetRows.map((row, idx) => (
+            <div key={row.uid} className="flex items-start gap-2">
+              <div className="flex-1">
+                <Input
+                  maxLength={350}
+                  placeholder={`Target pembelajaran ${idx + 1}`}
+                  aria-label={`Target pembelajaran ${idx + 1}`}
+                  value={row.text}
+                  onChange={(e) => {
+                    setTargetEdited(true);
+                    const nextText = e.target.value;
+                    setTargetRows((prev) =>
+                      prev.map((r) =>
+                        r.uid === row.uid ? { ...r, text: nextText } : r,
+                      ),
+                    );
+                  }}
+                />
+              </div>
+              {targetRows.length > 1 ? (
+                <SimpleTooltip content={`Hapus target ${idx + 1}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTargetEdited(true);
+                      setTargetRows((prev) =>
+                        prev.filter((r) => r.uid !== row.uid),
+                      );
+                    }}
+                    aria-label={`Hapus target ${idx + 1}`}
+                    className="grid size-10 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  >
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                </SimpleTooltip>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        {err("target_pembelajaran_json") ? (
+          <p className="text-xs font-medium text-rose-600 dark:text-rose-400" role="alert">
+            {err("target_pembelajaran_json")}
+          </p>
+        ) : null}
+      </fieldset>
+
+      {/* Bagian 7: Fasilitas & Pendampingan Belajar */}
+      <JudulDeskripsiBuilder
+        legend="Fasilitas & Pendampingan Belajar"
+        subtitle="Daftar fasilitas yang ditampilkan di detail kelas dan ringkasan pendaftaran."
+        hiddenName="fasilitas_json"
+        items={fasilitasRows}
+        judulPlaceholder="cth. Modul Cetak & Bank Soal"
+        deskripsiPlaceholder="cth. Bahan ajar kurikulum sekolah terkini."
+        onAdd={() =>
+          setFasilitasRows((prev) => [
+            ...prev,
+            { uid: allocUid(), judul: "", deskripsi: "" },
+          ])
+        }
+        onUpdate={(uid, patch) =>
+          setFasilitasRows((prev) =>
+            prev.map((item) => (item.uid === uid ? { ...item, ...patch } : item)),
+          )
+        }
+        onRemove={(uid) =>
+          setFasilitasRows((prev) => prev.filter((item) => item.uid !== uid))
+        }
+        onReset={handleResetFasilitas}
+        error={err("fasilitas_json")}
+      />
+
+      {/* Bagian 8: Ketentuan Pendaftaran & Pembayaran */}
+      <JudulDeskripsiBuilder
+        legend="Ketentuan Pendaftaran & Pembayaran"
+        subtitle="Aturan pendaftaran, kuota minimum, dan skema cicilan kelas."
+        hiddenName="ketentuan_json"
+        items={ketentuanRows}
+        judulPlaceholder="cth. Batas Waktu Pembayaran"
+        deskripsiPlaceholder="cth. Pembayaran diselesaikan maksimal 24 jam."
+        onAdd={() => {
+          setKetentuanEdited(true);
+          setKetentuanRows((prev) => [
+            ...prev,
+            { uid: allocUid(), judul: "", deskripsi: "" },
+          ]);
+        }}
+        onUpdate={(uid, patch) => {
+          setKetentuanEdited(true);
+          setKetentuanRows((prev) =>
+            prev.map((item) => (item.uid === uid ? { ...item, ...patch } : item)),
+          );
+        }}
+        onRemove={(uid) => {
+          setKetentuanEdited(true);
+          setKetentuanRows((prev) => prev.filter((item) => item.uid !== uid));
+        }}
+        onReset={handleResetKetentuan}
+        error={err("ketentuan_json")}
+      />
+
       {state.error ? (
         <p
           className="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-sm text-rose-700 dark:text-rose-300"
@@ -717,11 +1364,13 @@ export default function KelasForm({
         </p>
       ) : null}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-        <p className="text-xs text-slate-500 dark:text-slate-400">{t("kelas.rules")}</p>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? t("common.saving") : t("kelas.save")}
-        </Button>
+      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-xs text-slate-500 dark:text-slate-400 sm:flex-1">{t("kelas.rules")}</p>
+        <div className="flex justify-end shrink-0">
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? t("common.saving") : t("kelas.save")}
+          </Button>
+        </div>
       </div>
     </form>
   );

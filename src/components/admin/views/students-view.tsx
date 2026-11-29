@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
 import { Combobox } from '@/components/ui/combobox';
 import { Field, Input, Select } from '@/components/ui/field';
@@ -124,7 +125,7 @@ function AnakForm({
           value={selectedParentId}
           onValueChange={handleParentChange}
           placeholder="— pilih orang tua —"
-          searchPlaceholder="Cari nama atau nomor telepon orang tua…"
+          searchPlaceholder="Cari nama atau telepon orang tua…"
           emptyText="Orang tua tidak ditemukan."
           options={parentOptions.map((o) => {
             const phoneDisplay = o.telepon ? formatPhoneDisplay(o.telepon, '') : '';
@@ -285,7 +286,7 @@ export function AdminStudentsView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama anak, orang tua, email, atau tingkat…"
+        searchPlaceholder="Cari siswa, orang tua, atau tingkat…"
         searchAriaLabel="Cari anak"
         tableAriaLabel="Tabel data anak"
         minWidthClass="min-w-[1140px]"
@@ -422,13 +423,15 @@ export function AdminStudentsView({
                   <div className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
                     {initialChar}
                   </div>
-                  <span className="truncate font-semibold text-slate-900 dark:text-slate-100" title={s.nama}>
-                    {s.nama}
-                  </span>
+                  <TruncatedText
+                    text={s.nama}
+                    maxWidthClass="max-w-[165px]"
+                    className="font-semibold text-slate-900 dark:text-slate-100"
+                  />
                 </div>
               </td>
-              <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">
-                {s.orangTuaNama}
+              <td className="px-4 py-3 text-xs font-medium text-slate-800 dark:text-slate-200 max-w-[190px]">
+                <TruncatedText text={s.orangTuaNama} maxWidthClass="max-w-[170px]" />
               </td>
               <td className="px-4 py-3 text-center whitespace-nowrap">
                 <Badge tone="slate">{s.jenjang || '—'}</Badge>
@@ -436,31 +439,45 @@ export function AdminStudentsView({
               <td className="px-4 py-3 text-right tabular-nums text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {formatPhoneDisplay(s.nomorTelepon)}
               </td>
-              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 {emailDisplay ? (
-                  <span>
-                    {emailDisplay}
-                    {!s.email ? (
-                      <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
-                    ) : null}
-                  </span>
+                  <OverflowTooltip
+                    content={`${emailDisplay}${!s.email ? ' (wali)' : ''}`}
+                    wrapperClassName="max-w-[200px]"
+                  >
+                    <span data-truncate className="block truncate">
+                      {emailDisplay}
+                      {!s.email ? (
+                        <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
+                      ) : null}
+                    </span>
+                  </OverflowTooltip>
                 ) : (
                   '—'
                 )}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
-                <span className="line-clamp-2">
-                  {alamatDisplay || '—'}
-                  {!s.alamat && alamatDisplay ? (
-                    <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
-                  ) : null}
-                </span>
+                {alamatDisplay ? (
+                  <OverflowTooltip
+                    content={`${alamatDisplay}${!s.alamat ? ' (wali)' : ''}`}
+                    wrapperClassName="max-w-[200px]"
+                  >
+                    <span data-truncate className="block truncate">
+                      {alamatDisplay}
+                      {!s.alamat ? (
+                        <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
+                      ) : null}
+                    </span>
+                  </OverflowTooltip>
+                ) : (
+                  '—'
+                )}
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {s.tanggalLahirLabel}
               </td>
-              <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
-                {s.tingkat || '—'}
+              <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 max-w-[150px]">
+                <TruncatedText text={s.tingkat} maxWidthClass="max-w-[130px]" />
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">

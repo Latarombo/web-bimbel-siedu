@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState, useTransition } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
 import { Field, Input } from '@/components/ui/field';
 import { Button } from '@/components/ui/button';
 import { saveOrangTuaAdmin, hapusOrangTuaAdmin, type AdminState } from '@/app/actions/admin';
@@ -204,7 +205,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama orang tua, telepon, email, atau nama anak…"
+        searchPlaceholder="Cari orang tua, kontak, atau anak…"
         searchAriaLabel="Cari orang tua"
         tableAriaLabel="Tabel data orang tua"
         minWidthClass="min-w-[880px]"
@@ -297,24 +298,26 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                   <div className="grid size-7 shrink-0 place-items-center rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
                     {initialChar}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setDetailRow(p)}
-                    className="truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400 text-left cursor-pointer"
-                    title={p.nama}
-                  >
-                    {p.nama}
-                  </button>
+                  <OverflowTooltip content={p.nama} wrapperClassName="max-w-[175px]">
+                    <button
+                      type="button"
+                      onClick={() => setDetailRow(p)}
+                      data-truncate
+                      className="block w-full truncate font-semibold text-slate-900 dark:text-slate-100 hover:text-blue-700 dark:hover:text-blue-400 text-left cursor-pointer"
+                    >
+                      {p.nama}
+                    </button>
+                  </OverflowTooltip>
                 </div>
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {formatPhoneDisplay(p.nomorTelepon)}
               </td>
-              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
-                {p.email}
+              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[230px]">
+                <TruncatedText text={p.email} maxWidthClass="max-w-[210px]" />
               </td>
-              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[280px]">
-                <span className="line-clamp-2">{p.alamat || '—'}</span>
+              <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[260px]">
+                <TruncatedText text={p.alamat} maxWidthClass="max-w-[240px]" />
               </td>
               <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">

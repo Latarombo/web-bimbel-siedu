@@ -16,13 +16,19 @@ export function AdminPageHeader({
   title,
   description,
   children,
+  noBorder = false,
 }: {
   title: string;
   description?: string;
   children?: React.ReactNode;
+  noBorder?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div
+      className={`flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-4 ${
+        noBorder ? '' : 'border-b border-slate-200 dark:border-slate-800'
+      }`}
+    >
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
           {title}
@@ -149,7 +155,7 @@ export function AdminTableShell({
     <div className="space-y-4">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative w-full sm:w-64">
+          <div className="relative w-full sm:w-80 lg:w-96">
             <label htmlFor={tableAriaLabel} className="sr-only">
               {searchAriaLabel}
             </label>

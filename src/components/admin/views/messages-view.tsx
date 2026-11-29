@@ -89,7 +89,7 @@ export function AdminMessagesView({
 
       <div className="space-y-4">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="relative w-full sm:w-72">
+          <div className="relative w-full sm:w-80">
             <label htmlFor="search-admin-messages" className="sr-only">
               Cari pesan masuk
             </label>

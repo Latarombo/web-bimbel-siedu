@@ -13,6 +13,7 @@ import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import type { DisplayLocale } from '@/lib/format/label';
 import { hariDariTanggal, type Hari } from '@/lib/format/hari';
+import { ringkasanRuanganJadwal } from '@/lib/format/ruangan';
 
 export const STATUS_AKTIF_DB = [
     'menunggu_pembayaran',
@@ -121,7 +122,6 @@ export async function dashboardOrangTua(
                     'mapel',
                     'guruId',
                     'jenjang',
-                    'ruangan',
                 ),
             ).all(),
         ),
@@ -144,6 +144,7 @@ export async function dashboardOrangTua(
         hasilPenilaian,
         guruRows,
         jadwalRows,
+        sesiRows,
     ] = await Promise.all([
         collect(db.orm.public.Pembayaran.all()),
         collect(db.orm.public.Presensi.all()),
@@ -157,7 +158,11 @@ export async function dashboardOrangTua(
         ),
         collect(db.orm.public.User.where((u) => u.role.eq('guru')).all()),
         collect(db.orm.public.JadwalItem.all()),
+        collect(db.orm.public.SesiPertemuan.all()),
     ]);
+    const sesiByKey = new Map(
+        sesiRows.map((s) => [`${s.jadwalItemId}:${s.tanggalPertemuan}`, s]),
+    );
     const pidSet = new Set(pidSaya);
     const kelasIdSet = new Set(milikSaya.map((p) => p.kelasId));
     const tagihanSemua = pembayaran.filter((b) => pidSet.has(b.pendaftaranId));
@@ -265,14 +270,17 @@ export async function dashboardOrangTua(
         };
 
         // --- Jadwal minggu ini (hari enum + tanggal pertemuan berikutnya)
-        const jadwal = (jadwalByKelas.get(p.kelasId) ?? [])
+        const jadwalKelas = (jadwalByKelas.get(p.kelasId) ?? [])
             .slice()
             .sort(
                 (x, y) =>
                     URUTAN_HARI.indexOf(x.hari) - URUTAN_HARI.indexOf(y.hari) ||
                     x.jamMulai.localeCompare(y.jamMulai),
-            )
-            .map((j) => ({
+            );
+        const jadwal = jadwalKelas.map((j) => {
+            const tanggalBerikutnya = tanggalHariBerikut(j.hari);
+            const sesiOverride = sesiByKey.get(`${j.id}:${tanggalBerikutnya}`);
+            return {
                 hari: j.hari,
                 mulai: j.jamMulai.slice(0, 5),
                 selesai: j.jamSelesai.slice(0, 5),
@@ -280,9 +288,10 @@ export async function dashboardOrangTua(
                     p.kelas.mapel ??
                     `${locale === 'en' ? 'Class' : 'Kelas'} #${p.kelasId}`,
                 guru: guru.get(p.kelas.guruId) ?? '-',
-                ruangan: j.tempat ?? p.kelas.ruangan ?? null,
-                tanggalBerikutnya: tanggalHariBerikut(j.hari),
-            }));
+                ruangan: sesiOverride?.tempat ?? j.tempat ?? null,
+                tanggalBerikutnya,
+            };
+        });
 
         // --- Presensi
         const pres = (presensiByP.get(p.id) ?? [])
@@ -371,7 +380,7 @@ export async function dashboardOrangTua(
                     p.kelas.mapel ??
                     `${locale === 'en' ? 'Class' : 'Kelas'} #${p.kelasId}`,
                 guru: guru.get(p.kelas.guruId) ?? '-',
-                ruangan: p.kelas.ruangan ?? null,
+                ruangan: ringkasanRuanganJadwal(jadwalKelas, locale),
             },
             tagihan,
             jadwal,
