@@ -61,22 +61,22 @@ export function PaymentCardItem({ bill, onPayClick, onReceiptClick }: Props) {
 
           {/* Status Badge */}
           {isPaid && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200">
-              <CheckCircle2 className="size-3" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+              <CheckCircle2 className="size-3" aria-hidden="true" />
               <span>{t("text148")}</span>
             </span>
           )}
 
           {isPending && bill.isOverdue && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 border border-rose-200">
-              <AlertTriangle className="size-3" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200">
+              <AlertTriangle className="size-3" aria-hidden="true" />
               <span>{t("billStatusLate")}</span>
             </span>
           )}
 
           {isPending && !bill.isOverdue && bill.daysUntilDue !== null && bill.daysUntilDue <= 3 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 border border-amber-200">
-              <Clock className="size-3" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 border border-amber-200">
+              <Clock className="size-3" aria-hidden="true" />
               <span>
                 {bill.daysUntilDue === 0
                   ? t("billDueToday")
@@ -86,14 +86,14 @@ export function PaymentCardItem({ bill, onPayClick, onReceiptClick }: Props) {
           )}
 
           {isPending && !bill.isOverdue && (bill.daysUntilDue === null || bill.daysUntilDue > 3) && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
+            <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200">
               <span>{t("text149")}</span>
             </span>
           )}
 
           {isFailed && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-bold text-rose-700 border border-rose-200">
-              <AlertTriangle className="size-3" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200">
+              <AlertTriangle className="size-3" aria-hidden="true" />
               <span>{t("text150")}</span>
             </span>
           )}

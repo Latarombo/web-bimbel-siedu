@@ -1,18 +1,23 @@
 import { getTranslations, getLocale } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
-import { ButtonLink } from "@/components/ui/button";
 import { redirect } from "@/i18n/navigation";
 import { ClearDraft } from "@/components/pendaftaran/clear-draft";
 import { dashboardOrangTua } from "@/lib/orang-tua-dashboard";
 import { collect } from "@/lib/collect";
 import { ChildrenBentoGrid } from "@/components/parent/children/children-bento-grid";
+import { CreateChildTrigger } from "@/components/parent/children/create-child-trigger";
 import type { ChildData } from "@/components/parent/children/types";
-import { UserPlus, GraduationCap } from "lucide-react";
+import { UserPlus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
-export default async function ChildrenPage() {
+export default async function ChildrenPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ add?: string }>;
+}) {
+  const { add } = await searchParams;
   const tr = await getTranslations("parent");
   const locale = await getLocale();
   const isEn = locale === "en";
@@ -85,10 +90,7 @@ export default async function ChildrenPage() {
         </header>
 
         {childrenList.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto space-y-5">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-              <GraduationCap className="size-8" aria-hidden="true" />
-            </div>
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-12 text-center shadow-2xs max-w-2xl mx-auto space-y-4">
             <div className="space-y-1.5">
               <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {tr("text009")}
@@ -100,19 +102,21 @@ export default async function ChildrenPage() {
               </p>
             </div>
             <div className="pt-2">
-              <ButtonLink
-                href="/children/new"
-                className="bg-brand text-white hover:bg-brand-dark font-bold shadow-xs px-5 py-2.5 inline-flex items-center gap-2 rounded-xl transition-all active:scale-[0.98]"
+              <CreateChildTrigger
+                parentPhone={parent?.nomorTelepon ?? ""}
+                initialOpen={add === "1"}
+                className="bg-brand text-white hover:bg-brand-dark font-bold shadow-xs px-5 py-2.5 inline-flex items-center gap-2 rounded-xl transition-all active:scale-[0.98] cursor-pointer"
               >
                 <UserPlus className="size-4" aria-hidden="true" />
                 {tr("text010")}
-              </ButtonLink>
+              </CreateChildTrigger>
             </div>
           </div>
         ) : (
           <ChildrenBentoGrid
             childrenList={childrenList}
             parentPhone={parent?.nomorTelepon ?? ""}
+            initialOpenCreate={add === "1"}
           />
         )}
       </div>

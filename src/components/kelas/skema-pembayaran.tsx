@@ -198,7 +198,7 @@ export function SkemaPembayaran({
                   Daftarkan profil putra-putri Anda terlebih dahulu untuk memilih kelas bimbel ini.
                 </p>
                 <Link
-                  href={`/children/new?next=/classes/${kelasId}`}
+                  href="/children?add=1"
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 text-xs font-bold shadow-xs hover:shadow-sm transition-all duration-150 active:scale-[0.98]"
                 >
                   <Plus className="size-3.5" /> Tambah Profil Anak Baru
@@ -358,7 +358,7 @@ export function SkemaPembayaran({
                 </div>
 
                 <Link
-                  href={`/children/new?next=/classes/${kelasId}`}
+                  href="/children?add=1"
                   className="flex items-center justify-between p-2.5 rounded-2xl border border-slate-200 hover:border-slate-300 bg-slate-50/60 hover:bg-slate-50 transition-colors text-xs font-semibold text-slate-700"
                 >
                   <div className="flex items-center gap-2.5">
@@ -516,7 +516,7 @@ export function SkemaPembayaran({
           ) : anak.length === 0 ? (
             <Link
               id="cta-utama"
-              href={`/children/new?next=/classes/${kelasId}`}
+              href="/children?add=1"
               className="mt-5 flex min-h-12 w-full items-center justify-center rounded-xl py-3 text-sm font-bold text-white shadow-xs transition-all active:scale-[0.99] hover:brightness-95"
               style={{ backgroundColor: "#c2410c" }}
             >
@@ -673,7 +673,7 @@ function BarHargaLengket({
           <span className="shrink-0 text-xs font-bold text-rose-600">Penuh</span>
         ) : !hasAnak ? (
           <Link
-            href={`/children/new?next=/classes/${kelasId}`}
+            href="/children?add=1"
             aria-hidden={!show}
             tabIndex={show ? 0 : -1}
             className="shrink-0 rounded-xl px-5 py-2.5 text-xs font-bold text-white shadow-xs transition-colors"

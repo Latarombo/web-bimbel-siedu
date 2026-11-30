@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { TeacherThemeSwitch } from '@/components/teacher/teacher-theme-switch';
+import { RocketHeroIllustration } from './rocket-hero-illustration';
 import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   LayoutGrid,
@@ -276,6 +277,13 @@ export function ParentSidebar({
         </SimpleTooltip>
 
         {brand(isCollapsed)}
+
+        {!isCollapsed && (
+          <div className="hidden pb-3 [@media(min-height:720px)]:block">
+            <RocketHeroIllustration className="block h-auto w-full" />
+          </div>
+        )}
+
         {scrollArea(isCollapsed)}
 
         <div
@@ -329,6 +337,10 @@ export function ParentSidebar({
               >
                 <X className="size-5" />
               </button>
+            </div>
+
+            <div className="hidden pb-3 [@media(min-height:720px)]:block">
+              <RocketHeroIllustration className="block h-auto w-full" />
             </div>
 
             <div

@@ -201,8 +201,8 @@ export function ParentHeader({
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold">{tp('notifTitle')}</span>
                   {unreadCount > 0 && (
-                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                      {tp('notifNew', { count: unreadCount })}
+                    <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                      ({tp('notifNew', { count: unreadCount })})
                     </span>
                   )}
                 </div>

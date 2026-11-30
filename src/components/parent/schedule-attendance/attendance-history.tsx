@@ -69,7 +69,7 @@ export function AttendanceHistory() {
                           )}
                         </p>
                         <p className="text-xs text-muted mt-0.5">
-                          {r.mapel} — {r.anak}
+                          {r.mapel} · {r.anak}
                         </p>
                       </div>
                       <Badge tone={tone}>{statusLabels[r.status]}</Badge>

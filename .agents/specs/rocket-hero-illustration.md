@@ -29,11 +29,13 @@ export function RocketHeroIllustration(props: { className?: string }): JSX.Eleme
 
 viewBox `0 0 1600 900`, urutan render:
 
-1. Langit (gradient vertikal biru brand).
-2. Glow + matahari (kiri atas, `rh-sun-pulse`).
-3. Awan jauh, burung (`rh-birds`).
-4. Roket (masuk dari tepi kiri, `rh-float`, api `rh-flame-outer/inner`).
-5. Awan dekat (parallax lebih cepat).
+1. Langit (gradient vertikal) + bintang (bintang hanya tema malam).
+2. Glow + matahari (siang) / bulan (malam) di posisi sama.
+3. Burung (`rh-birds` + `rh-wing`).
+4. Roket (3 segmen `rh-cruise`, api `rh-flame-outer/inner`).
+5. Semua awan (termasuk awan atas) — sengaja dirender SETELAH roket: roket lewat di
+   belakang awan sehingga tidak ada awan yang hilang tertutup badan roket.
+6. Meteor (hanya tema malam).
 
 Semua awan/roket/burung berada pada `<g>` penempatan terpisah, animasi hanya
 mentransformasi grup dalam sehingga posisi dasar tidak bertabrakan.

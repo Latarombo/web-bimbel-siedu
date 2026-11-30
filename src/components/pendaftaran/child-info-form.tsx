@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations, useLocale } from 'next-intl';
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { Link } from '@/i18n/navigation';
 import { saveChildInfo, type ChildInfoState } from '@/app/actions/child-info';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -138,6 +138,9 @@ export default function ChildInfoForm({
     backHref,
     backLabel,
     showSkip = true,
+    isModal = false,
+    onSuccess,
+    onCancel,
 }: {
     parentPhone?: string;
     title?: string;
@@ -147,6 +150,9 @@ export default function ChildInfoForm({
     backHref?: string;
     backLabel?: string;
     showSkip?: boolean;
+    isModal?: boolean;
+    onSuccess?: () => void;
+    onCancel?: () => void;
 }) {
     const t = useTranslations('auth');
     const locale = useLocale();
@@ -160,6 +166,12 @@ export default function ChildInfoForm({
 
     const [state, formAction, pending] = useActionState(saveChildInfo, initial);
     const errors = state.fieldErrors ?? {};
+
+    useEffect(() => {
+        if (state.ok && onSuccess) {
+            onSuccess();
+        }
+    }, [state.ok, onSuccess]);
 
     const normalizedParentPhone = normalizePhoneForInput(parentPhone);
     const ortuPunyaHp = normalizedParentPhone !== '';
@@ -271,20 +283,32 @@ export default function ChildInfoForm({
     const currentKelasOptions = jenjang ? KELAS_OPTIONS[jenjang] : [];
 
     return (
-        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md mx-auto transition-all">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-2">
-                {title ?? t('childTitle')}
-            </h2>
-            {subtitle ? (
-                <p className="text-sm text-slate-600 mb-6 leading-relaxed">
-                    {subtitle}
-                </p>
-            ) : (
-                <div className="mb-6" />
+        <div
+            className={
+                isModal
+                    ? 'w-full'
+                    : 'bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md mx-auto transition-all'
+            }
+        >
+            {!isModal && (
+                <>
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-2">
+                        {title ?? t('childTitle')}
+                    </h2>
+                    {subtitle ? (
+                        <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                            {subtitle}
+                        </p>
+                    ) : (
+                        <div className="mb-6" />
+                    )}
+                </>
             )}
 
             <form action={formAction} className="space-y-5">
-                {redirectTo ? (
+                {isModal ? (
+                    <input type="hidden" name="no_redirect" value="1" />
+                ) : redirectTo ? (
                     <input
                         type="hidden"
                         name="redirect_to"
@@ -656,7 +680,17 @@ export default function ChildInfoForm({
                     </button>
                 </div>
 
-                {backHref ? (
+                {onCancel ? (
+                    <div className="text-center">
+                        <button
+                            type="button"
+                            onClick={onCancel}
+                            className="w-full py-2.5 px-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer"
+                        >
+                            {backLabel ?? t('cancel')}
+                        </button>
+                    </div>
+                ) : backHref ? (
                     <div className="mt-6 text-center">
                         <Link
                             href={backHref}

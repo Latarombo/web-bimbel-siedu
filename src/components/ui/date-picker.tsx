@@ -9,6 +9,7 @@ import {
     X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useNativeDialog } from '@/components/common/native-dialog';
 
 export interface DatePickerProps {
     id?: string;
@@ -117,6 +118,8 @@ export function DatePicker({
     // Mode tampilan: 'calendar' atau 'years'
     const [viewMode, setViewMode] = useState<'calendar' | 'years'>('calendar');
     const [isOpen, setIsOpen] = useState(false);
+    const { inNativeDialog } = useNativeDialog();
+    const [fixedStyle, setFixedStyle] = useState<React.CSSProperties | undefined>(undefined);
 
     // Initial calendar page view
     const initialParsed = parseISODate(selectedValue);
@@ -214,18 +217,40 @@ export function DatePicker({
 
         function handleKeyDown(event: KeyboardEvent) {
             if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
                 setIsOpen(false);
                 setViewMode('calendar');
             }
         }
 
+        const updatePosition = () => {
+            if (!inNativeDialog || !containerRef.current) return;
+            if (window.innerWidth < 640) {
+                setFixedStyle(undefined);
+                return;
+            }
+            const rect = containerRef.current.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const openUpward = spaceBelow < 360 && rect.top > 360;
+            setFixedStyle({
+                left: Math.min(Math.max(12, rect.left), window.innerWidth - 340),
+                ...(openUpward
+                    ? { bottom: window.innerHeight - rect.top + 8 }
+                    : { top: rect.bottom + 8 }),
+            });
+        };
+
+        updatePosition();
         document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
+        document.addEventListener('keydown', handleKeyDown, true);
+        window.addEventListener('resize', updatePosition);
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
-            document.removeEventListener('keydown', handleKeyDown);
+            document.removeEventListener('keydown', handleKeyDown, true);
+            window.removeEventListener('resize', updatePosition);
         };
-    }, [isOpen]);
+    }, [isOpen, inNativeDialog]);
 
     const handleSelectDate = (year: number, month: number, day: number) => {
         const formatted = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -444,13 +469,16 @@ export function DatePicker({
                         aria-modal="true"
                         aria-label="Pilih Tanggal"
                         data-lenis-prevent
+                        style={inNativeDialog ? fixedStyle : undefined}
                         className={cn(
                             // Base styling
                             'bg-white z-50 transition-all overscroll-contain',
                             // Mobile (<640px): Bottom Sheet Modal
                             'fixed inset-x-0 bottom-0 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto sm:max-h-none sm:overflow-visible shadow-2xl animate-in slide-in-from-bottom duration-200',
-                            // Desktop (>=640px): Popover Dropdown
-                            'sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150',
+                            // Desktop (>=640px): Popover Dropdown (fixed saat di dalam NativeDialog agar tidak terpotong scroll/overflow)
+                            inNativeDialog
+                                ? 'sm:fixed sm:inset-auto sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150'
+                                : 'sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150',
                         )}
                     >
                         {/* Mobile Handle & Close Bar */}

@@ -18,11 +18,11 @@ import {
   type LearningStatusItem,
 } from "@/components/parent/learning-status-inline-story";
 import { ChildSwitcherDropdown } from "@/components/parent/child-switcher-dropdown";
+import { CreateChildTrigger } from "@/components/parent/children/create-child-trigger";
 import { SITE } from "@/lib/site";
 import {
   Calendar,
   Camera,
-  Sparkles,
   Quote,
   CheckCircle2,
   AlertTriangle,
@@ -81,9 +81,11 @@ function alertMendesak(
 
 function BelumAdaProfilState({
   userName,
+  parentPhone,
   tr,
 }: {
   userName: string | null;
+  parentPhone: string;
   tr: (k: string, v?: Record<string, string | number>) => string;
 }) {
   const waHref = `https://wa.me/${SITE.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
@@ -116,14 +118,14 @@ function BelumAdaProfilState({
                 {tr("quickStartTitle")}
               </h2>
             </div>
-            <Link
-              href="/children/new"
+            <CreateChildTrigger
+              parentPhone={parentPhone}
               className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-[0.98] hover:brightness-95 shrink-0 cursor-pointer"
               style={{ backgroundColor: "#c2410c" }}
             >
-              <UserPlus className="size-4" />
+              <UserPlus className="size-4" aria-hidden="true" />
               {tr("bentoAddChildTitle")}
-            </Link>
+            </CreateChildTrigger>
           </div>
 
           {/* Stepper Grid 3 Kolom */}
@@ -147,13 +149,13 @@ function BelumAdaProfilState({
                 </p>
               </div>
               <div className="mt-5 pt-3 border-t border-blue-100 dark:border-blue-900/50">
-                <Link
-                  href="/children/new"
+                <CreateChildTrigger
+                  parentPhone={parentPhone}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 group cursor-pointer"
                 >
                   <span>{tr("step1Cta")}</span>
-                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                </Link>
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                </CreateChildTrigger>
               </div>
             </div>
 
@@ -225,10 +227,7 @@ function BelumAdaProfilState({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400">
-                <Camera className="size-5" />
-              </div>
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-2">
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {tr("monitorStoriesTitle")}
               </h4>
@@ -237,10 +236,7 @@ function BelumAdaProfilState({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
-                <Calendar className="size-5" />
-              </div>
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-2">
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {tr("monitorAttendanceTitle")}
               </h4>
@@ -249,10 +245,7 @@ function BelumAdaProfilState({
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-3">
-              <div className="flex size-10 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
-                <Quote className="size-5" />
-              </div>
+            <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs space-y-2">
               <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {tr("monitorNotesTitle")}
               </h4>
@@ -264,19 +257,14 @@ function BelumAdaProfilState({
         </div>
 
         {/* 4. Banner Bantuan WhatsApp */}
-        <div className="rounded-2xl border border-blue-100 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 text-center sm:text-left">
-            <div className="size-10 rounded-full bg-blue-600 text-white grid place-items-center shrink-0 hidden sm:grid">
-              <Sparkles className="size-5" />
-            </div>
-            <div>
-              <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                {tr("helpChoosingTitle")}
-              </h4>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {tr("helpChoosingDesc")}
-              </p>
-            </div>
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900 p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="text-center sm:text-left">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              {tr("helpChoosingTitle")}
+            </h4>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              {tr("helpChoosingDesc")}
+            </p>
           </div>
           <a
             href={waHref}
@@ -311,10 +299,9 @@ function BelumDaftarKelasState({
       <div className="rounded-2xl sm:rounded-3xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/70 dark:bg-blue-950/25 p-6 sm:p-8 lg:p-10 shadow-xs relative overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div className="max-w-2xl space-y-3.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-blue-100/90 dark:bg-blue-900/60 border border-blue-200 dark:border-blue-800 px-3 py-1 text-xs font-bold text-blue-800 dark:text-blue-200">
-              <CheckCircle2 className="size-3.5 text-blue-600 dark:text-blue-400" />
+            <p className="text-xs font-semibold text-blue-700 dark:text-blue-400">
               {tr("profileCreatedBadge")}
-            </div>
+            </p>
             <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-slate-900 dark:text-slate-100 tracking-tight leading-snug">
               {tr("nextStepChooseClass", { name: anak.nama })}
             </h2>
@@ -343,8 +330,8 @@ function BelumDaftarKelasState({
             </div>
           </div>
 
-          {/* Badge Ringkasan Jenjang Terpilih */}
-          <div className="rounded-2xl border border-blue-100 dark:border-slate-800 bg-white/90 dark:bg-slate-900 p-5 lg:w-72 shadow-2xs space-y-3 shrink-0">
+          {/* Ringkasan Jenjang Terpilih (flatten tanpa card-in-card) */}
+          <div className="border-t lg:border-t-0 lg:border-l border-slate-200/80 dark:border-slate-800 pt-5 lg:pt-0 lg:pl-6 lg:w-72 space-y-3 shrink-0">
             <div className="flex items-center gap-3">
               <div className="flex size-11 items-center justify-center rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-800 dark:text-blue-200 font-bold text-base uppercase">
                 {anak.nama.charAt(0)}
@@ -433,9 +420,11 @@ export default async function ParentHome({
   const anakList = await dashboardOrangTua(ortuId);
 
   if (anakList.length === 0) {
+    const parent = await db.orm.public.User.where({ id: ortuId }).first();
     return (
       <BelumAdaProfilState
         userName={session.user.name ?? null}
+        parentPhone={parent?.nomorTelepon ?? ""}
         tr={tr}
       />
     );
@@ -647,6 +636,7 @@ export default async function ParentHome({
               dipilihId={dipilih.id}
               label={tr("dashSwitcherLabel")}
               addChildLabel={tr("text008")}
+              parentPhone={allUsers.find((u) => u.id === ortuId)?.nomorTelepon ?? ""}
               variant="surface"
             />
           </div>

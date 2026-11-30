@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
 import { ChevronDown, UserPlus } from 'lucide-react';
 import { StudentAvatar } from '@/components/parent/student-avatar';
+import { ChildCreateModal } from '@/components/parent/children/child-create-modal';
 
 export interface ChildItem {
   id: number;
@@ -19,6 +20,7 @@ interface Props {
   dipilihId: number;
   label?: string;
   addChildLabel?: string;
+  parentPhone?: string;
   variant?: 'surface' | 'hero';
 }
 
@@ -27,9 +29,11 @@ export function ChildSwitcherDropdown({
   dipilihId,
   label = 'Pilih Anak',
   addChildLabel = 'Tambah Profil Anak',
+  parentPhone = '',
   variant = 'surface',
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const dipilih = anakList.find((a) => a.id === dipilihId) ?? anakList[0];
@@ -132,7 +136,7 @@ export function ChildSwitcherDropdown({
               <span className="size-1.5 rounded-full bg-brand dark:bg-blue-400" />
               {label}
             </span>
-            <span className="rounded-full bg-brand-soft dark:bg-blue-900/60 px-2 py-0.5 text-[10px] font-bold text-brand dark:text-blue-300">
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
               {anakList.length} profil
             </span>
           </div>
@@ -197,19 +201,28 @@ export function ChildSwitcherDropdown({
           </div>
 
           <div className="mt-1.5 border-t border-slate-100 dark:border-slate-800 pt-1.5">
-            <Link
-              href="/children/new"
-              onClick={() => setIsOpen(false)}
-              className="mt-1 flex items-center gap-2.5 rounded-xl bg-brand/5 dark:bg-blue-950/40 px-2.5 py-2 text-xs font-bold text-brand dark:text-blue-400 transition-colors hover:bg-brand/10 dark:hover:bg-blue-950/60"
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                setIsCreateOpen(true);
+              }}
+              className="mt-1 flex w-full items-center gap-2.5 rounded-xl bg-brand/5 dark:bg-blue-950/40 px-2.5 py-2 text-xs font-bold text-brand dark:text-blue-400 transition-colors hover:bg-brand/10 dark:hover:bg-blue-950/60 cursor-pointer"
             >
               <span className="flex size-6 items-center justify-center rounded-full bg-brand/10 dark:bg-blue-900/50">
-                <UserPlus className="size-3.5" />
+                <UserPlus className="size-3.5" aria-hidden="true" />
               </span>
               <span>{addChildLabel}</span>
-            </Link>
+            </button>
           </div>
         </div>
       )}
+
+      <ChildCreateModal
+        parentPhone={parentPhone}
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+      />
     </div>
   );
 }

@@ -165,8 +165,8 @@ export default async function EnrollmentDetailPage({
             <span>Kembali ke Dashboard</span>
           </Link>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-[11px] font-bold text-emerald-800">
-              <ShieldCheck className="size-3.5 text-emerald-600" />
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+              <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden="true" />
               <span>100% Pembayaran Resmi & Terenkripsi</span>
             </span>
             <StatusBadge status={status} />
@@ -186,8 +186,8 @@ export default async function EnrollmentDetailPage({
                 </p>
               </div>
             )}
-            {/* Banner Countdown Urgensi (Amber Bar) */}
-            <div className="rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 via-amber-50/80 to-amber-100/60 p-4 sm:p-5 shadow-xs">
+            {/* Banner Countdown Urgensi (Solid Amber) */}
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
@@ -461,8 +461,8 @@ export default async function EnrollmentDetailPage({
         {/* ============================================================== */}
         {status === "terdaftar" && k && (
           <div className="mt-6 space-y-6">
-            {/* Banner Sukses Pendaftaran */}
-            <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50 via-emerald-50/80 to-teal-50 p-5 shadow-xs">
+            {/* Banner Sukses Pendaftaran (Solid Emerald) */}
+            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">

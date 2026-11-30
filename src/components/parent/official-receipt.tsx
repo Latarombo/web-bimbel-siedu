@@ -108,7 +108,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
           </div>
 
           <div className="text-left sm:text-right">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="size-3.5 stroke-[2.5]" />
               <span>PEMBAYARAN SAH / LUNAS</span>
             </span>

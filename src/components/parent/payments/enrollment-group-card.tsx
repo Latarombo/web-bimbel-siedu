@@ -37,13 +37,13 @@ export function EnrollmentGroupCard({
             />
 
             <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <h3 className="font-bold text-slate-900 tracking-tight text-sm sm:text-base">
                   {group.namaAnak}
                 </h3>
-                <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700">
-                  {group.namaMapel}
-                  {group.tingkat ? ` • ${group.tingkat}` : ""}
+                <span className="text-xs font-medium text-slate-500">
+                  · {group.namaMapel}
+                  {group.tingkat ? ` (${group.tingkat})` : ""}
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5">

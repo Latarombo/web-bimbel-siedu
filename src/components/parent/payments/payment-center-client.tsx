@@ -16,13 +16,9 @@ import { ReceiptModal } from "./receipt-modal";
 import { FilterDropdown } from "@/components/ui/filter-dropdown";
 import {
   Search,
-  CheckCircle2,
   Receipt,
-  Sparkles,
   Calendar,
   X,
-  BookOpen,
-  Filter,
   ArrowRight,
   ArrowUpDown,
 } from "lucide-react";
@@ -199,8 +195,8 @@ export function PaymentCenterClient({
         {/* 3-Card Financial Metric Strip */}
         <PaymentSummaryStrip stats={stats} />
 
-        {/* Filter Controls: Underline Tabs + Search Bar */}
-        <section className="space-y-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+        {/* Filter Controls: Underline Tabs + Search Bar (tanpa nested card) */}
+        <section className="space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
           {/* Status Tabs (Underline style per modern-web tabs) */}
           <div role="tablist" aria-label={t("paymentsTabAria")} className="flex items-center gap-6 overflow-x-auto">
@@ -278,21 +274,20 @@ export function PaymentCenterClient({
           </div>
         </div>
 
-        {/* Child Filter Chips (Pill Row) */}
+        {/* Child Filter Buttons (clean rectangular tabs, no pill bars) */}
         {anakList.length > 0 && (
-          <div className="pt-3 border-t border-slate-100 flex items-center flex-wrap gap-2">
-            <span className="text-xs font-semibold text-slate-500 mr-1 flex items-center gap-1">
-              <Filter className="size-3 text-slate-600" />
+          <div className="flex items-center flex-wrap gap-2">
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
               {t("paymentsFilterChild")}
             </span>
 
             <button
               type="button"
               onClick={() => handleAnakChange("all")}
-              className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                 selectedAnak === "all"
-                  ? "bg-blue-600 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                  : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
               }`}
             >
               {t("paymentsAllChildren", { count: anakList.length })}
@@ -303,10 +298,10 @@ export function PaymentCenterClient({
                 key={anak.id}
                 type="button"
                 onClick={() => handleAnakChange(anak.id)}
-                className={`rounded-full px-3 py-1 text-xs font-bold transition-colors cursor-pointer ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   selectedAnak === anak.id
-                    ? "bg-blue-600 text-white shadow-2xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                    : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
                 }`}
               >
                 {anak.nama}
@@ -319,15 +314,12 @@ export function PaymentCenterClient({
       {/* 4. Content Area: Grouped Cards or Empty States */}
       {!hasAnyEnrollment ? (
         /* Zero State: Belum ada pendaftaran sama sekali */
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4 shadow-xs">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
-            <BookOpen className="size-7" />
-          </div>
-          <div className="max-w-md mx-auto space-y-1">
-            <h3 className="text-lg font-bold text-slate-900">
+        <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 text-center space-y-4 shadow-2xs">
+          <div className="max-w-md mx-auto space-y-1.5">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
               {t("paymentsEmptyNoEnrollmentTitle")}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
               {t("paymentsEmptyNoEnrollmentDesc")}
             </p>
           </div>
@@ -337,27 +329,23 @@ export function PaymentCenterClient({
               className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-blue-700 transition-colors"
             >
               <span>{t("paymentsBrowseCatalog")}</span>
-              <ArrowRight className="size-4" />
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
         </div>
       ) : filteredGroups.length === 0 ? (
         /* Contextual Empty State */
         tab === "belum-lunas" && stats.totalPendingCount === 0 ? (
-          /* Semua Tagihan Lunas (Appreciative) */
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-10 text-center space-y-4 shadow-xs">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 shadow-xs">
-              <CheckCircle2 className="size-8" />
-            </div>
+          /* Semua Tagihan Lunas */
+          <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-8 sm:p-10 text-center space-y-4 shadow-2xs">
             <div className="max-w-md mx-auto space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-bold text-emerald-800">
-                <Sparkles className="size-3" />
-                <span>{t("paymentsAllPaidBadge")}</span>
-              </div>
-              <h3 className="text-xl font-extrabold text-slate-900">
+              <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                {t("paymentsAllPaidBadge")}
+              </p>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100">
                 {t("paymentsAllPaidTitle")}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {t("paymentsAllPaidDesc")}
               </p>
             </div>
@@ -381,15 +369,12 @@ export function PaymentCenterClient({
           </div>
         ) : tab === "riwayat" && stats.totalPaidCount === 0 ? (
           /* Belum Ada Riwayat Lunas */
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-3 shadow-xs">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-              <Receipt className="size-7" />
-            </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 text-center space-y-3 shadow-2xs">
             <div className="max-w-md mx-auto space-y-1">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {t("paymentsEmptyHistoryTitle")}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t("paymentsEmptyHistoryDesc")}
               </p>
             </div>
@@ -397,24 +382,21 @@ export function PaymentCenterClient({
               <button
                 type="button"
                 onClick={() => handleTabChange("belum-lunas")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 cursor-pointer"
               >
                 <span>{t("paymentsViewBillsToPay")}</span>
-                <ArrowRight className="size-3.5" />
+                <ArrowRight className="size-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
         ) : (
           /* Empty Search / Filter Result */
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-3 shadow-xs">
-            <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-600">
-              <Search className="size-7" />
-            </div>
+          <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-10 text-center space-y-3 shadow-2xs">
             <div className="max-w-md mx-auto space-y-1">
-              <h3 className="text-base font-bold text-slate-900">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {t("paymentsNoBillsFound")}
               </h3>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {t("paymentsNoBillsFoundDesc")}
               </p>
             </div>

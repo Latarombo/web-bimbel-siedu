@@ -190,6 +190,10 @@ export async function saveChildInfo(
         nomorTelepon: normalizedHpAnak,
     });
     revalidatePath(getPathname({ href: '/children', locale }));
+    revalidatePath(getPathname({ href: '/home', locale }));
+    if (formData.get('no_redirect') === '1') {
+        return { ok: true };
+    }
     const rawRedirect = String(formData.get('redirect_to') || '/home');
     const redirectTo =
         rawRedirect.startsWith('/') &&

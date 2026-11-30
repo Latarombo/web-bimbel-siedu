@@ -19,6 +19,13 @@ export default function DevHeroPage() {
         </section>
 
         <section className="space-y-3">
+          <h1 className="text-lg font-semibold">Tema malam</h1>
+          <div className="dark overflow-hidden rounded-2xl border border-slate-800 bg-slate-950">
+            <RocketHeroIllustration className="block h-auto w-full" />
+          </div>
+        </section>
+
+        <section className="space-y-3">
           <h1 className="text-lg font-semibold">Ukuran sidebar 260px</h1>
           <div className="flex flex-wrap items-start gap-6">
             <div className="w-[260px] rounded-xl border border-slate-200 bg-white p-3">

@@ -96,15 +96,15 @@ export function ChildQuickViewModal({
       isOpen={isOpen}
       onClose={onClose}
       ariaLabelledBy="modal-child-name"
-      className="m-auto"
+      className="m-auto w-full sm:max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0 shadow-2xl overflow-hidden"
     >
       {/* Modal Card */}
       <div
         ref={modalRef}
-        className="relative w-full max-w-xl rounded-2xl sm:rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden z-10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200"
+        className="relative flex max-h-[90vh] flex-col overflow-hidden bg-white dark:bg-slate-900"
       >
         {/* Header dengan background aksen Jenjang */}
-        <div className={`relative px-6 pt-6 pb-5 bg-gradient-to-b ${style.bgGradient} border-b border-slate-100 shrink-0`}>
+        <div className="relative px-6 pt-6 pb-5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 shrink-0">
           <button
             type="button"
             onClick={onClose}

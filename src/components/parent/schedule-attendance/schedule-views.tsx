@@ -111,12 +111,8 @@ export function DailyAgenda() {
             >
               <span>{labelHari}</span>
               {hasRecord ? (
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                    isSelected ? "bg-white/20 text-white" : "bg-blue-100 text-blue-800"
-                  }`}
-                >
-                  {count}
+                <span className="text-[11px] font-bold tabular-nums opacity-80">
+                  ({count})
                 </span>
               ) : null}
             </button>
@@ -143,7 +139,6 @@ export function DailyAgenda() {
           {recordsForHari.map((r) => (
             <li key={r.id}>
               <Card className="border-l-4 border-l-brand relative overflow-hidden">
-                <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-l from-slate-50 to-transparent pointer-events-none" />
                 <CardPad className="flex flex-wrap items-center justify-between gap-3 relative z-10">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 mb-1">

@@ -143,7 +143,7 @@ export function ChildEditForm({
                 <div className="space-y-4">
                     {/* MODE TERKUNCI (Ada Kelas Aktif): TAMPILAN READ-ONLY LENGKAP */}
                     <div
-                        className={`rounded-2xl border border-slate-200/90 bg-gradient-to-b ${style.bgGradient} p-4.5 space-y-3`}
+                        className={`rounded-2xl border border-slate-200/90 dark:border-slate-700 ${style.bgGradient} p-4.5 space-y-3`}
                     >
                         <div className="flex items-center gap-3.5">
                             <div
@@ -157,7 +157,7 @@ export function ChildEditForm({
                                 </h3>
                                 <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                                     <span
-                                        className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${style.badgeBg} ${style.badgeText} ${style.badgeBorder}`}
+                                        className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md border ${style.badgeBg} ${style.badgeText} ${style.badgeBorder}`}
                                     >
                                         <BookOpen className="size-3" />
                                         {anak.jenjangTerakhir}

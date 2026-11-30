@@ -83,7 +83,7 @@ export function ClassTicket({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 border border-emerald-300/40 px-3 py-1 text-xs font-bold text-emerald-200 backdrop-blur-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/20 border border-emerald-300/40 px-2.5 py-1 text-xs font-bold text-emerald-200 backdrop-blur-xs">
                 <ShieldCheck className="size-3.5" />
                 {tr("ticketBadgeActive")}
               </span>
@@ -179,7 +179,7 @@ export function ClassTicket({
                 <div className="flex items-center gap-2 text-slate-700">
                   <MapPin className="size-4 text-rose-500" />
                   <span className="text-xs font-semibold">
-                    {tr("ticketLocationLabel")} — {branchName}
+                    {tr("ticketLocationLabel")}: {branchName}
                   </span>
                 </div>
                 <div className="mt-2 text-xs leading-relaxed text-slate-600">
