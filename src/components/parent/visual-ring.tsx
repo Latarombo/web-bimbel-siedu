@@ -73,7 +73,7 @@ export function RingProgres({
                     r={r}
                     fill="none"
                     strokeWidth={stroke}
-                    className={isLight ? 'stroke-slate-100' : 'stroke-white/20'}
+                    className={isLight ? 'stroke-slate-100 dark:stroke-slate-800' : 'stroke-white/20'}
                 />
                 <circle
                     cx={size / 2}
@@ -89,14 +89,14 @@ export function RingProgres({
             </svg>
             <div className="absolute text-center">
                 <p
-                    className={`text-2xl font-bold tabular-nums ${isLight ? 'text-slate-900' : `text-white ${textColor}`}`}
+                    className={`text-2xl font-bold tabular-nums ${isLight ? 'text-slate-900 dark:text-slate-100' : `text-white ${textColor}`}`}
                 >
                     {Math.round(clamped)}
                     {suffix}
                 </p>
                 {label ? (
                     <p
-                        className={`text-[11px] font-medium ${isLight ? 'text-slate-500' : 'text-white/70'}`}
+                        className={`text-[11px] font-medium ${isLight ? 'text-slate-500 dark:text-slate-400' : 'text-white/70'}`}
                     >
                         {label}
                     </p>
@@ -158,7 +158,7 @@ export function GridKehadiran({
                               ? 'bg-rose-500 text-white'
                               : st
                                 ? 'bg-amber-400 text-white'
-                                : 'bg-slate-100 text-slate-600';
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
                     return (
                         <SimpleTooltip key={date} content={st ? `${i + 1}: ${st}` : date}>
                             <span
@@ -184,7 +184,7 @@ export function GridKehadiran({
                     {tr('text194')}{' '}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2 w-2 rounded-full bg-slate-100" />{' '}
+                    <span className="h-2 w-2 rounded-full bg-slate-100 dark:bg-slate-800" />{' '}
                     {tr('text195')}{' '}
                 </span>
             </div>

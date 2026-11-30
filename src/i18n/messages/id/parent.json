@@ -554,9 +554,10 @@
   "notifOverdueTitle": "Tagihan Tertunggak",
   "notifOverdueDesc": "{count, plural, other {# anak memiliki tagihan tertunggak yang perlu segera dilunasi.}}",
   "notifPendingTitle": "Menunggu Pembayaran",
-  "notifPendingDesc": "{count, plural, other {# tagihan menunggu pembayaran.}}",
+  "notifPendingDesc": "{count, plural, other {# tagihan menunggu pembayaran. Selesaikan dalam 24 jam sejak mendaftar.}}",
   "notifTodayScheduleTitle": "Jadwal Kelas Hari Ini",
   "notifTodayScheduleDesc": "{count, plural, other {Ada # sesi kelas anak hari ini.}}",
   "notifTimeAction": "Perlu ditindak",
-  "notifTimeToday": "Hari ini"
+  "notifTimeToday": "Hari ini",
+  "statusSectionTitle": "Status"
 }

@@ -38,7 +38,7 @@ export function ProgressRow({
                 </p>
             </div>
             <div
-                className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"
+                className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
                 role="progressbar"
                 aria-valuenow={wide}
                 aria-valuemin={0}
@@ -66,7 +66,7 @@ export function SegmentBar({
     const total = parts.reduce((s, p) => s + p.n, 0) || 1;
     return (
         <div>
-            <div className="flex h-2 overflow-hidden rounded-full bg-slate-100">
+            <div className="flex h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 {parts.map((p) =>
                     p.n > 0 ? (
                         <div

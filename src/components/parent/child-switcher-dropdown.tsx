@@ -19,6 +19,7 @@ interface Props {
   dipilihId: number;
   label?: string;
   addChildLabel?: string;
+  variant?: 'surface' | 'hero';
 }
 
 export function ChildSwitcherDropdown({
@@ -26,6 +27,7 @@ export function ChildSwitcherDropdown({
   dipilihId,
   label = 'Pilih Anak',
   addChildLabel = 'Tambah Profil Anak',
+  variant = 'surface',
 }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -69,6 +71,8 @@ export function ChildSwitcherDropdown({
     return 'bg-emerald-500';
   };
 
+  const isHero = variant === 'hero';
+
   return (
     <div className="relative inline-block text-left" ref={dropdownRef}>
       {/* Trigger Button */}
@@ -77,7 +81,11 @@ export function ChildSwitcherDropdown({
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        className="group inline-flex items-center gap-2.5 rounded-xl border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs backdrop-blur-xs transition-all hover:border-white/40 hover:bg-white/15 focus:outline-hidden focus:ring-2 focus:ring-white/40 active:scale-[0.98]"
+        className={`group inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-2xs transition-all focus:outline-hidden focus:ring-2 active:scale-[0.98] cursor-pointer ${
+          isHero
+            ? 'border-white/25 bg-white/10 text-white backdrop-blur-xs hover:border-white/40 hover:bg-white/15 focus:ring-white/40'
+            : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 focus:ring-blue-600/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800'
+        }`}
       >
         <StudentAvatar
           nama={dipilih.nama}
@@ -86,7 +94,11 @@ export function ChildSwitcherDropdown({
           showRing={false}
           className="size-6 shrink-0"
         />
-        <span className="max-w-[130px] truncate text-white font-bold">
+        <span
+          className={`max-w-[140px] truncate font-bold ${
+            isHero ? 'text-white' : 'text-slate-900 dark:text-slate-100'
+          }`}
+        >
           {dipilih.nama}
         </span>
         <span
@@ -100,26 +112,35 @@ export function ChildSwitcherDropdown({
           }
         />
         <ChevronDown
-          className={`size-3.5 text-white/70 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-white' : 'group-hover:text-white'
+          className={`size-3.5 transition-transform duration-200 ${
+            isHero
+              ? isOpen
+                ? 'rotate-180 text-white'
+                : 'text-white/70 group-hover:text-white'
+              : isOpen
+                ? 'rotate-180 text-slate-900 dark:text-white'
+                : 'text-slate-500 group-hover:text-slate-800 dark:text-slate-400 dark:group-hover:text-slate-200'
           }`}
         />
       </button>
 
       {/* Dropdown Menu Flyout */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/60 bg-white/95 p-2 shadow-xl ring-1 ring-black/5 backdrop-blur-md z-50 animate-in fade-in-0 zoom-in-95 duration-100">
-          <div className="mb-1 flex items-center justify-between gap-2 rounded-xl bg-brand/5 px-3 py-2">
-            <span className="flex items-center gap-2 text-[11px] font-semibold text-brand">
-              <span className="size-1.5 rounded-full bg-brand" />
+        <div className="absolute right-0 mt-2.5 w-72 origin-top-right overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 p-2 shadow-xl ring-1 ring-black/5 backdrop-blur-md z-50 animate-in fade-in-0 zoom-in-95 duration-100">
+          <div className="mb-1 flex items-center justify-between gap-2 rounded-xl bg-brand/5 dark:bg-blue-950/50 px-3 py-2">
+            <span className="flex items-center gap-2 text-[11px] font-semibold text-brand dark:text-blue-400">
+              <span className="size-1.5 rounded-full bg-brand dark:bg-blue-400" />
               {label}
             </span>
-            <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand">
+            <span className="rounded-full bg-brand-soft dark:bg-blue-900/60 px-2 py-0.5 text-[10px] font-bold text-brand dark:text-blue-300">
               {anakList.length} profil
             </span>
           </div>
 
-          <div data-lenis-prevent className="mt-1 space-y-1 max-h-64 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
+          <div
+            data-lenis-prevent
+            className="mt-1 space-y-1 max-h-64 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] dark:[scrollbar-color:#334155_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-slate-700 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
+          >
             {anakList.map((child) => {
               const isSelected = child.id === dipilih.id;
               return (
@@ -131,8 +152,8 @@ export function ChildSwitcherDropdown({
                   aria-current={isSelected ? 'true' : undefined}
                   className={`group flex items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs transition-all ${
                     isSelected
-                      ? 'border-brand/30 bg-brand/10 text-slate-900 shadow-xs'
-                      : 'border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-900 hover:shadow-xs'
+                      ? 'border-brand/30 bg-brand/10 text-slate-900 dark:border-blue-700/60 dark:bg-blue-950/50 dark:text-slate-100 shadow-xs'
+                      : 'border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -144,12 +165,14 @@ export function ChildSwitcherDropdown({
                     <div className="min-w-0">
                       <p
                         className={`truncate font-bold ${
-                          isSelected ? 'text-slate-900' : 'text-slate-800'
+                          isSelected
+                            ? 'text-slate-900 dark:text-white'
+                            : 'text-slate-800 dark:text-slate-200'
                         }`}
                       >
                         {child.nama}
                       </p>
-                      <p className="truncate text-[11px] text-slate-500 font-medium">
+                      <p className="truncate text-[11px] text-slate-500 dark:text-slate-400 font-medium">
                         {child.kelas?.mapel || child.jenjang || 'Belum memilih kelas'}
                       </p>
                     </div>
@@ -160,12 +183,12 @@ export function ChildSwitcherDropdown({
                     aria-checked={isSelected}
                     className={`flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                       isSelected
-                        ? 'border-brand'
-                        : 'border-slate-300 group-hover:border-slate-400'
+                        ? 'border-brand dark:border-blue-400'
+                        : 'border-slate-300 dark:border-slate-600 group-hover:border-slate-400'
                     }`}
                   >
                     {isSelected && (
-                      <span className="size-1.5 rounded-full bg-brand" />
+                      <span className="size-1.5 rounded-full bg-brand dark:bg-blue-400" />
                     )}
                   </span>
                 </Link>
@@ -173,13 +196,13 @@ export function ChildSwitcherDropdown({
             })}
           </div>
 
-          <div className="mt-1.5 border-t border-slate-100 pt-1.5">
+          <div className="mt-1.5 border-t border-slate-100 dark:border-slate-800 pt-1.5">
             <Link
               href="/children/new"
               onClick={() => setIsOpen(false)}
-              className="mt-1 flex items-center gap-2.5 rounded-xl bg-brand/5 px-2.5 py-2 text-xs font-bold text-brand transition-colors hover:bg-brand/10"
+              className="mt-1 flex items-center gap-2.5 rounded-xl bg-brand/5 dark:bg-blue-950/40 px-2.5 py-2 text-xs font-bold text-brand dark:text-blue-400 transition-colors hover:bg-brand/10 dark:hover:bg-blue-950/60"
             >
-              <span className="flex size-6 items-center justify-center rounded-full bg-brand/10">
+              <span className="flex size-6 items-center justify-center rounded-full bg-brand/10 dark:bg-blue-900/50">
                 <UserPlus className="size-3.5" />
               </span>
               <span>{addChildLabel}</span>
