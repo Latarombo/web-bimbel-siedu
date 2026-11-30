@@ -185,114 +185,79 @@ export function PaymentCenterClient({
   const hasAnyEnrollment = groups.length > 0;
 
   return (
-    <div className="min-h-full bg-slate-50/50 pb-20">
-      {/* 1. Hero Header (Persis Desain Halaman Home Orang Tua & Katalog) */}
-      <section className="relative overflow-hidden bg-[#1d4ed8] text-white pt-8 pb-16 sm:pt-10 sm:pb-20 shadow-xs border-b border-blue-900/20">
-        {/* Gelombang sudut tanpa gradient persis halaman home / katalog */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <svg
-            className="absolute -right-8 -top-8 w-72 sm:w-96 md:w-[480px]"
-            viewBox="0 0 400 280"
-            fill="none"
-          >
-            <path d="M120 0 C200 45, 290 110, 400 240 L400 0 Z" fill="white" fillOpacity="0.05" />
-            <path d="M190 0 C260 40, 330 95, 400 180 L400 0 Z" fill="white" fillOpacity="0.07" />
-            <path d="M270 0 C325 30, 365 65, 400 120 L400 0 Z" fill="white" fillOpacity="0.09" />
-          </svg>
-
-          <svg
-            className="absolute -left-8 -bottom-8 w-64 sm:w-80 md:w-[420px]"
-            viewBox="0 0 360 260"
-            fill="none"
-          >
-            <path d="M0 60 C90 105, 180 175, 280 260 L0 260 Z" fill="white" fillOpacity="0.05" />
-            <path d="M0 120 C75 155, 145 205, 210 260 L0 260 Z" fill="white" fillOpacity="0.07" />
-            <path d="M0 180 C50 205, 100 230, 140 260 L0 260 Z" fill="white" fillOpacity="0.08" />
-          </svg>
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white">
+    <div className="min-h-full bg-white dark:bg-slate-950 pb-20 transition-colors duration-200">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t("paymentsHeroTitle")}
           </h1>
-          <p className="mt-2.5 max-w-2xl text-xs sm:text-sm lg:text-base text-blue-100/90 leading-relaxed font-medium">
+          <p className="max-w-2xl text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             {t("paymentsHeroDesc")}
           </p>
-        </div>
-      </section>
+        </header>
 
-      {/* 2. Main Content Container (aligned with Navbar max-w-7xl px-4 sm:px-6 lg:px-8) */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10 space-y-8">
-        {/* 3-Card Financial Metric Strip — ~30% tinggi kartu menumpuk ke atas hero */}
-        <div className="-mt-11">
-          <PaymentSummaryStrip stats={stats} />
-        </div>
+        {/* 3-Card Financial Metric Strip */}
+        <PaymentSummaryStrip stats={stats} />
 
-        {/* Filter Controls: Tabs + Child Switcher + Search Bar */}
-        <section className="space-y-4 rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Status Tabs */}
-          <nav aria-label={t("paymentsTabAria")} className="inline-flex rounded-xl bg-slate-100 p-1">
+        {/* Filter Controls: Underline Tabs + Search Bar */}
+        <section className="space-y-4 rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
+          {/* Status Tabs (Underline style per modern-web tabs) */}
+          <div role="tablist" aria-label={t("paymentsTabAria")} className="flex items-center gap-6 overflow-x-auto">
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "belum-lunas"}
               onClick={() => handleTabChange("belum-lunas")}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`relative shrink-0 pb-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 tab === "belum-lunas"
-                  ? "bg-white text-blue-600 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
               <span>{t("paymentsTabUnpaid")}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  tab === "belum-lunas"
-                    ? "bg-blue-100 text-blue-800"
-                    : "bg-slate-200 text-slate-700"
-                }`}
-              >
-                {stats.totalPendingCount}
+              <span className="ml-1.5 text-xs tabular-nums opacity-75">
+                ({stats.totalPendingCount})
               </span>
             </button>
 
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "riwayat"}
               onClick={() => handleTabChange("riwayat")}
-              className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+              className={`relative shrink-0 pb-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 tab === "riwayat"
-                  ? "bg-white text-blue-600 shadow-2xs"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
               <span>{t("paymentsTabPaid")}</span>
-              <span
-                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                  tab === "riwayat"
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-slate-200 text-slate-700"
-                }`}
-              >
-                {stats.totalPaidCount}
+              <span className="ml-1.5 text-xs tabular-nums opacity-75">
+                ({stats.totalPaidCount})
               </span>
             </button>
-          </nav>
+          </div>
 
           {/* Controls: Search Bar & Sort Dropdown */}
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
             {/* Search Bar Input */}
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-600" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
               <input
-                type="text"
+                type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label={t("paymentsSearchPlaceholder")}
                 placeholder={t("paymentsSearchPlaceholder")}
-                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/50 pl-9 pr-8 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none transition-all focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                className="h-10 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/60 pl-9 pr-8 text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 outline-none transition-all focus:border-blue-500 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-100 dark:focus:ring-blue-900/40"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-600 cursor-pointer"
+                  aria-label="Hapus pencarian"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="size-3.5" />
                 </button>

@@ -27,6 +27,7 @@ interface ChildQuickViewModalProps {
   child: ChildData | null;
   isOpen: boolean;
   onClose: () => void;
+  onEdit: (child: ChildData) => void;
 }
 
 function hitungUmur(
@@ -65,6 +66,7 @@ export function ChildQuickViewModal({
   child,
   isOpen,
   onClose,
+  onEdit,
 }: ChildQuickViewModalProps) {
   const t = useTranslations('parent');
   const locale = useLocale();
@@ -402,9 +404,13 @@ export function ChildQuickViewModal({
 
         {/* Modal Footer (Action CTAs) */}
         <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <Link
-            href={`/children/${child.id}/edit`}
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-white px-3.5 py-2.5 rounded-lg border border-slate-200 shadow-2xs hover:bg-slate-50 active:scale-[0.98] transition-all"
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onEdit(child);
+            }}
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 bg-white px-3.5 py-2.5 rounded-lg border border-slate-200 shadow-2xs hover:bg-slate-50 active:scale-[0.98] transition-all cursor-pointer"
           >
             {child.isLocked ? (
               <Lock className="size-3.5 text-amber-500" />
@@ -412,7 +418,7 @@ export function ChildQuickViewModal({
               <Pencil className="size-3.5 text-brand" />
             )}
             {t('modalEditProfile')}
-          </Link>
+          </button>
 
           <Link
             href={`/home?anak=${child.id}`}

@@ -113,7 +113,7 @@ export default async function PayPage({ params }: Props) {
         : "Pelunasan Penuh Biaya Kelas";
 
   return (
-    <div className="min-h-screen bg-slate-50/60 pb-16 pt-6 sm:pt-8">
+    <div className="min-h-screen bg-white dark:bg-slate-950 pb-16 pt-6 sm:pt-8 transition-colors duration-200">
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         {/* Navigasi Kembali & Header Bersih (Anti-Header Pill Clutter) */}
         <div className="mb-6">

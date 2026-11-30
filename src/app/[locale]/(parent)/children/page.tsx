@@ -22,8 +22,9 @@ export default async function ChildrenPage() {
   }
   const ortuId = Number(session.user.id);
 
-  // Ambil data anak milik orang tua + data dashboard (termasuk kelas & jadwal)
-  const [anakRows, dashboardList] = await Promise.all([
+  // Ambil data orang tua, anak, dan dashboard secara paralel
+  const [parent, anakRows, dashboardList] = await Promise.all([
+    db.orm.public.User.where({ id: ortuId }).first(),
     collect(db.orm.public.Anak.where((a) => a.orangTuaId.eq(ortuId)).all()),
     dashboardOrangTua(ortuId, isEn ? "en" : "id"),
   ]);
@@ -70,58 +71,29 @@ export default async function ChildrenPage() {
   });
 
   return (
-    <div className="min-h-full bg-slate-50/50 pb-20">
+    <div className="min-h-full bg-white dark:bg-slate-950 pb-20 transition-colors duration-200">
       <ClearDraft storageKey={["siedu_draft_child_info", "siedu_draft_child_edit_*"]} />
 
-      {/* 1. HERO HEADER (Konsisten dengan Halaman Katalog & Home Orang Tua) */}
-      <section className="relative overflow-hidden bg-[#1d4ed8] text-white pt-8 pb-16 sm:pt-10 sm:pb-20 shadow-xs border-b border-blue-900/20">
-        {/* Gelombang sudut tanpa gradient khas Siedu */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
-          <svg
-            className="absolute -right-8 -top-8 w-72 sm:w-96 md:w-[480px]"
-            viewBox="0 0 400 280"
-            fill="none"
-          >
-            <path d="M120 0 C200 45, 290 110, 400 240 L400 0 Z" fill="white" fillOpacity="0.05" />
-            <path d="M190 0 C260 40, 330 95, 400 180 L400 0 Z" fill="white" fillOpacity="0.07" />
-            <path d="M270 0 C325 30, 365 65, 400 120 L400 0 Z" fill="white" fillOpacity="0.09" />
-          </svg>
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <header className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+            {tr("text006")}
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl">
+            {tr("text007")}
+          </p>
+        </header>
 
-          <svg
-            className="absolute -left-8 -bottom-8 w-64 sm:w-80 md:w-[420px]"
-            viewBox="0 0 360 260"
-            fill="none"
-          >
-            <path d="M0 60 C90 105, 180 175, 280 260 L0 260 Z" fill="white" fillOpacity="0.05" />
-            <path d="M0 120 C75 155, 145 205, 210 260 L0 260 Z" fill="white" fillOpacity="0.07" />
-            <path d="M0 180 C50 205, 100 230, 140 260 L0 260 Z" fill="white" fillOpacity="0.08" />
-          </svg>
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl">
-              {tr("text006")}
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-blue-100/90 font-medium max-w-xl">
-              {tr("text007")}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. DAFTAR KARTU BENTO ANAK / EMPTY STATE (Overlap ke Hero) */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 space-y-6">
         {childrenList.length === 0 ? (
-          <div className="rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-white p-8 sm:p-12 text-center shadow-sm max-w-2xl mx-auto space-y-5">
-            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-blue-50 text-brand border border-blue-100 shadow-2xs">
-              <GraduationCap className="size-8" />
+          <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 sm:p-12 text-center shadow-xs max-w-2xl mx-auto space-y-5">
+            <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              <GraduationCap className="size-8" aria-hidden="true" />
             </div>
             <div className="space-y-1.5">
-              <h3 className="text-lg font-bold text-slate-900">
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 {tr("text009")}
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                 {isEn
                   ? "Add your children's profiles first to easily enroll them in Siedu tutoring classes and monitor their daily learning progress."
                   : "Daftarkan profil putra-putri Anda terlebih dahulu untuk memudahkan proses pendaftaran kelas bimbingan belajar dan pemantauan belajar harian."}
@@ -132,13 +104,16 @@ export default async function ChildrenPage() {
                 href="/children/new"
                 className="bg-brand text-white hover:bg-brand-dark font-bold shadow-xs px-5 py-2.5 inline-flex items-center gap-2 rounded-xl transition-all active:scale-[0.98]"
               >
-                <UserPlus className="size-4" />
+                <UserPlus className="size-4" aria-hidden="true" />
                 {tr("text010")}
               </ButtonLink>
             </div>
           </div>
         ) : (
-          <ChildrenBentoGrid childrenList={childrenList} />
+          <ChildrenBentoGrid
+            childrenList={childrenList}
+            parentPhone={parent?.nomorTelepon ?? ""}
+          />
         )}
       </div>
     </div>

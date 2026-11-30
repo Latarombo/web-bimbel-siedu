@@ -2,7 +2,6 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
-import { Camera } from 'lucide-react';
 import { WhatsAppStoryRing } from '@/components/common/whatsapp-story-ring';
 import { formatWhatsAppTime } from '@/lib/whatsapp-time';
 import {
@@ -160,21 +159,16 @@ export function LearningStatusInlineStory({ statuses }: Props) {
     return { groups: builtGroups, viewerSlides: slides };
   }, [statuses, localViewedIds]);
 
-  // Empty state ringkas (Light & Dark mode)
+  // Empty state ringkas (teks saja, Light & Dark mode)
   if (statuses.length === 0) {
     return (
-      <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-2xs transition-colors">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-          <Camera className="size-5" aria-hidden="true" />
-        </div>
-        <div className="min-w-0 flex-1">
-          <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {t('noStoriesTitle')}
-          </h4>
-          <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            {t('noStatusFeed')} {t('noStoriesDesc')}
-          </p>
-        </div>
+      <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-2xs transition-colors">
+        <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          {t('noStoriesTitle')}
+        </h4>
+        <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+          {t('noStatusFeed')} {t('noStoriesDesc')}
+        </p>
       </div>
     );
   }

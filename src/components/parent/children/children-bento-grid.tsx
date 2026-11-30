@@ -5,14 +5,17 @@ import { ChildData } from './types';
 import { ChildBentoCard } from './child-bento-card';
 import { AddChildBentoTile } from './add-child-bento-tile';
 import { ChildQuickViewModal } from './child-quick-view-modal';
+import { ChildEditModal } from './child-edit-modal';
 
 interface ChildrenBentoGridProps {
   childrenList: ChildData[];
+  parentPhone: string;
 }
 
-export function ChildrenBentoGrid({ childrenList }: ChildrenBentoGridProps) {
+export function ChildrenBentoGrid({ childrenList, parentPhone }: ChildrenBentoGridProps) {
   const [selectedChild, setSelectedChild] = useState<ChildData | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingChild, setEditingChild] = useState<ChildData | null>(null);
 
   const handleSelectChild = (child: ChildData) => {
     setSelectedChild(child);
@@ -34,6 +37,7 @@ export function ChildrenBentoGrid({ childrenList }: ChildrenBentoGridProps) {
             key={child.id}
             child={child}
             onSelect={handleSelectChild}
+            onEdit={setEditingChild}
           />
         ))}
       </div>
@@ -43,6 +47,15 @@ export function ChildrenBentoGrid({ childrenList }: ChildrenBentoGridProps) {
         child={selectedChild}
         isOpen={isModalOpen}
         onClose={handleCloseModal}
+        onEdit={setEditingChild}
+      />
+
+      {/* Modal Edit Profil Anak (Native <dialog> di halaman /children tanpa pindah rute) */}
+      <ChildEditModal
+        child={editingChild}
+        parentPhone={parentPhone}
+        isOpen={editingChild !== null}
+        onClose={() => setEditingChild(null)}
       />
     </>
   );

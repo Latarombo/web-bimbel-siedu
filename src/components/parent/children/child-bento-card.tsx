@@ -9,6 +9,7 @@ import { ChildData } from './types';
 interface ChildBentoCardProps {
   child: ChildData;
   onSelect: (child: ChildData) => void;
+  onEdit: (child: ChildData) => void;
 }
 
 function hitungUmur(
@@ -43,7 +44,7 @@ function formatTanggalPendek(tanggalLahir: string, locale: string): string {
   }
 }
 
-export function ChildBentoCard({ child, onSelect }: ChildBentoCardProps) {
+export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps) {
   const t = useTranslations('parent');
   const locale = useLocale();
 
@@ -140,12 +141,13 @@ export function ChildBentoCard({ child, onSelect }: ChildBentoCardProps) {
 
       {/* Action Buttons: Tombol solid & berbayang tegas */}
       <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-2.5">
-        <Link
-          href={`/children/${child.id}/edit`}
-          className="flex-1 py-2.5 px-3 text-center text-xs font-bold rounded-xl border border-slate-300 bg-white hover:border-brand hover:text-brand hover:bg-blue-50/40 text-slate-800 transition-all shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        <button
+          type="button"
+          onClick={() => onEdit(child)}
+          className="flex-1 py-2.5 px-3 text-center text-xs font-bold rounded-xl border border-slate-300 bg-white hover:border-brand hover:text-brand hover:bg-blue-50/40 text-slate-800 transition-all shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
         >
           {t('modalEditProfile')}
-        </Link>
+        </button>
         <button
           type="button"
           onClick={() => onSelect(child)}

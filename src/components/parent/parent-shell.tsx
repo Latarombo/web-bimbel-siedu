@@ -50,7 +50,7 @@ export function ParentShell({
   };
 
   return (
-    <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 flex flex-col text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="min-h-dvh bg-white dark:bg-slate-950 flex flex-col text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <ParentSidebar
         navSections={navSections}
         isCollapsed={isCollapsed}

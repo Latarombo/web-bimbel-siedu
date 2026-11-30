@@ -91,7 +91,7 @@ function BelumAdaProfilState({
   )}`;
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-950 pb-20 transition-colors duration-200">
+    <div className="min-h-full bg-white dark:bg-slate-950 pb-20 transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* 1. Header Sambutan Bersih (Tanpa Banner Biru) */}
         <header className="space-y-1.5">
@@ -132,10 +132,10 @@ function BelumAdaProfilState({
             <div className="relative rounded-2xl border-2 border-blue-500 bg-blue-50/40 dark:bg-blue-950/25 p-5 transition-all flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="flex size-7 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white shadow-2xs">
+                  <span className="flex size-7 items-center justify-center rounded-lg bg-blue-600 text-xs font-bold text-white shadow-2xs">
                     1
                   </span>
-                  <span className="rounded-full bg-blue-100 dark:bg-blue-900/60 border border-blue-200 dark:border-blue-800 px-2 py-0.5 text-[10px] font-bold text-blue-800 dark:text-blue-200">
+                  <span className="text-[11px] font-semibold text-blue-700 dark:text-blue-300">
                     {tr("step1Badge")}
                   </span>
                 </div>
@@ -546,7 +546,7 @@ export default async function ParentHome({
         : "blue";
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-200">
+    <div className="min-h-full bg-white dark:bg-slate-950 pb-16 transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
         {/* 1. STATUS GURU (Horizontal Cards Ala WhatsApp Status) */}
         <section className="space-y-3">
@@ -675,16 +675,16 @@ export default async function ParentHome({
                       </Link>
                     )}
                     {rataNilai != null && (
-                      <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        {tr("dashOverall")}: <b>{rataNilai}</b>
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
+                        {tr("dashOverall")}: <b className="text-slate-900 dark:text-slate-100">{rataNilai}</b>
                       </span>
                     )}
                     {pertumbuhan != null && (
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums ${
+                        className={`text-xs font-semibold tabular-nums ${
                           pertumbuhan >= 0
-                            ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                            ? "text-emerald-700 dark:text-emerald-400"
+                            : "text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {tr("dashGrowth")} {pertumbuhan >= 0 ? "+" : ""}
@@ -848,11 +848,11 @@ export default async function ParentHome({
                           </div>
 
                           {sekarang ? (
-                            <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                            <span className="shrink-0 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
                               {tr("dashJadwalSekarang")}
                             </span>
                           ) : berikut ? (
-                            <span className="shrink-0 rounded-full border border-brand/40 dark:border-blue-700 bg-brand/5 dark:bg-blue-950/50 px-2 py-0.5 text-[10px] font-bold text-brand dark:text-blue-300">
+                            <span className="shrink-0 text-[11px] font-semibold text-blue-700 dark:text-blue-400">
                               {tr("dashJadwalBerikut")}
                             </span>
                           ) : null}

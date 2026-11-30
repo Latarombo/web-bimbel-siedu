@@ -47,6 +47,7 @@ const schema = (t: Awaited<ReturnType<typeof getTranslations<'auth'>>>) =>
     });
 
 export type ChildInfoState = {
+    ok?: boolean;
     error?: string;
     fieldErrors?: Record<string, string>;
     nama?: string;
@@ -379,5 +380,5 @@ export async function updateChild(
     });
 
     revalidatePath(getPathname({ href: '/children', locale }));
-    return redirect({ href: '/children', locale });
+    return { ok: true };
 }

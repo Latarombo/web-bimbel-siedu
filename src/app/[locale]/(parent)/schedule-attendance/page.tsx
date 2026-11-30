@@ -10,7 +10,7 @@ import { ScheduleTab } from '@/components/parent/schedule-attendance/schedule-ta
 import { AttendanceTab } from '@/components/parent/schedule-attendance/attendance-tab';
 import { JadwalRecord } from '@/components/parent/schedule-attendance/schedule-context';
 import { PresensiRecord } from '@/components/parent/schedule-attendance/attendance-context';
-import { CalendarDays, UserCheck, Award, Users } from 'lucide-react';
+import { Award, Users } from 'lucide-react';
 import { StudentAvatar } from '@/components/parent/student-avatar';
 
 export const dynamic = 'force-dynamic';
@@ -218,120 +218,60 @@ export default async function ScheduleAttendancePage({
         .sort((a, b) => b.pen.tanggal.localeCompare(a.pen.tanggal));
 
     return (
-        <div className="min-h-full bg-slate-50/50 pb-16">
-            {/* Hero Header Full-Bleed (Konsisten dengan Beranda / Akun Anak / Tagihan) */}
-            <section className="relative overflow-hidden bg-[#1d4ed8] text-white pt-8 pb-16 sm:pt-10 sm:pb-20 shadow-xs border-b border-blue-900/20">
-                {/* Gelombang sudut khas Siedu */}
-                <div
-                    className="pointer-events-none absolute inset-0 overflow-hidden"
-                    aria-hidden="true"
-                >
-                    <svg
-                        className="absolute -right-8 -top-8 w-72 sm:w-96 md:w-[480px]"
-                        viewBox="0 0 400 280"
-                        fill="none"
-                    >
-                        <path
-                            d="M120 0 C200 45, 290 110, 400 240 L400 0 Z"
-                            fill="white"
-                            fillOpacity="0.05"
-                        />
-                        <path
-                            d="M190 0 C260 40, 330 95, 400 180 L400 0 Z"
-                            fill="white"
-                            fillOpacity="0.07"
-                        />
-                        <path
-                            d="M270 0 C325 30, 365 65, 400 120 L400 0 Z"
-                            fill="white"
-                            fillOpacity="0.09"
-                        />
-                    </svg>
-
-                    <svg
-                        className="absolute -left-8 -bottom-8 w-64 sm:w-80 md:w-[420px]"
-                        viewBox="0 0 360 260"
-                        fill="none"
-                    >
-                        <path
-                            d="M0 60 C90 105, 180 175, 280 260 L0 260 Z"
-                            fill="white"
-                            fillOpacity="0.05"
-                        />
-                        <path
-                            d="M0 120 C75 155, 145 205, 210 260 L0 260 Z"
-                            fill="white"
-                            fillOpacity="0.07"
-                        />
-                        <path
-                            d="M0 180 C50 205, 100 230, 140 260 L0 260 Z"
-                            fill="white"
-                            fillOpacity="0.08"
-                        />
-                    </svg>
-                </div>
-
-                <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div className="space-y-2">
-                            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-xs border border-white/20">
-                                <CalendarDays className="size-3.5" />
-                                <span>{tr('saHeroBadge')}</span>
-                            </div>
-                            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">
-                                {tr('saHeroTitle')}
-                            </h1>
-                            <p className="text-xs sm:text-sm lg:text-base text-blue-100/90 max-w-2xl leading-relaxed font-medium">
-                                {tr('saHeroDesc')}
-                            </p>
-                        </div>
-
-                        {/* Quick Stats Badges */}
-                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 shrink-0">
-                            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 backdrop-blur-xs text-center min-w-[85px]">
-                                <span className="block text-[10px] uppercase font-bold text-blue-200 tracking-wider">
-                                    {tr('saStatClasses')}
-                                </span>
-                                <span className="text-xl font-extrabold text-white tabular-nums">
-                                    {milikSaya.length}
-                                </span>
-                            </div>
-                            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 backdrop-blur-xs text-center min-w-[85px]">
-                                <span className="block text-[10px] uppercase font-bold text-blue-200 tracking-wider">
-                                    {tr('saStatSessions')}
-                                </span>
-                                <span className="text-xl font-extrabold text-white tabular-nums">
-                                    {jadwalRecords.length}
-                                </span>
-                            </div>
-                            <div className="rounded-2xl bg-white/10 border border-white/15 px-4 py-2.5 backdrop-blur-xs text-center min-w-[85px]">
-                                <span className="block text-[10px] uppercase font-bold text-blue-200 tracking-wider">
-                                    {tr('saStatAttendance')}
-                                </span>
-                                <span className="text-xl font-extrabold text-white tabular-nums">
-                                    {presensiRecords.length}
-                                </span>
-                            </div>
-                        </div>
+        <div className="min-h-full bg-white dark:bg-slate-950 pb-16 transition-colors duration-200">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+                <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/80 dark:border-slate-800 pb-6">
+                    <div className="space-y-1">
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                            {tr('saHeroTitle')}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+                            {tr('saHeroDesc')}
+                        </p>
                     </div>
-                </div>
-            </section>
 
-            {/* Konten: Filter Anak, Tabs, dan Isi (sejajar max-w-7xl di atas) */}
-            <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 space-y-6">
+                    {/* Ringkasan metrik bersih (tipografi, tanpa kartu biru) */}
+                    <dl className="flex flex-wrap items-center gap-6 shrink-0">
+                        <div>
+                            <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                {tr('saStatClasses')}
+                            </dt>
+                            <dd className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                                {milikSaya.length}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                {tr('saStatSessions')}
+                            </dt>
+                            <dd className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                                {jadwalRecords.length}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                                {tr('saStatAttendance')}
+                            </dt>
+                            <dd className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
+                                {presensiRecords.length}
+                            </dd>
+                        </div>
+                    </dl>
+                </header>
+
                 {/* Filter Per Anak jika ada anak terdaftar */}
                 {anak.length > 1 && (
-                    <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100/80 rounded-2xl border border-slate-200/60">
-                        <span className="text-xs font-bold text-slate-500 pl-3 pr-1 flex items-center gap-1.5">
-                            <Users className="size-3.5" />
+                    <div className="flex flex-wrap items-center gap-2 p-1.5 bg-slate-100/80 dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                        <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 pl-3 pr-1 flex items-center gap-1.5">
+                            <Users className="size-3.5" aria-hidden="true" />
                             {tr('saFilterStudent')}
                         </span>
                         <Link
                             href={`/schedule-attendance?tab=${tabAktif}`}
-                            className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition-all ${
+                            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                                 !anakTerpilihId
-                                    ? 'bg-white text-blue-700 shadow-xs border border-slate-200/80'
-                                    : 'text-slate-600 hover:text-slate-900'
+                                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
+                                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                             }`}
                         >
                             {tr('saAllChildren')}
@@ -340,10 +280,10 @@ export default async function ScheduleAttendancePage({
                             <Link
                                 key={a.id}
                                 href={`/schedule-attendance?tab=${tabAktif}&anakId=${a.id}`}
-                                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all flex items-center gap-2 ${
+                                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all flex items-center gap-2 ${
                                     anakTerpilihId === a.id
-                                        ? 'bg-white text-blue-700 shadow-xs border border-slate-200/80'
-                                        : 'text-slate-600 hover:text-slate-900'
+                                        ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs border border-slate-200/80 dark:border-slate-700'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
                                 }`}
                             >
                                 <StudentAvatar
@@ -364,28 +304,28 @@ export default async function ScheduleAttendancePage({
                     </div>
                 )}
 
-                {/* Modern Card Tabs Switcher */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                {/* Navigasi Seksi (Underline Tabs bersih ala modern-web) */}
+                <nav
+                    aria-label={tr('saHeroTitle')}
+                    className="flex items-center gap-6 border-b border-slate-200 dark:border-slate-800 overflow-x-auto"
+                >
                     {[
                         {
                             key: 'jadwal',
                             label: tr('saTabSchedule'),
                             count: jadwalRecords.length,
-                            icon: CalendarDays,
                         },
                         {
                             key: 'presensi',
                             label: tr('saTabAttendance'),
                             count: presensiRecords.length,
-                            icon: UserCheck,
                         },
                         {
                             key: 'nilai',
                             label: tr('classAssessmentsTitle'),
                             count: hasilMilikSaya.length,
-                            icon: Award,
                         },
-                    ].map(({ key, label, count, icon: Icon }) => {
+                    ].map(({ key, label, count }) => {
                         const isActive = tabAktif === key;
                         const queryParams = new URLSearchParams();
                         queryParams.set('tab', key);
@@ -396,41 +336,21 @@ export default async function ScheduleAttendancePage({
                             <Link
                                 key={key}
                                 href={`/schedule-attendance?${queryParams.toString()}`}
-                                className={`group relative flex items-center justify-between p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer ${
+                                aria-current={isActive ? 'page' : undefined}
+                                className={`relative shrink-0 pb-3 text-sm font-semibold transition-colors whitespace-nowrap ${
                                     isActive
-                                        ? 'bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20 ring-2 ring-blue-600/20'
-                                        : 'bg-white border-slate-200/90 text-slate-700 hover:border-blue-300 hover:bg-slate-50/70 shadow-2xs'
+                                        ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400'
+                                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                                 }`}
                             >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                    <div
-                                        className={`size-8 sm:size-9 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                                            isActive
-                                                ? 'bg-white/20 text-white'
-                                                : 'bg-blue-50 text-blue-600 group-hover:bg-blue-100/70'
-                                        }`}
-                                    >
-                                        <Icon className="size-4 sm:size-4.5" />
-                                    </div>
-                                    <div className="min-w-0">
-                                        <span className="block text-xs sm:text-sm font-bold truncate">
-                                            {label}
-                                        </span>
-                                    </div>
-                                </div>
-                                <span
-                                    className={`ml-2 px-2 py-0.5 rounded-full text-xs font-extrabold tabular-nums shrink-0 ${
-                                        isActive
-                                            ? 'bg-white text-blue-700'
-                                            : 'bg-slate-100 text-slate-600'
-                                    }`}
-                                >
-                                    {count}
+                                <span>{label}</span>
+                                <span className="ml-1.5 text-xs tabular-nums opacity-75">
+                                    ({count})
                                 </span>
                             </Link>
                         );
                     })}
-                </div>
+                </nav>
 
                 {tabAktif === 'jadwal' ? (
                     <ScheduleTab records={jadwalRecords} />

@@ -16,6 +16,7 @@
  * "default" button dimapping ke brand via --primary di bawah.
  */
 :root {
+    color-scheme: light;
     /* — Siedu — */
     --background: #ffffff; /* putih murni — permintaan user 7 Sep (dulu slate-50) */
     --foreground: #0f172a; /* slate-900 — primary heading text */
@@ -62,6 +63,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     /* — Siedu Dark Theme Tokens — */
     --background: #090d16; /* kanvas gelap pekat */
     --foreground: #f8fafc; /* slate-50 — primary heading text */

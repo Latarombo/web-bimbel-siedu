@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -34,6 +34,9 @@ interface ChildEditFormProps {
     anak: ChildEditData;
     parentPhone: string;
     isLocked: boolean;
+    isModal?: boolean;
+    onSuccess?: () => void;
+    onCancel?: () => void;
 }
 
 const JENJANG_LIST = [
@@ -66,12 +69,21 @@ export function ChildEditForm({
     anak,
     parentPhone,
     isLocked,
+    isModal = false,
+    onSuccess,
+    onCancel,
 }: ChildEditFormProps) {
     const t = useTranslations('auth');
     const tr = useTranslations('parent');
     const locale = useLocale();
 
     const [state, formAction, pending] = useActionState(updateChild, {});
+
+    useEffect(() => {
+        if (state.ok && onSuccess) {
+            onSuccess();
+        }
+    }, [state.ok, onSuccess]);
 
     const [nama, setNama] = useState(anak.nama);
     const [tanggalLahir, setTanggalLahir] = useState(anak.tanggalLahir);
@@ -108,16 +120,24 @@ export function ChildEditForm({
     const currentKelasOptions = jenjang ? KELAS_OPTIONS[jenjang] : [];
 
     return (
-        <div className="w-full max-w-[460px] mx-auto bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
-            {/* Header Form — rata kiri, konsisten dgn form tambah anak */}
-            <div className="mb-6">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-1.5 sm:mb-2">
-                    {tr('editProfileTitle', { name: anak.nama })}
-                </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mb-6 leading-relaxed">
-                    {isLocked ? tr('editDescLocked') : tr('editDesc')}
-                </p>
-            </div>
+        <div
+            className={
+                isModal
+                    ? 'w-full'
+                    : 'w-full max-w-[460px] mx-auto bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl shadow-xl border border-slate-100 dark:border-slate-800 p-6 sm:p-8'
+            }
+        >
+            {/* Header Form — hanya saat standalone (di modal sudah ada header dialog) */}
+            {!isModal && (
+                <div className="mb-6">
+                    <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-1.5 sm:mb-2">
+                        {tr('editProfileTitle', { name: anak.nama })}
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
+                        {isLocked ? tr('editDescLocked') : tr('editDesc')}
+                    </p>
+                </div>
+            )}
 
             {isLocked ? (
                 <div className="space-y-4">
@@ -186,12 +206,22 @@ export function ChildEditForm({
                     </div>
 
                     <div className="pt-2">
-                        <Link
-                            href="/children"
-                            className="w-full flex items-center justify-center py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-sm"
-                        >
-                            <span>{tr('cancelBackChildren')}</span>
-                        </Link>
+                        {onCancel ? (
+                            <button
+                                type="button"
+                                onClick={onCancel}
+                                className="w-full flex items-center justify-center py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-sm"
+                            >
+                                <span>{tr('cancelBackChildren')}</span>
+                            </button>
+                        ) : (
+                            <Link
+                                href="/children"
+                                className="w-full flex items-center justify-center py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-sm"
+                            >
+                                <span>{tr('cancelBackChildren')}</span>
+                            </Link>
+                        )}
                     </div>
                 </div>
             ) : (
@@ -570,12 +600,22 @@ export function ChildEditForm({
                             </span>
                         </button>
 
-                        <Link
-                            href="/children"
-                            className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
-                        >
-                            <span>{tr('cancelBackChildren')}</span>
-                        </Link>
+                        {onCancel ? (
+                            <button
+                                type="button"
+                                onClick={onCancel}
+                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 text-slate-700 dark:text-slate-200 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
+                            >
+                                <span>{tr('cancel')}</span>
+                            </button>
+                        ) : (
+                            <Link
+                                href="/children"
+                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
+                            >
+                                <span>{tr('cancelBackChildren')}</span>
+                            </Link>
+                        )}
                     </div>
                 </form>
             )}

@@ -11,6 +11,10 @@
  *     2) horizontal dari kanan ke kiri (band atas)
  *     3) diagonal dari kanan atas ke kiri bawah
  *   Tiap sambungan (1->2 dan 2->3) dan wrap (3->1) berada di luar 1600x900.
+ *
+ * Awan memakai gradient alpha (bukan <mask>) untuk fade bawah-ke-atas: mask dengan
+ * userSpaceOnUse ikut tergeser oleh transform animasi sehingga awan terpotong/hilang
+ * di tengah frame. Gradient fill tidak punya masalah itu.
  */
 import { useId } from 'react';
 
@@ -101,8 +105,8 @@ const ANIMATIONS = `
 }
 @media (prefers-reduced-motion: reduce) {
   .rh-cruise, .rh-float, .rh-sun-glow, .rh-flame-outer, .rh-flame-inner,
-  .rh-flame-glow, .rh-birds, .rh-bird, .rh-cloud-far-a, .rh-cloud-far-b,
-  .rh-cloud-mid, .rh-cloud-near, .rh-cloud-big {
+  .rh-flame-glow, .rh-birds, .rh-bird, .rh-wing, .rh-cloud-far-a,
+  .rh-cloud-far-b, .rh-cloud-mid, .rh-cloud-near, .rh-cloud-big {
     animation: none;
   }
 }
@@ -118,24 +122,32 @@ const CLOUD_PUFFS = [
   { cx: 74, cy: 30, r: 58 },
 ];
 
+const BIRDS = [
+  { x: 0, y: 0, scale: 1.15, opacity: 0.7, wingDelay: '-0.06s', bobDelay: '-0.4s' },
+  { x: 78, y: 40, scale: 0.85, opacity: 0.6, wingDelay: '-0.23s', bobDelay: '-1.5s' },
+  { x: 138, y: 12, scale: 0.68, opacity: 0.5, wingDelay: '-0.37s', bobDelay: '-2.6s' },
+];
+
 type CloudProps = {
   x: number;
   y: number;
   scale: number;
   className: string;
   opacity?: number;
+  whiteFill: string;
+  shadeFill: string;
 };
 
-function Cloud({ x, y, scale, className, opacity = 1 }: CloudProps) {
+function Cloud({ x, y, scale, className, opacity = 1, whiteFill, shadeFill }: CloudProps) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity}>
       <g className={className}>
-        <g fill="#cfe4f8" transform="translate(0 18)">
+        <g fill={shadeFill} transform="translate(0 18)">
           {CLOUD_PUFFS.map((puff) => (
             <circle key={`s${puff.cx}-${puff.cy}`} cx={puff.cx} cy={puff.cy} r={puff.r} />
           ))}
         </g>
-        <g fill="#ffffff">
+        <g fill={whiteFill}>
           {CLOUD_PUFFS.map((puff) => (
             <circle key={`w${puff.cx}-${puff.cy}`} cx={puff.cx} cy={puff.cy} r={puff.r} />
           ))}
@@ -147,6 +159,8 @@ function Cloud({ x, y, scale, className, opacity = 1 }: CloudProps) {
 
 export function RocketHeroIllustration({ className }: { className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const whiteFill = `url(#${uid}-cloud-white)`;
+  const shadeFill = `url(#${uid}-cloud-shade)`;
 
   return (
     <svg
@@ -197,56 +211,52 @@ export function RocketHeroIllustration({ className }: { className?: string }) {
           <stop offset="0%" stopColor="#fcd34d" stopOpacity="0.9" />
           <stop offset="100%" stopColor="#fcd34d" stopOpacity="0" />
         </radialGradient>
+
+        {/* Alpha fade awan (bawah transparan, atas penuh) — koordinat lokal awan. */}
+        <linearGradient id={`${uid}-cloud-white`} gradientUnits="userSpaceOnUse" x1="0" y1="126" x2="0" y2="-146">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="18%" stopColor="#ffffff" stopOpacity="0.7" />
+          <stop offset="45%" stopColor="#ffffff" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
+        </linearGradient>
+        <linearGradient id={`${uid}-cloud-shade`} gradientUnits="userSpaceOnUse" x1="0" y1="126" x2="0" y2="-146">
+          <stop offset="0%" stopColor="#cfe4f8" stopOpacity="0" />
+          <stop offset="18%" stopColor="#cfe4f8" stopOpacity="0.6" />
+          <stop offset="45%" stopColor="#cfe4f8" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#cfe4f8" stopOpacity="1" />
+        </linearGradient>
       </defs>
 
       {/* Langit */}
       <rect width="1600" height="900" fill={`url(#${uid}-sky)`} />
 
-      {/* Awan jauh + matahari (digeser sedikit ke kanan dan ke bawah) */}
-      <Cloud x={2100} y={150} scale={0.5} className="rh-cloud-far-a" opacity={0.9} />
-      <Cloud x={2100} y={330} scale={0.38} className="rh-cloud-far-b" opacity={0.8} />
+      {/* Matahari (digeser sedikit ke kanan dan ke bawah) */}
       <circle className="rh-sun-glow" cx="360" cy="250" r="310" fill={`url(#${uid}-glow)`} />
       <circle cx="360" cy="250" r="118" fill={`url(#${uid}-sun)`} />
 
-      {/* Burung */}
+      {/* Awan atas (sebaris matahari) */}
+      <Cloud x={2100} y={100} scale={0.55} className="rh-cloud-far-a" opacity={0.9} whiteFill={whiteFill} shadeFill={shadeFill} />
+      <Cloud x={2100} y={250} scale={0.5} className="rh-cloud-far-b" opacity={0.8} whiteFill={whiteFill} shadeFill={shadeFill} />
+
+      {/* Burung — melayang sekaligus mengepak sayap */}
       <g transform="translate(2100 280)">
         <g className="rh-birds">
-          <g transform="translate(0 0) scale(1.15)">
-            <g className="rh-bird">
-              <path
-                d="M 0 0 C 9 -10 19 -10 28 0 C 37 -10 47 -10 56 0"
-                fill="none"
-                stroke="#475569"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-                opacity="0.7"
-              />
+          {BIRDS.map((bird) => (
+            <g key={bird.x} transform={`translate(${bird.x} ${bird.y}) scale(${bird.scale})`}>
+              <g className="rh-bird" style={{ animationDelay: bird.bobDelay }}>
+                <g className="rh-wing" style={{ animationDelay: bird.wingDelay }}>
+                  <path
+                    d="M 0 0 C 9 -10 19 -10 28 0 C 37 -10 47 -10 56 0"
+                    fill="none"
+                    stroke="#475569"
+                    strokeWidth="5.5"
+                    strokeLinecap="round"
+                    opacity={bird.opacity}
+                  />
+                </g>
+              </g>
             </g>
-          </g>
-          <g transform="translate(78 40) scale(0.85)">
-            <g className="rh-bird" style={{ animationDelay: '-1.1s' }}>
-              <path
-                d="M 0 0 C 9 -10 19 -10 28 0 C 37 -10 47 -10 56 0"
-                fill="none"
-                stroke="#475569"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-                opacity="0.6"
-              />
-            </g>
-          </g>
-          <g transform="translate(138 12) scale(0.68)">
-            <g className="rh-bird" style={{ animationDelay: '-2.2s' }}>
-              <path
-                d="M 0 0 C 9 -10 19 -10 28 0 C 37 -10 47 -10 56 0"
-                fill="none"
-                stroke="#475569"
-                strokeWidth="5.5"
-                strokeLinecap="round"
-                opacity="0.5"
-              />
-            </g>
-          </g>
+          ))}
         </g>
       </g>
 
@@ -315,10 +325,10 @@ export function RocketHeroIllustration({ className }: { className?: string }) {
         </g>
       </g>
 
-      {/* Awan dekat (parallax lebih cepat) */}
-      <Cloud x={2100} y={430} scale={0.85} className="rh-cloud-mid" opacity={0.95} />
-      <Cloud x={2100} y={700} scale={1.1} className="rh-cloud-near" />
-      <Cloud x={2100} y={880} scale={1.45} className="rh-cloud-big" />
+      {/* Awan bawah: di luar band horizontal roket supaya tidak tertutup roket */}
+      <Cloud x={2100} y={710} scale={0.9} className="rh-cloud-mid" opacity={0.95} whiteFill={whiteFill} shadeFill={shadeFill} />
+      <Cloud x={2100} y={820} scale={1.15} className="rh-cloud-near" whiteFill={whiteFill} shadeFill={shadeFill} />
+      <Cloud x={2100} y={930} scale={1.45} className="rh-cloud-big" whiteFill={whiteFill} shadeFill={shadeFill} />
     </svg>
   );
 }
