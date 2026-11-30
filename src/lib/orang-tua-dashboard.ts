@@ -61,7 +61,13 @@ export type AnakDashboard = {
     menungguPembayaran: boolean;
     tertunggak: boolean;
     /** Label kelas aktif: mapel + guru + ruangan. */
-    kelas: { mapel: string; guru: string; ruangan?: string | null } | null;
+    kelas: {
+        mapel: string;
+        guru: string;
+        ruangan?: string | null;
+        kuotaTerisi: number;
+        kuotaMinimum: number;
+    } | null;
     tagihan: KartuTagihan | null;
     jadwal: {
         hari: string;
@@ -122,6 +128,8 @@ export async function dashboardOrangTua(
                     'mapel',
                     'guruId',
                     'jenjang',
+                    'kuotaTerisi',
+                    'kuotaMinimum',
                 ),
             ).all(),
         ),
@@ -381,6 +389,8 @@ export async function dashboardOrangTua(
                     `${locale === 'en' ? 'Class' : 'Kelas'} #${p.kelasId}`,
                 guru: guru.get(p.kelas.guruId) ?? '-',
                 ruangan: ringkasanRuanganJadwal(jadwalKelas, locale),
+                kuotaTerisi: p.kelas.kuotaTerisi,
+                kuotaMinimum: p.kelas.kuotaMinimum,
             },
             tagihan,
             jadwal,

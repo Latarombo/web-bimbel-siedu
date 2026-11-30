@@ -512,5 +512,7 @@
   "quotaCapacity": "Class Capacity",
   "viewFullSchedule": "View Full Schedule",
   "pendingAssessmentsCount": "{count} assignments pending",
-  "allAssessmentsCompleted": "All assignments graded"
+  "allAssessmentsCompleted": "All assignments graded",
+  "classBelowMinQuota": "Waiting for minimum quota ({current}/{min} students). Sessions, attendance, and grades cannot be recorded yet.",
+  "waitingMinQuotaShort": "Waiting for min. quota ({current}/{min})"
 }

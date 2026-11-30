@@ -666,6 +666,14 @@ export default async function ParentHome({
                       <span>Ruangan {dipilih.kelas.ruangan}</span>
                     </>
                   )}
+                  {dipilih.kelas && dipilih.kelas.kuotaTerisi < dipilih.kelas.kuotaMinimum && (
+                    <>
+                      <span>•</span>
+                      <span className="text-amber-200">
+                        Menunggu kuota minimum ({dipilih.kelas.kuotaTerisi}/{dipilih.kelas.kuotaMinimum})
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

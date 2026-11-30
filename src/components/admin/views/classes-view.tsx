@@ -312,8 +312,18 @@ export function AdminClassesView({
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   {c.kuotaTerisi}/{c.kuotaMaksimum} kursi
                 </span>
-                <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                  {c.kuotaTerisi >= c.kuotaMaksimum ? 'Penuh' : `${pct}% terisi`}
+                <span
+                  className={`block text-[11px] ${
+                    c.kuotaTerisi < c.kuotaMinimum
+                      ? 'text-amber-600 dark:text-amber-400 font-medium'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {c.kuotaTerisi < c.kuotaMinimum
+                    ? `Menunggu kuota min. (${c.kuotaTerisi}/${c.kuotaMinimum})`
+                    : c.kuotaTerisi >= c.kuotaMaksimum
+                      ? 'Penuh'
+                      : `${pct}% terisi`}
                 </span>
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">

@@ -512,5 +512,7 @@
   "quotaCapacity": "Kapasitas Rombel",
   "viewFullSchedule": "Lihat Jadwal Lengkap",
   "pendingAssessmentsCount": "{count} tugas belum dinilai",
-  "allAssessmentsCompleted": "Semua tugas siswa telah dinilai"
+  "allAssessmentsCompleted": "Semua tugas siswa telah dinilai",
+  "classBelowMinQuota": "Menunggu kuota minimum ({current}/{min} siswa). Pertemuan, presensi, dan nilai belum dapat diisi.",
+  "waitingMinQuotaShort": "Menunggu kuota minimum ({current}/{min})"
 }

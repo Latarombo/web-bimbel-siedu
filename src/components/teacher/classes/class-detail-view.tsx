@@ -611,6 +611,11 @@ export function ClassDetailView({
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
           {className} · {jenjang}{tingkat ? ` (${tingkat})` : ""}
         </h1>
+        {kuotaTerisi < kuotaMinimum && (
+          <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+            Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa)
+          </p>
+        )}
       </div>
 
       {/* 3. Sleek Horizontal Underline Tabs Bar with sliding indicator */}
@@ -976,6 +981,14 @@ export function ClassDetailView({
       {/* TAB 3: PRESENSI & KEHADIRAN KELAS */}
       {activeTab === "attendance" && (
         <div className="space-y-4">
+          {kuotaTerisi < kuotaMinimum && (
+            <div
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+            >
+              Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa). Pertemuan dan presensi belum dapat diisi hingga kuota minimum terpenuhi.
+            </div>
+          )}
           {/* Action & Filter Toolbar */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
@@ -1325,6 +1338,14 @@ export function ClassDetailView({
       {/* TAB 4: TUGAS & ASESMEN */}
       {activeTab === "assessments" && (
         <div className="space-y-4">
+          {kuotaTerisi < kuotaMinimum && (
+            <div
+              role="status"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+            >
+              Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa). Nilai dan asesmen belum dapat diisi hingga kuota minimum terpenuhi.
+            </div>
+          )}
           {/* Section Toolbar: Search & Filter left, Create Action right */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
@@ -1772,6 +1793,11 @@ export function ClassDetailView({
                 <dt className="text-slate-600 dark:text-slate-400">Kuota Minimum</dt>
                 <dd className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
                   {kuotaMinimum} siswa
+                  {kuotaTerisi < kuotaMinimum && (
+                    <span className="ml-1.5 text-xs text-amber-600 dark:text-amber-400">
+                      (Menunggu {kuotaTerisi}/{kuotaMinimum})
+                    </span>
+                  )}
                 </dd>
               </div>
             </dl>

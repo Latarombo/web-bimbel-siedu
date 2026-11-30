@@ -107,12 +107,15 @@ export async function savePresensi(
     // Kelas harus diampu guru ini, dan jadwal item milik kelas itu.
     // Serialize this class with calendar syncs; recheck ownership under the lock.
     const [kelas] = await collect(tx.query(
-      db.raw.sql`select id, periode_id as "periodeId", status from public.kelas
+      db.raw.sql`select id, periode_id as "periodeId", status, kuota_terisi as "kuotaTerisi", kuota_minimum as "kuotaMinimum" from public.kelas
         where id = ${kelasId} and guru_id = ${guruId} for update`
-        .returnsRow({ id: 'pg/int4@1', periodeId: 'pg/int4@1', status: 'pg/text@1' }).build(),
+        .returnsRow({ id: 'pg/int4@1', periodeId: 'pg/int4@1', status: 'pg/text@1', kuotaTerisi: 'pg/int4@1', kuotaMinimum: 'pg/int4@1' }).build(),
     ));
     if (!kelas) return { error: t("classNotOwned") };
     if (kelas.status === 'dibatalkan') return { error: t("attendanceClassCancelled") };
+    if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+      return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+    }
 
     const [periode] = await collect(
       tx.orm.public.PeriodePendaftaran.where((p) => p.id.eq(kelas.periodeId)).all(),
@@ -263,6 +266,10 @@ export async function saveNilai(_prev: GuruState, formData: FormData): Promise<G
       .all(),
   );
   if (!k) return { error: t("studentNotOwned") };
+  if (k.status === "dibatalkan") return { error: t("classCancelled") };
+  if (k.kuotaTerisi < k.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: k.kuotaTerisi, min: k.kuotaMinimum }) };
+  }
 
   // Sinkronkan ke Penilaian & HasilPenilaian (single source of truth)
   const existingPenilaian = await collect(
@@ -349,6 +356,10 @@ export async function saveSingleStudentGrade(
     db.orm.public.Kelas.where({ id: kelasId, guruId }).all()
   );
   if (!kelas) return { error: t("classNotOwned") };
+  if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   const [pendaftaran] = await collect(
     db.orm.public.Pendaftaran.where({ id: pendaftaranId, kelasId }).all()
@@ -463,12 +474,15 @@ export async function saveCatatanPertemuan(
 
   const result = await db.transaction(async (tx): Promise<GuruState> => {
     const [kelas] = await collect(tx.query(
-      db.raw.sql`select id, periode_id as "periodeId", status from public.kelas
+      db.raw.sql`select id, periode_id as "periodeId", status, kuota_terisi as "kuotaTerisi", kuota_minimum as "kuotaMinimum" from public.kelas
         where id = ${kelasId} and guru_id = ${guruId} for update`
-        .returnsRow({ id: 'pg/int4@1', periodeId: 'pg/int4@1', status: 'pg/text@1' }).build(),
+        .returnsRow({ id: 'pg/int4@1', periodeId: 'pg/int4@1', status: 'pg/text@1', kuotaTerisi: 'pg/int4@1', kuotaMinimum: 'pg/int4@1' }).build(),
     ));
     if (!kelas) return { error: t("classNotOwned") };
     if (kelas.status === 'dibatalkan') return { error: t("attendanceClassCancelled") };
+    if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+      return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+    }
 
     const [periode] = await collect(
       tx.orm.public.PeriodePendaftaran.where((p) => p.id.eq(kelas.periodeId)).all(),
@@ -654,6 +668,9 @@ export async function savePenilaianBatch(
   );
   if (!kelas) return { error: t("classNotOwned") };
   if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   // Validasi periode ajar kelas
   const [periode] = await collect(
