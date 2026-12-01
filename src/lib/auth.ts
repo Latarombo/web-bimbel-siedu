@@ -17,22 +17,33 @@ const googleEnabled = Boolean(
 
 // Diagnostik sementara: Auth.js menyamarkan error callback menjadi
 // "Configuration". Simpan error asli agar penyebabnya terbaca dari database.
+function ringkasError(v: unknown): string {
+    if (v instanceof Error) {
+        return JSON.stringify({
+            name: v.name,
+            message: v.message,
+            stack: v.stack?.split('\n').slice(0, 6).join('\n'),
+            cause: v.cause ? ringkasError(v.cause) : undefined,
+        });
+    }
+    if (v && typeof v === 'object') {
+        try {
+            return JSON.stringify(v, Object.getOwnPropertyNames(v));
+        } catch {
+            return String(v);
+        }
+    }
+    return String(v);
+}
+
 async function catatAuthError(error: unknown) {
     try {
         const e = error as Error & { type?: string; cause?: unknown };
-        const cause =
-            e.cause && typeof e.cause === 'object'
-                ? JSON.stringify(
-                      e.cause,
-                      Object.getOwnPropertyNames(e.cause as object),
-                  ).slice(0, 4000)
-                : e.cause
-                  ? String(e.cause).slice(0, 4000)
-                  : null;
+        const cause = e.cause ? ringkasError(e.cause).slice(0, 6000) : null;
         await db.transaction(async (tx) => {
             await tx.execute(
                 db.raw.sql`insert into auth_error_log (type, message, stack, cause)
-                    values (${e.type ?? e.name ?? 'Error'}, ${e.message ?? String(error)}, ${e.stack ?? ''}, ${cause ?? ''})`
+                    values (${e.type ?? e.name ?? 'Error'}, ${e.message ?? ringkasError(error)}, ${e.stack ?? ''}, ${cause ?? ''})`
                     .affectedCount()
                     .build(),
             );
