@@ -14,8 +14,40 @@ const googleEnabled = Boolean(
     process.env['AUTH_GOOGLE_ID'] && process.env['AUTH_GOOGLE_SECRET'],
 );
 
+// Diagnostik sementara: Auth.js menyamarkan error callback menjadi
+// "Configuration". Simpan error asli agar penyebabnya terbaca dari database.
+async function catatAuthError(error: unknown) {
+    try {
+        const e = error as Error & { type?: string; cause?: unknown };
+        const cause =
+            e.cause && typeof e.cause === 'object'
+                ? JSON.stringify(
+                      e.cause,
+                      Object.getOwnPropertyNames(e.cause as object),
+                  ).slice(0, 4000)
+                : e.cause
+                  ? String(e.cause).slice(0, 4000)
+                  : null;
+        await db.transaction(async (tx) => {
+            await tx.execute(
+                db.raw.sql`insert into auth_error_log (type, message, stack, cause)
+                    values (${e.type ?? e.name ?? 'Error'}, ${e.message ?? String(error)}, ${e.stack ?? ''}, ${cause ?? ''})`
+                    .affectedCount()
+                    .build(),
+            );
+        });
+    } catch {
+        // logging tidak boleh memicu error baru
+    }
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig,
+    logger: {
+        error(error) {
+            void catatAuthError(error);
+        },
+    },
     // Adapter hanya dipakai alur OAuth (cabang credentials TIDAK menyentuh
     // adapter — diverifikasi dari @auth/core/lib/actions/callback/index.js).
     adapter: googleEnabled ? prismaNextAdapter : undefined,
