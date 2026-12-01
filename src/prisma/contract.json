@@ -2632,6 +2632,27 @@
                   "kind": "scalar"
                 }
               },
+              "emailVerificationExpiresAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailVerificationTokenHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailVerifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
               "googleSub": {
                 "nullable": true,
                 "type": {
@@ -2699,6 +2720,13 @@
                   "entityName": "Role",
                   "namespaceId": "public",
                   "plane": "domain"
+                }
+              },
+              "tokenVersion": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
                 }
               },
               "updatedAt": {
@@ -2849,6 +2877,15 @@
                 "email": {
                   "column": "email"
                 },
+                "emailVerificationExpiresAt": {
+                  "column": "email_verification_expires_at"
+                },
+                "emailVerificationTokenHash": {
+                  "column": "email_verification_token_hash"
+                },
+                "emailVerifiedAt": {
+                  "column": "email_verified_at"
+                },
                 "googleSub": {
                   "column": "google_sub"
                 },
@@ -2875,6 +2912,9 @@
                 },
                 "role": {
                   "column": "role"
+                },
+                "tokenVersion": {
+                  "column": "token_version"
                 },
                 "updatedAt": {
                   "column": "updated_at"
@@ -5280,6 +5320,21 @@
                   "nativeType": "text",
                   "nullable": false
                 },
+                "email_verification_expires_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
+                "email_verification_token_hash": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": true
+                },
+                "email_verified_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": true
+                },
                 "google_sub": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -5335,6 +5390,15 @@
                     "plane": "storage"
                   }
                 },
+                "token_version": {
+                  "codecId": "pg/int4@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nativeType": "int4",
+                  "nullable": false
+                },
                 "updated_at": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -5383,6 +5447,11 @@
                 {
                   "columns": [
                     "reset_token_hash"
+                  ]
+                },
+                {
+                  "columns": [
+                    "email_verification_token_hash"
                   ]
                 }
               ]
@@ -5521,7 +5590,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "fdb6702ae19bde0500ba63e1484865984c18f67c048e8f54320a139d4861c1fb"
+    "storageHash": "4d9dbd1c7756277988005e0ab5b5c1a07194c31c3ce8cb1f1c6d415a1f5c441f"
   },
   "capabilities": {
     "postgres": {

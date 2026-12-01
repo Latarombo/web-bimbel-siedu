@@ -23,7 +23,7 @@ const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin
 // Alternates/hreflang TIDAK ditulis manual di sini: proxy next-intl sudah
 // mengirim header `Link: <...>; rel=alternate; hreflang=...` per halaman
 // (alternateLinks default true), yang nilainya mengikuti path aktif.
-const SITE_URL = "https://siedu.id";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://siedu.my.id";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;

@@ -5,7 +5,8 @@ import bcrypt from 'bcryptjs';
 import { db } from '@/prisma/db';
 import { authConfig } from '@/lib/auth/auth.config';
 import { prismaNextAdapter } from '@/lib/auth/auth-adapter';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
 
 // Google hanya aktif kalau kredensial OAuth tersedia — dev tanpa .env Google
 // tetap jalan (tombol Google di UI membaca GOOGLE_ENABLED untuk fallback disabled).
@@ -45,12 +46,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 const clientIp = getClientIp(
                     request?.headers ?? new Headers(),
                 );
-                const emailRate = checkRateLimit(
+                const emailRate = await consumeRateLimit(
                     `auth_email:${email}`,
                     5,
                     15 * 60 * 1000,
                 );
-                const ipRate = checkRateLimit(
+                const ipRate = await consumeRateLimit(
                     `auth_ip:${clientIp}`,
                     10,
                     15 * 60 * 1000,
@@ -63,11 +64,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 if (!user) return null;
                 if (!(await bcrypt.compare(password, user.password)))
                     return null;
+                // Mode keras opsional: aktifkan REQUIRE_EMAIL_VERIFICATION=true
+                // untuk menolak login sebelum email diverifikasi.
+                if (
+                    process.env['REQUIRE_EMAIL_VERIFICATION'] === 'true' &&
+                    !user.emailVerifiedAt
+                )
+                    return null;
                 return {
                     id: String(user.id),
                     role: user.role,
                     name: user.name,
                     email: user.email,
+                    tokenVersion: user.tokenVersion ?? 0,
                 };
             },
         }),
@@ -93,6 +102,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         async jwt({ token, user }) {
             if (user) {
                 token.id = user.id;
+                token.ver = user.tokenVersion ?? 0;
                 const withRole = user as { role?: string };
                 if (withRole.role) {
                     token.role = withRole.role as
@@ -104,7 +114,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                     token.role =
                         (row?.role as 'admin' | 'guru' | 'orang_tua') ??
                         'orang_tua';
+                    token.ver = row?.tokenVersion ?? 0;
                 }
+            } else if (token.sub) {
+                // Pencabutan sesi: token hanya sah bila versinya sama dengan
+                // versi di DB. Reset password menaikkan token_version, sehingga
+                // semua sesi lama langsung mati pada permintaan berikutnya.
+                const row = await db.orm.public.User.where({
+                    id: Number(token.id ?? token.sub),
+                }).first();
+                if (!row || row.tokenVersion !== (token.ver ?? 0)) return null;
             }
             return token;
         },

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict BzqKL6lMXzTavngMHRyfdox7tqTVOrvodhDq6EoHzUIVFoj4e9U4zhYZwtiqoXP
+\restrict feQKQnlgBOIA3z5fhYemvOBkruZ8jgfA0avYfaviiNoYtdRX1dvNALnfsIkneIK
 
 -- Dumped from database version 17.6
 -- Dumped by pg_dump version 18.6 (Debian 18.6-3)
@@ -566,6 +566,17 @@ ALTER SEQUENCE public.presensi_id_seq OWNED BY public.presensi.id;
 
 
 --
+-- Name: rate_limit_hits; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.rate_limit_hits (
+    key text NOT NULL,
+    count integer NOT NULL,
+    expires_at timestamp with time zone NOT NULL
+);
+
+
+--
 -- Name: sesi_pertemuan; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -671,6 +682,10 @@ CREATE TABLE public.users (
     google_sub text,
     reset_token_hash text,
     reset_token_expires_at timestamp with time zone,
+    email_verified_at timestamp with time zone,
+    email_verification_token_hash text,
+    email_verification_expires_at timestamp with time zone,
+    token_version integer DEFAULT 0 NOT NULL,
     CONSTRAINT user_alamat_len_4f61cabf CHECK (((alamat IS NULL) OR (length(alamat) <= 500))),
     CONSTRAINT user_email_len_39c7c506 CHECK ((length(email) <= 255)),
     CONSTRAINT user_name_len_f9c2ce5f CHECK ((length(name) <= 100)),
@@ -941,6 +956,14 @@ ALTER TABLE ONLY public.presensi
 
 
 --
+-- Name: rate_limit_hits rate_limit_hits_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rate_limit_hits
+    ADD CONSTRAINT rate_limit_hits_pkey PRIMARY KEY (key);
+
+
+--
 -- Name: sesi_pertemuan sesi_pertemuan_jadwal_item_id_tanggal_pertemuan_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -970,6 +993,14 @@ ALTER TABLE ONLY public.status_pembelajaran
 
 ALTER TABLE ONLY public.users
     ADD CONSTRAINT users_email_key UNIQUE (email);
+
+
+--
+-- Name: users users_email_verification_token_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.users
+    ADD CONSTRAINT users_email_verification_token_hash_key UNIQUE (email_verification_token_hash);
 
 
 --
@@ -1240,6 +1271,13 @@ CREATE INDEX presensi_pendaftaran_id_idx_0bda22e6 ON public.presensi USING btree
 --
 
 CREATE INDEX presensi_sesi_pertemuan_id_idx_aa4a3c80 ON public.presensi USING btree (sesi_pertemuan_id);
+
+
+--
+-- Name: rate_limit_hits_expires_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX rate_limit_hits_expires_idx ON public.rate_limit_hits USING btree (expires_at);
 
 
 --
@@ -1623,6 +1661,12 @@ ALTER TABLE public.pesan_kontak ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.presensi ENABLE ROW LEVEL SECURITY;
 
 --
+-- Name: rate_limit_hits; Type: ROW SECURITY; Schema: public; Owner: -
+--
+
+ALTER TABLE public.rate_limit_hits ENABLE ROW LEVEL SECURITY;
+
+--
 -- Name: sesi_pertemuan; Type: ROW SECURITY; Schema: public; Owner: -
 --
 
@@ -1644,5 +1688,5 @@ ALTER TABLE public.users ENABLE ROW LEVEL SECURITY;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict BzqKL6lMXzTavngMHRyfdox7tqTVOrvodhDq6EoHzUIVFoj4e9U4zhYZwtiqoXP
+\unrestrict feQKQnlgBOIA3z5fhYemvOBkruZ8jgfA0avYfaviiNoYtdRX1dvNALnfsIkneIK
 

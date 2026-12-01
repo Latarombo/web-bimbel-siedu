@@ -2,7 +2,7 @@ import type { NextAuthConfig } from 'next-auth';
 
 // Config TANPA import db/bcrypt — dipakai proxy.ts (edge-ish CDN lane) dan auth.ts.
 export const authConfig = {
-    session: { strategy: 'jwt' },
+    session: { strategy: 'jwt', maxAge: 7 * 24 * 60 * 60, updateAge: 60 * 60 },
     pages: { signIn: '/login' },
     providers: [],
     callbacks: {

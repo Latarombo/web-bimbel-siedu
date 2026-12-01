@@ -35,11 +35,17 @@ function cleanupStore(now: number) {
  * @param limit Jumlah maksimal request yang diizinkan dalam rentang window
  * @param windowMs Durasi window dalam milidetik (mis. 15 * 60 * 1000 untuk 15 menit)
  */
+export type RateLimitResult = {
+  allowed: boolean;
+  remaining: number;
+  retryAfterSeconds: number;
+};
+
 export function checkRateLimit(
   key: string,
   limit: number,
   windowMs: number
-): { allowed: boolean; remaining: number; retryAfterSeconds: number } {
+): RateLimitResult {
   const now = Date.now();
   cleanupStore(now);
 
@@ -106,17 +112,30 @@ export function checkCooldown(
 }
 
 /**
- * Ekstraksi IP Client dari Headers HTTP
+ * Ekstraksi IP client dari header. Urutan ini sengaja: entri PERTAMA
+ * `x-forwarded-for` bisa dipalsukan klien, jadi yang dipercaya adalah header
+ * yang ditulis platform/proxy (`x-real-ip`, `x-vercel-forwarded-for`,
+ * `cf-connecting-ip`), lalu entri TERAKHIR x-forwarded-for (proxy terdekat).
+ * Catatan: store limiter masih per proses; di serverless batasnya per instance.
  */
 export function getClientIp(headersList: { get(name: string): string | null }): string {
-  const forwardedFor = headersList.get('x-forwarded-for');
-  if (forwardedFor) {
-    const firstIp = forwardedFor.split(',')[0].trim();
-    if (firstIp) return firstIp;
-  }
   const realIp = headersList.get('x-real-ip');
   if (realIp) return realIp.trim();
+
+  const vercelIp = headersList.get('x-vercel-forwarded-for');
+  if (vercelIp) {
+    const last = vercelIp.split(',').pop()?.trim();
+    if (last) return last;
+  }
+
   const cfConnectingIp = headersList.get('cf-connecting-ip');
   if (cfConnectingIp) return cfConnectingIp.trim();
-  return '127.0.0.1';
+
+  const forwardedFor = headersList.get('x-forwarded-for');
+  if (forwardedFor) {
+    const last = forwardedFor.split(',').pop()?.trim();
+    if (last) return last;
+  }
+
+  return 'unknown';
 }

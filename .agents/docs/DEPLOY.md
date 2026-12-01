@@ -8,7 +8,7 @@ milik pemilik proyek.
 
 | # | Tahap | Status | Bukti |
 |---|-------|--------|-------|
-| 1 | Foto status ke Supabase Storage | Selesai di kode, menunggu kunci | `src/lib/storage.ts`, `selfcheck-storage-http.ts` |
+| 1 | Foto status ke Supabase Storage | Selesai dan teruji | `selfcheck-storage-live.ts`: upload, metadata, download, hapus; health `storage:true` |
 | 2 | Skema DB produksi + prosedur | Selesai | `prisma/schema/siedu-schema.sql`, uji restore |
 | 3 | Env produksi + rotasi | Selesai lokal | `.env.production.local` (mode 600), `scripts/gen-prod-env.mjs` |
 | 4 | Build + uji alur inti | Selesai di lokal (production build) | `scripts/verify-production.ts` SEMUA OK |
@@ -71,7 +71,8 @@ Rotasi yang masih manual (wajib sebelum go-live):
 
 Env minimal yang harus ada di hosting: `DATABASE_URL`, `DIRECT_URL` (untuk backup),
 `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`, `CRON_SECRET`, `MIDTRANS_*`,
-`SMTP_*`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`.
+`SMTP_*`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET`,
+`NEXT_PUBLIC_SITE_URL`, `REQUIRE_EMAIL_VERIFICATION`, `ALLOW_MANUAL_PAYMENT`.
 
 ## 3. Build dan uji alur inti
 
@@ -127,13 +128,18 @@ curl -s https://<domain>/api/health
 curl -s -H "Authorization: Bearer $CRON_SECRET" https://<domain>/api/cron/check-timeout
 ```
 
-## 5. Midtrans produksi
+## 5. Midtrans
 
-1. Aktifkan akun produksi dan ambil Server Key + Client Key.
-2. Set `MIDTRANS_ENV=production`, `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`.
-3. Set Payment Notification URL ke `https://<domain>/api/webhooks/midtrans`.
-4. Uji satu transaksi nominal kecil, lalu cek baris `pembayaran` berubah `berhasil`.
-5. Kebijakan tidak ada refund harus tampil di halaman syarat.
+Keputusan pemilik: **tetap sandbox** untuk versi ini karena pendaftaran akun
+produksi Midtrans butuh proses. Konsekuensinya harus disadari:
+
+- Pembayaran tidak memindahkan uang nyata dan tidak bisa dipakai orang tua asli.
+- Webhook sandbox tetap bisa diuji ke `https://<domain>/api/webhooks/midtrans`
+  dengan key sandbox.
+- `ALLOW_MANUAL_PAYMENT` biarkan `false`. Kalau dinyalakan, orang tua bisa
+  menandai tagihannya sendiri lunas.
+- Saat nanti pindah produksi: set `MIDTRANS_ENV=production` + dua key produksi,
+  lalu set Payment Notification URL di dashboard Midtrans.
 
 ## 6. Master data
 
@@ -170,24 +176,69 @@ Backup:
   `~/siedu-backups`, retensi 14 hari, log `backup.log`. Sudah diuji dengan
   environment cron minimal (`env -i PATH=/usr/bin:/bin`). Ini hanya berjalan
   saat WSL hidup; untuk produksi pakai workflow GitHub Actions di atas.
+- `pg_dump` memakai `--lock-wait-timeout=30s`: kalau ada lock menggantung, cron
+  gagal cepat dan tercatat, bukan menahan proses tanpa batas.
 - Uji restore: `pg_restore --clean --if-exists -d "$DIRECT_URL" <berkas>.dump`
   ke database uji, bukan ke produksi.
 
-## 8. Rollback
+## 8. Perbaikan keamanan (audit 1 Des 2026)
 
+Tiga lead sudah ditutup sebelum sesi ini: payment-result hanya memakai status
+gateway, throttle login di `authorize`, dan kepemilikan penilaian memakai
+`guruId`. Empat lead sisanya ditutup di sesi ini:
+
+- `getStatusViewers` dan `catatStatusDilihat` memeriksa akses status: penulis,
+  guru pemilik kelas, admin, atau orang tua yang terdaftar di kelas itu.
+- `processTunggakan` memakai predikat status (`and status = ...`) dan hanya
+  melepas kuota bila transisi benar-benar terjadi.
+- `getClientIp` memakai header platform (`x-real-ip`, `x-vercel-forwarded-for`)
+  dan entri terakhir `x-forwarded-for`, bukan entri pertama yang bisa dipalsukan.
+- `AUTH_URL` produksi `https://siedu.my.id`; URL publik memakai
+  `NEXT_PUBLIC_SITE_URL`.
+
+Penguatan lain: `konfirmasiManual` butuh `ALLOW_MANUAL_PAYMENT=true`,
+`CRON_SECRET` dibandingkan `timingSafeEqual`, `sesi_id` penilaian divalidasi ke
+kelas, CSP + HSTS ditambahkan, `/api/health` dibatasi 30/menit per IP, media
+status hanya menerima path storage atau token `bg:`, dan `setup-storage.mjs`
+menegakkan policy bucket setiap kali dijalankan.
+
+Keempat butir yang tersisa sudah dikerjakan:
+
+- Rate limiter memakai tabel `rate_limit_hits` (statement atomik, berlaku lintas
+  instance). Fallback in-memory hanya bila DB gagal; cron menghapus baris
+  kedaluwarsa tiap 5 menit.
+- Sesi JWT dipendekkan ke 7 hari dan memakai `token_version`. Reset sandi
+  menaikkan versi, sehingga sesi lama langsung dicabut (diuji lewat
+  `/api/auth/session`).
+- Verifikasi email mode soft: email dikirim saat daftar, halaman
+  `/verify-email/[token]`, kirim ulang maksimal 3x/jam, banner di area orang tua.
+  Set `REQUIRE_EMAIL_VERIFICATION=true` untuk menjadikannya wajib saat login.
+- MIME dan ukuran foto diverifikasi di server lewat metadata objek sebelum status
+  disimpan; objek yang tidak lolos dihapus dari bucket.
+
+Sisa kecil yang disengaja: verifikasi email default soft, dan validasi
+`token_version` di proxy tidak menyentuh DB (pencabutan efektif di halaman,
+route, dan server action yang memanggil `auth()`).
+
+## 9. Rollback
 - Aplikasi: redeploy commit sebelumnya di hosting.
 - DB: restore dump terakhir. Karena dump memuat skema penuh, restore ke database
   kosong, bukan menimpa produksi yang sedang dipakai.
 - Kunci: `AUTH_SECRET` lama membatalkan semua sesi; scheduler memakai
   `CRON_SECRET` yang sesuai.
 
-## 9. Yang masih menunggu pemilik proyek
+## 10. Yang masih menunggu pemilik proyek
 
-1. `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY`, lalu
-   `node scripts/setup-storage.mjs` (foto status).
-2. Akun hosting (Vercel) atau VPS, plus domain final (`siedu.id` atau
-   `www.siedu.id`; pilih satu, samakan `AUTH_URL`, sitemap, robots).
-3. Google Cloud OAuth: redirect URI produksi.
-4. Midtrans produksi: key dan notification URL.
-5. Repository secret `DIRECT_URL` untuk backup Actions.
-6. Akun uptime monitor (opsional, gratis).
+1. Hosting (Vercel) atau VPS, lalu attach domain `https://siedu.my.id`.
+   Status DNS saat ini: nameserver di `NS1.IDWEBHOST.ID` / `NS2.IDWEBHOST.ID`,
+   tetapi zona belum menjawab (SERVFAIL, tanpa A/CNAME). Di panel idwebhost
+   tambahkan record yang diminta Vercel (A `@` dan CNAME `www`), atau ganti
+   nameserver ke Vercel bila registrar mengizinkan.
+2. Google Cloud OAuth: tambahkan Authorized redirect URI
+   `https://siedu.my.id/api/auth/callback/google` dan JavaScript origin
+   `https://siedu.my.id`. Publish consent screen agar orang tua di luar daftar
+   test user bisa masuk.
+3. Repository secret `DIRECT_URL` untuk backup GitHub Actions.
+4. Uptime monitor gratis: pantau `https://siedu.my.id/api/health` tiap 5 menit.
+
+Midtrans produksi tidak masuk daftar karena keputusan pemilik tetap sandbox.

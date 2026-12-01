@@ -7,6 +7,7 @@ declare module 'next-auth' {
   interface User {
     id: string;
     role: 'admin' | 'guru' | 'orang_tua';
+    tokenVersion?: number;
   }
 }
 
@@ -14,5 +15,6 @@ declare module 'next-auth/jwt' {
   interface JWT {
     id?: string;
     role?: 'admin' | 'guru' | 'orang_tua';
+    ver?: number;
   }
 }

@@ -32,23 +32,12 @@ export function isThemeToken(value: string): boolean {
   return value.startsWith("bg:");
 }
 
-/** URL eksternal/relatif yang tersimpan sebelum storage dipakai. */
-export function isLegacyExternalMedia(value: string): boolean {
-  return (
-    /^https?:\/\//i.test(value) ||
-    (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\"))
-  );
-}
-
 /**
- * Nilai media yang boleh disimpan: path milik storage, token tema, atau
- * URL eksternal lama. Base64 (data:) sengaja ditolak agar database tidak
- * kembali membengkak.
+ * Nilai media yang boleh disimpan: path objek milik bucket, atau token tema
+ * teks `bg:`. Base64 dan URL eksternal ditolak: database kosong, jadi tidak ada
+ * data lama yang perlu dipertahankan, dan `img src` eksternal memperluas
+ * permukaan (pelacakan pihak ketiga, CSP longgar).
  */
 export function isAllowedMediaValue(value: string): boolean {
-  return (
-    isStatusMediaPath(value) ||
-    isThemeToken(value) ||
-    isLegacyExternalMedia(value)
-  );
+  return isStatusMediaPath(value) || isThemeToken(value);
 }

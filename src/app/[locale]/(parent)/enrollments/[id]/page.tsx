@@ -150,7 +150,7 @@ export default async function EnrollmentDetailPage({
         className: judulLengkap,
         amount: tagihanAwalNominal,
         dueDate: nextBill.jatuhTempo,
-        paymentUrl: `https://siedu.id/${locale}/enrollments/${p.id}`,
+        paymentUrl: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://siedu.my.id"}/${locale}/enrollments/${p.id}`,
         t: tr,
       })
     : "";

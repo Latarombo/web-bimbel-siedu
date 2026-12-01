@@ -1,6 +1,7 @@
 'use server';
 
 import { z } from 'zod';
+import { timingSafeEqual } from 'node:crypto';
 import { getTranslations } from 'next-intl/server';
 import { getLocaleDariCookie } from '@/i18n/locale';
 import { revalidatePath } from 'next/cache';
@@ -12,7 +13,7 @@ import {
   validateIndonesianPhone,
   getPhoneLookupVariants,
 } from '@/lib/format/phone';
-import { deleteObjects } from '@/lib/storage';
+import { deleteObjects, objectInfo, storageConfigured } from '@/lib/storage';
 import {
   isAllowedMediaValue,
   isOwnedStatusMediaPath,
@@ -583,6 +584,23 @@ export async function savePenilaianBatch(
   );
   if (!kelas) return { error: t("classNotOwned") };
   if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+
+  // Sesi (opsional) harus milik jadwal kelas ini; tanpa cek, penilaian bisa
+  // ditempel ke sesi kelas lain lewat `sesi_id` kiriman form.
+  if (sesiId !== null) {
+    if (!Number.isInteger(sesiId) || sesiId <= 0) {
+      return { error: t("invalidParameters") };
+    }
+    const sesi = await db.orm.public.SesiPertemuan.where({ id: sesiId }).first();
+    if (!sesi) return { error: t("invalidParameters") };
+    const jadwal = await db.orm.public.JadwalItem.where({
+      id: sesi.jadwalItemId,
+    }).first();
+    if (!jadwal || jadwal.kelasId !== kelasId) {
+      return { error: t("invalidParameters") };
+    }
+  }
+
   if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
     return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
   }
@@ -864,6 +882,21 @@ export async function bagikanStatusPembelajaran(
   );
   if (bukanMilikSendiri) return { error: t("invalidParameters") };
 
+  // Verifikasi isi objek: hanya JPEG/PNG/WebP maks 5 MB. Objek yang tidak lolos
+  // dihapus supaya tidak menumpuk; ini menutup celah "bucket policy saja".
+  if (storageConfigured()) {
+    for (const path of mediaUrls.filter(isStatusMediaPath)) {
+      const info = await objectInfo(path);
+      const tipeOk =
+        info !== null &&
+        ["image/jpeg", "image/png", "image/webp"].includes(info.contentType);
+      if (!tipeOk || (info?.size ?? 0) > 5 * 1024 * 1024) {
+        await deleteObjects([path]);
+        return { error: t("invalidParameters") };
+      }
+    }
+  }
+
   if (!Number.isInteger(kelasId) || kelasId <= 0) {
     return { error: t("invalidParameters") };
   }
@@ -1009,6 +1042,41 @@ async function guardUser(): Promise<{ id: number; role: string } | null> {
   return { id: Number(session.user.id), role: session.user.role };
 }
 
+/**
+ * Status hanya boleh disentuh penulisnya, guru pemilik kelas, admin, atau
+ * orang tua yang punya pendaftaran di kelas itu. Tanpa ini, siapa pun yang
+ * login bisa membaca daftar penonton atau menulis log "melihat status" untuk
+ * status milik kelas lain.
+ */
+async function bolehAksesStatus(
+  statusId: number,
+  user: { id: number; role: string },
+): Promise<boolean> {
+  const status = await db.orm.public.StatusPembelajaran.where({ id: statusId }).first();
+  if (!status) return false;
+  if (user.role === "admin") return true;
+
+  if (user.role === "guru") {
+    if (status.dibuatOleh === user.id) return true;
+    const kelas = await db.orm.public.Kelas.where({ id: status.kelasId }).first();
+    return kelas?.guruId === user.id;
+  }
+
+  const anak = await collect(
+    db.orm.public.Anak.where({ orangTuaId: user.id }).all(),
+  );
+  if (anak.length === 0) return false;
+  const pendaftaran = await db.orm.public.Pendaftaran.where((p) =>
+    p.kelasId.eq(status.kelasId),
+  )
+    .where((p) => p.anakId.in(anak.map((a) => a.id)))
+    .first();
+  if (!pendaftaran) return false;
+  return ["terdaftar", "tertunggak", "menunggu_pembayaran"].includes(
+    pendaftaran.status,
+  );
+}
+
 export async function laporkanFotoStatus(
   prevOrFormData: { statusId: number; alasan: string; catatan?: string } | FormData | Record<string, unknown>,
   maybeFormData?: FormData,
@@ -1099,11 +1167,13 @@ export async function bersihkanRetensiStatus({
 } = {}): Promise<{ ok: boolean; error?: string; countArchived?: number; countPurged?: number }> {
   const user = await guardUser();
   const isAuthorizedAdmin = user?.role === "admin";
-  const isAuthorizedCron = Boolean(
-    process.env.CRON_SECRET &&
-    cronSecret &&
-    cronSecret === process.env.CRON_SECRET
-  );
+  const isAuthorizedCron = (() => {
+    const expected = process.env.CRON_SECRET ?? "";
+    if (!expected || !cronSecret) return false;
+    const a = Buffer.from(cronSecret);
+    const b = Buffer.from(expected);
+    return a.length === b.length && timingSafeEqual(a, b);
+  })();
 
   if (!isAuthorizedAdmin && !isAuthorizedCron) {
     return { ok: false, error: "Akses ditolak: Hanya admin atau cron yang berwenang" };
@@ -1251,6 +1321,10 @@ export async function catatStatusDilihat(statusId: number): Promise<{ ok: boolea
     return { ok: false, error: t("invalidParameters") };
   }
 
+  if (!(await bolehAksesStatus(statusId, user))) {
+    return { ok: false, error: t("invalidParameters") };
+  }
+
   // Cek apakah user sudah tercatat pernah melihat status ini
   const existingAudit = await collect(
     db.orm.public.AuditPerubahan.where({
@@ -1285,6 +1359,10 @@ export async function getStatusViewers(statusId: number): Promise<{ viewers: Sta
   if (!user) return { viewers: [], error: t("sessionExpired") };
 
   if (!Number.isInteger(statusId) || statusId <= 0) {
+    return { viewers: [], error: t("invalidParameters") };
+  }
+
+  if (!(await bolehAksesStatus(statusId, user))) {
     return { viewers: [], error: t("invalidParameters") };
   }
 

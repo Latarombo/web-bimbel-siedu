@@ -8,7 +8,9 @@ import { routing } from "@/i18n/routing";
  * konten yang sama. `localePrefix`.next-intl masih 'as-needed', jadi id tidak
  * memakai prefix.
  */
-export const SITE_URL = "https://siedu.id";
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://siedu.my.id"
+).replace(/\/+$/, "");
 
 export function canonical(path: string): string {
   return `${SITE_URL}${path}`;

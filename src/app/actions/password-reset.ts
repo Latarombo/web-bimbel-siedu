@@ -9,7 +9,8 @@ import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { generateSecureToken, hashToken } from '@/lib/auth/token';
 import { sendPasswordResetEmail } from '@/lib/mail';
-import { checkRateLimit, checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
 
 export type ForgotPasswordState = {
   success?: boolean;
@@ -57,7 +58,7 @@ export async function requestPasswordReset(
   // 1. Proteksi per IP: cegah bot membanjiri request
   const headerList = await headers();
   const clientIp = getClientIp(headerList);
-  const ipRate = checkRateLimit(`pwd_reset_ip:${clientIp}`, 5, 15 * 60 * 1000);
+  const ipRate = await consumeRateLimit(`pwd_reset_ip:${clientIp}`, 5, 15 * 60 * 1000);
   if (!ipRate.allowed) {
     return {
       error: t('rateLimitIpExceeded'),
@@ -77,7 +78,7 @@ export async function requestPasswordReset(
   }
 
   // 3. Batas kuota per email: Max 5 request dalam 1 jam
-  const emailHourly = checkRateLimit(`pwd_reset_email_hr:${normalizedEmail}`, 5, 60 * 60 * 1000);
+  const emailHourly = await consumeRateLimit(`pwd_reset_email_hr:${normalizedEmail}`, 5, 60 * 60 * 1000);
   if (!emailHourly.allowed) {
     return {
       error: t('rateLimitEmailExceeded'),
@@ -225,9 +226,11 @@ export async function executePasswordReset(
   // Hash password baru dengan bcrypt salt 10
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  // Update password user dan bersihkan token reset (single-use)
+  // Update password, naikkan token_version (mencabut semua sesi lama), dan
+  // bersihkan token reset (single-use).
   await db.orm.public.User.where({ id: user.id }).update({
     password: hashedPassword,
+    tokenVersion: (user.tokenVersion ?? 0) + 1,
     resetTokenHash: null,
     resetTokenExpiresAt: null,
   });

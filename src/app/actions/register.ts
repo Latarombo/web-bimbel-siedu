@@ -8,8 +8,11 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { signIn } from '@/lib/auth';
-import { checkRateLimit, checkCooldown, getClientIp } from '@/lib/rate-limit';
-
+import { checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
+import { buatTokenEmail } from '@/lib/email-verification';
+import { sendVerificationEmail } from '@/lib/mail';
+import { SITE_URL } from '@/lib/metadata';
 // Consent (privasi + wali, PRD F1/BR#25) TIDAK ditagih di sini — dipindah
 // seluruhnya ke step 2 (AccountInfoForm) yang menagih berdasar cap DB.
 
@@ -69,7 +72,7 @@ export async function registerParent(
     if (!cd.allowed) {
         return { error: t('rateLimitRegister'), email: emailKetik };
     }
-    const ipRate = checkRateLimit(`register_ip:${clientIp}`, 5, 60 * 60 * 1000);
+    const ipRate = await consumeRateLimit(`register_ip:${clientIp}`, 5, 60 * 60 * 1000);
     if (!ipRate.allowed) {
         return { error: t('rateLimitRegister'), email: emailKetik };
     }
@@ -83,7 +86,7 @@ export async function registerParent(
             return { fieldErrors: { email: t('emailRegistered') }, email };
         }
 
-        await db.orm.public.User.create({
+        const userBaru = await db.orm.public.User.create({
             role: 'orang_tua',
             name: email.split('@')[0],
             email,
@@ -94,6 +97,23 @@ export async function registerParent(
             // privasiDisetujuiAt / waliDisetujuiAt sengaja TIDAK diisi di sini —
             // consent dicatat saat step 2 (saveAccountInfo) setelah diceklis user.
         });
+
+        // Email verifikasi (mode soft): gagal kirim tidak menggagalkan pendaftaran.
+        try {
+            const { token, hash, expiresAt } = buatTokenEmail();
+            await db.orm.public.User.where({ id: userBaru.id }).update({
+                emailVerificationTokenHash: hash,
+                emailVerificationExpiresAt: expiresAt,
+            });
+            const locale = await getLocaleDariCookie();
+            await sendVerificationEmail({
+                to: email,
+                verifyUrl: `${SITE_URL}/${locale}/verify-email/${token}`,
+                locale,
+            });
+        } catch (err) {
+            console.error('[REGISTER] email verifikasi gagal dikirim:', err);
+        }
     } catch (err) {
         console.error('[REGISTER ERROR]', err);
         return { error: t('serverError'), email };

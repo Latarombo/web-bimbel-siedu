@@ -19,6 +19,8 @@ type UserRow = {
     name: string;
     email: string;
     googleSub: string | null;
+    tokenVersion?: number;
+    emailVerifiedAt?: string | null;
 };
 
 function toAdapterUser(row: UserRow): AdapterUser {
@@ -27,8 +29,8 @@ function toAdapterUser(row: UserRow): AdapterUser {
         role: row.role,
         name: row.name,
         email: row.email,
-        // Kolom email_verified_at sudah dibuang: tidak ada gerbang verifikasi email.
-        emailVerified: null,
+        emailVerified: row.emailVerifiedAt ? new Date(row.emailVerifiedAt) : null,
+        tokenVersion: row.tokenVersion ?? 0,
         image: null,
     };
 }
@@ -43,6 +45,8 @@ export const prismaNextAdapter: Adapter = {
             name: name ?? email.split('@')[0],
             email,
             password: crypto.randomUUID(),
+            // Google sudah memverifikasi email pemilik akun.
+            emailVerifiedAt: new Date().toISOString(),
             // BR#32: NOT NULL — diisi user di step 2 account-info (akun Google
             // melewati step 1, consent+nomor ditagih di sana).
             nomorTelepon: '',

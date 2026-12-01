@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'fdb6702ae19bde0500ba63e1484865984c18f67c048e8f54320a139d4861c1fb'>;
+  StorageHashBase<'4d9dbd1c7756277988005e0ab5b5c1a07194c31c3ce8cb1f1c6d415a1f5c441f'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -432,6 +432,10 @@ export type FieldOutputTypes = {
       readonly waliDisetujuiAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly resetTokenHash: CodecTypes['pg/text@1']['output'] | null;
       readonly resetTokenExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly emailVerifiedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly emailVerificationTokenHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly emailVerificationExpiresAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly tokenVersion: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -631,6 +635,10 @@ export type FieldInputTypes = {
       readonly waliDisetujuiAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly resetTokenHash: CodecTypes['pg/text@1']['input'] | null;
       readonly resetTokenExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly emailVerifiedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly emailVerificationTokenHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly emailVerificationExpiresAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly tokenVersion: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -821,6 +829,10 @@ export type StorageColumnTypes = {
       readonly alamat: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
+      readonly email_verification_expires_at:
+        CodecTypes['pg/timestamptz-string@1']['output'] | null;
+      readonly email_verification_token_hash: CodecTypes['pg/text@1']['output'] | null;
+      readonly email_verified_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly google_sub: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
@@ -830,6 +842,7 @@ export type StorageColumnTypes = {
       readonly reset_token_expires_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly reset_token_hash: CodecTypes['pg/text@1']['output'] | null;
       readonly role: 'admin' | 'guru' | 'orang_tua';
+      readonly token_version: CodecTypes['pg/int4@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly wali_disetujui_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
     };
@@ -1020,6 +1033,9 @@ export type StorageColumnInputTypes = {
       readonly alamat: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
+      readonly email_verification_expires_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
+      readonly email_verification_token_hash: CodecTypes['pg/text@1']['input'] | null;
+      readonly email_verified_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly google_sub: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
@@ -1029,6 +1045,7 @@ export type StorageColumnInputTypes = {
       readonly reset_token_expires_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly reset_token_hash: CodecTypes['pg/text@1']['input'] | null;
       readonly role: 'admin' | 'guru' | 'orang_tua';
+      readonly token_version: CodecTypes['pg/int4@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly wali_disetujui_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
     };
@@ -2650,6 +2667,30 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                   readonly nullable: true;
                 };
+                readonly email_verified_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly email_verification_token_hash: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                };
+                readonly email_verification_expires_at: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: true;
+                };
+                readonly token_version: {
+                  readonly nativeType: 'int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                };
                 readonly created_at: {
                   readonly nativeType: 'timestamptz';
                   readonly codecId: 'pg/timestamptz-string@1';
@@ -2669,6 +2710,7 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['nomor_telepon'] },
                 { readonly columns: readonly ['google_sub'] },
                 { readonly columns: readonly ['reset_token_hash'] },
+                { readonly columns: readonly ['email_verification_token_hash'] },
               ];
               indexes: readonly [
                 {
@@ -4215,6 +4257,28 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/timestamptz-string@1';
                 };
               };
+              readonly emailVerifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly emailVerificationTokenHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly emailVerificationExpiresAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly tokenVersion: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -4333,6 +4397,14 @@ type ContractBase = Omit<
                 readonly waliDisetujuiAt: { readonly column: 'wali_disetujui_at' };
                 readonly resetTokenHash: { readonly column: 'reset_token_hash' };
                 readonly resetTokenExpiresAt: { readonly column: 'reset_token_expires_at' };
+                readonly emailVerifiedAt: { readonly column: 'email_verified_at' };
+                readonly emailVerificationTokenHash: {
+                  readonly column: 'email_verification_token_hash';
+                };
+                readonly emailVerificationExpiresAt: {
+                  readonly column: 'email_verification_expires_at';
+                };
+                readonly tokenVersion: { readonly column: 'token_version' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
               };

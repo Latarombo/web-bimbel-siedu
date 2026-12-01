@@ -49,7 +49,7 @@ export function SessionJournalForm({
     sessionDate: tanggal,
     materi: materi,
     pr: pr,
-    portalUrl: typeof window !== 'undefined' ? window.location.origin : 'https://siedu.id',
+    portalUrl: typeof window !== 'undefined' ? window.location.origin : 'https://siedu.my.id',
     t: tParent,
   });
 

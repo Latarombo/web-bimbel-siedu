@@ -8,7 +8,8 @@ import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { auth, signIn, signOut } from '@/lib/auth';
 import { homeUntukUser } from '@/lib/orang-tua-lengkap';
-import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
+import { getClientIp } from '@/lib/rate-limit';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
 
 const loginSchema = z.object({
     email: z.string().trim().toLowerCase().max(255).email(),
@@ -38,7 +39,7 @@ export async function login(
     // /api/auth/callback/credentials ikut terbatas.
     const headerList = await headers();
     const clientIp = getClientIp(headerList);
-    const ipRate = checkRateLimit(`login_ip:${clientIp}`, 10, 15 * 60 * 1000);
+    const ipRate = await consumeRateLimit(`login_ip:${clientIp}`, 10, 15 * 60 * 1000);
     if (!ipRate.allowed) {
         return {
             error: t('rateLimitLogin', { seconds: ipRate.retryAfterSeconds }),
@@ -46,7 +47,7 @@ export async function login(
         };
     }
 
-    const emailRate = checkRateLimit(
+    const emailRate = await consumeRateLimit(
         `login_email:${parsed.data.email}`,
         5,
         15 * 60 * 1000,

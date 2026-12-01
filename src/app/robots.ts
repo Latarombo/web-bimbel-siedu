@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/metadata";
 
 /*
  * Robots: izinkan halaman publik dan blokir seluruh area yang butuh auth.
@@ -25,7 +26,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
     ],
-    sitemap: "https://siedu.id/sitemap.xml",
-    host: "https://siedu.id",
+    sitemap: `${SITE_URL}/sitemap.xml`,
+    host: SITE_URL,
   };
 }

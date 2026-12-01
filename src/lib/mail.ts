@@ -199,3 +199,77 @@ export async function sendPasswordResetEmail({
     return { success: false, error: errorMsg, simulated: true };
   }
 }
+
+// ---------------------------------------------------------------------------
+// Verifikasi email (soft mode: login tetap jalan, email ini mengingatkan).
+// ---------------------------------------------------------------------------
+export type SendVerificationEmailParams = {
+  to: string;
+  verifyUrl: string;
+  locale?: string;
+};
+
+export async function sendVerificationEmail({
+  to,
+  verifyUrl,
+  locale = 'id',
+}: SendVerificationEmailParams): Promise<SendEmailResult> {
+  const host = process.env['SMTP_HOST'] || 'smtp.gmail.com';
+  const port = Number(process.env['SMTP_PORT'] || 465);
+  const secure = process.env['SMTP_SECURE'] === 'true' || port === 465;
+  const user = process.env['SMTP_USER']?.trim();
+  const pass = process.env['SMTP_PASS']?.replace(/\s+/g, '').trim();
+  const from = process.env['SMTP_FROM']?.trim() || 'Siedu Bimbel <noreply@siedu.id>';
+
+  const localeAktif: Locale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: localeAktif, namespace: 'auth' });
+  const subject = t('mail.verifySubject');
+
+  if (!user || !pass) {
+    console.log('\n[SIEDU EMAIL SIMULATION] Verifikasi email');
+    console.log(` To     : ${to}`);
+    console.log(` URL    : ${verifyUrl}`);
+    console.log('============================================================\n');
+    return { success: true, simulated: true };
+  }
+
+  const safeTo = to.replace(/[<>&]/g, '');
+  const htmlContent = `<!DOCTYPE html>
+<html lang="${localeAktif}"><head><meta charset="UTF-8"><title>${subject}</title></head>
+<body style="margin:0;padding:0;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+  <table role="presentation" width="100%" style="background:#f8fafc;padding:48px 16px;">
+    <tr><td align="center">
+      <table role="presentation" width="100%" style="max-width:540px;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
+        <tr><td style="padding:32px 36px;border-bottom:1px solid #f1f5f9;text-align:center;">
+          <h1 style="margin:0;font-size:24px;font-weight:800;color:#2563eb;letter-spacing:-0.5px;">SIEDU</h1>
+        </td></tr>
+        <tr><td style="padding:36px;">
+          <h2 style="margin:0 0 16px;font-size:20px;font-weight:700;color:#0f172a;">${t('mail.verifyHeading')}</h2>
+          <p style="margin:0 0 16px;font-size:15px;color:#334155;line-height:1.6;">${t('mail.verifyIntro', { email: `<strong>${safeTo}</strong>` })}</p>
+          <p style="margin:0 0 24px;font-size:15px;color:#475569;line-height:1.6;">${t('mail.verifyCta')}</p>
+          <table role="presentation" width="100%" style="margin:8px 0 28px;"><tr><td align="center">
+            <a href="${verifyUrl}" target="_blank" style="display:inline-block;background:#2563eb;color:#ffffff;text-decoration:none;font-size:15px;font-weight:600;padding:14px 32px;border-radius:10px;">${t('mail.verifyButton')}</a>
+          </td></tr></table>
+          <p style="margin:0;font-size:13px;color:#64748b;line-height:1.6;">${t('mail.verifyIgnore')}</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body></html>`;
+
+  try {
+    const transporter = nodemailer.createTransport({ host, port, secure, auth: { user, pass } });
+    const info = await transporter.sendMail({
+      from,
+      to,
+      subject,
+      text: `${t('mail.verifyHeading')}\n${verifyUrl}`,
+      html: htmlContent,
+    });
+    return { success: true, messageId: info.messageId };
+  } catch (err) {
+    const errorMsg = err instanceof Error ? err.message : String(err);
+    console.error('[SIEDU EMAIL ERROR] Verifikasi gagal dikirim:', errorMsg);
+    return { success: false, error: errorMsg };
+  }
+}

@@ -144,6 +144,45 @@ export async function signPaths(
   return out;
 }
 
+/** Metadata objek (mimetype + ukuran) lewat endpoint list bucket. */
+export async function objectInfo(
+  path: string,
+): Promise<{ contentType: string; size: number } | null> {
+  if (!storageConfigured() || !isStatusMediaPath(path)) return null;
+  const bucket = storageBucket();
+  const bagian = path.split("/");
+  const nama = bagian.pop() ?? "";
+  const prefix = bagian.join("/");
+  try {
+    const res = await fetch(`${apiBase()}/object/list/${bucket}`, {
+      method: "POST",
+      headers: { ...authHeaders(), "content-type": "application/json" },
+      body: JSON.stringify({ prefix, limit: 100, offset: 0, search: nama }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) {
+      console.warn("[storage] gagal membaca metadata objek", res.status);
+      return null;
+    }
+    const items = (await res.json()) as Array<{
+      name?: string;
+      metadata?: { size?: number; mimetype?: string };
+    }>;
+    const item = items.find((i) => i.name === nama);
+    if (!item) return null;
+    return {
+      contentType: String(item.metadata?.mimetype ?? ""),
+      size: Number(item.metadata?.size ?? 0),
+    };
+  } catch (e) {
+    console.warn(
+      "[storage] error metadata objek",
+      e instanceof Error ? e.message : e,
+    );
+    return null;
+  }
+}
+
 /** Hapus objek storage (dipakai saat retensi). */
 export async function deleteObjects(paths: readonly string[]): Promise<number> {
   if (!storageConfigured()) return 0;

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { kelasAktifPublik } from "@/lib/kelas";
+import { SITE_URL } from "@/lib/metadata";
 
 /*
  * Sitemap hanya memuat halaman yang boleh diindeks: landing publik + katalog
@@ -10,7 +11,7 @@ import { kelasAktifPublik } from "@/lib/kelas";
  *
  * localePrefix 'as-needed' berarti id tanpa prefix, en memakai /en/...
  */
-const BASE = "https://siedu.id";
+const BASE = SITE_URL;
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 

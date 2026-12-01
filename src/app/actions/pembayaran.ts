@@ -121,6 +121,10 @@ export async function mulaiPembayaran(
  */
 export async function konfirmasiManual(formData: FormData): Promise<void> {
     if (midtransConfigured()) return;
+    // Tanpa gateway, jalur ini hanya boleh aktif bila pemilik proyek menyalakannya
+    // secara eksplisit. Kalau key Midtrans suatu saat dihapus di produksi, ortu
+    // tidak otomatis bisa menandai tagihannya sendiri lunas.
+    if (process.env.ALLOW_MANUAL_PAYMENT !== 'true') return;
     const session = await auth();
     if (!session?.user || session.user.role !== 'orang_tua') return;
     const pembayaranId = Number(formData.get('pembayaran_id'));

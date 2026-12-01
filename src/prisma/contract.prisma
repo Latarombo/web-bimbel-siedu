@@ -82,6 +82,10 @@ model User {
   waliDisetujuiAt    TimestamptzString? @map("wali_disetujui_at")
   resetTokenHash      String?               @unique @map("reset_token_hash")
   resetTokenExpiresAt TimestamptzString?    @map("reset_token_expires_at")
+  emailVerifiedAt     TimestamptzString?    @map("email_verified_at")
+  emailVerificationTokenHash String?        @unique @map("email_verification_token_hash")
+  emailVerificationExpiresAt TimestamptzString? @map("email_verification_expires_at")
+  tokenVersion        Int                @default(0) @map("token_version")
   createdAt          TimestamptzString  @default(now()) @map("created_at")
   updatedAt          TimestamptzString  @default(now()) @map("updated_at")
 

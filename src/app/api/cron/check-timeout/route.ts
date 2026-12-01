@@ -1,10 +1,11 @@
-import { NextResponse } from 'next/server';
-import { timingSafeEqual } from 'node:crypto';
+import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { db } from "@/prisma/db";
 import {
     processTimeouts,
     syncExpiredPeriodes,
-} from '@/lib/services/pendaftaran';
-import { processTunggakan } from '@/lib/services/pembayaran';
+} from "@/lib/services/pendaftaran";
+import { processTunggakan } from "@/lib/services/pembayaran";
 
 // BR#21 — dipicu tiap 5 menit dari scheduler EKSTERNAL (cron-job.org / GitHub Actions),
 // bukan vercel.json cron (Hobby max 1x/hari). Header: Authorization: Bearer ***
@@ -32,6 +33,17 @@ export async function GET(req: Request) {
             processTunggakan(),
             syncExpiredPeriodes(),
         ]);
+
+    // Bersihkan baris rate limit yang jendelanya sudah lewat, supaya tabel tidak
+    // tumbuh tanpa batas. Cron ini sudah dijalankan tiap 5 menit.
+    await db.transaction(async (tx) => {
+        await tx.execute(
+            db.raw.sql`delete from rate_limit_hits where expires_at < now()`
+                .affectedCount()
+                .build(),
+        );
+    });
+
     return NextResponse.json({
         ok: true,
         dibatalkan_timeout: dibatalkan,

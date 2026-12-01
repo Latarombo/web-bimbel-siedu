@@ -6,7 +6,8 @@ import { getLocaleDariCookie } from '@/i18n/locale';
 import { z } from 'zod';
 import { db } from '@/prisma/db';
 import { SUBJEK } from '@/lib/kontak';
-import { checkRateLimit, checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { checkCooldown, getClientIp } from '@/lib/rate-limit';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
 import { validateIndonesianPhone } from '@/lib/format/phone';
 
 /*
@@ -118,7 +119,7 @@ export async function kirimPesanKontak(
             ...raw,
         };
     }
-    const ipRate = checkRateLimit(`contact_ip:${clientIp}`, 3, 10 * 60 * 1000);
+    const ipRate = await consumeRateLimit(`contact_ip:${clientIp}`, 3, 10 * 60 * 1000);
     if (!ipRate.allowed) {
         return {
             error: t('rateLimitContact', { seconds: ipRate.retryAfterSeconds }),

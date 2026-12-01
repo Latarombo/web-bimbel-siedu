@@ -71,7 +71,10 @@ Menyimpan seluruh identitas akun pengguna sistem (Admin, Guru, Orang Tua / Wali)
 | `password`                | `password`               | `text`             |    NO    | -                 | Hash kata sandi bcrypt                               |
 | `nomor_telepon`           | `nomorTelepon`           | `text`             |    NO    | -                 | **Unique**, Check: `length(nomor_telepon) <= 20`     |
 | `alamat`                  | `alamat`                 | `text`             |   YES    | `NULL`            | Check: `length(alamat) <= 500`                       |
-| `email_verified_at`       | `emailVerifiedAt`        | `timestamptz`      |   YES    | `NULL`            | Waktu verifikasi email Google OAuth                  |
+| `email_verified_at`       | `emailVerifiedAt`        | `timestamptz`      |   YES    | `NULL`            | Waktu verifikasi email (Google langsung terverifikasi; akun lama di-backfill) |
+| `email_verification_token_hash` | `emailVerificationTokenHash` | `text` | YES | `NULL` | **Unique**, Hash token verifikasi email (24 jam, sekali pakai) |
+| `email_verification_expires_at` | `emailVerificationExpiresAt` | `timestamptz` | YES | `NULL` | Batas waktu token verifikasi email |
+| `token_version`           | `tokenVersion`           | `integer`          |    NO    | `0`               | Versi sesi; reset sandi menaikkan nilai ini dan mencabut sesi lama |
 | `privasi_disetujui_at`    | `privasiDisetujuiAt`     | `timestamptz`      |   YES    | `NULL`            | Timestamp persetujuan kebijakan privasi              |
 | `wali_disetujui_at`       | `waliDisetujuiAt`        | `timestamptz`      |   YES    | `NULL`            | Timestamp persetujuan tanggung jawab wali            |
 | `google_sub`              | `googleSub`              | `text`             |   YES    | `NULL`            | **Unique**, Identifier sub akun Google OAuth         |
@@ -383,6 +386,7 @@ Tiket pengajuan koreksi presensi lampau (> 7 hari) yang diajukan oleh guru untuk
 
 ## 4. Konfigurasi Keamanan & Row Level Security (RLS)
 
-- Seluruh 16 tabel di atas telah diaktifkan Row Level Security (`rls_enabled: true`).
+- Seluruh tabel domain (15) dan tabel internal `rate_limit_hits` telah diaktifkan Row Level Security, tanpa policy: akses hanya lewat koneksi ORM server.
+- Tabel `rate_limit_hits` (`key` primary key, `count`, `expires_at`) menyimpan hit limiter lintas instance; dibersihkan otomatis oleh cron tiap 5 menit.
 - Siedu menggunakan pola akses direct ORM server-side (Node.js/Next.js ke database PostgreSQL) dengan kredensial aman di file `.env`.
 - Supabase PostgREST Data API tidak diekspos sembarangan ke publik (`anon`), sehingga kontrol akses terisolasi ketat di lapisan Server Actions & Middleware.

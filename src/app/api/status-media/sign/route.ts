@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { consumeRateLimit } from "@/lib/rate-limit-server";
 import {
   createSignedUploadUrl,
   newStatusMediaPath,
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   }
   const guruId = Number(session.user.id);
 
-  const rate = checkRateLimit(`status_upload:${guruId}`, 40, 10 * 60 * 1000);
+  const rate = await consumeRateLimit(`status_upload:${guruId}`, 40, 10 * 60 * 1000);
   if (!rate.allowed) {
     return NextResponse.json(
       { error: "Terlalu banyak unggahan, coba lagi nanti." },

@@ -350,8 +350,16 @@ export async function processTunggakan(): Promise<{
         if (terlambat.length === 0) continue;
 
         if (p.status === 'terdaftar') {
-            await db.orm.public.Pendaftaran.where({ id: p.id }).update({
-                status: 'tertunggak',
+            // Predikat status mencegah proses lain menimpa baris yang sudah
+            // berubah (mis. baru dibayar di antara baca dan tulis).
+            await db.transaction(async (tx) => {
+                await tx.execute(
+                    db.raw.sql`
+                        update pendaftaran set status = 'tertunggak', updated_at = now()
+                        where id = ${p.id} and status = 'terdaftar'`
+                        .affectedCount()
+                        .build(),
+                );
             });
             menjadiTertunggak++;
             continue;
@@ -363,14 +371,20 @@ export async function processTunggakan(): Promise<{
             continue;
 
         try {
-            await db.transaction(async (tx) => {
-                await tx.execute(
-                    db.raw
-                        .sql`update pendaftaran set status = 'dibatalkan', updated_at = now()
-                     where id = ${p.id}`
-                        .affectedCount()
-                        .build(),
+            const terjadi = await db.transaction(async (tx) => {
+                const [dibatalkan] = await collect(
+                    tx.query(
+                        db.raw
+                            .sql`update pendaftaran set status = 'dibatalkan', updated_at = now()
+                         where id = ${p.id} and status = 'tertunggak'
+                         returning id`
+                            .returnsRow({ id: 'pg/int4@1' })
+                            .build(),
+                    ),
                 );
+                // Hanya lepas kuota bila transisi status benar-benar terjadi.
+                if (!dibatalkan) return false;
+
                 await tx.execute(
                     db.raw
                         .sql`update pembayaran set status = 'gagal', updated_at = now()
@@ -385,8 +399,9 @@ export async function processTunggakan(): Promise<{
                         .affectedCount()
                         .build(),
                 );
+                return true;
             });
-            dibatalkanTunggakan++;
+            if (terjadi) dibatalkanTunggakan++;
         } catch (e) {
             console.error(
                 `processTunggakan: pendaftaran ${p.id} gagal diproses`,

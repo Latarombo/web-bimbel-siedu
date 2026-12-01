@@ -2,6 +2,8 @@ import { getTranslations, getLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
+import { db } from "@/prisma/db";
+import { EmailVerificationBanner } from "@/components/parent/email-verification-banner";
 import { AKUN_INFO_PATH, orangTuaBelumLengkap } from "@/lib/orang-tua-lengkap";
 import { dashboardOrangTua } from "@/lib/orang-tua-dashboard";
 import { ParentShell } from "@/components/parent/parent-shell";
@@ -17,6 +19,9 @@ export default async function ParentLayout({ children }: { children: React.React
   if (!session?.user) {
     return redirect({ href: "/login?next=/home", locale });
   }
+  const userRow = await db.orm.public.User.where({
+    id: Number(session.user.id),
+  }).first();
   // Tembok dalam: proxy cuma cek login utk rute parent; role dicek di sini lagi.
   if (session.user.role !== "orang_tua") {
     return redirect({
@@ -117,6 +122,7 @@ export default async function ParentLayout({ children }: { children: React.React
       navSections={navSections}
       notifications={notifications}
     >
+      <EmailVerificationBanner show={!userRow?.emailVerifiedAt} />
       {children}
     </ParentShell>
   );
