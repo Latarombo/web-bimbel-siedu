@@ -88,11 +88,14 @@ export default auth((req) => {
     // terikat host, sementara callback OAuth selalu ke domain kanonik. Arahkan
     // halaman ke domain kanonik supaya alur Google tidak kehilangan cookie.
     const host = req.headers.get('host') ?? '';
-    const aliasProduksi = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? '';
+    const hostTanpaPort = host.split(':')[0];
     const situs = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://siedu.my.id';
-    if (aliasProduksi && host === aliasProduksi) {
+    const diAliasProduksi =
+        process.env.VERCEL_ENV === 'production' &&
+        hostTanpaPort.endsWith('.vercel.app');
+    if (diAliasProduksi) {
         const situsUrl = new URL(situs);
-        if (situsUrl.host !== host) {
+        if (situsUrl.host !== hostTanpaPort) {
             return NextResponse.redirect(
                 new URL(nextUrl.pathname + nextUrl.search, situsUrl),
                 308,
