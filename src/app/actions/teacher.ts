@@ -142,11 +142,13 @@ export async function savePresensi(
     // Create only the submitted occurrence, not future rosters or legacy history.
     let sesiPertemuanId = savedSession?.id;
 
-    const existing = await collect(
-      tx.orm.public.Presensi.where((x) => x.jadwalItemId.eq(jadwalItemId))
-        .where((x) => x.tanggalPertemuan.eq(tanggal))
-        .all(),
-    );
+    const existing = savedSession
+      ? await collect(
+          tx.orm.public.Presensi.where((x) =>
+            x.sesiPertemuanId.eq(savedSession.id),
+          ).all(),
+        )
+      : [];
     const existingMap = new Map(existing.map((e) => [e.pendaftaranId, e]));
     // Existing attendance is evidence for this occurrence, even after withdrawal.
     // Do not infer other past memberships from a current cancellation status.
@@ -157,7 +159,6 @@ export async function savePresensi(
       p.status === 'terdaftar' || p.status === 'tertunggak' || existingMap.has(p.id),
     );
 
-    let ditolak = 0;
     for (const s of siswa) {
       const status = formData.get(`presensi_${s.id}`);
       if (typeof status !== 'string' || !STATUS_PRESENSI.includes(status as never)) continue;
@@ -199,7 +200,6 @@ export async function savePresensi(
         await tx.orm.public.Presensi.create({
           sesiPertemuanId,
           pendaftaranId: s.id,
-          jadwalItemId,
           dicatatOleh: guruId,
           tanggalPertemuan: tanggal,
           status: status as (typeof STATUS_PRESENSI)[number],
@@ -207,11 +207,6 @@ export async function savePresensi(
         });
       }
     }
-    if (ditolak > 0)
-      return {
-        ok: true,
-        error: t("lockedAttendanceError", { count: ditolak }),
-      };
     return { ok: true };
   });
 
@@ -544,92 +539,6 @@ export async function saveCatatanPertemuan(
   return { ok: true };
 }
 
-// --- M2 pengajuan koreksi entri terkunci ---
-export async function ajukanKoreksi(
-  prevOrFormData: GuruState | FormData,
-  maybeFormData?: FormData,
-): Promise<GuruState> {
-  const formData = (typeof FormData !== "undefined" && maybeFormData instanceof FormData)
-    ? maybeFormData
-    : (typeof FormData !== "undefined" && prevOrFormData instanceof FormData)
-      ? prevOrFormData
-      : (maybeFormData ?? prevOrFormData) as FormData;
-  const locale = await getLocaleDariCookie();
-  const t = await getTranslations({ locale, namespace: "teacher" });
-  const guruId = await guardGuru();
-  if (!guruId) return { error: t("sessionExpired") };
-
-  const entitas = String(formData.get("entitas") ?? "");
-  const entitasId = Number(formData.get("entitas_id"));
-  const dataUsulan = String(formData.get("data_usulan") ?? "").trim();
-  const alasan = String(formData.get("alasan") ?? "").trim();
-
-  if (entitas === "nilai") {
-    return { error: t("gradesDirectlyEditable") };
-  }
-
-  if (entitas !== "presensi" || !Number.isInteger(entitasId) || entitasId <= 0) {
-    return { error: t("invalidParameters") };
-  }
-  if (!dataUsulan) {
-    return { error: t("dataUsulanRequired") };
-  }
-  if (dataUsulan.length > 1000) {
-    return { error: t("proposedDataMax") };
-  }
-  if (!alasan || alasan.length < 5) {
-    return { error: t("correctionReasonMin") };
-  }
-  if (alasan.length > 1000) {
-    return { error: t("correctionReasonMax") };
-  }
-
-  // Tolak pengajuan jika sudah ada yang sedang berstatus 'menunggu' untuk entitas ini
-  const [existingPending] = await collect(
-    db.orm.public.PengajuanKoreksi.where((p) => p.entitas.eq(entitas))
-      .where((p) => p.entitasId.eq(entitasId))
-      .where((p) => p.status.eq("menunggu"))
-      .all()
-  );
-  if (existingPending) {
-    return { error: t("correctionAlreadyPending") };
-  }
-
-  let dataSebelum: string | null = null;
-  if (entitas === "presensi") {
-    const [p] = await collect(db.orm.public.Presensi.where({ id: entitasId }).all());
-    if (!p) return { error: t("attendanceNotFound") };
-    if (p.dicatatOleh !== guruId) return { error: t("notOwned") };
-    dataSebelum = JSON.stringify({ status: p.status, catatan: p.catatan });
-  }
-
-  await db.transaction(async (tx) => {
-    await tx.orm.public.PengajuanKoreksi.create({
-      guruId,
-      entitas,
-      entitasId,
-      status: "menunggu",
-      dataSebelum,
-      dataUsulan,
-      alasan,
-    });
-
-    await tx.orm.public.AuditPerubahan.create({
-      entitas,
-      entitasId,
-      aksi: "ajukan_koreksi",
-      sebelum: dataSebelum,
-      sesudah: dataUsulan,
-      alasan,
-      aktorId: guruId,
-    });
-  });
-
-  revalidatePath("/[locale]/teacher/corrections", "page");
-  revalidatePath("/[locale]/admin/corrections", "page");
-  return { ok: true };
-}
-
 // --- M4 Penilaian kelas massal ---
 export async function savePenilaianBatch(
   prevOrFormData: GuruState | FormData,
@@ -813,9 +722,16 @@ export async function tarikPenilaian(
   if (!Number.isInteger(penilaianId) || penilaianId <= 0) return { error: t("invalidParameters") };
 
   const [p] = await collect(
-    db.orm.public.Penilaian.where({ id: penilaianId, dibuatOleh: guruId }).all()
+    db.orm.public.Penilaian.where({ id: penilaianId }).all()
   );
   if (!p) return { error: t("assessmentNotFound") };
+
+  // Wewenang mengikuti pemilik kelas SAAT INI, bukan penulis asesmen. Kalau kelas
+  // dipindah ke guru lain, guru lama tidak boleh menarik asesmennya lagi.
+  const [kelasPemilik] = await collect(
+    db.orm.public.Kelas.where({ id: p.kelasId, guruId }).all()
+  );
+  if (!kelasPemilik) return { error: t("classNotOwned") };
 
   await db.orm.public.Penilaian.where({ id: penilaianId }).update({
     draf: true,
@@ -849,9 +765,16 @@ export async function hapusPenilaian(
   if (!Number.isInteger(penilaianId) || penilaianId <= 0) return { error: t("invalidParameters") };
 
   const [assessment] = await collect(
-    db.orm.public.Penilaian.where({ id: penilaianId, dibuatOleh: guruId }).all()
+    db.orm.public.Penilaian.where({ id: penilaianId }).all()
   );
   if (!assessment) return { error: t("assessmentNotFound") };
+
+  // Pemilik kelas saat ini, bukan penulis asesmen: setelah kelas dipindah, guru
+  // lama tidak boleh menghapus asesmen beserta nilai siswa yang diisi pemilik baru.
+  const [kelasPemilik] = await collect(
+    db.orm.public.Kelas.where({ id: assessment.kelasId, guruId }).all()
+  );
+  if (!kelasPemilik) return { error: t("classNotOwned") };
 
   const kelasId = assessment.kelasId;
   const namaAsesmen = assessment.nama;
@@ -938,7 +861,7 @@ export async function bagikanStatusPembelajaran(
   }
 
   if (mediaUrls.length === 0 && !kontenTeks) {
-    return { error: "Konten teks status tidak boleh kosong jika tidak ada foto" };
+    return { error: t("statusContentRequired") };
   }
 
   if (kontenTeks.length > 1000) {
@@ -946,11 +869,11 @@ export async function bagikanStatusPembelajaran(
   }
 
   if (mediaUrls.length > 5) {
-    return { error: "Maksimal 5 foto per unggahan status pembelajaran" };
+    return { error: t("statusMaxPhotos") };
   }
 
   if (penerimaPendaftaranIds.length === 0) {
-    return { error: "Pilih minimal satu murid penerima status pembelajaran" };
+    return { error: t("recipientsRequired") };
   }
 
   const [kelas] = await collect(
@@ -968,7 +891,7 @@ export async function bagikanStatusPembelajaran(
 
   for (const pid of penerimaPendaftaranIds) {
     if (!rosterMap.has(pid)) {
-      return { error: "Terdapat penerima yang bukan peserta aktif kelas ini" };
+      return { error: t("recipientsNotEnrolled") };
     }
   }
 
@@ -1039,9 +962,15 @@ export async function hapusStatusPembelajaran(
   }
 
   const [existing] = await collect(
-    db.orm.public.StatusPembelajaran.where({ id: statusId, dibuatOleh: guruId }).all()
+    db.orm.public.StatusPembelajaran.where({ id: statusId }).all()
   );
   if (!existing) return { error: t("entryNotFound") };
+
+  // Sama seperti asesmen: wewenang ikut pemilik kelas saat ini, bukan penulis status.
+  const [kelasPemilik] = await collect(
+    db.orm.public.Kelas.where({ id: existing.kelasId, guruId }).all()
+  );
+  if (!kelasPemilik) return { error: t("classNotOwned") };
 
   const nowIso = new Date().toISOString();
   await db.orm.public.StatusPembelajaran.where({ id: statusId }).update({
@@ -1095,20 +1024,22 @@ export async function laporkanFotoStatus(
     catatan = String(formData.get("catatan") ?? "").trim();
   }
 
+  const locale = await getLocaleDariCookie();
+  const t = await getTranslations({ locale, namespace: "teacher" });
   const user = await guardUser();
-  if (!user) return { error: "Sesi telah berakhir" };
+  if (!user) return { error: t("sessionExpired") };
 
   if (!Number.isInteger(statusId) || statusId <= 0) {
-    return { error: "ID status tidak valid" };
+    return { error: t("invalidParameters") };
   }
   if (!alasan || alasan.length < 5) {
-    return { error: "Alasan pelaporan foto minimal 5 karakter" };
+    return { error: t("reportPhotoReasonMin") };
   }
   if (alasan.length > 500) {
-    return { error: "Alasan pelaporan foto maksimal 500 karakter" };
+    return { error: t("reportPhotoReasonMax") };
   }
   if (catatan.length > 1000) {
-    return { error: "Catatan pelaporan maksimal 1000 karakter" };
+    return { error: t("notesMax") };
   }
 
   if (user.role === "orang_tua") {
@@ -1116,7 +1047,7 @@ export async function laporkanFotoStatus(
       db.orm.public.StatusPembelajaran.where({ id: statusId }).all()
     );
     if (!targetStatus) {
-      return { error: "Status pembelajaran tidak ditemukan" };
+      return { error: t("entryNotFound") };
     }
     const children = await collect(
       db.orm.public.Anak.where({ orangTuaId: user.id }).all()
@@ -1130,7 +1061,7 @@ export async function laporkanFotoStatus(
         )
       : [];
     if (enrollments.length === 0) {
-      return { error: "Akses ditolak: Anda bukan penerima status pembelajaran ini" };
+      return { error: t("reportPhotoDenied") };
     }
   }
 
@@ -1230,7 +1161,7 @@ export async function simpanRaporSiswa({
   const [pendaftaran] = await collect(
     db.orm.public.Pendaftaran.where({ id: pendaftaranId }).all()
   );
-  if (!pendaftaran) return { error: "Pendaftaran tidak ditemukan" };
+  if (!pendaftaran) return { error: t("enrollmentNotFound") };
 
   const [kelas] = await collect(
     db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
@@ -1239,7 +1170,7 @@ export async function simpanRaporSiswa({
 
   const cleanedCatatan = catatanRapor.trim();
   if (cleanedCatatan.length > 2000) {
-    return { error: "Catatan evaluasi rapor maksimal 2000 karakter" };
+    return { error: t("reportNoteMax") };
   }
 
   const nowIso = new Date().toISOString();
@@ -1268,7 +1199,7 @@ export async function tarikRaporSiswa({
   const [pendaftaran] = await collect(
     db.orm.public.Pendaftaran.where({ id: pendaftaranId }).all()
   );
-  if (!pendaftaran) return { error: "Pendaftaran tidak ditemukan" };
+  if (!pendaftaran) return { error: t("enrollmentNotFound") };
 
   const [kelas] = await collect(
     db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
@@ -1293,11 +1224,13 @@ export interface StatusViewerItem {
 }
 
 export async function catatStatusDilihat(statusId: number): Promise<{ ok: boolean; error?: string }> {
+  const locale = await getLocaleDariCookie();
+  const t = await getTranslations({ locale, namespace: "teacher" });
   const user = await guardUser();
-  if (!user) return { ok: false, error: "Sesi telah berakhir" };
+  if (!user) return { ok: false, error: t("sessionExpired") };
 
   if (!Number.isInteger(statusId) || statusId <= 0) {
-    return { ok: false, error: "ID status tidak valid" };
+    return { ok: false, error: t("invalidParameters") };
   }
 
   // Cek apakah user sudah tercatat pernah melihat status ini
@@ -1328,11 +1261,13 @@ export async function catatStatusDilihat(statusId: number): Promise<{ ok: boolea
 }
 
 export async function getStatusViewers(statusId: number): Promise<{ viewers: StatusViewerItem[]; error?: string }> {
+  const locale = await getLocaleDariCookie();
+  const t = await getTranslations({ locale, namespace: "teacher" });
   const user = await guardUser();
-  if (!user) return { viewers: [], error: "Sesi telah berakhir" };
+  if (!user) return { viewers: [], error: t("sessionExpired") };
 
   if (!Number.isInteger(statusId) || statusId <= 0) {
-    return { viewers: [], error: "ID status tidak valid" };
+    return { viewers: [], error: t("invalidParameters") };
   }
 
   const logs = await collect(

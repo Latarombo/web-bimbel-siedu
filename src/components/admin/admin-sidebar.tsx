@@ -83,6 +83,7 @@ export function AdminSidebar({
     onCloseDrawer,
 }: AdminSidebarProps) {
     const t = useTranslations('shared.admin');
+    const ta = useTranslations('admin');
     const pathname = usePathname();
     const [pendingHref, setPendingHref] = useState<string | null>(null);
 
@@ -282,13 +283,13 @@ export function AdminSidebar({
                 }`}
             >
                 <SimpleTooltip
-                    content={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+                    content={isCollapsed ? ta('openSidebar') : ta('closeSidebar')}
                     side="right"
                 >
                     <button
                         type="button"
                         onClick={onToggleCollapse}
-                        aria-label={isCollapsed ? 'Buka sidebar' : 'Tutup sidebar'}
+                        aria-label={isCollapsed ? ta('openSidebar') : ta('closeSidebar')}
                         className="absolute -right-3 top-5 z-50 grid size-7 place-items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md transition-all duration-200 hover:scale-110 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                         {isCollapsed ? (
@@ -348,7 +349,7 @@ export function AdminSidebar({
                             <button
                                 type="button"
                                 onClick={onCloseDrawer}
-                                className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                                className="grid size-8 place-items-center rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                                 aria-label={t('menuClose')}
                             >
                                 <X className="size-5" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useTransition, useRef, useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { hapusPenilaian } from "@/app/actions/teacher";
 import { useSetTeacherHeaderAction } from "@/components/teacher/teacher-header-action-context";
@@ -145,17 +146,18 @@ export function ClassDetailView({
   locale = "id",
   stats,
 }: ClassDetailViewProps) {
+  const t = useTranslations("teacher");
   const router = useRouter();
   const [isDeletingAssessmentId, setIsDeletingAssessmentId] = useState<number | null>(null);
   const [isPendingDelete, startDeleteTransition] = useTransition();
 
   const formatTingkat = tingkat
-    ? (tingkat.toLowerCase().startsWith("kelas") ? tingkat : `Kelas ${tingkat}`)
+    ? (tingkat.toLowerCase().startsWith("kelas") ? tingkat : t("classDetailLevelPrefix", { level: tingkat }))
     : null;
   const classDisplayName = `${className} · ${jenjang}${formatTingkat ? ` (${formatTingkat})` : ""}`;
 
   const handleDeleteAssessment = (id: number, nama: string) => {
-    if (!confirm(`Yakin ingin menghapus tugas '${nama}'? Seluruh data nilai siswa pada tugas ini akan ikut dihapus secara permanen.`)) return;
+    if (!confirm(t("classDetailDeleteTaskConfirm", { name: nama }))) return;
     setIsDeletingAssessmentId(id);
     startDeleteTransition(async () => {
       const formData = new FormData();
@@ -342,7 +344,7 @@ export function ClassDetailView({
 
   // Options for session filter dropdown
   const sessionFilterOptions = useMemo(() => {
-    const opts = [{ value: "all", label: "Semua Pertemuan" }];
+    const opts = [{ value: "all", label: t("classDetailAllMeetings") }];
     if (sessions && sessions.length > 0) {
       sessions.forEach((s) => {
         const shortMatch = s.label.match(/^(Pertemuan\s*#\d+)/i);
@@ -350,9 +352,9 @@ export function ClassDetailView({
         opts.push({ value: String(s.id), label });
       });
     }
-    opts.push({ value: "none", label: "Tanpa Sesi" });
+    opts.push({ value: "none", label: t("classDetailWithoutSession") });
     return opts;
-  }, [sessions]);
+  }, [sessions, t]);
 
   // Filtered assessments
   const filteredAssessments = useMemo(() => {
@@ -591,10 +593,10 @@ export function ClassDetailView({
     useMemo(
       () => ({
         type: 'create',
-        label: 'Buat Tugas Baru',
+        label: t('classDetailNewTask'),
         onClick: () => setIsAssessmentModalOpen(true),
       }),
-      []
+      [t]
     )
   );
 
@@ -613,7 +615,7 @@ export function ClassDetailView({
         </h1>
         {kuotaTerisi < kuotaMinimum && (
           <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-            Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa)
+            {t("classDetailWaitingQuota", { filled: kuotaTerisi, minimum: kuotaMinimum })}
           </p>
         )}
       </div>
@@ -621,15 +623,15 @@ export function ClassDetailView({
       {/* 3. Sleek Horizontal Underline Tabs Bar with sliding indicator */}
       <UnderlineTabs
         tabs={[
-          { id: "roster", label: "Daftar Siswa" },
-          { id: "schedule", label: "Jadwal & Sesi" },
-          { id: "attendance", label: "Presensi" },
-          { id: "assessments", label: "Tugas & Asesmen" },
-          { id: "summary", label: "Ringkasan & Aksi" },
+          { id: "roster", label: t("classDetailTabRoster") },
+          { id: "schedule", label: t("classDetailTabSchedule") },
+          { id: "attendance", label: t("classDetailTabAttendance") },
+          { id: "assessments", label: t("classDetailTabAssessments") },
+          { id: "summary", label: t("classDetailTabSummary") },
         ]}
         activeTab={activeTab}
         onChange={(val) => setActiveTab(val as typeof activeTab)}
-        ariaLabel="Tabs Detail Kelas"
+        ariaLabel={t("classDetailTabsAria")}
         layoutId="teacher-class-detail-tabs"
       />
 
@@ -643,14 +645,14 @@ export function ClassDetailView({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full sm:w-60">
                 <label htmlFor="search-student-roster" className="sr-only">
-                  Cari nama siswa
+                  {t("classDetailSearchStudentLabel")}
                 </label>
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" aria-hidden="true" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none" aria-hidden="true" />
                 <input
                   id="search-student-roster"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari nama siswa…"
+                  placeholder={t("classDetailSearchStudentPlaceholder")}
                   value={searchQuery}
                   onChange={(e) => {
                     setSearchQuery(e.target.value);
@@ -665,8 +667,8 @@ export function ClassDetailView({
                       setSearchQuery("");
                       setCurrentPage(1);
                     }}
-                    aria-label="Hapus kata kunci pencarian"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                    aria-label={t("classDetailClearStudentSearch")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -681,7 +683,7 @@ export function ClassDetailView({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150"
               >
                 <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                <span>Rapor Semester</span>
+                <span>{t("classDetailReportCard")}</span>
               </Link>
 
               <button
@@ -693,7 +695,7 @@ export function ClassDetailView({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 shadow-2xs transition-all duration-150 cursor-pointer"
               >
                 <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                <span>Ekspor</span>
+                <span>{t("classDetailExport")}</span>
               </button>
             </div>
           </div>
@@ -701,19 +703,19 @@ export function ClassDetailView({
           {students.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Belum ada siswa di kelas ini
+                {t("classDetailEmptyStudentsTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Siswa yang terdaftar dalam rombel ini akan tampil di sini.
+                {t("classDetailEmptyStudentsBody")}
               </p>
             </div>
           ) : filteredStudents.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Tidak ada siswa yang cocok
+                {t("classDetailNoStudentMatchTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Tidak ditemukan siswa dengan kata kunci pencarian yang dimasukkan.
+                {t("classDetailNoStudentMatchBody")}
               </p>
               <div className="mt-4">
                 <button
@@ -724,7 +726,7 @@ export function ClassDetailView({
                   }}
                   className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
-                  Reset Pencarian
+                  {t("classDetailResetSearch")}
                 </button>
               </div>
             </div>
@@ -734,14 +736,14 @@ export function ClassDetailView({
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel daftar siswa"
+                aria-label={t("classDetailStudentTableAria")}
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
                       <th
                         scope="col"
                         aria-sort={sortState?.key === "nama" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -752,7 +754,7 @@ export function ClassDetailView({
                           onClick={() => toggleSort("nama")}
                           className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Siswa</span>
+                          <span>{t("students")}</span>
                           {sortState?.key === "nama" ? (
                             sortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -774,7 +776,7 @@ export function ClassDetailView({
                           onClick={() => toggleSort("kehadiran")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Kehadiran</span>
+                          <span>{t("classDetailAttendanceColumn")}</span>
                           {sortState?.key === "kehadiran" ? (
                             sortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -796,7 +798,7 @@ export function ClassDetailView({
                           onClick={() => toggleSort("tugas")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Tugas Dinilai</span>
+                          <span>{t("classDetailGradedTasksColumn")}</span>
                           {sortState?.key === "tugas" ? (
                             sortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -818,7 +820,7 @@ export function ClassDetailView({
                           onClick={() => toggleSort("nilai")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Nilai Rata-rata</span>
+                          <span>{t("classDetailAverageColumn")}</span>
                           {sortState?.key === "nilai" ? (
                             sortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -830,8 +832,8 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                        Aksi
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                        {t("actions")}
                       </th>
                     </tr>
                   </thead>
@@ -886,7 +888,7 @@ export function ClassDetailView({
 
                           {/* 4. Tugas Dinilai */}
                           <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm whitespace-nowrap">
-                            {s.nNilai > 0 ? `${s.nNilai} tugas` : "0 tugas"}
+                            {t("classDetailGradedTaskCount", { count: s.nNilai })}
                           </td>
 
                           {/* 5. Nilai Rata-rata */}
@@ -895,20 +897,20 @@ export function ClassDetailView({
                           </td>
 
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center justify-end gap-1">
                               <TableActionIconButton
                                 onClick={() => setProfileStudentId(s.id)}
-                                ariaLabel={`Rincian profil ${s.nama}`}
-                                tooltip="Profil Lengkap Siswa"
+                                ariaLabel={t("classDetailStudentProfileAria", { name: s.nama })}
+                                tooltip={t("classDetailStudentProfileTooltip")}
                               >
                                 <Eye className="size-4" aria-hidden="true" />
                               </TableActionIconButton>
 
                               <TableActionIconButton
                                 onClick={() => setGradingStudentId(s.id)}
-                                ariaLabel={`Input nilai cepat untuk ${s.nama}`}
-                                tooltip="Input Nilai Cepat"
+                                ariaLabel={t("classDetailQuickGradeAria", { name: s.nama })}
+                                tooltip={t("classDetailQuickGradeTooltip")}
                                 tone="primary"
                               >
                                 <Pencil className="size-4" aria-hidden="true" />
@@ -928,7 +930,7 @@ export function ClassDetailView({
                 totalPages={totalPages}
                 totalItems={filteredStudents.length}
                 itemsPerPage={ITEMS_PER_PAGE}
-                itemLabel="siswa"
+                itemLabel={t("classDetailItemStudents")}
                 onPageChange={setCurrentPage}
               />
             </div>
@@ -945,13 +947,13 @@ export function ClassDetailView({
                 value={scheduleStatusFilter}
                 onChange={(val) => setScheduleStatusFilter(val as typeof scheduleStatusFilter)}
                 options={[
-                  { value: "all", label: "Semua Sesi Pertemuan" },
-                  { value: "terjadwal", label: "Sesi Terjadwal" },
-                  { value: "selesai", label: "Selesai / Terisi" },
-                  { value: "belum_presensi", label: "Belum Presensi" },
-                  { value: "dibatalkan", label: "Sesi Dibatalkan" },
+                  { value: "all", label: t("classDetailScheduleAllOptions") },
+                  { value: "terjadwal", label: t("classDetailScheduledSessions") },
+                  { value: "selesai", label: t("classDetailCompletedRecorded") },
+                  { value: "belum_presensi", label: t("classDetailNotRecorded") },
+                  { value: "dibatalkan", label: t("classDetailCancelledSessions") },
                 ]}
-                placeholder="Filter Sesi"
+                placeholder={t("classDetailFilterSessions")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -986,7 +988,7 @@ export function ClassDetailView({
               role="status"
               className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
             >
-              Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa). Pertemuan dan presensi belum dapat diisi hingga kuota minimum terpenuhi.
+              {t("classDetailQuotaAttendanceWarning", { filled: kuotaTerisi, minimum: kuotaMinimum })}
             </div>
           )}
           {/* Action & Filter Toolbar */}
@@ -994,17 +996,17 @@ export function ClassDetailView({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full sm:w-60">
                 <label htmlFor="search-attendance" className="sr-only">
-                  Cari tanggal atau waktu sesi
+                  {t("classDetailSearchSessionLabel")}
                 </label>
                 <Search
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   id="search-attendance"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari tanggal atau waktu..."
+                  placeholder={t("classDetailSearchSessionPlaceholder")}
                   value={attendanceSearch}
                   onChange={(e) => {
                     setAttendanceSearch(e.target.value);
@@ -1019,8 +1021,8 @@ export function ClassDetailView({
                       setAttendanceSearch("");
                       setAttendancePage(1);
                     }}
-                    aria-label="Hapus filter pencarian presensi"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                    aria-label={t("classDetailClearSessionSearch")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -1034,12 +1036,12 @@ export function ClassDetailView({
                   setAttendancePage(1);
                 }}
                 options={[
-                  { value: "all", label: "Semua Sesi" },
-                  { value: "unrecorded", label: "Belum Presensi" },
-                  { value: "completed", label: "Selesai Terisi" },
-                  { value: "dibatalkan", label: "Dibatalkan" },
+                  { value: "all", label: t("classDetailAllSessions") },
+                  { value: "unrecorded", label: t("classDetailNotRecorded") },
+                  { value: "completed", label: t("classDetailCompletedSessions") },
+                  { value: "dibatalkan", label: t("classDetailCancelled") },
                 ]}
-                placeholder="Filter Presensi"
+                placeholder={t("classDetailFilterAttendance")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -1052,7 +1054,7 @@ export function ClassDetailView({
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] px-3.5 py-2 text-xs font-semibold text-white shadow-2xs transition-all duration-150 cursor-pointer"
                 >
                   <UserCheck className="size-3.5 shrink-0" aria-hidden="true" />
-                  <span>Isi Presensi Sesi Terdekat</span>
+                  <span>{t("classDetailFillNearestSession")}</span>
                 </Link>
               )}
               <Link
@@ -1060,7 +1062,7 @@ export function ClassDetailView({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white active:scale-[0.98] px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150 cursor-pointer"
               >
                 <BarChart3 className="size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                <span>Lihat Rekap Presensi Lengkap</span>
+                <span>{t("classDetailViewAttendanceRecap")}</span>
               </Link>
             </div>
           </div>
@@ -1068,19 +1070,19 @@ export function ClassDetailView({
           {calendarSessions.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Belum ada sesi pertemuan untuk kelas ini
+                {t("classDetailEmptySessionsTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Jadwal dan sesi pertemuan yang diagendakan akan tampil di sini untuk pencatatan presensi.
+                {t("classDetailEmptySessionsBody")}
               </p>
             </div>
           ) : filteredAttendanceSessions.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Tidak ada sesi yang cocok
+                {t("classDetailNoSessionMatchTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Tidak ditemukan sesi pertemuan dengan filter atau kata kunci pencarian yang dipilih.
+                {t("classDetailNoSessionMatchBody")}
               </p>
               <div className="mt-4">
                 <button
@@ -1092,7 +1094,7 @@ export function ClassDetailView({
                   }}
                   className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
-                  Reset Filter
+                  {t("classDetailResetFilter")}
                 </button>
               </div>
             </div>
@@ -1102,14 +1104,14 @@ export function ClassDetailView({
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel daftar presensi dan sesi pertemuan"
+                aria-label={t("classDetailAttendanceTableAria")}
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
                       <th
                         scope="col"
                         aria-sort={attendanceSortState?.key === "tanggal" ? (attendanceSortState.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -1120,7 +1122,7 @@ export function ClassDetailView({
                           onClick={() => toggleAttendanceSort("tanggal")}
                           className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Tanggal Pertemuan</span>
+                          <span>{t("classDetailMeetingDateColumn")}</span>
                           {attendanceSortState?.key === "tanggal" ? (
                             attendanceSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1142,7 +1144,7 @@ export function ClassDetailView({
                           onClick={() => toggleAttendanceSort("waktu")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Waktu Sesi</span>
+                          <span>{t("classDetailSessionTimeColumn")}</span>
                           {attendanceSortState?.key === "waktu" ? (
                             attendanceSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1164,7 +1166,7 @@ export function ClassDetailView({
                           onClick={() => toggleAttendanceSort("status")}
                           className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Status Sesi</span>
+                          <span>{t("classDetailSessionStatusColumn")}</span>
                           {attendanceSortState?.key === "status" ? (
                             attendanceSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1186,7 +1188,7 @@ export function ClassDetailView({
                           onClick={() => toggleAttendanceSort("presensi")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Kehadiran Siswa</span>
+                          <span>{t("classDetailStudentAttendanceColumn")}</span>
                           {attendanceSortState?.key === "presensi" ? (
                             attendanceSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1198,8 +1200,8 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                        Aksi
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                        {t("actions")}
                       </th>
                     </tr>
                   </thead>
@@ -1263,12 +1265,12 @@ export function ClassDetailView({
                               }
                             >
                               {session.statusSesi === "dibatalkan"
-                                ? "Dibatalkan"
+                                ? t("classDetailCancelled")
                                 : isCompleted
-                                  ? "Terisi"
+                                  ? t("classDetailSessionRecordedBadge")
                                   : isUnrecorded
-                                    ? "Belum Presensi"
-                                    : "Terjadwal"}
+                                    ? t("classDetailNotRecorded")
+                                    : t("classDetailSessionScheduledBadge")}
                             </Badge>
                           </td>
 
@@ -1288,19 +1290,23 @@ export function ClassDetailView({
                               </span>
                             ) : (
                               <span className="text-slate-400 dark:text-slate-500 font-normal text-xs">
-                                Belum berlangsung
+                                {t("classDetailSessionNotStarted")}
                               </span>
                             )}
                           </td>
 
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                          <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center justify-end gap-1">
                               {session.statusSesi !== "dibatalkan" ? (
                                 <TableActionIconLink
                                   href={sessionUrl}
-                                  ariaLabel={`${isCompleted ? "Ubah" : "Isi"} presensi sesi ${session.tanggalPertemuan}`}
-                                  tooltip={isCompleted ? "Ubah Presensi Siswa" : "Isi Presensi Siswa"}
+                                  ariaLabel={
+                                    isCompleted
+                                      ? t("classDetailEditSessionAttendanceAria", { date: session.tanggalPertemuan })
+                                      : t("classDetailFillSessionAttendanceAria", { date: session.tanggalPertemuan })
+                                  }
+                                  tooltip={isCompleted ? t("classDetailEditStudentAttendance") : t("classDetailFillStudentAttendance")}
                                   tone="primary"
                                 >
                                   {isCompleted ? (
@@ -1327,7 +1333,7 @@ export function ClassDetailView({
                 totalPages={totalAttendancePages}
                 totalItems={filteredAttendanceSessions.length}
                 itemsPerPage={ITEMS_PER_PAGE}
-                itemLabel="sesi pertemuan"
+                itemLabel={t("classDetailItemSessions")}
                 onPageChange={setAttendancePage}
               />
             </div>
@@ -1343,7 +1349,7 @@ export function ClassDetailView({
               role="status"
               className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
             >
-              Menunggu kuota minimum ({kuotaTerisi}/{kuotaMinimum} siswa). Nilai dan asesmen belum dapat diisi hingga kuota minimum terpenuhi.
+              {t("classDetailQuotaAssessmentWarning", { filled: kuotaTerisi, minimum: kuotaMinimum })}
             </div>
           )}
           {/* Section Toolbar: Search & Filter left, Create Action right */}
@@ -1351,17 +1357,17 @@ export function ClassDetailView({
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative w-full sm:w-60">
                 <label htmlFor="search-assessment" className="sr-only">
-                  Cari nama tugas
+                  {t("classDetailSearchTaskLabel")}
                 </label>
                 <Search
-                  className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+                  className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   id="search-assessment"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari nama tugas..."
+                  placeholder={t("classDetailSearchTaskPlaceholder")}
                   value={assessmentSearch}
                   onChange={(e) => {
                     setAssessmentSearch(e.target.value);
@@ -1376,8 +1382,8 @@ export function ClassDetailView({
                       setAssessmentSearch("");
                       setAssessmentPage(1);
                     }}
-                    aria-label="Hapus pencarian tugas"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    aria-label={t("classDetailClearTaskSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -1391,11 +1397,11 @@ export function ClassDetailView({
                   setAssessmentPage(1);
                 }}
                 options={[
-                  { value: "all", label: "Semua Status" },
-                  { value: "terbit", label: "Terbit" },
-                  { value: "draf", label: "Draf" },
+                  { value: "all", label: t("classDetailAllStatuses") },
+                  { value: "terbit", label: t("classDetailPublished") },
+                  { value: "draf", label: t("classDetailDraft") },
                 ]}
-                placeholder="Status Tugas"
+                placeholder={t("classDetailFilterTaskStatus")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -1407,7 +1413,7 @@ export function ClassDetailView({
                   setAssessmentPage(1);
                 }}
                 options={sessionFilterOptions}
-                placeholder="Pilih Pertemuan"
+                placeholder={t("classDetailSelectMeeting")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -1419,11 +1425,11 @@ export function ClassDetailView({
                   setAssessmentPage(1);
                 }}
                 options={[
-                  { value: "all", label: "Semua Nilai" },
-                  { value: "lengkap", label: "Sudah Lengkap" },
-                  { value: "belum", label: "Belum Lengkap" },
+                  { value: "all", label: t("classDetailAllScores") },
+                  { value: "lengkap", label: t("classDetailCompleteScores") },
+                  { value: "belum", label: t("classDetailIncompleteScores") },
                 ]}
-                placeholder="Kelengkapan Nilai"
+                placeholder={t("classDetailFilterScoreCompletion")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -1439,7 +1445,7 @@ export function ClassDetailView({
                 className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 cursor-pointer"
               >
                 <Plus className="size-4 shrink-0" aria-hidden="true" />
-                <span>Buat Tugas</span>
+                <span>{t("classDetailCreateTask")}</span>
               </button>
             </div>
           </div>
@@ -1447,10 +1453,10 @@ export function ClassDetailView({
           {assessments.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Belum ada tugas untuk kelas ini
+                {t("classDetailEmptyTasksTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Buat tugas pertama untuk mulai mencatat penilaian siswa di rombongan belajar ini.
+                {t("classDetailEmptyTasksBody")}
               </p>
               <div className="mt-4">
                 <button
@@ -1459,17 +1465,17 @@ export function ClassDetailView({
                   className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs transition-all duration-150 cursor-pointer"
                 >
                   <Plus className="size-4 shrink-0" aria-hidden="true" />
-                  <span>Buat Tugas Pertama</span>
+                  <span>{t("classDetailCreateFirstTask")}</span>
                 </button>
               </div>
             </div>
           ) : filteredAssessments.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Tidak ada tugas yang cocok
+                {t("classDetailNoTaskMatchTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Tidak ditemukan tugas dengan filter atau kata kunci pencarian yang dipilih.
+                {t("classDetailNoTaskMatchBody")}
               </p>
               <div className="mt-4">
                 <button
@@ -1483,7 +1489,7 @@ export function ClassDetailView({
                   }}
                   className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
                 >
-                  Reset Filter
+                  {t("classDetailResetFilter")}
                 </button>
               </div>
             </div>
@@ -1493,14 +1499,14 @@ export function ClassDetailView({
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel daftar tugas dan asesmen"
+                aria-label={t("classDetailTaskTableAria")}
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 <table className="w-full min-w-[760px] text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
                       <th
                         scope="col"
                         aria-sort={assessmentSortState?.key === "nama" ? (assessmentSortState.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -1511,7 +1517,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("nama")}
                           className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Nama Tugas</span>
+                          <span>{t("classDetailTaskNameColumn")}</span>
                           {assessmentSortState?.key === "nama" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1533,7 +1539,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("dinilai")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Dinilai</span>
+                          <span>{t("classDetailGradedColumn")}</span>
                           {assessmentSortState?.key === "dinilai" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1555,7 +1561,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("status")}
                           className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Status</span>
+                          <span>{t("status")}</span>
                           {assessmentSortState?.key === "status" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1577,7 +1583,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("pertemuan")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Pertemuan</span>
+                          <span>{t("classDetailMeetingColumn")}</span>
                           {assessmentSortState?.key === "pertemuan" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1599,7 +1605,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("tanggalPertemuan")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Tanggal Pertemuan</span>
+                          <span>{t("classDetailMeetingDateColumn")}</span>
                           {assessmentSortState?.key === "tanggalPertemuan" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1621,7 +1627,7 @@ export function ClassDetailView({
                           onClick={() => toggleAssessmentSort("tanggal")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Tanggal Penilaian</span>
+                          <span>{t("classDetailAssessmentDateColumn")}</span>
                           {assessmentSortState?.key === "tanggal" ? (
                             assessmentSortState.dir === "asc" ? (
                               <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
@@ -1633,7 +1639,7 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">{t("actions")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -1664,7 +1670,7 @@ export function ClassDetailView({
                         {/* 4. Status */}
                         <td className="py-3 px-4 text-center whitespace-nowrap">
                           <Badge tone={a.draf ? "amber" : "emerald"}>
-                            {a.draf ? "Draf" : "Terbit"}
+                            {a.draf ? t("classDetailDraft") : t("classDetailPublished")}
                           </Badge>
                         </td>
 
@@ -1696,19 +1702,19 @@ export function ClassDetailView({
                         </td>
 
                         {/* 8. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
-                        <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                        <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                           <div className="flex items-center justify-end gap-1">
                             <TableActionIconButton
                               onClick={() => setEditingAssessment(a)}
-                              ariaLabel={`Ubah rincian tugas ${a.nama}`}
-                              tooltip="Ubah Rincian Tugas"
+                              ariaLabel={t("classDetailEditTaskAria", { name: a.nama })}
+                              tooltip={t("classDetailEditTaskTooltip")}
                             >
                               <Pencil className="size-4" aria-hidden="true" />
                             </TableActionIconButton>
                             <TableActionIconLink
                               href={`/teacher/grades/assessment/${a.id}?from=class`}
-                              ariaLabel={`Nilai siswa untuk tugas ${a.nama}`}
-                              tooltip="Nilai Siswa"
+                              ariaLabel={t("classDetailGradeStudentsAria", { name: a.nama })}
+                              tooltip={t("classDetailGradeStudentsTooltip")}
                               tone="primary"
                             >
                               <ClipboardCheck className="size-4" aria-hidden="true" />
@@ -1716,8 +1722,8 @@ export function ClassDetailView({
                             <TableActionIconButton
                               onClick={() => handleDeleteAssessment(a.id, a.nama)}
                               disabled={isDeletingAssessmentId === a.id || isPendingDelete}
-                              ariaLabel={`Hapus tugas ${a.nama}`}
-                              tooltip="Hapus Tugas"
+                              ariaLabel={t("classDetailDeleteTaskAria", { name: a.nama })}
+                              tooltip={t("classDetailDeleteTaskTooltip")}
                               tone="danger"
                             >
                               <Trash2 className="size-4" aria-hidden="true" />
@@ -1736,7 +1742,7 @@ export function ClassDetailView({
                 totalPages={totalAssessmentPages}
                 totalItems={filteredAssessments.length}
                 itemsPerPage={ITEMS_PER_PAGE}
-                itemLabel="tugas"
+                itemLabel={t("classDetailItemTasks")}
                 onPageChange={setAssessmentPage}
               />
             </div>
@@ -1751,51 +1757,51 @@ export function ClassDetailView({
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-2xs">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Statistik Kelas
+                {t("classDetailStatsTitle")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Ringkasan kuota dan aktivitas data kelas.
+                {t("classDetailStatsDesc")}
               </p>
             </div>
 
             <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-xs sm:text-sm">
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Status Kelas</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailClassStatus")}</dt>
                 <dd className="font-medium text-slate-800 dark:text-slate-200 capitalize">
-                  {classStatus === "aktif" ? "Aktif" : classStatus}
+                  {classStatus === "aktif" ? t("active") : classStatus}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Siswa Aktif</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailActiveStudents")}</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {stats.activeStudents} siswa
+                  {t("studentsCount", { count: stats.activeStudents })}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Entri Penilaian Guru</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailGradeEntries")}</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {stats.totalGradeEntries} entri
+                  {t("entriesCount", { count: stats.totalGradeEntries })}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Presensi Tercatat</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailAttendanceRecorded")}</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {stats.totalRecordedAttendance} data
+                  {t("classDetailAttendanceRecordsValue", { count: stats.totalRecordedAttendance })}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Kapasitas Kuota</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailQuotaCapacity")}</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {kuotaTerisi}/{kuotaMaksimum} kursi ({capacityPct}%)
+                  {t("classDetailSeatsFilled", { filled: kuotaTerisi, max: kuotaMaksimum, percent: capacityPct })}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">Kuota Minimum</dt>
+                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailMinimumQuota")}</dt>
                 <dd className="font-medium text-slate-800 dark:text-slate-200 tabular-nums">
-                  {kuotaMinimum} siswa
+                  {t("studentsCount", { count: kuotaMinimum })}
                   {kuotaTerisi < kuotaMinimum && (
                     <span className="ml-1.5 text-xs text-amber-600 dark:text-amber-400">
-                      (Menunggu {kuotaTerisi}/{kuotaMinimum})
+                      {t("classDetailWaitingShort", { filled: kuotaTerisi, minimum: kuotaMinimum })}
                     </span>
                   )}
                 </dd>
@@ -1818,10 +1824,10 @@ export function ClassDetailView({
           <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 space-y-4 shadow-2xs">
             <div>
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Aksi & Rekap Data
+                {t("classDetailActionsRecapTitle")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Ekspor data kelas dan kelola dokumentasi belajar siswa.
+                {t("classDetailActionsRecapDesc")}
               </p>
             </div>
 
@@ -1834,15 +1840,15 @@ export function ClassDetailView({
                   <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Rapor Semester
+                      {t("classDetailReportCard")}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Pengisian capaian akhir dan rapor semester murid
+                      {t("classDetailReportCardDesc")}
                     </p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  Buka
+                  {t("classDetailOpen")}
                 </span>
               </Link>
 
@@ -1854,15 +1860,15 @@ export function ClassDetailView({
                   <Camera className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Dokumentasi Belajar
+                      {t("classDetailLearningDocs")}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Bagikan foto kegiatan pembelajaran ke orang tua
+                      {t("classDetailLearningDocsDesc")}
                     </p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  Buka
+                  {t("classDetailOpen")}
                 </span>
               </Link>
 
@@ -1878,15 +1884,15 @@ export function ClassDetailView({
                   <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Rekap Presensi (CSV)
+                      {t("exportAttendance")}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Unduh riwayat kehadiran seluruh sesi rombel
+                      {t("classDetailAttendanceRecapDesc")}
                     </p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  Unduh
+                  {t("classDetailDownload")}
                 </span>
               </button>
 
@@ -1902,15 +1908,15 @@ export function ClassDetailView({
                   <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      Rekap Nilai (CSV)
+                      {t("exportGrades")}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      Unduh data nilai tugas dan asesmen siswa
+                      {t("classDetailGradeRecapDesc")}
                     </p>
                   </div>
                 </div>
                 <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  Unduh
+                  {t("classDetailDownload")}
                 </span>
               </button>
             </div>

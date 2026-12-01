@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
@@ -15,12 +15,20 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export default async function TeacherAttendancePage() {
+export default async function TeacherAttendancePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ classId?: string }>;
+}) {
   const locale = await getLocale();
+  const t = await getTranslations("teacher");
   const session = await auth();
   if (!session?.user) {
     return redirect({ href: "/login?next=/teacher/attendance", locale });
   }
+
+  const sp = searchParams ? await searchParams : undefined;
+  const kelasIdParam = Number(sp?.classId);
 
   const guruId = Number(session.user.id);
   const todayStr = tanggalWIB();
@@ -41,7 +49,11 @@ export default async function TeacherAttendancePage() {
     kelas.length
       ? collect(db.orm.public.JadwalItem.where((j) => j.kelasId.in([...kelasIds])).all())
       : Promise.resolve([]),
-    collect(db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId)).all()),
+    collect(
+      db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId))
+        .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
+        .all(),
+    ),
   ]);
 
   const jadwalIds = new Set(semuaJadwal.map((j) => j.id));
@@ -82,7 +94,7 @@ export default async function TeacherAttendancePage() {
   const studentRows: StudentAttendanceRow[] = activePendaftaran.map((p) => {
     const anak = anakById.get(p.anakId);
     const k = kelasById.get(p.kelasId);
-    const kelasNama = k ? (k.mapel || k.nama) : `Kelas #${p.kelasId}`;
+    const kelasNama = k ? (k.mapel || k.nama) : t("classId", { id: p.kelasId });
 
     const presList = presensiByStudent.get(p.id) ?? [];
     let hadir = 0;
@@ -105,7 +117,7 @@ export default async function TeacherAttendancePage() {
     return {
       pendaftaranId: p.id,
       anakId: p.anakId,
-      nama: anak?.nama ?? `Murid #${p.anakId}`,
+      nama: anak?.nama ?? t("childFallback", { id: p.anakId }),
       kelasId: p.kelasId,
       kelasNama,
       jenjang: k?.jenjang ?? p.jenjangSaatDaftar,
@@ -127,7 +139,7 @@ export default async function TeacherAttendancePage() {
   // Presensi by slot + date
   const presensiBySlotAndDate = new Map<string, typeof semuaPresensi>();
   for (const pr of semuaPresensi) {
-    const key = `${pr.jadwalItemId}:${pr.tanggalPertemuan}`;
+    const key = `${pr.sesiPertemuan.jadwalItemId}:${pr.tanggalPertemuan}`;
     const list = presensiBySlotAndDate.get(key) ?? [];
     list.push(pr);
     presensiBySlotAndDate.set(key, list);
@@ -259,7 +271,7 @@ export default async function TeacherAttendancePage() {
   // 7. Class filter options
   const classFilterOptions: ClassFilterOption[] = kelas.map((k) => ({
     id: k.id,
-    nama: k.mapel || k.nama || `Kelas #${k.id}`,
+    nama: k.mapel || k.nama || t("classId", { id: k.id }),
     jenjang: k.jenjang,
     tingkat: k.tingkat ?? null,
   }));
@@ -271,6 +283,7 @@ export default async function TeacherAttendancePage() {
       sessions={sessionRows}
       classes={classFilterOptions}
       locale={locale}
+      initialClassId={Number.isInteger(kelasIdParam) && kelasIdParam > 0 ? kelasIdParam : undefined}
     />
   );
 }
