@@ -366,12 +366,6 @@ const kelasSchema = (t: Translator) =>
                 .max(30, t('validation.gradeMax'))
                 .optional()
                 .or(z.literal('')),
-            deskripsi: z
-                .string()
-                .trim()
-                .max(1000, t('validation.descriptionClassMax'))
-                .optional()
-                .or(z.literal('')),
             kuota_maksimum: z.coerce
                 .number()
                 .int()
@@ -410,34 +404,6 @@ const kelasSchema = (t: Translator) =>
                 .max(500, t('validation.locationAddressMax'))
                 .optional()
                 .or(z.literal('')),
-            lokasi_lat: z.coerce
-                .number()
-                .min(-90, t('validation.latRange'))
-                .max(90, t('validation.latRange'))
-                .optional(),
-            lokasi_lng: z.coerce
-                .number()
-                .min(-180, t('validation.lngRange'))
-                .max(180, t('validation.lngRange'))
-                .optional(),
-            lokasi_maps_url: z
-                .string()
-                .trim()
-                .max(500, t('validation.mapsUrlMax'))
-                .refine(
-                    (val) => {
-                        if (!val) return true;
-                        try {
-                            const u = new URL(val);
-                            return u.protocol === 'http:' || u.protocol === 'https:';
-                        } catch {
-                            return false;
-                        }
-                    },
-                    { message: t('validation.mapsUrlInvalid') },
-                )
-                .optional()
-                .or(z.literal('')),
         })
         .refine((d) => d.kuota_minimum <= d.kuota_maksimum, {
             message: t('validation.quotaOrder'),
@@ -470,9 +436,6 @@ export async function saveKelas(
         return { error: t('validation.checkFields'), fieldErrors };
     }
 
-    const rawLat = String(formData.get('lokasi_lat') ?? '').trim();
-    const rawLng = String(formData.get('lokasi_lng') ?? '').trim();
-
     const parsed = kelasSchema(t).safeParse(
         {
             nama: formData.get('nama'),
@@ -481,7 +444,6 @@ export async function saveKelas(
             periode_id: formData.get('periode_id'),
             jenjang: formData.get('jenjang'),
             tingkat: formData.get('tingkat') ?? '',
-            deskripsi: formData.get('deskripsi') ?? '',
             kuota_maksimum: formData.get('kuota_maksimum'),
             kuota_minimum: formData.get('kuota_minimum'),
             biaya_periode: formData.get('biaya_periode'),
@@ -490,9 +452,6 @@ export async function saveKelas(
             status: formData.get('status'),
             lokasi_nama: formData.get('lokasi_nama') ?? '',
             lokasi_alamat: formData.get('lokasi_alamat') ?? '',
-            lokasi_lat: rawLat === '' ? undefined : rawLat,
-            lokasi_lng: rawLng === '' ? undefined : rawLng,
-            lokasi_maps_url: formData.get('lokasi_maps_url') ?? '',
         },
         { error: () => t('validation.invalid') },
     );
@@ -628,7 +587,6 @@ export async function saveKelas(
         periodeId: d.periode_id,
         jenjang: d.jenjang,
         tingkat: d.tingkat?.trim() ? d.tingkat.trim() : null,
-        deskripsi: d.deskripsi?.trim() ? d.deskripsi.trim() : null,
         kuotaMaksimum: d.kuota_maksimum,
         kuotaMinimum: d.kuota_minimum,
         biayaPeriode: String(d.biaya_periode),
@@ -636,9 +594,6 @@ export async function saveKelas(
         tenorMaksimum: d.tenor_maksimum ?? null,
         lokasiNama: d.lokasi_nama?.trim() ? d.lokasi_nama.trim() : null,
         lokasiAlamat: d.lokasi_alamat?.trim() ? d.lokasi_alamat.trim() : null,
-        lokasiLat: d.lokasi_lat != null ? String(d.lokasi_lat) : null,
-        lokasiLng: d.lokasi_lng != null ? String(d.lokasi_lng) : null,
-        lokasiMapsUrl: d.lokasi_maps_url?.trim() ? d.lokasi_maps_url.trim() : null,
         targetPembelajaran: targetJson,
         fasilitas: fasilitasJson,
         ketentuan: ketentuanJson,
@@ -856,8 +811,8 @@ export async function tarikStatusPembelajaranAdmin(
         entitas: 'status_pembelajaran',
         entitasId: statusId,
         aksi: 'tarik_status_admin',
-        sebelum: JSON.stringify({ status: existing.status }),
-        sesudah: JSON.stringify({ status: 'ditarik_admin' }),
+        sebelum: { status: existing.status },
+        sesudah: { status: 'ditarik_admin' },
         alasan,
         aktorId: adminId,
         createdAt: nowIso,
@@ -919,14 +874,14 @@ export async function konfirmasiPembayaranManualAdmin(
             entitas: 'pembayaran',
             entitasId: pembayaranId,
             aksi: 'konfirmasi_bayar_manual',
-            sebelum: JSON.stringify({
+            sebelum: {
                 status: pembayaran.status,
                 dibayarPada: pembayaran.dibayarPada,
-            }),
-            sesudah: JSON.stringify({
+            },
+            sesudah: {
                 status: 'berhasil',
                 dibayarPada: nowIso,
-            }),
+            },
             alasan: catatan,
             aktorId: adminId,
             createdAt: nowIso,
@@ -1041,14 +996,14 @@ export async function batalkanPendaftaranAdmin(
             entitas: 'pendaftaran',
             entitasId: pendaftaranId,
             aksi: 'batalkan_pendaftaran_admin',
-            sebelum: JSON.stringify({
+            sebelum: {
                 status: pendaftaran.status,
                 pendingPembayaranIds: pendingIds,
-            }),
-            sesudah: JSON.stringify({
+            },
+            sesudah: {
                 status: 'dibatalkan',
                 dibatalkanPembayaranCount: pendingIds.length,
-            }),
+            },
             alasan: cleanReason,
             aktorId: adminId,
             createdAt: nowIso,
@@ -1184,18 +1139,18 @@ export async function batalkanPembayaranAdmin(
             aksi: wasSuccess
                 ? 'void_pembayaran_admin'
                 : 'batalkan_pembayaran_admin',
-            sebelum: JSON.stringify({
+            sebelum: {
                 status: lockedPay.status,
                 dibayarPada: existingPay?.dibayarPada ?? null,
                 statusPendaftaran: lockedReg.status,
-            }),
-            sesudah: JSON.stringify({
+            },
+            sesudah: {
                 status: 'gagal',
                 dibayarPada: wasSuccess
                     ? null
                     : (existingPay?.dibayarPada ?? null),
                 statusPendaftaran: nextRegStatus,
-            }),
+            },
             alasan: cleanReason,
             aktorId: adminId,
             createdAt: nowIso,
@@ -1241,14 +1196,14 @@ export async function updateKontakWaliAdmin(
         entitas: 'user',
         entitasId: userId,
         aksi: 'update_kontak_wali',
-        sebelum: JSON.stringify({
+        sebelum: {
             nomorTelepon: user.nomorTelepon,
             alamat: user.alamat,
-        }),
-        sesudah: JSON.stringify({
+        },
+        sesudah: {
             nomorTelepon,
             alamat: alamat || null,
-        }),
+        },
         alasan: 'Pembaruan kontak darurat oleh admin',
         aktorId: adminId,
         createdAt: nowIso,
@@ -1351,18 +1306,18 @@ export async function saveOrangTuaAdmin(
                 entitas: 'user',
                 entitasId: userId,
                 aksi: 'update_orang_tua',
-                sebelum: JSON.stringify({
+                sebelum: {
                     name: existing.name,
                     email: existing.email,
                     nomorTelepon: existing.nomorTelepon,
                     alamat: existing.alamat,
-                }),
-                sesudah: JSON.stringify({
+                },
+                sesudah: {
                     name: nama,
                     email,
                     nomorTelepon: normalizedPhone,
                     alamat: alamat || null,
-                }),
+                },
                 alasan: 'Pembaruan data orang tua oleh admin',
                 aktorId: adminId,
                 createdAt: nowIso,
@@ -1386,11 +1341,11 @@ export async function saveOrangTuaAdmin(
                 entitas: 'user',
                 entitasId: created.id,
                 aksi: 'create_orang_tua',
-                sesudah: JSON.stringify({
+                sesudah: {
                     name: nama,
                     email,
                     nomorTelepon: normalizedPhone,
-                }),
+                },
                 alasan: 'Penambahan akun orang tua oleh admin',
                 aktorId: adminId,
                 createdAt: nowIso,
@@ -1456,11 +1411,11 @@ export async function hapusOrangTuaAdmin(userId: number): Promise<AdminState> {
         entitas: 'user',
         entitasId: userId,
         aksi: 'hapus_orang_tua',
-        sebelum: JSON.stringify({
+        sebelum: {
             name: existing.name,
             email: existing.email,
             nomorTelepon: existing.nomorTelepon,
-        }),
+        },
         alasan: 'Penghapusan akun orang tua oleh admin',
         aktorId: adminId,
         createdAt: new Date().toISOString(),
@@ -1504,12 +1459,6 @@ const anakSchema = (t: Translator) =>
             .email(t('validation.email'))
             .optional()
             .or(z.literal('')),
-        alamat: z
-            .string()
-            .trim()
-            .max(500, t('validation.addressMax'))
-            .optional()
-            .or(z.literal('')),
     });
 
 export async function saveAnakAdmin(
@@ -1530,7 +1479,6 @@ export async function saveAnakAdmin(
             tingkat: formData.get('tingkat') ?? '',
             nomor_telepon: formData.get('nomor_telepon') ?? '',
             email: formData.get('email') ?? '',
-            alamat: formData.get('alamat') ?? '',
         },
         { error: () => t('validation.invalid') },
     );
@@ -1585,27 +1533,24 @@ export async function saveAnakAdmin(
             tingkat: d.tingkat || null,
             nomorTelepon: normalizedHp,
             email: d.email || null,
-            alamat: d.alamat || null,
             updatedAt: nowIso,
         });
         await db.orm.public.AuditPerubahan.create({
             entitas: 'anak',
             entitasId: anakId,
             aksi: 'update_anak_admin',
-            sebelum: JSON.stringify({
+            sebelum: {
                 nama: existing.nama,
                 jenjangTerakhir: existing.jenjangTerakhir,
                 tingkat: existing.tingkat,
                 email: existing.email,
-                alamat: existing.alamat,
-            }),
-            sesudah: JSON.stringify({
+            },
+            sesudah: {
                 nama: d.nama,
                 jenjangTerakhir: d.jenjang_terakhir,
                 tingkat: d.tingkat || null,
                 email: d.email || null,
-                alamat: d.alamat || null,
-            }),
+            },
             alasan: 'Pembaruan data anak oleh admin',
             aktorId: adminId,
             createdAt: nowIso,
@@ -1619,17 +1564,16 @@ export async function saveAnakAdmin(
             tingkat: d.tingkat || null,
             nomorTelepon: normalizedHp,
             email: d.email || null,
-            alamat: d.alamat || null,
         });
         await db.orm.public.AuditPerubahan.create({
             entitas: 'anak',
             entitasId: created.id,
             aksi: 'create_anak_admin',
-            sesudah: JSON.stringify({
+            sesudah: {
                 orangTuaId: d.orang_tua_id,
                 nama: d.nama,
                 jenjangTerakhir: d.jenjang_terakhir,
-            }),
+            },
             alasan: 'Penambahan data anak oleh admin',
             aktorId: adminId,
             createdAt: nowIso,
@@ -1673,10 +1617,10 @@ export async function hapusAnakAdmin(anakId: number): Promise<AdminState> {
         entitas: 'anak',
         entitasId: anakId,
         aksi: 'hapus_anak_admin',
-        sebelum: JSON.stringify({
+        sebelum: {
             nama: existing.nama,
             orangTuaId: existing.orangTuaId,
-        }),
+        },
         alasan: 'Penghapusan data anak oleh admin',
         aktorId: adminId,
         createdAt: new Date().toISOString(),

@@ -21,8 +21,8 @@ export interface AdminAuditLogRow {
   entitasId: number;
   aksi: string;
   alasan: string | null;
-  sebelum: string | null;
-  sesudah: string | null;
+  sebelum: unknown;
+  sesudah: unknown;
   createdAt: string;
   createdAtLabel: string;
 }

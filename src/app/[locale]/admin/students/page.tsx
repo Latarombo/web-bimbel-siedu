@@ -50,7 +50,6 @@ export default async function AdminStudentsPage() {
                 jenjang: a.jenjangTerakhir ? String(a.jenjangTerakhir) : '',
                 nomorTelepon: a.nomorTelepon ?? '',
                 email: a.email ?? '',
-                alamat: a.alamat ?? '',
                 tanggalLahir: a.tanggalLahir,
                 tanggalLahirLabel: fmtTanggal(a.tanggalLahir, locale),
                 tingkat: a.tingkat ?? '',

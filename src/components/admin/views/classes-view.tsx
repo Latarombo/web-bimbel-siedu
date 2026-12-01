@@ -31,7 +31,6 @@ export interface AdminClassRow {
   periodeNama: string;
   jenjang: string;
   tingkat: string | null;
-  deskripsi?: string | null;
   kuotaTerisi: number;
   kuotaMinimum: number;
   kuotaMaksimum: number;
@@ -40,9 +39,6 @@ export interface AdminClassRow {
   tenorMaksimum: number | null;
   lokasiNama?: string | null;
   lokasiAlamat?: string | null;
-  lokasiLat?: string | null;
-  lokasiLng?: string | null;
-  lokasiMapsUrl?: string | null;
   targetPembelajaran?: string[];
   fasilitas?: KetentuanItem[];
   ketentuan?: KetentuanItem[];
@@ -408,7 +404,6 @@ export function AdminClassesView({
                   periodeId: editing.periodeId,
                   jenjang: editing.jenjang,
                   tingkat: editing.tingkat ?? '',
-                  deskripsi: editing.deskripsi ?? '',
                   kuotaMaksimum: editing.kuotaMaksimum,
                   kuotaMinimum: editing.kuotaMinimum,
                   biayaPeriode: editing.biayaPeriode,
@@ -417,9 +412,6 @@ export function AdminClassesView({
                   status: editing.status,
                   lokasiNama: editing.lokasiNama ?? '',
                   lokasiAlamat: editing.lokasiAlamat ?? '',
-                  lokasiLat: editing.lokasiLat ?? '',
-                  lokasiLng: editing.lokasiLng ?? '',
-                  lokasiMapsUrl: editing.lokasiMapsUrl ?? '',
                   targetPembelajaran: editing.targetPembelajaran,
                   fasilitas: editing.fasilitas,
                   ketentuan: editing.ketentuan,

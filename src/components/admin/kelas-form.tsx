@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
 import { useActionState, useRef, useState, useTransition } from "react";
 import { X } from "lucide-react";
@@ -13,22 +12,11 @@ import { sanitizeIntegerDigits } from "@/lib/format/digits";
 import {
   DEFAULT_LOKASI_KELAS,
   getFasilitasKelas,
-  extractCoordsFromMapsUrl,
   getKetentuanPendaftaran,
   targetPembelajaran as buildDefaultTargets,
   type KetentuanItem,
 } from "@/lib/kelas-konten";
 import { saveKelas, type AdminState } from "@/app/actions/admin";
-
-const LokasiPetaPicker = dynamic(
-  () => import("@/components/admin/lokasi-peta-picker"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="h-52 w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800/60 animate-pulse" />
-    ),
-  },
-);
 
 const initial: AdminState = {};
 const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"] as const;
@@ -219,7 +207,6 @@ export default function KelasForm({
     periodeId: number;
     jenjang: string;
     tingkat?: string;
-    deskripsi?: string;
     kuotaMaksimum: number;
     kuotaMinimum: number;
     biayaPeriode: string;
@@ -228,9 +215,6 @@ export default function KelasForm({
     status: string;
     lokasiNama?: string;
     lokasiAlamat?: string;
-    lokasiLat?: string;
-    lokasiLng?: string;
-    lokasiMapsUrl?: string;
     targetPembelajaran?: string[];
     fasilitas?: KetentuanItem[];
     ketentuan?: KetentuanItem[];
@@ -262,20 +246,6 @@ export default function KelasForm({
   const [lokasiAlamat, setLokasiAlamat] = useState(
     defaults?.lokasiAlamat || DEFAULT_LOKASI_KELAS.alamat,
   );
-  const [lokasiLat, setLokasiLat] = useState(
-    defaults?.lokasiLat || String(DEFAULT_LOKASI_KELAS.lat),
-  );
-  const [lokasiLng, setLokasiLng] = useState(
-    defaults?.lokasiLng || String(DEFAULT_LOKASI_KELAS.lng),
-  );
-  const [lokasiMapsUrl, setLokasiMapsUrl] = useState(defaults?.lokasiMapsUrl ?? "");
-  const [showManualCoords, setShowManualCoords] = useState(false);
-  const [mapQuery, setMapQuery] = useState("");
-  const [mapSearching, setMapSearching] = useState(false);
-  const [mapSearchError, setMapSearchError] = useState<string | null>(null);
-  const [mapResults, setMapResults] = useState<
-    { displayName: string; lat: number; lng: number }[]
-  >([]);
 
   const hasSavedTargets = Boolean(defaults?.targetPembelajaran?.length);
   const [targetEdited, setTargetEdited] = useState(hasSavedTargets);
@@ -473,70 +443,7 @@ export default function KelasForm({
   function handleResetLokasi() {
     setLokasiNama(DEFAULT_LOKASI_KELAS.nama);
     setLokasiAlamat(DEFAULT_LOKASI_KELAS.alamat);
-    setLokasiLat(String(DEFAULT_LOKASI_KELAS.lat));
-    setLokasiLng(String(DEFAULT_LOKASI_KELAS.lng));
-    setLokasiMapsUrl("");
-    setMapResults([]);
-    setMapSearchError(null);
   }
-
-  function handleMapsUrlChange(nextUrl: string) {
-    setLokasiMapsUrl(nextUrl);
-    const extracted = extractCoordsFromMapsUrl(nextUrl);
-    if (extracted) {
-      setLokasiLat(String(extracted.lat));
-      setLokasiLng(String(extracted.lng));
-      setMapSearchError(null);
-    }
-  }
-
-  async function handleSearchMap(rawQuery?: string) {
-    const q = (rawQuery ?? mapQuery).trim();
-    if (!q) return;
-    setMapSearching(true);
-    setMapSearchError(null);
-    try {
-      const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=id&q=${encodeURIComponent(q)}`,
-      );
-      if (!res.ok) throw new Error("Search failed");
-      const data = (await res.json()) as Array<{
-        display_name?: string;
-        lat?: string;
-        lon?: string;
-      }>;
-      const items = data
-        .map((item) => ({
-          displayName: item.display_name ?? q,
-          lat: Number(item.lat),
-          lng: Number(item.lon),
-        }))
-        .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng));
-      if (items.length === 0) {
-        setMapResults([]);
-        setMapSearchError(t("kelas.mapErrorNotFound"));
-      } else {
-        setMapResults(items);
-        setLokasiLat(String(Math.round(items[0].lat * 1_000_000) / 1_000_000));
-        setLokasiLng(String(Math.round(items[0].lng * 1_000_000) / 1_000_000));
-      }
-    } catch {
-      setMapSearchError(t("kelas.mapErrorUnavailable"));
-    } finally {
-      setMapSearching(false);
-    }
-  }
-
-  const parsedMapLat = Number(lokasiLat);
-  const parsedMapLng = Number(lokasiLng);
-  const safeMapLat =
-    Number.isFinite(parsedMapLat) && parsedMapLat >= -90 && parsedMapLat <= 90
-      ? parsedMapLat
-      : DEFAULT_LOKASI_KELAS.lat;
-  const safeMapLng =
-    Number.isFinite(parsedMapLng) && parsedMapLng >= -180 && parsedMapLng <= 180
-      ? parsedMapLng
-      : DEFAULT_LOKASI_KELAS.lng;
 
   const feeNum = Number(biayaPeriode);
   const dpNum = Number(biayaDp);
@@ -660,20 +567,6 @@ export default function KelasForm({
             />
           </Field>
         </div>
-        <Field
-          label={t("kelas.description")}
-          hint={t("kelas.descriptionHint")}
-          error={err("deskripsi")}
-        >
-          <Textarea
-            name="deskripsi"
-            rows={3}
-            maxLength={1000}
-            showCount
-            placeholder={t("kelas.descriptionPlaceholder")}
-            defaultValue={defaults?.deskripsi ?? ""}
-          />
-        </Field>
       </fieldset>
 
       {/* Bagian 2: Kuota & Status */}
@@ -1073,150 +966,16 @@ export default function KelasForm({
               onChange={(e) => setLokasiNama(e.target.value)}
             />
           </Field>
-          <Field
-            label={t("kelas.mapsLink")}
-            hint={t("kelas.mapsLinkHint")}
-            error={err("lokasi_maps_url")}
-          >
-            <Input
-              type="url"
-              name="lokasi_maps_url"
+          <Field label={t("kelas.address")} error={err("lokasi_alamat")}>
+            <Textarea
+              name="lokasi_alamat"
+              rows={2}
               maxLength={500}
-              placeholder="https://maps.google.com/..."
-              value={lokasiMapsUrl}
-              onChange={(e) => handleMapsUrlChange(e.target.value)}
+              placeholder={t("kelas.addressPlaceholder")}
+              value={lokasiAlamat}
+              onChange={(e) => setLokasiAlamat(e.target.value)}
             />
           </Field>
-        </div>
-        <Field label={t("kelas.address")} error={err("lokasi_alamat")}>
-          <Textarea
-            name="lokasi_alamat"
-            rows={2}
-            maxLength={500}
-            placeholder={t("kelas.addressPlaceholder")}
-            value={lokasiAlamat}
-            onChange={(e) => setLokasiAlamat(e.target.value)}
-          />
-        </Field>
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              {t("kelas.mapPoint")}
-            </span>
-            {lokasiAlamat.trim() ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setMapQuery(lokasiAlamat.trim());
-                  void handleSearchMap(lokasiAlamat.trim());
-                }}
-                disabled={mapSearching}
-                className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer"
-              >
-                {t("kelas.searchByAddress")}
-              </button>
-            ) : null}
-          </div>
-          <div className="flex gap-2">
-            <Input
-              placeholder={t("kelas.mapSearchPlaceholder")}
-              aria-label={t("kelas.mapSearchAria")}
-              value={mapQuery}
-              onChange={(e) => setMapQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  void handleSearchMap();
-                }
-              }}
-            />
-            <button
-              type="button"
-              onClick={() => void handleSearchMap()}
-              disabled={mapSearching || !mapQuery.trim()}
-              className="shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
-            >
-              {mapSearching ? t("kelas.mapSearching") : t("kelas.mapSearch")}
-            </button>
-          </div>
-          {mapSearchError ? (
-            <p className="text-xs text-amber-700 dark:text-amber-400">
-              {mapSearchError}
-            </p>
-          ) : null}
-          {mapResults.length > 1 ? (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 divide-y divide-slate-200/70 dark:divide-slate-700/70">
-              {mapResults.map((res, idx) => (
-                <button
-                  key={`${res.lat}-${res.lng}-${idx}`}
-                  type="button"
-                  onClick={() => {
-                    setLokasiLat(String(Math.round(res.lat * 1_000_000) / 1_000_000));
-                    setLokasiLng(String(Math.round(res.lng * 1_000_000) / 1_000_000));
-                    setMapResults([]);
-                  }}
-                  className="block w-full px-3 py-2 text-left text-xs text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  {res.displayName}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {t("kelas.mapHint")}
-          </p>
-          <LokasiPetaPicker
-            lat={safeMapLat}
-            lng={safeMapLng}
-            onPick={(la, ln) => {
-              setLokasiLat(String(la));
-              setLokasiLng(String(ln));
-            }}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
-            <span className="tabular-nums text-slate-500 dark:text-slate-400">
-              {t("kelas.selectedPoint", {
-                lat: safeMapLat.toFixed(6),
-                lng: safeMapLng.toFixed(6),
-              })}
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowManualCoords((v) => !v)}
-              className="font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
-            >
-              {showManualCoords || err("lokasi_lat") || err("lokasi_lng")
-                ? t("kelas.hideManualCoords")
-                : t("kelas.showManualCoords")}
-            </button>
-          </div>
-          {showManualCoords || err("lokasi_lat") || err("lokasi_lng") ? (
-            <div className="grid gap-4 sm:grid-cols-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-3">
-              <Field label="Latitude" error={err("lokasi_lat")}>
-                <Input
-                  name="lokasi_lat"
-                  inputMode="decimal"
-                  className="tabular-nums"
-                  value={lokasiLat}
-                  onChange={(e) => setLokasiLat(e.target.value)}
-                />
-              </Field>
-              <Field label="Longitude" error={err("lokasi_lng")}>
-                <Input
-                  name="lokasi_lng"
-                  inputMode="decimal"
-                  className="tabular-nums"
-                  value={lokasiLng}
-                  onChange={(e) => setLokasiLng(e.target.value)}
-                />
-              </Field>
-            </div>
-          ) : (
-            <>
-              <input type="hidden" name="lokasi_lat" value={lokasiLat} />
-              <input type="hidden" name="lokasi_lng" value={lokasiLng} />
-            </>
-          )}
         </div>
       </fieldset>
 

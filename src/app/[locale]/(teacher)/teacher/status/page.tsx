@@ -90,14 +90,9 @@ export default async function TeacherStatusPage() {
   );
 
   const pastStatuses: ExistingStatus[] = statusList.map((s) => {
-    let parsedMedia: string[] = [];
-    if (s.mediaUrls) {
-      try {
-        parsedMedia = JSON.parse(s.mediaUrls);
-      } catch {
-        parsedMedia = [];
-      }
-    }
+    const parsedMedia = Array.isArray(s.mediaUrls)
+      ? s.mediaUrls.map(String).filter(Boolean)
+      : [];
 
     return {
       id: s.id,

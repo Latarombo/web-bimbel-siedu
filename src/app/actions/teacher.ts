@@ -184,8 +184,8 @@ export async function savePresensi(
             entitas: 'presensi',
             entitasId: lama.id,
             aksi: 'koreksi_presensi',
-            sebelum: JSON.stringify({ status: lama.status, catatan: lama.catatan }),
-            sesudah: JSON.stringify({ status, catatan }),
+            sebelum: { status: lama.status, catatan: lama.catatan },
+            sesudah: { status, catatan },
             alasan: 'Pembaruan presensi oleh guru',
             aktorId: guruId,
           });
@@ -331,7 +331,7 @@ export async function saveSingleStudentGrade(
   const kelasId = Number(formData.get("kelas_id"));
   const pendaftaranId = Number(formData.get("pendaftaran_id"));
   const penilaianIdRaw = formData.get("penilaian_id");
-  let penilaianId = penilaianIdRaw ? Number(penilaianIdRaw) : null;
+  const penilaianId = penilaianIdRaw ? Number(penilaianIdRaw) : null;
   const statusRaw = String(formData.get("status_hasil") ?? "dinilai");
   const nilaiRaw = formData.get("nilai");
   const catatan = String(formData.get("catatan") ?? "").trim();
@@ -786,7 +786,7 @@ export async function hapusPenilaian(
       entitas: "penilaian",
       entitasId: penilaianId,
       aksi: "HAPUS_PENILAIAN",
-      sebelum: JSON.stringify({ nama: namaAsesmen, kelasId, tanggal: assessment.tanggal }),
+      sebelum: { nama: namaAsesmen, kelasId, tanggal: assessment.tanggal },
       sesudah: null,
       alasan: `Guru menghapus tugas/asesmen '${namaAsesmen}'`,
       aktorId: guruId,
@@ -904,7 +904,7 @@ export async function bagikanStatusPembelajaran(
     kelasId,
     dibuatOleh: guruId,
     kontenTeks,
-    mediaUrls: mediaUrls.length > 0 ? JSON.stringify(mediaUrls) : null,
+    mediaUrls: mediaUrls.length > 0 ? mediaUrls : null,
     status: "aktif",
     diterbitkanPada: nowIso,
     kadaluarsaPada: kadaluarsaIso,
@@ -917,12 +917,12 @@ export async function bagikanStatusPembelajaran(
     entitasId: statusRecord.id,
     aksi: "bagikan_status",
     sebelum: null,
-    sesudah: JSON.stringify({
+    sesudah: {
       kelasId,
       penerimaCount: penerimaPendaftaranIds.length,
       fotoCount: mediaUrls.length,
       kadaluarsaPada: kadaluarsaIso,
-    }),
+    },
     alasan: "Unggah status pembelajaran untuk peserta kelas",
     aktorId: guruId,
     createdAt: nowIso,
@@ -982,8 +982,8 @@ export async function hapusStatusPembelajaran(
     entitas: "status_pembelajaran",
     entitasId: statusId,
     aksi: "hapus_status_guru",
-    sebelum: JSON.stringify({ status: existing.status }),
-    sesudah: JSON.stringify({ status: "dihapus_guru" }),
+    sebelum: { status: existing.status },
+    sesudah: { status: "dihapus_guru" },
     alasan: "Guru menghapus status pembelajaran miliknya",
     aktorId: guruId,
     createdAt: nowIso,
@@ -1071,7 +1071,7 @@ export async function laporkanFotoStatus(
     entitasId: statusId,
     aksi: "lapor_foto",
     sebelum: null,
-    sesudah: JSON.stringify({ alasan, catatan }),
+    sesudah: { alasan, catatan },
     alasan: "Orang tua mengajukan laporan foto pembelajaran privat",
     aktorId: user.id,
     createdAt: nowIso,
@@ -1250,7 +1250,7 @@ export async function catatStatusDilihat(statusId: number): Promise<{ ok: boolea
       entitasId: statusId,
       aksi: "lihat_status",
       sebelum: null,
-      sesudah: JSON.stringify({ userId: user.id, role: user.role }),
+      sesudah: { userId: user.id, role: user.role },
       alasan: "Pengguna melihat status kegiatan pembelajaran",
       aktorId: user.id,
       createdAt: nowIso,

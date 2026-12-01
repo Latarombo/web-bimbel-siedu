@@ -72,7 +72,6 @@ export default async function AdminParentsPage() {
                     tingkat: a.tingkat ?? null,
                     nomorTelepon: a.nomorTelepon ?? null,
                     email: a.email ?? null,
-                    alamat: a.alamat ?? null,
                     kelasAktif: kelasAktifByAnak.get(a.id) ?? [],
                 }));
 
@@ -82,7 +81,6 @@ export default async function AdminParentsPage() {
                 nomorTelepon: u.nomorTelepon ?? '',
                 email: u.email ?? '',
                 alamat: u.alamat ?? '',
-                emailVerified: Boolean(u.emailVerifiedAt),
                 createdAtLabel: fmtTanggal(u.createdAt, locale),
                 anakList: children,
             };

@@ -642,15 +642,6 @@ export default async function AdminClassDetail({
                                 </div>
                             );
                         })()}
-
-                        <div className="mt-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-600 dark:text-slate-300">
-                            <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                {t('classDescriptionTitle')}
-                            </p>
-                            <p className="mt-0.5 leading-relaxed whitespace-pre-line">
-                                {kelas.deskripsi?.trim() || t('noClassDescription')}
-                            </p>
-                        </div>
                     </Panel>
                 </div>
             )}

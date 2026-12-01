@@ -5,13 +5,16 @@ import { useTranslations } from 'next-intl';
 import { Eye } from 'lucide-react';
 import { AdminModal, RowActionIconBtn } from '@/components/admin/admin-table-kit';
 
-function formatJson(str: string | null | undefined, emptyLabel: string): string {
-  if (!str) return emptyLabel;
-  try {
-    return JSON.stringify(JSON.parse(str), null, 2);
-  } catch {
-    return str;
+function formatJson(value: unknown, emptyLabel: string): string {
+  if (value === null || value === undefined) return emptyLabel;
+  if (typeof value === 'string') {
+    try {
+      return JSON.stringify(JSON.parse(value), null, 2);
+    } catch {
+      return value;
+    }
   }
+  return JSON.stringify(value, null, 2);
 }
 
 export function AuditDetailDialog({
@@ -25,8 +28,8 @@ export function AuditDetailDialog({
   aksi: string;
   entitas: string;
   entitasId: number;
-  sebelum?: string | null;
-  sesudah?: string | null;
+  sebelum?: unknown;
+  sesudah?: unknown;
   alasan?: string | null;
 }) {
   const [open, setOpen] = useState(false);

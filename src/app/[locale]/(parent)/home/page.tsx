@@ -506,14 +506,9 @@ export default async function ParentHome({
         ? enrolledChildren.join(", ")
         : undefined;
 
-    let mediaUrls: string[] = [];
-    if (s.mediaUrls) {
-      try {
-        mediaUrls = JSON.parse(s.mediaUrls);
-      } catch {
-        mediaUrls = [];
-      }
-    }
+    const mediaUrls = Array.isArray(s.mediaUrls)
+      ? s.mediaUrls.map(String).filter(Boolean)
+      : [];
     return {
       id: s.id,
       kelasId: s.kelasId,

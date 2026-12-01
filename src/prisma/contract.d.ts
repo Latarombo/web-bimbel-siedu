@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'aff6f65be1ae9695fec814be473798f8f720b8ccb3bbf39d77a91abcb1c5a159'>;
+  StorageHashBase<'fdb6702ae19bde0500ba63e1484865984c18f67c048e8f54320a139d4861c1fb'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -248,7 +248,6 @@ export type FieldOutputTypes = {
       readonly jenjangTerakhir: 'TK' | 'SD' | 'SMP' | 'SMA' | null;
       readonly tingkat: CodecTypes['pg/text@1']['output'] | null;
       readonly email: CodecTypes['pg/text@1']['output'] | null;
-      readonly alamat: CodecTypes['pg/text@1']['output'] | null;
       readonly nomorTelepon: CodecTypes['pg/text@1']['output'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -258,8 +257,8 @@ export type FieldOutputTypes = {
       readonly entitas: CodecTypes['pg/text@1']['output'];
       readonly entitasId: CodecTypes['pg/int4@1']['output'];
       readonly aksi: CodecTypes['pg/text@1']['output'];
-      readonly sebelum: CodecTypes['pg/text@1']['output'] | null;
-      readonly sesudah: CodecTypes['pg/text@1']['output'] | null;
+      readonly sebelum: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly sesudah: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly alasan: CodecTypes['pg/text@1']['output'] | null;
       readonly aktorId: CodecTypes['pg/int4@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -290,7 +289,6 @@ export type FieldOutputTypes = {
       readonly periodeId: CodecTypes['pg/int4@1']['output'];
       readonly jenjang: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly tingkat: CodecTypes['pg/text@1']['output'] | null;
-      readonly deskripsi: CodecTypes['pg/text@1']['output'] | null;
       readonly kuotaMaksimum: CodecTypes['pg/int4@1']['output'];
       readonly kuotaMinimum: CodecTypes['pg/int4@1']['output'];
       readonly kuotaTerisi: CodecTypes['pg/int4@1']['output'];
@@ -299,9 +297,6 @@ export type FieldOutputTypes = {
       readonly tenorMaksimum: CodecTypes['pg/int4@1']['output'] | null;
       readonly lokasiNama: CodecTypes['pg/text@1']['output'] | null;
       readonly lokasiAlamat: CodecTypes['pg/text@1']['output'] | null;
-      readonly lokasiLat: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly lokasiLng: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly lokasiMapsUrl: CodecTypes['pg/text@1']['output'] | null;
       readonly targetPembelajaran: CodecTypes['pg/text@1']['output'] | null;
       readonly fasilitas: CodecTypes['pg/text@1']['output'] | null;
       readonly ketentuan: CodecTypes['pg/text@1']['output'] | null;
@@ -417,7 +412,7 @@ export type FieldOutputTypes = {
       readonly kelasId: CodecTypes['pg/int4@1']['output'];
       readonly dibuatOleh: CodecTypes['pg/int4@1']['output'];
       readonly kontenTeks: CodecTypes['pg/text@1']['output'];
-      readonly mediaUrls: CodecTypes['pg/text@1']['output'] | null;
+      readonly mediaUrls: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly status: 'aktif' | 'diarsipkan' | 'ditarik_admin' | 'dihapus_guru';
       readonly diterbitkanPada: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly kadaluarsaPada: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -431,7 +426,6 @@ export type FieldOutputTypes = {
       readonly email: CodecTypes['pg/text@1']['output'];
       readonly alamat: CodecTypes['pg/text@1']['output'] | null;
       readonly nomorTelepon: CodecTypes['pg/text@1']['output'];
-      readonly emailVerifiedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly password: CodecTypes['pg/text@1']['output'];
       readonly googleSub: CodecTypes['pg/text@1']['output'] | null;
       readonly privasiDisetujuiAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -453,7 +447,6 @@ export type FieldInputTypes = {
       readonly jenjangTerakhir: 'TK' | 'SD' | 'SMP' | 'SMA' | null;
       readonly tingkat: CodecTypes['pg/text@1']['input'] | null;
       readonly email: CodecTypes['pg/text@1']['input'] | null;
-      readonly alamat: CodecTypes['pg/text@1']['input'] | null;
       readonly nomorTelepon: CodecTypes['pg/text@1']['input'] | null;
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -463,8 +456,8 @@ export type FieldInputTypes = {
       readonly entitas: CodecTypes['pg/text@1']['input'];
       readonly entitasId: CodecTypes['pg/int4@1']['input'];
       readonly aksi: CodecTypes['pg/text@1']['input'];
-      readonly sebelum: CodecTypes['pg/text@1']['input'] | null;
-      readonly sesudah: CodecTypes['pg/text@1']['input'] | null;
+      readonly sebelum: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly sesudah: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly alasan: CodecTypes['pg/text@1']['input'] | null;
       readonly aktorId: CodecTypes['pg/int4@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -495,7 +488,6 @@ export type FieldInputTypes = {
       readonly periodeId: CodecTypes['pg/int4@1']['input'];
       readonly jenjang: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly tingkat: CodecTypes['pg/text@1']['input'] | null;
-      readonly deskripsi: CodecTypes['pg/text@1']['input'] | null;
       readonly kuotaMaksimum: CodecTypes['pg/int4@1']['input'];
       readonly kuotaMinimum: CodecTypes['pg/int4@1']['input'];
       readonly kuotaTerisi: CodecTypes['pg/int4@1']['input'];
@@ -504,9 +496,6 @@ export type FieldInputTypes = {
       readonly tenorMaksimum: CodecTypes['pg/int4@1']['input'] | null;
       readonly lokasiNama: CodecTypes['pg/text@1']['input'] | null;
       readonly lokasiAlamat: CodecTypes['pg/text@1']['input'] | null;
-      readonly lokasiLat: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly lokasiLng: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly lokasiMapsUrl: CodecTypes['pg/text@1']['input'] | null;
       readonly targetPembelajaran: CodecTypes['pg/text@1']['input'] | null;
       readonly fasilitas: CodecTypes['pg/text@1']['input'] | null;
       readonly ketentuan: CodecTypes['pg/text@1']['input'] | null;
@@ -622,7 +611,7 @@ export type FieldInputTypes = {
       readonly kelasId: CodecTypes['pg/int4@1']['input'];
       readonly dibuatOleh: CodecTypes['pg/int4@1']['input'];
       readonly kontenTeks: CodecTypes['pg/text@1']['input'];
-      readonly mediaUrls: CodecTypes['pg/text@1']['input'] | null;
+      readonly mediaUrls: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly status: 'aktif' | 'diarsipkan' | 'ditarik_admin' | 'dihapus_guru';
       readonly diterbitkanPada: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly kadaluarsaPada: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -636,7 +625,6 @@ export type FieldInputTypes = {
       readonly email: CodecTypes['pg/text@1']['input'];
       readonly alamat: CodecTypes['pg/text@1']['input'] | null;
       readonly nomorTelepon: CodecTypes['pg/text@1']['input'];
-      readonly emailVerifiedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly password: CodecTypes['pg/text@1']['input'];
       readonly googleSub: CodecTypes['pg/text@1']['input'] | null;
       readonly privasiDisetujuiAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -651,7 +639,6 @@ export type FieldInputTypes = {
 export type StorageColumnTypes = {
   readonly public: {
     readonly anak: {
-      readonly alamat: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -671,8 +658,8 @@ export type StorageColumnTypes = {
       readonly entitas: CodecTypes['pg/text@1']['output'];
       readonly entitas_id: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly sebelum: CodecTypes['pg/text@1']['output'] | null;
-      readonly sesudah: CodecTypes['pg/text@1']['output'] | null;
+      readonly sebelum: CodecTypes['pg/jsonb@1']['output'] | null;
+      readonly sesudah: CodecTypes['pg/jsonb@1']['output'] | null;
     };
     readonly hasil_penilaian: {
       readonly catatan: CodecTypes['pg/text@1']['output'] | null;
@@ -696,7 +683,6 @@ export type StorageColumnTypes = {
       readonly biaya_dp: CodecTypes['pg/numeric@1']['output'] | null;
       readonly biaya_periode: CodecTypes['pg/numeric@1']['output'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
-      readonly deskripsi: CodecTypes['pg/text@1']['output'] | null;
       readonly fasilitas: CodecTypes['pg/text@1']['output'] | null;
       readonly guru_id: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
@@ -706,9 +692,6 @@ export type StorageColumnTypes = {
       readonly kuota_minimum: CodecTypes['pg/int4@1']['output'];
       readonly kuota_terisi: CodecTypes['pg/int4@1']['output'];
       readonly lokasi_alamat: CodecTypes['pg/text@1']['output'] | null;
-      readonly lokasi_lat: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly lokasi_lng: CodecTypes['pg/numeric@1']['output'] | null;
-      readonly lokasi_maps_url: CodecTypes['pg/text@1']['output'] | null;
       readonly lokasi_nama: CodecTypes['pg/text@1']['output'] | null;
       readonly mapel: CodecTypes['pg/text@1']['output'];
       readonly nama: CodecTypes['pg/text@1']['output'];
@@ -830,7 +813,7 @@ export type StorageColumnTypes = {
       readonly kadaluarsa_pada: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly kelas_id: CodecTypes['pg/int4@1']['output'];
       readonly konten_teks: CodecTypes['pg/text@1']['output'];
-      readonly media_urls: CodecTypes['pg/text@1']['output'] | null;
+      readonly media_urls: CodecTypes['pg/jsonb@1']['output'] | null;
       readonly status: 'aktif' | 'diarsipkan' | 'ditarik_admin' | 'dihapus_guru';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
     };
@@ -838,7 +821,6 @@ export type StorageColumnTypes = {
       readonly alamat: CodecTypes['pg/text@1']['output'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly email: CodecTypes['pg/text@1']['output'];
-      readonly email_verified_at: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly google_sub: CodecTypes['pg/text@1']['output'] | null;
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly name: CodecTypes['pg/text@1']['output'];
@@ -856,7 +838,6 @@ export type StorageColumnTypes = {
 export type StorageColumnInputTypes = {
   readonly public: {
     readonly anak: {
-      readonly alamat: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -876,8 +857,8 @@ export type StorageColumnInputTypes = {
       readonly entitas: CodecTypes['pg/text@1']['input'];
       readonly entitas_id: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly sebelum: CodecTypes['pg/text@1']['input'] | null;
-      readonly sesudah: CodecTypes['pg/text@1']['input'] | null;
+      readonly sebelum: CodecTypes['pg/jsonb@1']['input'] | null;
+      readonly sesudah: CodecTypes['pg/jsonb@1']['input'] | null;
     };
     readonly hasil_penilaian: {
       readonly catatan: CodecTypes['pg/text@1']['input'] | null;
@@ -901,7 +882,6 @@ export type StorageColumnInputTypes = {
       readonly biaya_dp: CodecTypes['pg/numeric@1']['input'] | null;
       readonly biaya_periode: CodecTypes['pg/numeric@1']['input'];
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
-      readonly deskripsi: CodecTypes['pg/text@1']['input'] | null;
       readonly fasilitas: CodecTypes['pg/text@1']['input'] | null;
       readonly guru_id: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
@@ -911,9 +891,6 @@ export type StorageColumnInputTypes = {
       readonly kuota_minimum: CodecTypes['pg/int4@1']['input'];
       readonly kuota_terisi: CodecTypes['pg/int4@1']['input'];
       readonly lokasi_alamat: CodecTypes['pg/text@1']['input'] | null;
-      readonly lokasi_lat: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly lokasi_lng: CodecTypes['pg/numeric@1']['input'] | null;
-      readonly lokasi_maps_url: CodecTypes['pg/text@1']['input'] | null;
       readonly lokasi_nama: CodecTypes['pg/text@1']['input'] | null;
       readonly mapel: CodecTypes['pg/text@1']['input'];
       readonly nama: CodecTypes['pg/text@1']['input'];
@@ -1035,7 +1012,7 @@ export type StorageColumnInputTypes = {
       readonly kadaluarsa_pada: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly kelas_id: CodecTypes['pg/int4@1']['input'];
       readonly konten_teks: CodecTypes['pg/text@1']['input'];
-      readonly media_urls: CodecTypes['pg/text@1']['input'] | null;
+      readonly media_urls: CodecTypes['pg/jsonb@1']['input'] | null;
       readonly status: 'aktif' | 'diarsipkan' | 'ditarik_admin' | 'dihapus_guru';
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
     };
@@ -1043,7 +1020,6 @@ export type StorageColumnInputTypes = {
       readonly alamat: CodecTypes['pg/text@1']['input'] | null;
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly email: CodecTypes['pg/text@1']['input'];
-      readonly email_verified_at: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly google_sub: CodecTypes['pg/text@1']['input'] | null;
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly name: CodecTypes['pg/text@1']['input'];
@@ -1113,11 +1089,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly email: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly alamat: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -1198,13 +1169,13 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly sebelum: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
+                  readonly nativeType: 'jsonb';
+                  readonly codecId: 'pg/jsonb@1';
                   readonly nullable: true;
                 };
                 readonly sesudah: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
+                  readonly nativeType: 'jsonb';
+                  readonly codecId: 'pg/jsonb@1';
                   readonly nullable: true;
                 };
                 readonly alasan: {
@@ -1462,11 +1433,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                 };
-                readonly deskripsi: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
                 readonly kuota_maksimum: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
@@ -1507,21 +1473,6 @@ type ContractBase = Omit<
                   readonly nullable: true;
                 };
                 readonly lokasi_alamat: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                };
-                readonly lokasi_lat: {
-                  readonly nativeType: 'numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: true;
-                };
-                readonly lokasi_lng: {
-                  readonly nativeType: 'numeric';
-                  readonly codecId: 'pg/numeric@1';
-                  readonly nullable: true;
-                };
-                readonly lokasi_maps_url: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
@@ -2541,8 +2492,8 @@ type ContractBase = Omit<
                   readonly nullable: false;
                 };
                 readonly media_urls: {
-                  readonly nativeType: 'text';
-                  readonly codecId: 'pg/text@1';
+                  readonly nativeType: 'jsonb';
+                  readonly codecId: 'pg/jsonb@1';
                   readonly nullable: true;
                 };
                 readonly status: {
@@ -2668,11 +2619,6 @@ type ContractBase = Omit<
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                };
-                readonly email_verified_at: {
-                  readonly nativeType: 'timestamptz';
-                  readonly codecId: 'pg/timestamptz-string@1';
-                  readonly nullable: true;
                 };
                 readonly password: {
                   readonly nativeType: 'text';
@@ -2900,10 +2846,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly alamat: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly nomorTelepon: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -2955,7 +2897,6 @@ type ContractBase = Omit<
                 readonly jenjangTerakhir: { readonly column: 'jenjang_terakhir' };
                 readonly tingkat: { readonly column: 'tingkat' };
                 readonly email: { readonly column: 'email' };
-                readonly alamat: { readonly column: 'alamat' };
                 readonly nomorTelepon: { readonly column: 'nomor_telepon' };
                 readonly createdAt: { readonly column: 'created_at' };
                 readonly updatedAt: { readonly column: 'updated_at' };
@@ -2982,11 +2923,11 @@ type ContractBase = Omit<
               };
               readonly sebelum: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
               readonly sesudah: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
               readonly alasan: {
                 readonly nullable: true;
@@ -3193,10 +3134,6 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly deskripsi: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly kuotaMaksimum: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -3226,18 +3163,6 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly lokasiAlamat: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly lokasiLat: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
-              };
-              readonly lokasiLng: {
-                readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
-              };
-              readonly lokasiMapsUrl: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -3337,7 +3262,6 @@ type ContractBase = Omit<
                 readonly periodeId: { readonly column: 'periode_id' };
                 readonly jenjang: { readonly column: 'jenjang' };
                 readonly tingkat: { readonly column: 'tingkat' };
-                readonly deskripsi: { readonly column: 'deskripsi' };
                 readonly kuotaMaksimum: { readonly column: 'kuota_maksimum' };
                 readonly kuotaMinimum: { readonly column: 'kuota_minimum' };
                 readonly kuotaTerisi: { readonly column: 'kuota_terisi' };
@@ -3346,9 +3270,6 @@ type ContractBase = Omit<
                 readonly tenorMaksimum: { readonly column: 'tenor_maksimum' };
                 readonly lokasiNama: { readonly column: 'lokasi_nama' };
                 readonly lokasiAlamat: { readonly column: 'lokasi_alamat' };
-                readonly lokasiLat: { readonly column: 'lokasi_lat' };
-                readonly lokasiLng: { readonly column: 'lokasi_lng' };
-                readonly lokasiMapsUrl: { readonly column: 'lokasi_maps_url' };
                 readonly targetPembelajaran: { readonly column: 'target_pembelajaran' };
                 readonly fasilitas: { readonly column: 'fasilitas' };
                 readonly ketentuan: { readonly column: 'ketentuan' };
@@ -4162,7 +4083,7 @@ type ContractBase = Omit<
               };
               readonly mediaUrls: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -4260,13 +4181,6 @@ type ContractBase = Omit<
               readonly nomorTelepon: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly emailVerifiedAt: {
-                readonly nullable: true;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-string@1';
-                };
               };
               readonly password: {
                 readonly nullable: false;
@@ -4413,7 +4327,6 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly alamat: { readonly column: 'alamat' };
                 readonly nomorTelepon: { readonly column: 'nomor_telepon' };
-                readonly emailVerifiedAt: { readonly column: 'email_verified_at' };
                 readonly password: { readonly column: 'password' };
                 readonly googleSub: { readonly column: 'google_sub' };
                 readonly privasiDisetujuiAt: { readonly column: 'privasi_disetujui_at' };

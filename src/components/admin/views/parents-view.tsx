@@ -34,7 +34,6 @@ export interface ParentChildDetail {
   tingkat: string | null;
   nomorTelepon: string | null;
   email: string | null;
-  alamat: string | null;
   kelasAktif: string[];
 }
 
@@ -44,7 +43,6 @@ export interface AdminParentRow {
   nomorTelepon: string;
   email: string;
   alamat: string;
-  emailVerified: boolean;
   createdAtLabel: string;
   anakList: ParentChildDetail[];
 }
@@ -389,9 +387,6 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {t('parentsTitle')}
                 </h3>
-                <Badge tone={detailRow.emailVerified ? 'emerald' : 'amber'}>
-                  {detailRow.emailVerified ? t('emailVerified') : t('emailUnverified')}
-                </Badge>
               </div>
               <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
                 <div>
@@ -450,7 +445,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                         </div>
                         <div>
                           <dt className="text-[11px] text-slate-400 dark:text-slate-500">{tf('common.address')}</dt>
-                          <dd>{anak.alamat || detailRow.alamat || '—'}</dd>
+                          <dd>{detailRow.alamat || '—'}</dd>
                         </div>
                       </dl>
                       {anak.kelasAktif.length > 0 ? (

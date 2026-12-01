@@ -352,13 +352,6 @@
         "models": {
           "Anak": {
             "fields": {
-              "alamat": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "createdAt": {
                 "nullable": false,
                 "type": {
@@ -470,9 +463,6 @@
             },
             "storage": {
               "fields": {
-                "alamat": {
-                  "column": "alamat"
-                },
                 "createdAt": {
                   "column": "created_at"
                 },
@@ -562,14 +552,14 @@
               "sebelum": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               },
               "sesudah": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               }
@@ -869,13 +859,6 @@
                   "kind": "scalar"
                 }
               },
-              "deskripsi": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "fasilitas": {
                 "nullable": true,
                 "type": {
@@ -939,27 +922,6 @@
                 }
               },
               "lokasiAlamat": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "lokasiLat": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar"
-                }
-              },
-              "lokasiLng": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/numeric@1",
-                  "kind": "scalar"
-                }
-              },
-              "lokasiMapsUrl": {
                 "nullable": true,
                 "type": {
                   "codecId": "pg/text@1",
@@ -1124,9 +1086,6 @@
                 "createdAt": {
                   "column": "created_at"
                 },
-                "deskripsi": {
-                  "column": "deskripsi"
-                },
                 "fasilitas": {
                   "column": "fasilitas"
                 },
@@ -1153,15 +1112,6 @@
                 },
                 "lokasiAlamat": {
                   "column": "lokasi_alamat"
-                },
-                "lokasiLat": {
-                  "column": "lokasi_lat"
-                },
-                "lokasiLng": {
-                  "column": "lokasi_lng"
-                },
-                "lokasiMapsUrl": {
-                  "column": "lokasi_maps_url"
                 },
                 "lokasiNama": {
                   "column": "lokasi_nama"
@@ -2565,7 +2515,7 @@
               "mediaUrls": {
                 "nullable": true,
                 "type": {
-                  "codecId": "pg/text@1",
+                  "codecId": "pg/jsonb@1",
                   "kind": "scalar"
                 }
               },
@@ -2679,13 +2629,6 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
-              "emailVerifiedAt": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/timestamptz-string@1",
                   "kind": "scalar"
                 }
               },
@@ -2906,9 +2849,6 @@
                 "email": {
                   "column": "email"
                 },
-                "emailVerifiedAt": {
-                  "column": "email_verified_at"
-                },
                 "googleSub": {
                   "column": "google_sub"
                 },
@@ -2959,11 +2899,6 @@
             "anak": {
               "checks": [
                 {
-                  "expression": "alamat IS NULL OR length(alamat) <= 500",
-                  "name": "anak_alamat_len_4f61cabf",
-                  "prefix": "anak_alamat_len"
-                },
-                {
                   "expression": "tanggal_lahir <= CURRENT_DATE",
                   "name": "anak_dob_not_future_661a6c61",
                   "prefix": "anak_dob_not_future"
@@ -2995,11 +2930,6 @@
                 }
               ],
               "columns": {
-                "alamat": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "created_at": {
                   "codecId": "pg/timestamptz-string@1",
                   "default": {
@@ -3159,13 +3089,13 @@
                   "nullable": false
                 },
                 "sebelum": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
                   "nullable": true
                 },
                 "sesudah": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
                   "nullable": true
                 }
               },
@@ -3485,11 +3415,6 @@
                   "prefix": "kelas_biaya_pos"
                 },
                 {
-                  "expression": "deskripsi IS NULL OR length(deskripsi) <= 1000",
-                  "name": "kelas_deskripsi_len_2eca2091",
-                  "prefix": "kelas_deskripsi_len"
-                },
-                {
                   "expression": "biaya_dp IS NULL OR (biaya_dp > 0 AND biaya_dp < biaya_periode)",
                   "name": "kelas_dp_range_66d1fb8a",
                   "prefix": "kelas_dp_range"
@@ -3523,21 +3448,6 @@
                   "expression": "lokasi_alamat IS NULL OR length(lokasi_alamat) <= 500",
                   "name": "kelas_lokasi_alamat_len_a3cedfa6",
                   "prefix": "kelas_lokasi_alamat_len"
-                },
-                {
-                  "expression": "lokasi_lat IS NULL OR (lokasi_lat >= -90 AND lokasi_lat <= 90)",
-                  "name": "kelas_lokasi_lat_range_612b61da",
-                  "prefix": "kelas_lokasi_lat_range"
-                },
-                {
-                  "expression": "lokasi_lng IS NULL OR (lokasi_lng >= -180 AND lokasi_lng <= 180)",
-                  "name": "kelas_lokasi_lng_range_82074a68",
-                  "prefix": "kelas_lokasi_lng_range"
-                },
-                {
-                  "expression": "lokasi_maps_url IS NULL OR length(lokasi_maps_url) <= 500",
-                  "name": "kelas_lokasi_maps_url_len_8a3ad719",
-                  "prefix": "kelas_lokasi_maps_url_len"
                 },
                 {
                   "expression": "lokasi_nama IS NULL OR length(lokasi_nama) <= 120",
@@ -3600,11 +3510,6 @@
                   "nativeType": "timestamptz",
                   "nullable": false
                 },
-                "deskripsi": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
                 "fasilitas": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
@@ -3660,21 +3565,6 @@
                   "nullable": false
                 },
                 "lokasi_alamat": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
-                  "nullable": true
-                },
-                "lokasi_lat": {
-                  "codecId": "pg/numeric@1",
-                  "nativeType": "numeric",
-                  "nullable": true
-                },
-                "lokasi_lng": {
-                  "codecId": "pg/numeric@1",
-                  "nativeType": "numeric",
-                  "nullable": true
-                },
-                "lokasi_maps_url": {
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": true
@@ -5236,8 +5126,8 @@
                   "nullable": false
                 },
                 "media_urls": {
-                  "codecId": "pg/text@1",
-                  "nativeType": "text",
+                  "codecId": "pg/jsonb@1",
+                  "nativeType": "jsonb",
                   "nullable": true
                 },
                 "status": {
@@ -5389,11 +5279,6 @@
                   "codecId": "pg/text@1",
                   "nativeType": "text",
                   "nullable": false
-                },
-                "email_verified_at": {
-                  "codecId": "pg/timestamptz-string@1",
-                  "nativeType": "timestamptz",
-                  "nullable": true
                 },
                 "google_sub": {
                   "codecId": "pg/text@1",
@@ -5636,7 +5521,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "aff6f65be1ae9695fec814be473798f8f720b8ccb3bbf39d77a91abcb1c5a159"
+    "storageHash": "fdb6702ae19bde0500ba63e1484865984c18f67c048e8f54320a139d4861c1fb"
   },
   "capabilities": {
     "postgres": {

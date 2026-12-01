@@ -8,19 +8,19 @@ export default async function NotFound() {
 
   return (
     <div className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-12 text-center">
-      <div className="mx-auto flex w-full max-w-xl flex-col items-center">
+      <div className="mx-auto flex w-full max-w-lg flex-col items-center">
         {/* 404 Illustration */}
-        <div className="mb-6 w-full px-2 text-foreground">
+        <div className="mb-6 w-full max-w-[360px] sm:max-w-[460px] text-foreground">
           <NotFoundIllustration className="h-auto w-full" />
         </div>
 
         {/* Title */}
-        <h1 className="font-(family-name:--font-jakarta) mb-3 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+        <h1 className="font-(family-name:--font-jakarta) mb-3 text-balance text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
           {t("title")}
         </h1>
 
         {/* Description */}
-        <p className="mb-8 max-w-md text-sm leading-relaxed text-body sm:text-base">
+        <p className="mb-8 max-w-md text-pretty text-sm leading-relaxed text-body sm:text-base">
           {t("description")}
         </p>
 

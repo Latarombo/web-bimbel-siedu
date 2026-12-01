@@ -36,7 +36,6 @@ export interface AdminStudentRow {
   jenjang: string;
   nomorTelepon: string;
   email: string;
-  alamat: string;
   tanggalLahir: string;
   tanggalLahirLabel: string;
   tingkat: string;
@@ -70,9 +69,6 @@ function AnakForm({
   const [emailValue, setEmailValue] = useState(
     student ? student.email || student.parentFallbackEmail : '',
   );
-  const [alamatValue, setAlamatValue] = useState(
-    student ? student.alamat || student.parentFallbackAlamat : '',
-  );
 
   const [isPendingTransition, startTransition] = useTransition();
   const t = useTranslations('admin');
@@ -99,12 +95,6 @@ function AnakForm({
       !emailValue.trim() || (prevParent !== undefined && emailValue === prevParent.email);
     if (emailIsAutoOrEmpty && nextParent.email) {
       setEmailValue(nextParent.email);
-    }
-
-    const alamatIsAutoOrEmpty =
-      !alamatValue.trim() || (prevParent !== undefined && alamatValue === prevParent.alamat);
-    if (alamatIsAutoOrEmpty && nextParent.alamat) {
-      setAlamatValue(nextParent.alamat);
     }
   };
 
@@ -187,15 +177,6 @@ function AnakForm({
           />
         </Field>
       </div>
-      <Field label={tf('common.address')} error={err('alamat')}>
-        <Input
-          name="alamat"
-          maxLength={500}
-          placeholder={t('studentAddressPlaceholder')}
-          value={alamatValue}
-          onChange={(e) => setAlamatValue(e.target.value)}
-        />
-      </Field>
       {state.error ? (
         <p className="rounded-lg bg-rose-50 dark:bg-rose-950/40 px-3 py-2 text-xs text-rose-700 dark:text-rose-300" role="alert">
           {state.error}
@@ -251,7 +232,7 @@ export function AdminStudentsView({
     const q = search.toLowerCase().trim();
     if (q) {
       res = res.filter((s) =>
-        `${s.nama} ${s.orangTuaNama} ${s.jenjang} ${s.tingkat} ${s.nomorTelepon} ${s.email} ${s.alamat}`
+        `${s.nama} ${s.orangTuaNama} ${s.jenjang} ${s.tingkat} ${s.nomorTelepon} ${s.email} ${s.parentFallbackAlamat}`
           .toLowerCase()
           .includes(q),
       );
@@ -414,7 +395,7 @@ export function AdminStudentsView({
         tbody={paginated.map((s, idx) => {
           const initialChar = (s.nama?.[0] || 'S').toUpperCase();
           const emailDisplay = s.email || s.parentFallbackEmail;
-          const alamatDisplay = s.alamat || s.parentFallbackAlamat;
+          const alamatDisplay = s.parentFallbackAlamat;
           return (
             <tr
               key={s.id}
@@ -464,14 +445,11 @@ export function AdminStudentsView({
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 {alamatDisplay ? (
                   <OverflowTooltip
-                    content={`${alamatDisplay}${!s.alamat ? ` ${t('guardianTag')}` : ''}`}
+                    content={alamatDisplay}
                     wrapperClassName="max-w-[200px]"
                   >
                     <span data-truncate className="block truncate">
                       {alamatDisplay}
-                      {!s.alamat ? (
-                        <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-500">{t('guardianTag')}</span>
-                      ) : null}
                     </span>
                   </OverflowTooltip>
                 ) : (

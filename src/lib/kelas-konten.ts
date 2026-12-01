@@ -126,8 +126,6 @@ export type LokasiKelas = {
   nama: string;
   alamat: string;
   alamatLines: string[];
-  lat: number;
-  lng: number;
   mapsUrl: string;
 };
 
@@ -138,10 +136,6 @@ export const DEFAULT_LOKASI_KELAS = {
   lng: LOKASI_LNG,
   mapsUrl: MAPS_SEARCH_URL,
 } as const;
-
-export function buildGoogleMapsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-}
 
 export function extractCoordsFromMapsUrl(
   rawUrl: string,
@@ -177,21 +171,9 @@ export function extractCoordsFromMapsUrl(
   return null;
 }
 
-function isSafeHttpUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export function resolveLokasiKelas(kelas?: {
   lokasiNama?: string | null;
   lokasiAlamat?: string | null;
-  lokasiLat?: string | number | null;
-  lokasiLng?: string | number | null;
-  lokasiMapsUrl?: string | null;
 } | null): LokasiKelas {
   const nama = kelas?.lokasiNama?.trim() || SITE.nama;
   const rawAlamat = kelas?.lokasiAlamat?.trim();
@@ -200,37 +182,12 @@ export function resolveLokasiKelas(kelas?: {
     ? rawAlamat.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
     : [...SITE.alamat];
 
-  const latParsed =
-    kelas?.lokasiLat !== null && kelas?.lokasiLat !== undefined && kelas?.lokasiLat !== ""
-      ? Number(kelas.lokasiLat)
-      : NaN;
-  const lngParsed =
-    kelas?.lokasiLng !== null && kelas?.lokasiLng !== undefined && kelas?.lokasiLng !== ""
-      ? Number(kelas.lokasiLng)
-      : NaN;
+  // Tanpa koordinat tersimpan, tautan peta diturunkan dari alamat kelas.
+  const mapsUrl = rawAlamat
+    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rawAlamat)}`
+    : MAPS_SEARCH_URL;
 
-  const hasValidCoords =
-    Number.isFinite(latParsed) &&
-    Number.isFinite(lngParsed) &&
-    latParsed >= -90 &&
-    latParsed <= 90 &&
-    lngParsed >= -180 &&
-    lngParsed <= 180;
-
-  const lat = hasValidCoords ? latParsed : LOKASI_LAT;
-  const lng = hasValidCoords ? lngParsed : LOKASI_LNG;
-
-  const rawMaps = kelas?.lokasiMapsUrl?.trim() ?? "";
-  const mapsUrl =
-    rawMaps && isSafeHttpUrl(rawMaps)
-      ? rawMaps
-      : hasValidCoords && (lat !== LOKASI_LAT || lng !== LOKASI_LNG)
-        ? buildGoogleMapsUrl(lat, lng)
-        : rawAlamat
-          ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rawAlamat)}`
-          : MAPS_SEARCH_URL;
-
-  return { nama, alamat, alamatLines, lat, lng, mapsUrl };
+  return { nama, alamat, alamatLines, mapsUrl };
 }
 
 export function parseTargetPembelajaran(raw?: string | null): string[] | null {

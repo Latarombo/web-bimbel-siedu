@@ -6,7 +6,6 @@ import {
   Check,
   ExternalLink,
 } from "lucide-react";
-import PetaLokasi from "@/components/contact/peta-lokasi";
 import { SkemaPembayaran } from "@/components/kelas/skema-pembayaran";
 import { hitungStatusKuota, kelasAktifPublik, toKelasKatalog } from "@/lib/kelas";
 import { labelHari } from "@/lib/format/label";
@@ -307,18 +306,6 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
 
               {/* Body Card */}
               <div className="p-5 sm:p-7 space-y-6">
-                {/* 0. Tentang / Deskripsi Kelas (tampil jika terisi) */}
-                {k.deskripsi?.trim() ? (
-                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 space-y-1.5">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-                      {tr("classAboutHeading")}
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line">
-                      {k.deskripsi.trim()}
-                    </p>
-                  </div>
-                ) : null}
-
                 {/* 1. Jadwal & Kuota */}
                 <div className="space-y-3">
                   {/* Jadwal Sesi Belajar */}
@@ -482,16 +469,6 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                         <ExternalLink className="size-3.5 text-slate-500 dark:text-slate-400" />
                         {tr("classOpenMaps")}
                       </a>
-                    </div>
-
-                    {/* Interactive Leaflet Map Preview */}
-                    <div className="relative h-[260px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xs bg-slate-100 dark:bg-slate-800/60">
-                      <PetaLokasi
-                        lat={lokasi.lat}
-                        lng={lokasi.lng}
-                        mapsHref={lokasi.mapsUrl}
-                        className="h-full w-full z-0 cursor-grab active:cursor-grabbing"
-                      />
                     </div>
                   </div>
                 </div>

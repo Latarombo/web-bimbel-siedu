@@ -18,7 +18,6 @@ type UserRow = {
     role: 'admin' | 'guru' | 'orang_tua';
     name: string;
     email: string;
-    emailVerifiedAt: string | null;
     googleSub: string | null;
 };
 
@@ -28,9 +27,8 @@ function toAdapterUser(row: UserRow): AdapterUser {
         role: row.role,
         name: row.name,
         email: row.email,
-        emailVerified: row.emailVerifiedAt
-            ? new Date(row.emailVerifiedAt)
-            : null,
+        // Kolom email_verified_at sudah dibuang: tidak ada gerbang verifikasi email.
+        emailVerified: null,
         image: null,
     };
 }
@@ -86,12 +84,10 @@ export const prismaNextAdapter: Adapter = {
 
     // Dipanggil core SETELAH createUser / setelah resolve user existing —
     // jadi titik yang tepat untuk menyimpan link provider (google_sub).
-    // emailVerifiedAt ikut diisi: email Google sudah terverifikasi Google.
     async linkAccount(account) {
         if (account.provider !== 'google' || !account.providerAccountId) return;
         await db.orm.public.User.where({ id: Number(account.userId) }).update({
             googleSub: account.providerAccountId,
-            emailVerifiedAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         });
     },

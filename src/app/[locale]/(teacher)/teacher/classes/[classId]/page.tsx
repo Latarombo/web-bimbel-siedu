@@ -264,7 +264,7 @@ export default async function TeacherClassDetail({
         emailNotifikasi: anak?.email ?? null,
         namaWali: wali?.name ?? null,
         teleponWali: wali?.nomorTelepon ?? null,
-        alamatWali: anak?.alamat ?? wali?.alamat ?? null,
+        alamatWali: wali?.alamat ?? null,
       };
     },
   );
