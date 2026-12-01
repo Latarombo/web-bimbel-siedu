@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useMemo, useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { UnderlineTabs } from '@/components/ui/underline-tabs';
@@ -51,6 +52,8 @@ function JadwalForm({
   onSuccess: () => void;
 }) {
   const [isPendingTransition, startTransition] = useTransition();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveJadwalAdmin(prev, formData);
@@ -75,14 +78,14 @@ function JadwalForm({
       noValidate
     >
       {jadwal ? <input type="hidden" name="jadwal_id" value={jadwal.id} /> : null}
-      <Field label="Kelas" required error={err('kelas_id')}>
+      <Field label={t('text11')} required error={err('kelas_id')}>
         <Combobox
           name="kelas_id"
           required
           defaultValue={jadwal?.kelasId ? String(jadwal.kelasId) : ''}
-          placeholder="— pilih kelas —"
-          searchPlaceholder="Cari nama kelas, mapel, atau guru…"
-          emptyText="Kelas tidak ditemukan."
+          placeholder={t('classPick')}
+          searchPlaceholder={t('classSearch')}
+          emptyText={t('classNotFound')}
           options={classOptions.map((c) => ({
             value: String(c.id),
             label: c.label,
@@ -90,32 +93,32 @@ function JadwalForm({
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
-        <Field label="Hari" required error={err('hari')}>
+        <Field label={t('colDay')} required error={err('hari')}>
           <Select name="hari" required defaultValue={jadwal?.hari ?? 'Senin'}>
             {HARI_LIST.map((h) => (
               <option key={h} value={h}>
-                {h}
+                {tf(`days.${h}`)}
               </option>
             ))}
           </Select>
         </Field>
-        <Field label="Jam Mulai" required error={err('jam_mulai')}>
+        <Field label={t('startTime')} required error={err('jam_mulai')}>
           <Input type="time" name="jam_mulai" required defaultValue={jadwal?.jamMulai.slice(0, 5) ?? ''} />
         </Field>
-        <Field label="Jam Selesai" required error={err('jam_selesai')}>
+        <Field label={t('endTime')} required error={err('jam_selesai')}>
           <Input type="time" name="jam_selesai" required defaultValue={jadwal?.jamSelesai.slice(0, 5) ?? ''} />
         </Field>
       </div>
       <Field
-        label="Tempat / Alamat"
-        hint="Maksimal 150 karakter sesuai batas penyimpanan."
+        label={t('colPlace')}
+        hint={t('placeHint')}
         error={err('tempat')}
       >
         <Input
           name="tempat"
           maxLength={150}
           showCount
-          placeholder="cth. Gedung A - Ruang Galileo Lt. 2"
+          placeholder={t('placePlaceholder')}
           defaultValue={jadwal?.tempat ?? ''}
         />
       </Field>
@@ -126,7 +129,7 @@ function JadwalForm({
       ) : null}
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
+          {isSubmitting ? tf('common.saving') : tf('common.save')}
         </Button>
       </div>
     </form>
@@ -141,6 +144,8 @@ export function AdminScheduleView({
   classOptions: { id: number; label: string }[];
 }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [activeTab, setActiveTab] = useState<'table' | 'grid'>('table');
   const [search, setSearch] = useState('');
   const [hariFilter, setHariFilter] = useState('all');
@@ -205,19 +210,19 @@ export function AdminScheduleView({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Jadwal Belajar"
-        description="Kelola slot jadwal kelas, jam pertemuan, tempat pelaksanaan, dan matriks mingguan."
+        title={t('scheduleTitle')}
+        description={t('scheduleDesc')}
         noBorder
       />
 
       <UnderlineTabs
         tabs={[
-          { id: 'table', label: 'Daftar Jadwal' },
-          { id: 'grid', label: 'Matriks Mingguan' },
+          { id: 'table', label: t('tabScheduleList') },
+          { id: 'grid', label: t('tabScheduleGrid') },
         ]}
         activeTab={activeTab}
         onChange={(val) => setActiveTab(val as 'table' | 'grid')}
-        ariaLabel="Tampilan jadwal"
+        ariaLabel={t('scheduleViewAria')}
         layoutId="admin-schedule-tabs"
       />
 
@@ -228,24 +233,24 @@ export function AdminScheduleView({
             setSearch(val);
             setPage(1);
           }}
-          searchPlaceholder="Cari hari, ruang, kelas, atau guru…"
-          searchAriaLabel="Cari jadwal"
-          tableAriaLabel="Tabel daftar jadwal"
+          searchPlaceholder={t('scheduleSearch')}
+          searchAriaLabel={t('scheduleSearchAria')}
+          tableAriaLabel={t('scheduleTableAria')}
           minWidthClass="min-w-[860px]"
           totalRawCount={schedules.length}
           filteredCount={filtered.length}
           currentPage={safePage}
           totalPages={totalPages}
           itemsPerPage={ITEMS_PER_PAGE}
-          itemLabel="jadwal"
+          itemLabel={t('scheduleItemLabel')}
           onPageChange={setPage}
           onResetFilters={() => {
             setSearch('');
             setHariFilter('all');
             setPage(1);
           }}
-          emptyTitle="Belum ada jadwal"
-          emptyDescription="Tambahkan slot jadwal baru untuk kelas aktif."
+          emptyTitle={t('scheduleEmptyTitle')}
+          emptyDescription={t('scheduleEmptyDesc')}
           toolbarRight={
             <>
               <FilterDropdown
@@ -255,10 +260,10 @@ export function AdminScheduleView({
                   setPage(1);
                 }}
                 size="sm"
-                prefixLabel="Hari:"
+                prefixLabel={t('dayFilter')}
                 options={[
-                  { value: 'all', label: 'Semua' },
-                  ...HARI_LIST.map((h) => ({ value: h, label: h })),
+                  { value: 'all', label: t('text67') },
+                  ...HARI_LIST.map((h) => ({ value: h, label: tf(`days.${h}`) })),
                 ]}
               />
               <button
@@ -269,21 +274,21 @@ export function AdminScheduleView({
                 }}
                 className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
               >
-                Tambah Jadwal
+                {t('addSchedule')}
               </button>
             </>
           }
           thead={
             <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
               <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-                No
+                {t('colNo')}
               </th>
               <th
                 scope="col"
                 className="sticky left-12 z-20 min-w-[130px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
               >
                 <AdminSortHeader
-                  label="Hari"
+                  label={t('colDay')}
                   active={sort?.key === 'hari'}
                   dir={sort?.dir}
                   onClick={() => toggleSort('hari')}
@@ -291,7 +296,7 @@ export function AdminScheduleView({
               </th>
               <th scope="col" className="p-0 text-right whitespace-nowrap">
                 <AdminSortHeader
-                  label="Jam Mulai"
+                  label={t('startTime')}
                   align="right"
                   active={sort?.key === 'jamMulai'}
                   dir={sort?.dir}
@@ -300,7 +305,7 @@ export function AdminScheduleView({
               </th>
               <th scope="col" className="p-0 text-right whitespace-nowrap">
                 <AdminSortHeader
-                  label="Jam Selesai"
+                  label={t('endTime')}
                   align="right"
                   active={sort?.key === 'jamSelesai'}
                   dir={sort?.dir}
@@ -309,7 +314,7 @@ export function AdminScheduleView({
               </th>
               <th scope="col" className="p-0 whitespace-nowrap">
                 <AdminSortHeader
-                  label="Tempat / Alamat"
+                  label={t('colPlace')}
                   active={sort?.key === 'tempat'}
                   dir={sort?.dir}
                   onClick={() => toggleSort('tempat')}
@@ -317,7 +322,7 @@ export function AdminScheduleView({
               </th>
               <th scope="col" className="p-0 whitespace-nowrap">
                 <AdminSortHeader
-                  label="Kelas & Pengajar"
+                  label={t('colClassTeacher')}
                   active={sort?.key === 'kelas'}
                   dir={sort?.dir}
                   onClick={() => toggleSort('kelas')}
@@ -325,9 +330,9 @@ export function AdminScheduleView({
               </th>
               <th
                 scope="col"
-                className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+                className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
               >
-                Aksi
+                {t('text61')}
               </th>
             </tr>
           }
@@ -340,7 +345,7 @@ export function AdminScheduleView({
                 {(safePage - 1) * ITEMS_PER_PAGE + idx + 1}
               </td>
               <td className="sticky left-12 z-10 min-w-[130px] bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 border-r border-slate-200/80 dark:border-slate-800/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)] font-semibold text-slate-900 dark:text-slate-100">
-                {s.hari}
+                {tf.has(`days.${s.hari}`) ? tf(`days.${s.hari}`) : s.hari}
               </td>
               <td className="px-4 py-3 text-right tabular-nums text-xs font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">
                 {s.jamMulai.slice(0, 5)} WIB
@@ -367,22 +372,28 @@ export function AdminScheduleView({
                   className="text-slate-500 dark:text-slate-400"
                 />
               </td>
-              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
                   <RowActionIconBtn
                     onClick={() => {
                       setEditing(s);
                       setFormOpen(true);
                     }}
-                    ariaLabel={`Edit jadwal ${s.hari} ${s.jamMulai.slice(0, 5)}`}
-                    title="Edit jadwal"
+                    ariaLabel={t('scheduleEditAria', {
+                      day: tf.has(`days.${s.hari}`) ? tf(`days.${s.hari}`) : s.hari,
+                      time: s.jamMulai.slice(0, 5),
+                    })}
+                    title={t('scheduleEdit')}
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
                   <RowActionIconBtn
                     onClick={() => setDeleting(s)}
-                    ariaLabel={`Hapus jadwal ${s.hari} ${s.jamMulai.slice(0, 5)}`}
-                    title="Hapus jadwal"
+                    ariaLabel={t('scheduleDeleteAria', {
+                      day: tf.has(`days.${s.hari}`) ? tf(`days.${s.hari}`) : s.hari,
+                      time: s.jamMulai.slice(0, 5),
+                    })}
+                    title={t('scheduleDelete')}
                     tone="danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -402,8 +413,14 @@ export function AdminScheduleView({
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Jadwal: ${editing.hari}` : 'Tambah Jadwal Baru'}
-        subtitle="Sistem memvalidasi jam mulai/selesai dan mencegah bentrok jadwal pengajar."
+        title={
+          editing
+            ? t('editScheduleTitle', {
+                day: tf.has(`days.${editing.hari}`) ? tf(`days.${editing.hari}`) : editing.hari,
+              })
+            : t('addScheduleTitle')
+        }
+        subtitle={t('scheduleFormSubtitle')}
         maxWidthClass="sm:max-w-lg"
       >
         <JadwalForm
@@ -420,14 +437,14 @@ export function AdminScheduleView({
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Jadwal"
+        title={t('deleteScheduleTitle')}
         itemName={
           deleting
             ? `${deleting.hari} ${deleting.jamMulai.slice(0, 5)}–${deleting.jamSelesai.slice(0, 5)} (${deleting.kelasNama})`
             : ''
         }
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusJadwalAdmin(deleting.id);
           if (res.ok) router.refresh();
           return res;

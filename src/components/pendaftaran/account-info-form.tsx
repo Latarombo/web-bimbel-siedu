@@ -20,22 +20,13 @@ import {
 const initial: AccountInfoState = {};
 
 export const WILAYAH_OPTIONS = [
-    { value: 'Kecamatan Klojen, Kota Malang', label: 'Klojen (Kota Malang)' },
-    {
-        value: 'Kecamatan Lowokwaru, Kota Malang',
-        label: 'Lowokwaru (Kota Malang)',
-    },
-    {
-        value: 'Kecamatan Blimbing, Kota Malang',
-        label: 'Blimbing (Kota Malang)',
-    },
-    { value: 'Kecamatan Sukun, Kota Malang', label: 'Sukun (Kota Malang)' },
-    {
-        value: 'Kecamatan Kedungkandang, Kota Malang',
-        label: 'Kedungkandang (Kota Malang)',
-    },
-    { value: 'Kabupaten Malang', label: 'Kabupaten Malang' },
-    { value: 'Luar Kota / Lainnya', label: 'Luar Kota / Lainnya' },
+    { value: 'Kecamatan Klojen, Kota Malang', labelKey: 'wilayahKlojen' },
+    { value: 'Kecamatan Lowokwaru, Kota Malang', labelKey: 'wilayahLowokwaru' },
+    { value: 'Kecamatan Blimbing, Kota Malang', labelKey: 'wilayahBlimbing' },
+    { value: 'Kecamatan Sukun, Kota Malang', labelKey: 'wilayahSukun' },
+    { value: 'Kecamatan Kedungkandang, Kota Malang', labelKey: 'wilayahKedungkandang' },
+    { value: 'Kabupaten Malang', labelKey: 'wilayahKabupatenMalang' },
+    { value: 'Luar Kota / Lainnya', labelKey: 'wilayahLuarKota' },
 ] as const;
 
 export default function AccountInfoForm({
@@ -53,6 +44,7 @@ export default function AccountInfoForm({
     dikembalikan?: boolean;
 }) {
     const t = useTranslations('auth');
+    const tp = useTranslations('public');
     const [state, formAction, pending] = useActionState(
         saveAccountInfo,
         initial,
@@ -142,8 +134,7 @@ export default function AccountInfoForm({
             }
         } catch {
             setClientErrors({
-                nomor_telepon:
-                    'Gagal memverifikasi nomor telepon. Silakan coba lagi.',
+                nomor_telepon: tp('phoneVerifyFailed'),
             });
         } finally {
             setIsValidatingStep1(false);
@@ -151,24 +142,24 @@ export default function AccountInfoForm({
     };
 
     return (
-        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md transition-all">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-2 tracking-tight">
-                {step === 1 ? 'Lengkapi Data Diri' : 'Alamat Domisili'}
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md transition-all">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2 tracking-tight">
+                {step === 1 ? tp('accountStep1Title') : t('residentialAddress')}
             </h2>
-            <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+            <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
                 {step === 1
-                    ? 'Masukkan nama lengkap dan nomor telepon aktif Anda untuk keperluan konfirmasi pendaftaran.'
-                    : 'Pilih wilayah kecamatan dan alamat domisili untuk pencocokan kelas & lokasi bimbingan belajar.'}
+                    ? tp('accountStep1Desc')
+                    : tp('accountStep2Desc')}
             </p>
 
             {/* Dikembalikan gerbang dashboard karena mencoba lanjut sebelum selesai (hanya di langkah 1) */}
             {dikembalikan && step === 1 ? (
                 <div
-                    className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                    className="mb-6 flex items-start gap-3 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-300"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-amber-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -197,11 +188,11 @@ export default function AccountInfoForm({
             {/* Akun via Google: pengingat consent */}
             {needsConsent && isGoogle && step === 1 ? (
                 <div
-                    className="mb-6 flex items-start gap-3 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900"
+                    className="mb-6 flex items-start gap-3 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50 dark:bg-blue-500/10 px-4 py-3 text-sm text-blue-900 dark:text-blue-300"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-blue-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -230,11 +221,11 @@ export default function AccountInfoForm({
             {/* Error server jika ada */}
             {state.error ? (
                 <div
-                    className="mb-6 flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                    className="mb-6 flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -266,7 +257,7 @@ export default function AccountInfoForm({
                         <div>
                             <label
                                 htmlFor="name"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('fullName')}{' '}
                                 <span
@@ -303,16 +294,16 @@ export default function AccountInfoForm({
                                         ? 'name-error'
                                         : undefined
                                 }
-                                className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                                className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                     errors.name || clientErrors.name
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                        : 'border-slate-200'
+                                        : 'border-slate-200 dark:border-slate-800'
                                 }`}
                             />
                             {errors.name || clientErrors.name ? (
                                 <p
                                     id="name-error"
-                                    className="mt-1.5 text-xs text-rose-600 font-medium"
+                                    className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                                 >
                                     {errors.name ?? clientErrors.name}
                                 </p>
@@ -323,7 +314,7 @@ export default function AccountInfoForm({
                         <div>
                             <label
                                 htmlFor="nomor_telepon"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('phone')}{' '}
                                 <span
@@ -365,18 +356,18 @@ export default function AccountInfoForm({
                                         ? 'phone-error'
                                         : 'phone-hint'
                                 }
-                                className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                                className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                     errors.nomor_telepon ||
                                     clientErrors.nomor_telepon
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                        : 'border-slate-200'
+                                        : 'border-slate-200 dark:border-slate-800'
                                 }`}
                             />
                             {errors.nomor_telepon ||
                             clientErrors.nomor_telepon ? (
                                 <p
                                     id="phone-error"
-                                    className="mt-1.5 text-xs text-rose-600 font-medium"
+                                    className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                                 >
                                     {errors.nomor_telepon ??
                                         clientErrors.nomor_telepon}
@@ -384,7 +375,7 @@ export default function AccountInfoForm({
                             ) : (
                                 <p
                                     id="phone-hint"
-                                    className="mt-1.5 text-xs text-slate-500"
+                                    className="mt-1.5 text-xs text-slate-500 dark:text-slate-400"
                                 >
                                     {t('phoneHint')}
                                 </p>
@@ -424,7 +415,7 @@ export default function AccountInfoForm({
                         <div>
                             <label
                                 htmlFor="wilayah"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('districtRegion')}{' '}
                                 <span
@@ -445,7 +436,7 @@ export default function AccountInfoForm({
                                 }
                                 options={WILAYAH_OPTIONS.map((opt) => ({
                                     value: opt.value,
-                                    label: opt.label,
+                                    label: tp(opt.labelKey),
                                 }))}
                                 placeholder={t('selectDistrict')}
                                 modalTitle={t('districtRegion')}
@@ -457,7 +448,7 @@ export default function AccountInfoForm({
                             {errors.wilayah ? (
                                 <p
                                     id="wilayah-error"
-                                    className="mt-1.5 text-xs text-rose-600 font-medium"
+                                    className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                                 >
                                     {errors.wilayah}
                                 </p>
@@ -468,7 +459,7 @@ export default function AccountInfoForm({
                         <div>
                             <label
                                 htmlFor="detail_alamat"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('streetAddress')}{' '}
                                 <span
@@ -495,16 +486,16 @@ export default function AccountInfoForm({
                                 aria-invalid={
                                     errors.detail_alamat ? true : undefined
                                 }
-                                className={`w-full px-3.5 py-2.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 resize-none ${
+                                className={`w-full px-3.5 py-2.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none ${
                                     errors.detail_alamat
                                         ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                        : 'border-slate-200'
+                                        : 'border-slate-200 dark:border-slate-800'
                                 }`}
                             />
                             {errors.detail_alamat ? (
                                 <p
                                     id="detail-alamat-error"
-                                    className="mt-1.5 text-xs text-rose-600 font-medium"
+                                    className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                                 >
                                     {errors.detail_alamat}
                                 </p>
@@ -532,7 +523,7 @@ export default function AccountInfoForm({
                                     />
                                     <label
                                         htmlFor="consent_privasi"
-                                        className="text-xs sm:text-sm text-slate-600 leading-snug cursor-pointer"
+                                        className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-snug cursor-pointer"
                                     >
                                         {t('consentRead')}{' '}
                                         <Link
@@ -554,7 +545,7 @@ export default function AccountInfoForm({
                                     </label>
                                 </div>
                                 {errors.consent_privasi ? (
-                                    <p className="mt-1 text-xs text-rose-600 font-medium">
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
                                         {errors.consent_privasi}
                                     </p>
                                 ) : null}

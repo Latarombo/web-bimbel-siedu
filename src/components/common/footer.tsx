@@ -75,7 +75,7 @@ const Footer = async () => {
   ];
 
   return (
-    <footer className="bg-white border-t border-border">
+    <footer className="bg-white dark:bg-slate-900 border-t border-border">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
         {/* Grid responsif: brand full di mobile, 2 kolom grup link di sm, 12-grid penuh di lg */}

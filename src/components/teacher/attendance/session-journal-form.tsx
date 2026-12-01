@@ -34,6 +34,7 @@ export function SessionJournalForm({
   classNameTitle,
 }: SessionJournalFormProps) {
   const t = useTranslations('teacher');
+  const tParent = useTranslations('parent');
   const [state, formAction, isPending] = useActionState<GuruState, FormData>(
     saveCatatanPertemuan,
     {},
@@ -44,11 +45,12 @@ export function SessionJournalForm({
   const [actionType, setActionType] = useState<'draf' | 'terbitkan' | 'tarik'>('draf');
 
   const waLink = createSessionNotesWaLink({
-    className: classNameTitle || `Kelas #${kelasId}`,
+    className: classNameTitle || t('journalFormClassFallback', { id: kelasId }),
     sessionDate: tanggal,
     materi: materi,
     pr: pr,
     portalUrl: typeof window !== 'undefined' ? window.location.origin : 'https://siedu.id',
+    t: tParent,
   });
 
   const isPublished = !isDraf && Boolean(diterbitkanPada);
@@ -65,7 +67,7 @@ export function SessionJournalForm({
         <div>
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-              Status Jurnal:
+              {t('journalFormStatusLabel')}
             </span>
             {isPublished ? (
               <span className="inline-flex items-center gap-2 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
@@ -81,14 +83,14 @@ export function SessionJournalForm({
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
             {isPublished
-              ? 'Catatan dapat dibaca langsung oleh wali murid di portal orang tua.'
-              : 'Masih berupa draf pribadi. Belum dipublikasikan ke orang tua.'}
+              ? t('journalFormPublishedHelp')
+              : t('journalFormDraftHelp')}
           </p>
         </div>
 
         {isPublished && diterbitkanPada ? (
           <div className="text-right text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-semibold text-slate-800 dark:text-slate-200">Diterbitkan pada: </span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200">{t('journalFormPublishedAtLabel')} </span>
             <span className="tabular-nums font-semibold">
               {new Date(diterbitkanPada).toLocaleTimeString('id-ID', {
                 hour: '2-digit',
@@ -145,7 +147,7 @@ export function SessionJournalForm({
           >
             <span>{t('materials')}</span>
             <span className="text-xs font-normal text-slate-600 dark:text-slate-400">
-              (Wajib jika diterbitkan)
+              {t('journalFormRequiredToPublish')}
             </span>
           </label>
           <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
@@ -173,7 +175,7 @@ export function SessionJournalForm({
           >
             <span>{t('homework')}</span>
             <span className="text-xs font-normal text-slate-600 dark:text-slate-400">
-              (Opsional)
+              {t('penilaianOptionalSuffix')}
             </span>
           </label>
           <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
@@ -216,7 +218,7 @@ export function SessionJournalForm({
               rel="noopener noreferrer"
               className="inline-flex min-h-10 items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700 active:scale-95 transition-colors cursor-pointer"
             >
-              <span>Bagikan ke WhatsApp</span>
+              <span>{t('journalFormShareWhatsApp')}</span>
             </a>
           ) : null}
         </div>

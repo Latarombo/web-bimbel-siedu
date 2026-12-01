@@ -51,7 +51,7 @@ export default function HeroScrollPrompt({
         {/* Indikator Mouse Scroll Kapsul Modern + Chevron */}
         <div className="flex flex-col items-center transition-transform duration-200 group-hover:translate-y-1">
           {/* Badan Mouse Kapsul */}
-          <div className="relative flex h-9 w-[22px] justify-center rounded-full border-2 border-slate-300 bg-white/95 pt-1.5 shadow-xs transition-all duration-300 ease-out group-hover:border-brand group-hover:bg-blue-50/50 group-hover:shadow-md group-hover:shadow-blue-500/15 group-hover:ring-4 group-hover:ring-blue-100">
+          <div className="relative flex h-9 w-[22px] justify-center rounded-full border-2 border-slate-300 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 pt-1.5 shadow-xs transition-all duration-300 ease-out group-hover:border-brand group-hover:bg-blue-50/50 dark:group-hover:bg-blue-500/10 group-hover:shadow-md group-hover:shadow-blue-500/15 group-hover:ring-4 group-hover:ring-blue-100 dark:group-hover:ring-blue-500/30">
             {/* Roda Mouse (Scroll Dot) yang meluncur turun secara kontinyu */}
             <motion.div
               animate={{
@@ -79,7 +79,7 @@ export default function HeroScrollPrompt({
               duration: 1.6,
               ease: "easeInOut",
             }}
-            className="mt-1 text-slate-400 transition-colors duration-200 group-hover:text-brand motion-reduce:transform-none"
+            className="mt-1 text-slate-400 dark:text-slate-500 transition-colors duration-200 group-hover:text-brand motion-reduce:transform-none"
           >
             <ChevronDown className="size-3.5 stroke-[2.5]" />
           </motion.div>

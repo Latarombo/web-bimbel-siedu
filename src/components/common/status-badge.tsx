@@ -18,7 +18,7 @@ export function StatusBadge({ status }: { status: StatusPendaftaran }) {
         ? "bg-rose-500"
         : status === "menunggu_pembayaran"
           ? "bg-amber-500"
-          : "bg-slate-300";
+          : "bg-slate-300 dark:bg-slate-600";
   const tone =
     status === "terdaftar"
       ? "emerald"

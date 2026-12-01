@@ -74,7 +74,7 @@
     --accent: #f59e0b; /* amber-500 */
     --success: #10b981; /* emerald-500 */
     --danger: #f43f5e; /* rose-500 */
-    --muted: #64748b; /* slate-500 */
+    --muted: #94a3b8; /* slate-400: #64748b gagal kontras di kanvas gelap */
     --border: #1e293b; /* slate-800 */
     --surface: #0f172a; /* slate-900 */
     --surface-alt: #090d16;
@@ -151,6 +151,56 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+}
+
+/*
+ * Blok jenjang katalog /classes: pastel terang di mode terang, tint gelap
+ * di mode gelap (warna asli tetap jadi sumber, hanya dicampur ke kanvas).
+ * Aksen teks ikut dicerahkan supaya tetap WCAG AA di atas tint.
+ */
+.kelas-blok {
+    background-color: var(--blok);
+}
+.kelas-aksen {
+    color: var(--aksen);
+}
+.dark .kelas-blok {
+    background-color: color-mix(in oklab, var(--blok) 18%, #0b1020);
+}
+.dark .kelas-blok .kelas-aksen {
+    color: color-mix(in oklab, var(--aksen) 42%, #ffffff);
+}
+
+/*
+ * Peta OpenStreetMap (halaman kontak) ikut mode gelap: tile diredupkan,
+ * popup/kontrol Leaflet memakai permukaan token supaya tidak menyala.
+ */
+.dark .leaflet-container {
+    background: #0b1020;
+}
+.dark .leaflet-tile-pane {
+    filter: brightness(0.72) contrast(1.05) saturate(0.85);
+}
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+    background-color: #0f172a;
+    color: #e2e8f0;
+}
+.dark .leaflet-bar a {
+    background-color: #0f172a;
+    color: #e2e8f0;
+    border-bottom-color: #1e293b;
+}
+.dark .leaflet-bar a:hover {
+    background-color: #1e293b;
+    color: #ffffff;
+}
+.dark .leaflet-container .leaflet-control-attribution {
+    background: rgba(9, 13, 22, 0.82);
+    color: #94a3b8;
+}
+.dark .leaflet-container .leaflet-control-attribution a {
+    color: #93c5fd;
 }
 
 @layer base {
@@ -397,5 +447,22 @@ input[type='search']::-webkit-search-decoration {
     }
     50% {
         box-shadow: 0 0 0 6px rgba(34, 113, 149, 0);
+    }
+}
+
+/*
+ * Cetak dokumen (kuitansi, rapor, tiket kelas): apa pun tema layarnya,
+ * hasil print selalu kertas putih dengan tinta gelap.
+ */
+@media print {
+    .print-doc,
+    .print-doc * {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border-color: #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+    .print-doc .no-print {
+        display: none !important;
     }
 }

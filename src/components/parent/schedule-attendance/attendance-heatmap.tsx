@@ -35,7 +35,7 @@ export function AttendanceHeatmap() {
   });
 
   const getStatusColor = (records: PresensiRecord[] | undefined) => {
-    if (!records || records.length === 0) return "bg-slate-100";
+    if (!records || records.length === 0) return "bg-slate-100 dark:bg-slate-800/60";
     if (records.some((r) => r.status === "alpa")) return "bg-rose-500";
     if (records.some((r) => r.status === "sakit" || r.status === "izin")) return "bg-amber-400";
     return "bg-emerald-500";
@@ -54,10 +54,10 @@ export function AttendanceHeatmap() {
   return (
     <Card className="mt-4">
       <CardPad className="py-4">
-        <h3 className="text-sm font-semibold mb-4 text-slate-800">
+        <h3 className="text-sm font-semibold mb-4 text-slate-800 dark:text-slate-200">
           {tr("attendanceHeatmap")} ({monthLabel})
         </h3>
-        <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-600 mb-2">
+        <div className="grid grid-cols-7 gap-2 text-center text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">
           {dayHeaders.map((d) => (
             <div key={d}>{d}</div>
           ))}
@@ -80,7 +80,7 @@ export function AttendanceHeatmap() {
               >
                 <div
                   className={`aspect-square rounded-md flex items-center justify-center text-[10px] font-semibold transition-colors ${colorClass} ${
-                    hasData ? "text-white cursor-pointer hover:opacity-80" : "text-slate-600"
+                    hasData ? "text-white cursor-pointer hover:opacity-80" : "text-slate-600 dark:text-slate-400"
                   }`}
                 >
                   {day.date.getDate()}
@@ -90,7 +90,7 @@ export function AttendanceHeatmap() {
           })}
         </div>
 
-        <div className="mt-4 flex items-center justify-center gap-4 text-[10px] text-slate-500 font-medium">
+        <div className="mt-4 flex items-center justify-center gap-4 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> {tr("text116")}
           </div>

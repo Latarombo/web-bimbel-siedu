@@ -47,10 +47,10 @@ export default async function JenjangCards({
       subjects: tr("jenjangSubjectsTK").split(", "),
       imageSrc: "/images/jenjang/tk.jpg",
       badgeClass:
-        "bg-white/95 text-rose-700 border-rose-200/80 group-hover:scale-105 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600 group-hover:shadow-md group-hover:shadow-rose-600/25",
-      hoverTitleClass: "group-hover:text-rose-600",
-      hoverChipClass: "group-hover:border-rose-200 group-hover:bg-rose-50/70 group-hover:text-rose-700",
-      hoverFooterClass: "group-hover:bg-rose-50/90 group-hover:text-rose-700 group-hover:border-rose-200/80",
+        "bg-white/95 dark:bg-slate-900/95 text-rose-700 dark:text-rose-300 border-rose-200/80 dark:border-rose-500/30 group-hover:scale-105 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600 group-hover:shadow-md group-hover:shadow-rose-600/25",
+      hoverTitleClass: "group-hover:text-rose-600 dark:group-hover:text-rose-400",
+      hoverChipClass: "group-hover:border-rose-200 dark:group-hover:border-rose-500/30 group-hover:bg-rose-50/70 dark:group-hover:bg-rose-500/10 group-hover:text-rose-700 dark:group-hover:text-rose-300",
+      hoverFooterClass: "group-hover:bg-rose-50/90 dark:group-hover:bg-rose-500/10 group-hover:text-rose-700 dark:group-hover:text-rose-300 group-hover:border-rose-200/80 dark:group-hover:border-rose-500/30",
       hoverBarClass: "bg-rose-500",
       watermarkColor: "#e11d48",
       Icon: Blocks,
@@ -63,10 +63,10 @@ export default async function JenjangCards({
       subjects: tr("jenjangSubjectsSD").split(", "),
       imageSrc: "/images/jenjang/sd.jpg",
       badgeClass:
-        "bg-white/95 text-blue-700 border-blue-200/80 group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 group-hover:shadow-md group-hover:shadow-blue-600/25",
-      hoverTitleClass: "group-hover:text-blue-600",
-      hoverChipClass: "group-hover:border-blue-200 group-hover:bg-blue-50/70 group-hover:text-blue-700",
-      hoverFooterClass: "group-hover:bg-blue-50/90 group-hover:text-blue-700 group-hover:border-blue-200/80",
+        "bg-white/95 dark:bg-slate-900/95 text-blue-700 dark:text-blue-300 border-blue-200/80 dark:border-blue-500/30 group-hover:scale-105 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 group-hover:shadow-md group-hover:shadow-blue-600/25",
+      hoverTitleClass: "group-hover:text-blue-600 dark:group-hover:text-blue-400",
+      hoverChipClass: "group-hover:border-blue-200 dark:group-hover:border-blue-500/30 group-hover:bg-blue-50/70 dark:group-hover:bg-blue-500/10 group-hover:text-blue-700 dark:group-hover:text-blue-300",
+      hoverFooterClass: "group-hover:bg-blue-50/90 dark:group-hover:bg-blue-500/10 group-hover:text-blue-700 dark:group-hover:text-blue-300 group-hover:border-blue-200/80 dark:group-hover:border-blue-500/30",
       hoverBarClass: "bg-blue-600",
       watermarkColor: "#2563eb",
       Icon: Backpack,
@@ -79,10 +79,10 @@ export default async function JenjangCards({
       subjects: tr("jenjangSubjectsSMP").split(", "),
       imageSrc: "/images/jenjang/smp.jpg",
       badgeClass:
-        "bg-white/95 text-emerald-700 border-emerald-200/80 group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 group-hover:shadow-md group-hover:shadow-emerald-600/25",
-      hoverTitleClass: "group-hover:text-emerald-600",
-      hoverChipClass: "group-hover:border-emerald-200 group-hover:bg-emerald-50/70 group-hover:text-emerald-700",
-      hoverFooterClass: "group-hover:bg-emerald-50/90 group-hover:text-emerald-700 group-hover:border-emerald-200/80",
+        "bg-white/95 dark:bg-slate-900/95 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-500/30 group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 group-hover:shadow-md group-hover:shadow-emerald-600/25",
+      hoverTitleClass: "group-hover:text-emerald-600 dark:group-hover:text-emerald-400",
+      hoverChipClass: "group-hover:border-emerald-200 dark:group-hover:border-emerald-500/30 group-hover:bg-emerald-50/70 dark:group-hover:bg-emerald-500/10 group-hover:text-emerald-700 dark:group-hover:text-emerald-300",
+      hoverFooterClass: "group-hover:bg-emerald-50/90 dark:group-hover:bg-emerald-500/10 group-hover:text-emerald-700 dark:group-hover:text-emerald-300 group-hover:border-emerald-200/80 dark:group-hover:border-emerald-500/30",
       hoverBarClass: "bg-emerald-600",
       watermarkColor: "#059669",
       Icon: School,
@@ -95,10 +95,10 @@ export default async function JenjangCards({
       subjects: tr("jenjangSubjectsSMA").split(", "),
       imageSrc: "/images/jenjang/sma.jpg",
       badgeClass:
-        "bg-white/95 text-amber-800 border-amber-200/80 group-hover:scale-105 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600 group-hover:shadow-md group-hover:shadow-amber-600/25",
-      hoverTitleClass: "group-hover:text-amber-600",
-      hoverChipClass: "group-hover:border-amber-200 group-hover:bg-amber-50/70 group-hover:text-amber-800",
-      hoverFooterClass: "group-hover:bg-amber-50/90 group-hover:text-amber-800 group-hover:border-amber-200/80",
+        "bg-white/95 dark:bg-slate-900/95 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-500/30 group-hover:scale-105 group-hover:bg-amber-600 group-hover:text-white group-hover:border-amber-600 group-hover:shadow-md group-hover:shadow-amber-600/25",
+      hoverTitleClass: "group-hover:text-amber-600 dark:group-hover:text-amber-400",
+      hoverChipClass: "group-hover:border-amber-200 dark:group-hover:border-amber-500/30 group-hover:bg-amber-50/70 dark:group-hover:bg-amber-500/10 group-hover:text-amber-800 dark:group-hover:text-amber-300",
+      hoverFooterClass: "group-hover:bg-amber-50/90 dark:group-hover:bg-amber-500/10 group-hover:text-amber-800 dark:group-hover:text-amber-300 group-hover:border-amber-200/80 dark:group-hover:border-amber-500/30",
       hoverBarClass: "bg-amber-600",
       watermarkColor: "#d97706",
       Icon: GraduationCap,
@@ -117,7 +117,7 @@ export default async function JenjangCards({
       </div>
 
       {/* Kontainer Grid Menyatu (Tanpa Jarak & Tanpa Sudut Membulat) */}
-      <div className="mt-12 border border-slate-200/90 bg-slate-200/90 shadow-sm">
+      <div className="mt-12 border border-slate-200/90 dark:border-slate-800/90 bg-slate-200/90 dark:bg-slate-700/60 shadow-sm">
         <div className="grid grid-cols-1 gap-px sm:grid-cols-2 lg:grid-cols-4">
           {JENJANG.map(
             ({
@@ -140,7 +140,7 @@ export default async function JenjangCards({
                 <Link
                   key={j}
                   href={`/classes?jenjang=${j}`}
-                  className="group relative flex flex-col justify-between overflow-hidden bg-white shadow-xs transition-all duration-300 hover:z-20 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                  className="group relative flex flex-col justify-between overflow-hidden bg-white dark:bg-slate-900 shadow-xs transition-all duration-300 hover:z-20 hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   aria-label={tr("levelClasses", {
                     level: j,
                     availability: n === 0 ? tr("comingSoonBadge") : tr("openedClassesBadge", { count: n }),
@@ -153,7 +153,7 @@ export default async function JenjangCards({
                   />
 
                   {/* Top Image Banner dengan Floating Badges & Hover Caption Overlay */}
-                  <div className="relative aspect-4/3 w-full overflow-hidden bg-slate-100">
+                  <div className="relative aspect-4/3 w-full overflow-hidden bg-slate-100 dark:bg-slate-800/60">
                     <Image
                       src={imageSrc}
                       alt={`${j} - ${usia}`}
@@ -211,7 +211,7 @@ export default async function JenjangCards({
                         {subjects.map((sub) => (
                           <span
                             key={sub}
-                            className={`inline-flex items-center border border-slate-200/90 bg-slate-50/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 transition-colors duration-200 ${hoverChipClass}`}
+                            className={`inline-flex items-center border border-slate-200/90 dark:border-slate-800/90 bg-slate-50/80 dark:bg-slate-900/40 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-400 transition-colors duration-200 ${hoverChipClass}`}
                           >
                             {sub}
                           </span>
@@ -222,7 +222,7 @@ export default async function JenjangCards({
 
                   {/* Unified Full-Width Action Bar */}
                   <div
-                    className={`relative z-10 flex w-full items-center justify-between border-t border-slate-200/90 bg-slate-50/70 px-5 py-3 text-xs font-semibold text-slate-700 transition-all duration-200 sm:px-6 sm:py-3.5 ${hoverFooterClass}`}
+                    className={`relative z-10 flex w-full items-center justify-between border-t border-slate-200/90 dark:border-slate-800/90 bg-slate-50/70 dark:bg-slate-900/40 px-5 py-3 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-all duration-200 sm:px-6 sm:py-3.5 ${hoverFooterClass}`}
                     aria-hidden="true"
                   >
                     <span>

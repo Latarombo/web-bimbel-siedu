@@ -30,7 +30,7 @@ export function SessionStatStrip({
           </p>
         </div>
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 truncate">
-          Total murid terdaftar rombel
+          {t('attStatTotalDesc')}
         </p>
       </div>
 
@@ -50,7 +50,7 @@ export function SessionStatStrip({
           </div>
         </div>
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 truncate">
-          {isComplete ? 'Presensi telah lengkap' : 'Pencatatan sedang berjalan'}
+          {isComplete ? t('attStatComplete') : t('attStatInProgress')}
         </p>
       </div>
 
@@ -67,7 +67,7 @@ export function SessionStatStrip({
           </p>
         </div>
         <p className="mt-3 text-xs text-slate-500 dark:text-slate-400 truncate">
-          {perluPerhatian > 0 ? t('attentionCount', { count: perluPerhatian }) : 'Semua hadir'}
+          {perluPerhatian > 0 ? t('attentionCount', { count: perluPerhatian }) : t('attStatAllPresent')}
         </p>
       </div>
     </div>

@@ -105,25 +105,25 @@ export function QuickPayModal({
       preventClose={isPending}
     >
       {/* Modal Dialog Card */}
-      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200 animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 animate-in zoom-in-95 duration-200">
         {/* Header */}
-        <div className="relative border-b border-slate-100 bg-blue-700 px-6 py-5 text-white">
+        <div className="relative border-b border-slate-100 dark:border-slate-800/70 bg-blue-700 px-6 py-5 text-white">
           <button
             type="button"
             onClick={onClose}
             aria-label={t("quickPayCloseAria")}
-            className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+            className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full bg-white/10 dark:bg-slate-900/10 text-white hover:bg-white/20 dark:hover:bg-slate-900/20 transition-colors cursor-pointer"
           >
             <X className="size-4" />
           </button>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-xs font-semibold text-blue-100 mb-2">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 dark:bg-slate-900/15 px-3 py-0.5 text-xs font-semibold text-blue-100 dark:text-blue-200 mb-2">
             <CreditCard className="size-3.5" />
             <span>{t("quickPayBadge")}</span>
           </div>
           <h2 id="quick-pay-title" className="text-xl font-bold tracking-tight">
             {t("quickPayTitle")}
           </h2>
-          <p className="mt-1 text-xs text-blue-100/90">
+          <p className="mt-1 text-xs text-blue-100/90 dark:text-blue-200/90">
             {t("quickPayDesc")}
           </p>
         </div>
@@ -131,43 +131,43 @@ export function QuickPayModal({
         {/* Content Body */}
         <div data-lenis-prevent className="max-h-[75vh] overflow-y-auto p-6 space-y-5">
           {/* Info Siswa & Kelas */}
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 space-y-2.5">
+          <div className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 p-4 space-y-2.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-slate-500">
-                <User className="size-3.5 text-slate-600" />
+              <span className="flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400">
+                <User className="size-3.5 text-slate-600 dark:text-slate-400" />
                 {t("quickPayStudentName")}
               </span>
-              <span className="font-bold text-slate-900">{bill.namaAnak}</span>
+              <span className="font-bold text-slate-900 dark:text-slate-100">{bill.namaAnak}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-slate-500">
-                <BookOpen className="size-3.5 text-slate-600" />
+              <span className="flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400">
+                <BookOpen className="size-3.5 text-slate-600 dark:text-slate-400" />
                 {t("quickPayProgram")}
               </span>
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">
                 {bill.namaMapel}
                 {bill.tingkat ? ` (${bill.tingkat})` : ""}
               </span>
             </div>
             <div className="flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-slate-500">
-                <Calendar className="size-3.5 text-slate-600" />
+              <span className="flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400">
+                <Calendar className="size-3.5 text-slate-600 dark:text-slate-400" />
                 {t("quickPayBillType")}
               </span>
-              <span className="font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md">
+              <span className="font-bold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 rounded-md">
                 {tipeLabel}
               </span>
             </div>
             {bill.jatuhTempo && (
-              <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/60">
-                <span className="font-medium text-slate-500">{t("quickPayDeadline")}</span>
+              <div className="flex items-center justify-between text-xs pt-1 border-t border-slate-200/60 dark:border-slate-800/60">
+                <span className="font-medium text-slate-500 dark:text-slate-400">{t("quickPayDeadline")}</span>
                 <span
                   className={`font-semibold ${
                     bill.isOverdue
-                      ? "text-rose-600"
+                      ? "text-rose-600 dark:text-rose-400"
                       : bill.daysUntilDue !== null && bill.daysUntilDue <= 3
-                      ? "text-amber-600"
-                      : "text-slate-700"
+                      ? "text-amber-600 dark:text-amber-400"
+                      : "text-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {new Date(bill.jatuhTempo).toLocaleDateString(dateLocale, {
@@ -182,11 +182,11 @@ export function QuickPayModal({
           </div>
 
           {/* Nominal Tagihan */}
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 text-center">
-            <span className="text-xs font-semibold text-emerald-800">
+          <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-500/10 p-4 text-center">
+            <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
               {t("quickPayTotalDue")}
             </span>
-            <p className="mt-1 text-3xl font-black tracking-tight text-emerald-900 tabular-nums">
+            <p className="mt-1 text-3xl font-black tracking-tight text-emerald-900 dark:text-emerald-300 tabular-nums">
               {rupiah(bill.jumlah)}
             </p>
           </div>
@@ -195,9 +195,9 @@ export function QuickPayModal({
           {errorMsg && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
+              className="flex items-start gap-2.5 rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3 text-xs text-rose-800 dark:text-rose-300"
             >
-              <AlertTriangle className="size-4 shrink-0 text-rose-600 mt-0.5" />
+              <AlertTriangle className="size-4 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -205,19 +205,19 @@ export function QuickPayModal({
           {/* Payment Method Selector / Action */}
           {isGatewayConfigured ? (
             <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 p-4 space-y-3">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Building2 className="size-4 text-blue-600" />
-                    <span className="text-xs font-bold text-slate-900">
+                    <Building2 className="size-4 text-blue-600 dark:text-blue-400" />
+                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100">
                       Midtrans Payment Gateway
                     </span>
                   </div>
-                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+                  <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
                     {t("quickPayAutoBadge")}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                   {t("quickPayMethodsDesc")}
                 </p>
                 <div className="pt-2">
@@ -239,34 +239,34 @@ export function QuickPayModal({
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">
-                <ShieldCheck className="size-3.5 text-emerald-600" />
+              <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{t("quickPaySecureNote")}</span>
               </div>
             </div>
           ) : (
             /* Fallback: Rekening Transfer Manual */
             <div className="space-y-4">
-              <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span className="text-xs font-bold text-slate-800">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800/70 pb-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
                     {t("quickPayManualTitle")}
                   </span>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">
+                  <span className="rounded-full bg-amber-100 dark:bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">
                     {t("quickPayManualBadge")}
                   </span>
                 </div>
 
                 <div className="space-y-2 text-xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">{t("quickPayBankLabel")}</span>
-                    <span className="font-bold text-slate-900">{bankName}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("quickPayBankLabel")}</span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">{bankName}</span>
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">{t("quickPayAccountLabel")}</span>
+                    <span className="text-slate-500 dark:text-slate-400">{t("quickPayAccountLabel")}</span>
                     <div className="flex items-center gap-2">
-                      <code className="rounded-md bg-slate-100 px-2 py-1 font-mono font-bold text-slate-900">
+                      <code className="rounded-md bg-slate-100 dark:bg-slate-800/60 px-2 py-1 font-mono font-bold text-slate-900 dark:text-slate-100">
                         {bankAccount}
                       </code>
                       <SimpleTooltip content={t("quickPayCopyAccount")}>
@@ -274,10 +274,10 @@ export function QuickPayModal({
                           type="button"
                           onClick={() => copyToClipboard(bankAccount, "acc")}
                           aria-label={t("quickPayCopyAccount")}
-                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                         >
                           {copiedField === "acc" ? (
-                            <Check className="size-3.5 text-emerald-600" />
+                            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Copy className="size-3.5" />
                           )}
@@ -287,16 +287,16 @@ export function QuickPayModal({
                   </div>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-slate-500">{t("quickPayHolderLabel")}</span>
-                    <span className="font-semibold text-slate-800">
+                    <span className="text-slate-500 dark:text-slate-400">{t("quickPayHolderLabel")}</span>
+                    <span className="font-semibold text-slate-800 dark:text-slate-200">
                       {bankHolder}
                     </span>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <span className="text-slate-500">{t("quickPayTransferAmount")}</span>
+                  <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800/70">
+                    <span className="text-slate-500 dark:text-slate-400">{t("quickPayTransferAmount")}</span>
                     <div className="flex items-center gap-2">
-                      <span className="font-bold text-emerald-700">
+                      <span className="font-bold text-emerald-700 dark:text-emerald-300">
                         {rupiah(bill.jumlah)}
                       </span>
                       <SimpleTooltip content={t("quickPayCopyAmount")}>
@@ -306,10 +306,10 @@ export function QuickPayModal({
                             copyToClipboard(String(bill.jumlah), "amt")
                           }
                           aria-label={t("quickPayCopyAmount")}
-                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                          className="flex size-7 items-center justify-center rounded-md border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                         >
                           {copiedField === "amt" ? (
-                            <Check className="size-3.5 text-emerald-600" />
+                            <Check className="size-3.5 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Copy className="size-3.5" />
                           )}
@@ -352,17 +352,17 @@ export function QuickPayModal({
                 </form>
               </div>
 
-              <p className="text-[11px] text-center text-slate-500">
+              <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
                 {t("quickPayWhatsappHelp", { phone: SITE.whatsapp })}
               </p>
             </div>
           )}
 
           {/* Direct Link to standard Pay Page */}
-          <div className="pt-2 border-t border-slate-100 text-center">
+          <div className="pt-2 border-t border-slate-100 dark:border-slate-800/70 text-center">
             <Link
               href={`/enrollments/${bill.pendaftaranId}`}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-blue-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
             >
               <span>{t("quickPayFullInstructions")}</span>
               <ExternalLink className="size-3.5" />

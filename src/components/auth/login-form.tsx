@@ -35,19 +35,19 @@ export default function LoginForm({
     }, [state.email, draft.email, setDraftField]);
 
     return (
-        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-6 sm:mb-8">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6 sm:mb-8">
                 {t('loginTitle')}
             </h2>
 
             {/* Banner Sukses Reset Password */}
             {resetSuccess ? (
                 <div
-                    className="rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 mb-5 flex items-center gap-2.5"
+                    className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300 mb-5 flex items-center gap-2.5"
                     role="status"
                 >
                     <svg
-                        className="w-5 h-5 text-emerald-600 shrink-0"
+                        className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -66,11 +66,11 @@ export default function LoginForm({
             {/* Error OAuth — terima dari server page (?error=OAuthAccountNotLinked dll.) */}
             {oauthError ? (
                 <div
-                    className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-5"
+                    className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300 mb-5"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -97,11 +97,11 @@ export default function LoginForm({
             {/* Error dari server — banner rose dengan ikon lingkaran seru sesuai referensi */}
             {state.error ? (
                 <div
-                    className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-5"
+                    className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300 mb-5"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -133,7 +133,7 @@ export default function LoginForm({
                 <div>
                     <label
                         htmlFor="email"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('email')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -155,7 +155,7 @@ export default function LoginForm({
                         value={draft.email}
                         onChange={(e) => setDraftField('email', e.target.value)}
                         placeholder={t('emailPlaceholder')}
-                        className="w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400"
+                        className="w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                 </div>
 
@@ -164,7 +164,7 @@ export default function LoginForm({
                     <div className="flex justify-between items-center mb-1.5">
                         <label
                             htmlFor="password"
-                            className="block text-sm font-semibold text-slate-700"
+                            className="block text-sm font-semibold text-slate-700 dark:text-slate-300"
                         >
                             {t('password')}{' '}
                             <span className="text-danger" aria-hidden="true">
@@ -173,7 +173,7 @@ export default function LoginForm({
                         </label>
                         <Link
                             href="/forgot-password"
-                            className="text-xs text-blue-600 hover:text-brand-strong font-medium transition-colors"
+                            className="text-xs text-blue-600 dark:text-blue-400 hover:text-brand-strong font-medium transition-colors"
                         >
                             {t('forgotLink')}
                         </Link>
@@ -191,12 +191,12 @@ export default function LoginForm({
                             spellCheck={false}
                             aria-invalid={state.error ? true : undefined}
                             placeholder={t('passwordPlaceholder')}
-                            className="w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400"
+                            className="w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none cursor-pointer transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none cursor-pointer transition-colors"
                             aria-label={
                                 showPassword
                                     ? t('hidePassword')
@@ -256,10 +256,10 @@ export default function LoginForm({
             {/* Divider */}
             <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200"></div>
+                    <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
                 </div>
                 <div className="relative flex justify-center">
-                    <span className="bg-white px-4 text-xs font-medium text-slate-600 tracking-wider">
+                    <span className="bg-white dark:bg-slate-900 px-4 text-xs font-medium text-slate-600 dark:text-slate-400 tracking-wider">
                         {t('or')}
                     </span>
                 </div>

@@ -43,7 +43,7 @@ type Baris = {
 };
 
 const kartuDasar =
-    'absolute z-20 rounded-lg border border-slate-100 bg-white shadow-[0_10px_24px_rgba(15,23,42,0.14)]';
+    'absolute z-20 rounded-lg border border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900 shadow-[0_10px_24px_rgba(15,23,42,0.14)]';
 
 function Feature({ b }: { b: Baris }) {
     const gambar = (
@@ -59,7 +59,7 @@ function Feature({ b }: { b: Baris }) {
                 <img
                     src={b.img}
                     alt={b.imgAlt}
-                    className="relative w-full rounded-[44px] border-[10px] border-white bg-white object-cover shadow-sm"
+                    className="relative w-full rounded-[44px] border-[10px] border-white bg-white dark:bg-slate-900 object-cover shadow-sm"
                 />
                 {b.mocks}
             </div>
@@ -143,7 +143,7 @@ export default async function FeatureSplit() {
                         aria-hidden="true"
                         className={`${kartuDasar} left-0 top-6 w-40 rotate-2 p-3.5`}
                     >
-                        <span className="block h-2.5 w-16 rounded-full bg-slate-200" />
+                        <span className="block h-2.5 w-16 rounded-full bg-slate-200 dark:bg-slate-700/60" />
                         <div className="mt-3 space-y-2.5">
                             {['w-full', 'w-11/12', 'w-3/5'].map((w, i) => (
                                 <div
@@ -161,7 +161,7 @@ export default async function FeatureSplit() {
                                         />
                                     </span>
                                     <span
-                                        className={`h-2 rounded-full bg-slate-100 ${w}`}
+                                        className={`h-2 rounded-full bg-slate-100 dark:bg-slate-800/60 ${w}`}
                                     />
                                 </div>
                             ))}
@@ -183,13 +183,13 @@ export default async function FeatureSplit() {
                                 />
                             </span>
                             <div>
-                                <p className="text-xs font-bold text-slate-900">
+                                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                                     {tr('text35')}
                                 </p>
-                                <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                                <p className="mt-1 text-[11px] leading-snug text-slate-500 dark:text-slate-400">
                                     {tr('text36')}
                                 </p>
-                                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
+                                <span className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                                     <Check
                                         className="size-2.5"
                                         strokeWidth={3.5}
@@ -229,7 +229,7 @@ export default async function FeatureSplit() {
                             fill="#f59e0b"
                             stroke="#f59e0b"
                         />
-                        <span className="text-[11px] font-bold text-slate-900">
+                        <span className="text-[11px] font-bold text-slate-900 dark:text-slate-100">
                             {tr('text48')}
                         </span>
                     </div>
@@ -238,7 +238,7 @@ export default async function FeatureSplit() {
                         aria-hidden="true"
                         className={`${kartuDasar} -bottom-8 left-2 w-60 rotate-1 p-4`}
                     >
-                        <p className="text-xs font-bold text-slate-900">
+                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
                             {tr('text49')}
                         </p>
                         <div className="mt-3 space-y-3">
@@ -256,12 +256,12 @@ export default async function FeatureSplit() {
                             ].map((j) => (
                                 <div key={j.nama}>
                                     <div className="flex items-center justify-between">
-                                        <span className="text-[11px] font-semibold text-slate-600">
+                                        <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                                             {j.nama}
                                         </span>
-                                        <span className="h-2 w-10 rounded-full bg-slate-100" />
+                                        <span className="h-2 w-10 rounded-full bg-slate-100 dark:bg-slate-800/60" />
                                     </div>
-                                    <span className="mt-1.5 block h-1.5 rounded-full bg-slate-100">
+                                    <span className="mt-1.5 block h-1.5 rounded-full bg-slate-100 dark:bg-slate-800/60">
                                         <span
                                             className={`block h-full rounded-full ${j.lebar}`}
                                             style={{ backgroundColor: j.warna }}
@@ -307,10 +307,10 @@ export default async function FeatureSplit() {
                                 />
                             </span>
                             <div>
-                                <p className="text-[11px] font-bold text-slate-900">
+                                <p className="text-[11px] font-bold text-slate-900 dark:text-slate-100">
                                     {tr('text61')}
                                 </p>
-                                <p className="text-[10px] leading-snug text-slate-500">
+                                <p className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
                                     {tr('text62')}
                                 </p>
                             </div>
@@ -331,10 +331,10 @@ export default async function FeatureSplit() {
                             />
                         </span>
                         <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] font-bold text-slate-900">
+                            <p className="truncate text-[11px] font-bold text-slate-900 dark:text-slate-100">
                                 {tr('text63')}
                             </p>
-                            <p className="text-[10px] text-slate-500">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400">
                                 {tr('text64')}
                             </p>
                         </div>
@@ -349,7 +349,7 @@ export default async function FeatureSplit() {
     ];
 
     return (
-        <section className="relative overflow-x-clip bg-white">
+        <section className="relative overflow-x-clip bg-white dark:bg-slate-900">
             {/* Kisi kotak-kotak statis; ditenggelamkan di tepi lewat mask. */}
             <div
                 aria-hidden

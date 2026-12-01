@@ -33,18 +33,18 @@ function Circles() {
     );
     return (
         <>
-            {c('size-[560px] bg-white/10', { top: '-160px', left: '-140px' })}
+            {c('size-[560px] bg-white/10 dark:bg-slate-900/10', { top: '-160px', left: '-140px' })}
             {c('size-[420px] bg-cyan-300/20', { top: '24%', left: '-180px' })}
             {c('size-[640px] bg-cyan-500/25', {
                 top: '-220px',
                 right: '-220px',
             })}
-            {c('size-[360px] bg-white/10', { bottom: '16%', right: '-120px' })}
+            {c('size-[360px] bg-white/10 dark:bg-slate-900/10', { bottom: '16%', right: '-120px' })}
             {c('size-[520px] bg-teal-800/30', {
                 bottom: '-200px',
                 left: '18%',
             })}
-            {c('size-[300px] bg-cyan-200/15', {
+            {c('size-[300px] bg-cyan-200/15 dark:bg-cyan-500/20', {
                 bottom: '-90px',
                 right: '26%',
             })}
@@ -77,12 +77,12 @@ function FaqItem({
                 aria-expanded={isOpen}
                 aria-controls={`faq-content-${id}`}
                 onClick={onToggle}
-                className="flex min-h-[63px] w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#2c313a] transition-colors hover:text-slate-900 sm:px-6"
+                className="flex min-h-[63px] w-full cursor-pointer items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#2c313a] transition-colors hover:text-slate-900 dark:hover:text-slate-100 sm:px-6"
             >
                 <span className="leading-snug">{q}</span>
                 <ChevronDown
-                    className={`size-4 shrink-0 text-slate-500 transition-transform duration-300 ease-out ${
-                        isOpen ? 'rotate-180 text-teal-700' : ''
+                    className={`size-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-300 ease-out ${
+                        isOpen ? 'rotate-180 text-teal-700 dark:text-teal-300' : ''
                     }`}
                     aria-hidden="true"
                 />
@@ -100,7 +100,7 @@ function FaqItem({
                 }`}
             >
                 <div className="overflow-hidden">
-                    <p className="px-4 pb-5 pt-1 text-sm leading-relaxed text-slate-600 sm:px-6 sm:text-[14.5px]">
+                    <p className="px-4 pb-5 pt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:px-6 sm:text-[14.5px]">
                         {a}
                     </p>
                 </div>
@@ -286,7 +286,7 @@ export default function FaqSection() {
                     <button
                         type="button"
                         onClick={handleToggleSemua}
-                        className="group inline-flex cursor-pointer items-center gap-2 text-[15px] font-bold text-white transition-colors hover:text-cyan-100"
+                        className="group inline-flex cursor-pointer items-center gap-2 text-[15px] font-bold text-white transition-colors hover:text-cyan-100 dark:hover:text-cyan-200"
                         aria-expanded={semua}
                     >
                         <span>{semua ? tr('faqHide') : tr('text24')}</span>

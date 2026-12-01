@@ -14,7 +14,7 @@ export function ScheduleHeader() {
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-      <h3 className="text-sm font-bold text-slate-900">{tr("scheduleTitle")}</h3>
+      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{tr("scheduleTitle")}</h3>
       <div className="inline-flex rounded-md shadow-sm" role="group">
         <button
           type="button"
@@ -22,7 +22,7 @@ export function ScheduleHeader() {
           className={`px-4 py-1.5 text-xs font-medium rounded-l-lg border ${
             state.viewMode === "daily"
               ? "z-10 bg-brand text-white border-brand hover:bg-brand/90"
-              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-brand"
+              : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-brand"
           }`}
         >
           {tr("dailyAgenda")}
@@ -33,7 +33,7 @@ export function ScheduleHeader() {
           className={`px-4 py-1.5 text-xs font-medium rounded-r-lg border-y border-r border-l-0 ${
             state.viewMode === "weekly"
               ? "z-10 bg-brand text-white border-brand hover:bg-brand/90"
-              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50 hover:text-brand"
+              : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-brand"
           }`}
         >
           {tr("weeklyGrid")}
@@ -105,8 +105,8 @@ export function DailyAgenda() {
                 isSelected
                   ? "bg-blue-600 text-white shadow-md shadow-blue-500/20 ring-2 ring-blue-600 ring-offset-2"
                   : hasRecord
-                    ? "bg-white border border-slate-200/90 text-slate-800 hover:border-blue-300 hover:bg-blue-50/40 shadow-xs"
-                    : "bg-slate-100/80 text-slate-600 opacity-60 border border-transparent hover:opacity-90"
+                    ? "bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800/90 text-slate-800 dark:text-slate-200 hover:border-blue-300 dark:hover:border-blue-500/40 hover:bg-blue-50/40 dark:hover:bg-blue-500/10 shadow-xs"
+                    : "bg-slate-100/80 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 opacity-60 border border-transparent hover:opacity-90"
               }`}
             >
               <span>{labelHari}</span>
@@ -121,12 +121,12 @@ export function DailyAgenda() {
       </div>
 
       {recordsForHari.length === 0 ? (
-        <Card className="mt-4 border-dashed border-slate-200 bg-slate-50/50">
+        <Card className="mt-4 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
           <CardPad className="py-12 text-center">
-            <div className="mx-auto size-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 mb-3">
+            <div className="mx-auto size-12 rounded-full bg-slate-100 dark:bg-slate-800/60 flex items-center justify-center text-slate-600 dark:text-slate-400 mb-3">
               📅
             </div>
-            <p className="text-base font-bold text-slate-800">{tr("text171")}</p>
+            <p className="text-base font-bold text-slate-800 dark:text-slate-200">{tr("text171")}</p>
             <p className="mx-auto mt-1 max-w-sm text-xs sm:text-sm text-muted">
               {tr("noScheduleForDay", {
                 day: locale === "en" ? HARI_LABEL_EN[selectedHari] ?? selectedHari : selectedHari,
@@ -146,17 +146,17 @@ export function DailyAgenda() {
                         {r.jamMulai.slice(0,5)} - {r.jamSelesai.slice(0,5)}
                       </p>
                       {r.ruangan && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700 border border-blue-200/60">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 dark:bg-blue-500/10 px-2 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300 border border-blue-200/60 dark:border-blue-500/30">
                           🚪 {r.ruangan}
                         </span>
                       )}
                     </div>
-                    <p className="font-bold text-slate-900 text-sm">
+                    <p className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                       {r.mapel}
                     </p>
-                    <p className="mt-0.5 text-xs text-slate-500 flex items-center gap-1.5">
-                      <span className="font-medium text-slate-700">{r.anak}</span> 
-                      <span>•</span> 
+                    <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                      <span className="font-medium text-slate-700 dark:text-slate-300">{r.anak}</span>
+                      <span>•</span>
                       <span>{tr("text173")} {r.guru}</span>
                     </p>
                   </div>
@@ -188,32 +188,32 @@ export function WeeklyGrid() {
 
   return (
     <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 overflow-x-auto pb-4">
-      <div className="min-w-[700px] border border-slate-200 rounded-lg bg-white overflow-hidden">
-        <div className="grid grid-cols-7 bg-slate-50 border-b border-slate-200 divide-x divide-slate-200">
+      <div className="min-w-[700px] border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900 overflow-hidden">
+        <div className="grid grid-cols-7 bg-slate-50 dark:bg-slate-900/40 border-b border-slate-200 dark:border-slate-800 divide-x divide-slate-200 dark:divide-slate-800">
           {URUTAN_HARI.map((hari) => (
-            <div key={hari} className="p-3 text-center text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div key={hari} className="p-3 text-center text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
               {locale === "en" ? HARI_LABEL_EN[hari] ?? hari : hari}
             </div>
           ))}
         </div>
-        <div className="grid grid-cols-7 divide-x divide-slate-200 min-h-[300px] bg-slate-50/30">
+        <div className="grid grid-cols-7 divide-x divide-slate-200 dark:divide-slate-800 min-h-[300px] bg-slate-50/30 dark:bg-slate-900/40">
           {URUTAN_HARI.map(hari => {
             const dayRecords = recordsByDay.get(hari) || [];
             return (
               <div key={hari} className="p-2 space-y-2">
                 {dayRecords.map(r => (
-                  <div key={r.id} className="bg-white border border-slate-200 shadow-sm rounded-md p-2 hover:border-brand/40 transition-colors">
+                  <div key={r.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm rounded-md p-2 hover:border-brand/40 transition-colors">
                     <p className="text-[10px] font-bold text-brand mb-1">
                       {r.jamMulai.slice(0,5)}
                     </p>
-                    <p className="text-xs font-semibold text-slate-800 leading-tight mb-1">
+                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 leading-tight mb-1">
                       {r.mapel}
                     </p>
-                    <p className="text-[10px] text-slate-500 line-clamp-1">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1">
                       {r.anak}
                     </p>
                     {r.ruangan && (
-                      <p className="text-[10px] text-slate-600 mt-1 line-clamp-1">
+                      <p className="text-[10px] text-slate-600 dark:text-slate-400 mt-1 line-clamp-1">
                         🚪 {r.ruangan}
                       </p>
                     )}

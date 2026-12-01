@@ -46,7 +46,7 @@ export default function ErrorBoundary({
         </div>
 
         {/* 500 Status Pill */}
-        <span className="mb-3 inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold tracking-wider text-slate-600 uppercase">
+        <span className="mb-3 inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800/60 px-3 py-1 text-xs font-semibold tracking-wider text-slate-600 dark:text-slate-400 uppercase">
           {t("badge")} Error
         </span>
 
@@ -62,8 +62,8 @@ export default function ErrorBoundary({
 
         {/* Error Digest (jika ada dari Next.js Server Components) */}
         {error.digest ? (
-          <div className="mb-6 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-500 font-mono select-all">
-            <span className="font-sans font-medium text-slate-700 mr-1.5">{t("digestLabel")}</span>
+          <div className="mb-6 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono select-all">
+            <span className="font-sans font-medium text-slate-700 dark:text-slate-300 mr-1.5">{t("digestLabel")}</span>
             #{error.digest}
           </div>
         ) : null}

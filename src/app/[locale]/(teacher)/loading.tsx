@@ -4,7 +4,7 @@ export default function TeacherLoading() {
       {/* Header Skeleton */}
       <div className="border-b border-slate-200 dark:border-slate-800 pb-6 space-y-2">
         <div className="h-8 w-56 rounded-xl bg-slate-200 dark:bg-slate-800" />
-        <div className="h-4 w-80 rounded-lg bg-slate-100 dark:bg-slate-850" />
+        <div className="h-4 w-80 rounded-lg bg-slate-100 dark:bg-slate-800" />
       </div>
 
       {/* Metric Cards Skeleton */}

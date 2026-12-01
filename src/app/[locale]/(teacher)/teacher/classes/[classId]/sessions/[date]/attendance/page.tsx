@@ -100,11 +100,13 @@ export default async function AttendancePage({
     collect(
       db.orm.public.Pendaftaran.where((p) => p.kelasId.eq(kid)).all(),
     ),
-    collect(
-      db.orm.public.Presensi.where((x) => x.jadwalItemId.eq(item.id))
-        .where((x) => x.tanggalPertemuan.eq(tanggal))
-        .all(),
-    ),
+    sesiTersimpan
+      ? collect(
+          db.orm.public.Presensi.where({
+            sesiPertemuanId: sesiTersimpan.id,
+          }).all(),
+        )
+      : Promise.resolve([]),
     collect(db.orm.public.Anak.all()),
     sesiTersimpan
       ? collect(db.orm.public.Penilaian.where({ sesiPertemuanId: sesiTersimpan.id }).all())
@@ -152,7 +154,7 @@ export default async function AttendancePage({
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
         >
           <ArrowLeft className="size-4" />
-          <span>Kembali ke Detail Kelas</span>
+          <span>{t("reportListBack")}</span>
         </Link>
       </div>
 
@@ -168,7 +170,7 @@ export default async function AttendancePage({
           })}
         </h1>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-          {kelasLabel} · Pukul {jamMulaiText} - {jamSelesaiText} WIB
+          {kelasLabel} · {t("attPageTimeRange", { start: jamMulaiText, end: jamSelesaiText })}
           {(sesiTersimpan?.tempat ?? item.tempat)
             ? ` · ${sesiTersimpan?.tempat ?? item.tempat}`
             : ""}
@@ -177,7 +179,7 @@ export default async function AttendancePage({
         {/* Multi-session selector (if class has multiple sessions in 1 day) */}
         {sesiHariIni.length > 1 ? (
           <nav aria-label={t("chooseTodaySession")} className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">Pilih Sesi:</span>
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">{t("attPageChooseSession")}</span>
             {sesiHariIni.map((j) => (
               <Link
                 key={j.id}

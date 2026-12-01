@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { OverflowTooltip, TruncatedText } from '@/components/ui/tooltip';
@@ -30,6 +31,8 @@ const ITEMS_PER_PAGE = 10;
 
 export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{
@@ -86,8 +89,8 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Daftar Guru"
-        description="Kelola akun pengajar, kontak, alamat, dan kelas yang diampu."
+        title={t('quickTeachers')}
+        description={t('teachersDesc')}
       />
 
       <AdminTableShell
@@ -96,23 +99,23 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari guru, kontak, atau kelas…"
-        searchAriaLabel="Cari guru"
-        tableAriaLabel="Tabel daftar guru"
+        searchPlaceholder={t('teachersSearch')}
+        searchAriaLabel={t('teachersSearchAria')}
+        tableAriaLabel={t('teachersTableAria')}
         minWidthClass="min-w-[920px]"
         totalRawCount={teachers.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="guru"
+        itemLabel={t('teachersItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setPage(1);
         }}
-        emptyTitle="Belum ada data guru"
-        emptyDescription="Tambahkan akun guru untuk menugaskan pengajar di kelas."
+        emptyTitle={t('teachersEmptyTitle')}
+        emptyDescription={t('teachersEmptyDesc')}
         toolbarRight={
           <button
             type="button"
@@ -122,20 +125,20 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             }}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
           >
-            Tambah Guru
+            {t('text90')}
           </button>
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[180px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Nama Guru"
+                label={t('teacherName')}
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('nama')}
@@ -143,7 +146,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Nomor Telepon"
+                label={tf('common.phoneNumber')}
                 align="right"
                 active={sort?.key === 'telepon'}
                 dir={sort?.dir}
@@ -152,7 +155,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Email"
+                label={tf('common.email')}
                 active={sort?.key === 'email'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('email')}
@@ -160,7 +163,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Kelas yang Diampu"
+                label={t('text81')}
                 active={sort?.key === 'kelas'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('kelas')}
@@ -168,7 +171,7 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Alamat"
+                label={tf('common.address')}
                 active={sort?.key === 'alamat'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('alamat')}
@@ -176,9 +179,9 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -226,28 +229,28 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
                     ))}
                   </div>
                 ) : (
-                  <span className="text-slate-400 dark:text-slate-500">Belum ada kelas</span>
+                  <span className="text-slate-400 dark:text-slate-500">{t('noAssignedClasses')}</span>
                 )}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 <TruncatedText text={g.alamat} maxWidthClass="max-w-[200px]" />
               </td>
-              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
                   <RowActionIconBtn
                     onClick={() => {
                       setEditing(g);
                       setFormOpen(true);
                     }}
-                    ariaLabel={`Edit guru ${g.nama}`}
-                    title="Edit guru"
+                    ariaLabel={t('teacherEditAria', { name: g.nama })}
+                    title={t('teacherEdit')}
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
                   <RowActionIconBtn
                     onClick={() => setDeleting(g)}
-                    ariaLabel={`Hapus guru ${g.nama}`}
-                    title="Hapus guru"
+                    ariaLabel={t('teacherDeleteAria', { name: g.nama })}
+                    title={t('teacherDelete')}
                     tone="danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -262,8 +265,8 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Guru: ${editing.nama}` : 'Tambah Guru Baru'}
-        subtitle="Lengkapi identitas, kontak, dan alamat pengajar."
+        title={editing ? t('editTeacherTitle', { name: editing.nama }) : t('addTeacherTitle')}
+        subtitle={t('teacherFormSubtitle')}
         maxWidthClass="sm:max-w-lg"
       >
         <GuruForm
@@ -289,10 +292,10 @@ export function AdminTeachersView({ teachers }: { teachers: AdminTeacherRow[] })
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Akun Guru"
+        title={t('deleteTeacherTitle')}
         itemName={deleting?.nama ?? ''}
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusGuruAction(deleting.id);
           if (res.ok) router.refresh();
           return res;

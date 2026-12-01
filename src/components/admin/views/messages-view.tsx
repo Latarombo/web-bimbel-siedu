@@ -91,17 +91,17 @@ export function AdminMessagesView({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:w-80">
             <label htmlFor="search-admin-messages" className="sr-only">
-              Cari pesan masuk
+              {t('messagesSearchAria')}
             </label>
             <Search
-              className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
               aria-hidden="true"
             />
             <input
               id="search-admin-messages"
               type="search"
               autoComplete="off"
-              placeholder="Cari pengirim, email, atau subjek…"
+              placeholder={t('messagesSearch')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
@@ -110,8 +110,8 @@ export function AdminMessagesView({
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                aria-label="Hapus kata kunci pencarian"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                aria-label={t('searchClearAria')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -123,7 +123,7 @@ export function AdminMessagesView({
               value={statusFilter}
               onChange={setStatusFilter}
               size="sm"
-              prefixLabel="Status:"
+              prefixLabel={t('statusFilter')}
               options={[
                 { value: 'all', label: t('text67') },
                 { value: 'baru', label: t('text185') },

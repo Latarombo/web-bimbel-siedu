@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter, Link } from '@/i18n/navigation';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -73,6 +74,8 @@ export function AdminClassesView({
   initialPeriodeId?: number;
 }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
   const [page, setPage] = useState(1);
@@ -153,8 +156,8 @@ export function AdminClassesView({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Daftar Kelas"
-        description="Kelola penawaran kelas, mata pelajaran, pengajar, kuota, biaya, dan jadwal belajar."
+        title={t('classesTitle')}
+        description={t('classesDesc')}
       />
 
       <AdminTableShell
@@ -163,24 +166,24 @@ export function AdminClassesView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama kelas, mapel, atau guru…"
-        searchAriaLabel="Cari kelas"
-        tableAriaLabel="Tabel daftar kelas"
+        searchPlaceholder={t('classesSearch')}
+        searchAriaLabel={t('classesSearchAria')}
+        tableAriaLabel={t('classesTableAria')}
         minWidthClass="min-w-[980px]"
         totalRawCount={classes.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="kelas"
+        itemLabel={t('classesItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setStatusFilter('all');
           setPage(1);
         }}
-        emptyTitle="Belum ada kelas"
-        emptyDescription="Tambahkan kelas baru untuk mulai membuka pendaftaran siswa."
+        emptyTitle={t('classesEmptyTitle')}
+        emptyDescription={t('classesEmptyDesc')}
         toolbarRight={
           <>
             <FilterDropdown
@@ -190,11 +193,11 @@ export function AdminClassesView({
                 setPage(1);
               }}
               size="sm"
-              prefixLabel="Status:"
+              prefixLabel={t('statusFilter')}
               options={[
-                { value: 'all', label: 'Semua' },
-                { value: 'aktif', label: 'Aktif' },
-                { value: 'dibatalkan', label: 'Dibatalkan' },
+                { value: 'all', label: t('text67') },
+                { value: 'aktif', label: t('text68') },
+                { value: 'dibatalkan', label: t('text69') },
               ]}
             />
             <button
@@ -202,21 +205,21 @@ export function AdminClassesView({
               onClick={openCreate}
               className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
             >
-              Tambah Kelas
+              {t('text35')}
             </button>
           </>
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[200px] max-w-[260px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Nama Kelas"
+                label={tf('kelas.name')}
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('nama')}
@@ -224,7 +227,7 @@ export function AdminClassesView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Mapel"
+                label={t('colSubject')}
                 active={sort?.key === 'mapel'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('mapel')}
@@ -232,7 +235,7 @@ export function AdminClassesView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Guru"
+                label={t('text10')}
                 active={sort?.key === 'guru'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('guru')}
@@ -240,7 +243,7 @@ export function AdminClassesView({
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Kuota"
+                label={t('text59')}
                 align="right"
                 active={sort?.key === 'kuota'}
                 dir={sort?.dir}
@@ -249,7 +252,7 @@ export function AdminClassesView({
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Biaya"
+                label={t('text60')}
                 align="right"
                 active={sort?.key === 'biaya'}
                 dir={sort?.dir}
@@ -257,11 +260,11 @@ export function AdminClassesView({
               />
             </th>
             <th scope="col" className="py-3 px-4 whitespace-nowrap">
-              Jadwal
+              {t('text58')}
             </th>
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
-                label="Status"
+                label={t('text32')}
                 align="center"
                 active={sort?.key === 'status'}
                 dir={sort?.dir}
@@ -270,9 +273,9 @@ export function AdminClassesView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -310,7 +313,7 @@ export function AdminClassesView({
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
-                  {c.kuotaTerisi}/{c.kuotaMaksimum} kursi
+                  {t('seatsRatio', { filled: c.kuotaTerisi, total: c.kuotaMaksimum })}
                 </span>
                 <span
                   className={`block text-[11px] ${
@@ -320,10 +323,13 @@ export function AdminClassesView({
                   }`}
                 >
                   {c.kuotaTerisi < c.kuotaMinimum
-                    ? `Menunggu kuota min. (${c.kuotaTerisi}/${c.kuotaMinimum})`
+                    ? t('awaitingMinQuota', {
+                        filled: c.kuotaTerisi,
+                        min: c.kuotaMinimum,
+                      })
                     : c.kuotaTerisi >= c.kuotaMaksimum
-                      ? 'Penuh'
-                      : `${pct}% terisi`}
+                      ? t('quotaFull')
+                      : t('percentFilled', { percent: pct })}
                 </span>
               </td>
               <td className="px-4 py-3 text-right tabular-nums whitespace-nowrap">
@@ -332,28 +338,28 @@ export function AdminClassesView({
                 </span>
                 {c.biayaDp ? (
                   <span className="block text-[11px] text-slate-500 dark:text-slate-400">
-                    DP {rupiah(Number(c.biayaDp))}
+                    {t('depositAmount', { amount: rupiah(Number(c.biayaDp)) })}
                   </span>
                 ) : null}
               </td>
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 <TruncatedText
                   text={c.jadwalSummary}
-                  fallback="Belum ada jadwal"
+                  fallback={t('scheduleEmptyTitle')}
                   maxWidthClass="max-w-[200px]"
                 />
               </td>
               <td className="px-4 py-3 text-center whitespace-nowrap">
                 <Badge tone={c.status === 'aktif' ? 'emerald' : 'slate'}>
-                  {c.status === 'aktif' ? 'Aktif' : 'Dibatalkan'}
+                  {c.status === 'aktif' ? t('text68') : t('text69')}
                 </Badge>
               </td>
-              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
-                  <SimpleTooltip content="Lihat detail kelas">
+                  <SimpleTooltip content={t('classView')}>
                     <Link
                       href={`/admin/classes/${c.id}`}
-                      aria-label={`Lihat detail ${c.nama}`}
+                      aria-label={t('classViewAria', { name: c.nama })}
                       className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                       <Eye className="size-4" aria-hidden="true" />
@@ -361,15 +367,15 @@ export function AdminClassesView({
                   </SimpleTooltip>
                   <RowActionIconBtn
                     onClick={() => openEdit(c)}
-                    ariaLabel={`Edit ${c.nama}`}
-                    title="Edit kelas"
+                    ariaLabel={t('classEditAria', { name: c.nama })}
+                    title={t('classEdit')}
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
                   <RowActionIconBtn
                     onClick={() => setDeleting(c)}
-                    ariaLabel={`Hapus ${c.nama}`}
-                    title="Hapus kelas"
+                    ariaLabel={t('classDeleteAria', { name: c.nama })}
+                    title={t('classDelete')}
                     tone="danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -384,8 +390,8 @@ export function AdminClassesView({
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Kelas: ${editing.nama}` : 'Tambah Kelas Baru'}
-        subtitle="Lengkapi identitas kelas, pengajar, kuota, biaya, jadwal, dan informasi pelaksanaan."
+        title={editing ? t('editClassTitle', { name: editing.nama }) : t('addClassTitle')}
+        subtitle={t('classFormSubtitle')}
         maxWidthClass="sm:max-w-3xl"
       >
         <KelasForm
@@ -440,10 +446,10 @@ export function AdminClassesView({
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Kelas"
+        title={t('deleteClassTitle')}
         itemName={deleting?.nama ?? ''}
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusKelasAction(deleting.id);
           if (res.ok) router.refresh();
           return res;

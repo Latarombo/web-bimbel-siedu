@@ -51,7 +51,7 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
   const umur = hitungUmur(child.tanggalLahir, t);
 
   return (
-    <article className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-400 hover:-translate-y-1 transition-all duration-200">
+    <article className="group relative flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm hover:shadow-lg hover:shadow-blue-500/10 hover:border-blue-400 hover:-translate-y-1 transition-all duration-200">
       <div className="space-y-4">
         {/* Header: Avatar, Nama, Jenjang */}
         <div className="flex items-start justify-between gap-3">
@@ -63,10 +63,10 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
             />
 
             <div className="min-w-0">
-              <h3 className="text-lg font-black text-slate-900 group-hover:text-brand tracking-tight truncate transition-colors">
+              <h3 className="text-lg font-black text-slate-900 dark:text-slate-100 group-hover:text-brand tracking-tight truncate transition-colors">
                 {child.nama}
               </h3>
-              <p className="text-xs font-semibold text-slate-600 mt-0.5">
+              <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-0.5">
                 {child.jenjangTerakhir ?? t('text011')}
                 {child.tingkat ? ` · ${child.tingkat}` : ''}
               </p>
@@ -74,8 +74,8 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
           </div>
 
           {child.isLocked && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 bg-amber-100 border border-amber-300 px-2.5 py-0.5 rounded-md shrink-0">
-              <Lock className="size-3 text-amber-600" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-500/15 border border-amber-300 dark:border-amber-500/40 px-2.5 py-0.5 rounded-md shrink-0">
+              <Lock className="size-3 text-amber-600 dark:text-amber-400" />
               <span>{t('bentoLocked')}</span>
             </span>
           )}
@@ -83,28 +83,28 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
 
         {/* Status Kelas & Belajar (Berwarna tegas & kontras tinggi) */}
         {child.jumlahKelasAktif > 0 ? (
-          <div className="rounded-xl border border-blue-200 bg-blue-50/80 p-4 space-y-2.5 shadow-2xs">
+          <div className="rounded-xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/80 dark:bg-blue-500/10 p-4 space-y-2.5 shadow-2xs">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-blue-900 tracking-wide">
+              <span className="font-bold text-blue-900 dark:text-blue-300 tracking-wide">
                 {t('bentoTutoringClass')}
               </span>
-              <span className="font-black text-blue-700 bg-white border border-blue-200 px-2.5 py-0.5 rounded-md text-[11px] shadow-2xs">
+              <span className="font-black text-blue-700 dark:text-blue-300 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-500/30 px-2.5 py-0.5 rounded-md text-[11px] shadow-2xs">
                 {t('bentoActiveCount', { count: child.jumlahKelasAktif })}
               </span>
             </div>
 
-            <div className="pt-2 border-t border-blue-200 space-y-1">
-              <p className="text-base font-black text-blue-950 tracking-tight truncate">
+            <div className="pt-2 border-t border-blue-200 dark:border-blue-500/30 space-y-1">
+              <p className="text-base font-black text-blue-950 dark:text-blue-200 tracking-tight truncate">
                 {child.kelasAktif?.mapel}
               </p>
               {child.kelasAktif?.guru && (
-                <p className="text-xs font-semibold text-blue-700 truncate">
+                <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 truncate">
                   {t('bentoTeacher')}: {child.kelasAktif.guru}
                 </p>
               )}
               {child.jadwal && child.jadwal.length > 0 && (
                 <div className="mt-2 pt-0.5">
-                  <span className="inline-block rounded-lg bg-white border border-blue-200 px-3 py-1.5 text-xs font-bold text-blue-950 shadow-2xs">
+                  <span className="inline-block rounded-lg bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-500/30 px-3 py-1.5 text-xs font-bold text-blue-950 dark:text-blue-200 shadow-2xs">
                     {child.jadwal[0].hari}, {child.jadwal[0].mulai}–{child.jadwal[0].selesai} WIB
                   </span>
                 </div>
@@ -112,17 +112,17 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
             </div>
           </div>
         ) : (
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-2.5 shadow-2xs">
+          <div className="rounded-xl border border-amber-200 dark:border-amber-500/30 bg-amber-50/70 dark:bg-amber-500/10 p-4 space-y-2.5 shadow-2xs">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-amber-950 tracking-wide">
+              <span className="font-bold text-amber-950 dark:text-amber-200 tracking-wide">
                 {t('bentoTutoringClass')}
               </span>
-              <span className="font-bold text-amber-800 bg-white border border-amber-200 px-2.5 py-0.5 rounded-md text-[11px] shadow-2xs">
+              <span className="font-bold text-amber-800 dark:text-amber-300 bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-500/30 px-2.5 py-0.5 rounded-md text-[11px] shadow-2xs">
                 {t('bentoNotEnrolled')}
               </span>
             </div>
 
-            <div className="pt-2 border-t border-amber-200/80">
+            <div className="pt-2 border-t border-amber-200/80 dark:border-amber-500/30">
               <Link
                 href={`/classes?jenjang=${child.jenjangTerakhir ?? ''}`}
                 className="inline-block text-xs font-bold text-white bg-brand hover:bg-brand-strong px-3.5 py-1.5 rounded-lg shadow-xs hover:shadow transition-all"
@@ -134,17 +134,17 @@ export function ChildBentoCard({ child, onSelect, onEdit }: ChildBentoCardProps)
         )}
 
         {/* Biodata Singkat (kontras jelas & tajam) */}
-        <div className="flex items-center justify-between text-xs text-slate-600 font-semibold px-0.5">
+        <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 font-semibold px-0.5">
           <span>{umur} · {formatTanggalPendek(child.tanggalLahir, locale)}</span>
         </div>
       </div>
 
       {/* Action Buttons: Tombol solid & berbayang tegas */}
-      <div className="pt-4 mt-4 border-t border-slate-100 flex items-center gap-2.5">
+      <div className="pt-4 mt-4 border-t border-slate-100 dark:border-slate-800/70 flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => onEdit(child)}
-          className="flex-1 py-2.5 px-3 text-center text-xs font-bold rounded-xl border border-slate-300 bg-white hover:border-brand hover:text-brand hover:bg-blue-50/40 text-slate-800 transition-all shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
+          className="flex-1 py-2.5 px-3 text-center text-xs font-bold rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-brand hover:text-brand hover:bg-blue-50/40 dark:hover:bg-blue-500/10 text-slate-800 dark:text-slate-200 transition-all shadow-2xs active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
         >
           {t('modalEditProfile')}
         </button>

@@ -151,7 +151,7 @@ function BelumAdaProfilState({
               <div className="mt-5 pt-3 border-t border-blue-100 dark:border-blue-900/50">
                 <CreateChildTrigger
                   parentPhone={parentPhone}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 group cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 group cursor-pointer"
                 >
                   <span>{tr("step1Cta")}</span>
                   <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
@@ -498,7 +498,7 @@ export default async function ParentHome({
     const k = kelasMap.get(s.kelasId);
     const kelasNama = k
       ? k.nama
-      : `Kelas #${s.kelasId}`;
+      : tr("classFallback", { id: s.kelasId });
     const guruNama = k ? (userMap.get(k.guruId) ?? undefined) : undefined;
     const enrolledChildren = classToChildNameMap.get(s.kelasId);
     const anakNama =
@@ -606,14 +606,14 @@ export default async function ParentHome({
               {dipilih.kelas?.ruangan && (
                 <>
                   <span>·</span>
-                  <span>Ruangan {dipilih.kelas.ruangan}</span>
+                  <span>{tr("roomLabel", { room: dipilih.kelas.ruangan })}</span>
                 </>
               )}
               {dipilih.kelas && dipilih.kelas.kuotaTerisi < dipilih.kelas.kuotaMinimum && (
                 <>
                   <span>·</span>
                   <span className="font-medium text-amber-600 dark:text-amber-400">
-                    Menunggu kuota minimum ({dipilih.kelas.kuotaTerisi}/{dipilih.kelas.kuotaMinimum})
+                    {tr("waitingMinQuota", { filled: dipilih.kelas.kuotaTerisi, minimum: dipilih.kelas.kuotaMinimum })}
                   </span>
                 </>
               )}
@@ -661,7 +661,7 @@ export default async function ParentHome({
                         href={`/enrollments/${dipilih.pendaftaranId}/report`}
                         className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
                       >
-                        Buka Rapor Semester →
+                        {tr("openSemesterReport")} →
                       </Link>
                     )}
                     {rataNilai != null && (
@@ -702,7 +702,7 @@ export default async function ParentHome({
                     <div className="py-8 text-center">
                       <Image
                         src="/svg/dashboard_orangtua/nilai.svg"
-                        alt="Belum ada nilai"
+                        alt={tr("altNoGrades")}
                         width={120}
                         height={120}
                         className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain"
@@ -755,7 +755,7 @@ export default async function ParentHome({
                   <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-center shadow-xs">
                     <Image
                       src="/svg/dashboard_orangtua/catatan.svg"
-                      alt="Belum ada catatan"
+                      alt={tr("altNoNotes")}
                       width={120}
                       height={120}
                       className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain"
@@ -791,7 +791,7 @@ export default async function ParentHome({
                   <div className="py-6 text-center">
                     <Image
                       src="/svg/dashboard_orangtua/jadwal.svg"
-                      alt="Belum ada jadwal"
+                      alt={tr("altNoSchedule")}
                       width={120}
                       height={120}
                       className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain"
@@ -878,7 +878,7 @@ export default async function ParentHome({
                   <div className="py-6 text-center">
                     <Image
                       src="/svg/dashboard_orangtua/presensi.svg"
-                      alt="Belum ada presensi"
+                      alt={tr("altNoAttendance")}
                       width={120}
                       height={120}
                       className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain"
@@ -967,7 +967,7 @@ export default async function ParentHome({
                   <div className="py-6 text-center">
                     <Image
                       src="/svg/dashboard_orangtua/payment.svg"
-                      alt="Belum ada tagihan"
+                      alt={tr("altNoBills")}
                       width={120}
                       height={120}
                       className="mx-auto h-20 w-20 sm:h-24 sm:w-24 object-contain"
@@ -1011,10 +1011,10 @@ export default async function ParentHome({
                               >
                                 (
                                 {t.berikutnya.sisaHari < 0
-                                  ? `lewat ${Math.abs(t.berikutnya.sisaHari)} hari`
+                                  ? tr("daysOverdueShort", { n: Math.abs(t.berikutnya.sisaHari) })
                                   : t.berikutnya.sisaHari === 0
                                     ? tr("text100")
-                                    : `${t.berikutnya.sisaHari} hari lagi`}
+                                    : tr("daysLeftShort", { n: t.berikutnya.sisaHari })}
                                 )
                               </span>
                             )}

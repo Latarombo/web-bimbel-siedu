@@ -3,6 +3,7 @@
 import { useState, useRef } from "react";
 import { X } from "lucide-react";
 import { NativeDialog } from "@/components/common/native-dialog";
+import { useTranslations } from "next-intl";
 
 export type ExportType = "summary" | "attendance" | "grades";
 
@@ -15,24 +16,12 @@ interface ExportClassModalProps {
 
 const EXPORT_OPTIONS: {
   id: ExportType;
-  title: string;
-  description: string;
+  titleKey: string;
+  descKey: string;
 }[] = [
-  {
-    id: "summary",
-    title: "Rekap Ringkasan Kelas",
-    description: "Rata-rata nilai, persentase kehadiran, dan ringkasan kuota rombel.",
-  },
-  {
-    id: "attendance",
-    title: "Rekap Riwayat Presensi",
-    description: "Log kehadiran per sesi pertemuan beserta status dan catatan absensi.",
-  },
-  {
-    id: "grades",
-    title: "Rekap Nilai & Asesmen",
-    description: "Seluruh entri nilai tugas, asesmen, dan progres belajar siswa.",
-  },
+  { id: "summary", titleKey: "exportOptionSummaryTitle", descKey: "exportOptionSummaryDesc" },
+  { id: "attendance", titleKey: "exportOptionAttendanceTitle", descKey: "exportOptionAttendanceDesc" },
+  { id: "grades", titleKey: "exportOptionGradesTitle", descKey: "exportOptionGradesDesc" },
 ];
 
 export function ExportClassModal({
@@ -41,6 +30,7 @@ export function ExportClassModal({
   classId,
   initialType = "summary",
 }: ExportClassModalProps) {
+  const t = useTranslations("teacher");
   const [selectedType, setSelectedType] = useState<ExportType>(initialType);
   const [prevInitialType, setPrevInitialType] = useState(initialType);
   if (initialType !== prevInitialType) {
@@ -70,17 +60,17 @@ export function ExportClassModal({
               id="export-modal-title"
               className="text-base font-semibold text-slate-950 dark:text-slate-50 tracking-tight"
             >
-              Ekspor Data Kelas
+              {t("exportTitle")}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Unduh data rombongan belajar dalam format spreadsheet (CSV).
+              {t("exportDesc")}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup dialog ekspor"
-            className="grid size-8 place-items-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+            aria-label={t("exportCloseAria")}
+            className="grid size-8 place-items-center rounded-md text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -105,14 +95,14 @@ export function ExportClassModal({
                   value={opt.id}
                   checked={isSelected}
                   onChange={() => setSelectedType(opt.id)}
-                  className="mt-0.5 size-4 text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700"
+                  className="mt-0.5 size-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 border-slate-300 dark:border-slate-700"
                 />
                 <div className="min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100">
-                    {opt.title}
+                    {t(opt.titleKey)}
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {opt.description}
+                    {t(opt.descKey)}
                   </p>
                 </div>
               </label>
@@ -127,7 +117,7 @@ export function ExportClassModal({
             onClick={onClose}
             className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer"
           >
-            <span>Batal</span>
+            <span>{t("qamCancel")}</span>
           </button>
 
           <a
@@ -136,7 +126,7 @@ export function ExportClassModal({
             onClick={onClose}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors cursor-pointer"
           >
-            <span>Unduh Berkas (.csv)</span>
+            <span>{t("exportDownload")}</span>
           </a>
         </div>
       </div>

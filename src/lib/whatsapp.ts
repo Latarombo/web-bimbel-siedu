@@ -1,5 +1,13 @@
 import { rupiah, fmtTanggal } from "@/lib/format/format";
 import { formatPhoneToWA } from "@/lib/format/phone";
+import type { TranslateFn } from "@/i18n/translate";
+
+/**
+ * WhatsApp generator — teks pesan berasal dari kamus `parent` (penerima pesan
+ * adalah orang tua/wali). Fungsi ini murni string builder: `t` diserahkan
+ * pemanggil agar server action memakai getTranslations dan komponen client
+ * memakai useTranslations tanpa memaksa fungsi jadi async.
+ */
 
 /**
  * Format nomor telepon Indonesia ke format internasional (mis. 0812... -> 62812...)
@@ -7,6 +15,20 @@ import { formatPhoneToWA } from "@/lib/format/phone";
 export function formatPhoneNumberToWA(phone?: string | null): string {
   if (!phone) return "";
   return formatPhoneToWA(phone);
+}
+
+function greeting(t: TranslateFn, parentName?: string): string {
+  const sapaan = parentName
+    ? `Bapak/Ibu ${parentName}`
+    : t("wa.parentFallback");
+  return t("wa.greeting", { name: sapaan });
+}
+
+function waUrl(targetPhone: string, message: string): string {
+  const encoded = encodeURIComponent(message);
+  return targetPhone
+    ? `https://wa.me/${targetPhone}?text=${encoded}`
+    : `https://wa.me/?text=${encoded}`;
 }
 
 /**
@@ -20,30 +42,32 @@ export function createBillingReminderWaLink(params: {
   amount: number;
   dueDate?: string | null;
   paymentUrl: string;
+  t: TranslateFn;
 }): string {
   const targetPhone = formatPhoneNumberToWA(params.phone);
-  const sapaan = params.parentName ? `Bapak/Ibu ${params.parentName}` : "Bapak/Ibu Orang Tua Siswa";
-  const jatuhTempoStr = params.dueDate ? fmtTanggal(params.dueDate, "id") : "Segera";
+  const t = params.t;
+  const jatuhTempoStr = params.dueDate
+    ? fmtTanggal(params.dueDate, "id")
+    : t("wa.billing.dueSoon");
 
   const message = [
-    `Yth. ${sapaan},`,
+    greeting(t, params.parentName),
     "",
-    "Berikut pemberitahuan tagihan bimbingan belajar Siedu Learning Center:",
-    `• Nama Siswa: ${params.studentName}`,
-    `• Kelas: ${params.className}`,
-    `• Jumlah Tagihan: ${rupiah(params.amount)}`,
-    `• Batas Pembayaran: ${jatuhTempoStr}`,
+    t("wa.billing.intro"),
+    t("wa.billing.student", { name: params.studentName }),
+    t("wa.billing.class", { name: params.className }),
+    t("wa.billing.amount", { amount: rupiah(params.amount) }),
+    t("wa.billing.due", { date: jatuhTempoStr }),
     "",
-    "Pembayaran resmi dapat dilakukan secara aman melalui tautan berikut:",
+    t("wa.billing.payIntro"),
     params.paymentUrl,
     "",
-    "Terima kasih atas kerja sama dan kepercayaan Bapak/Ibu.",
-    "Salam hangat,",
-    "Siedu Learning Center",
+    t("wa.billing.thanks"),
+    t("wa.signOff"),
+    t("wa.brand"),
   ].join("\n");
 
-  const encoded = encodeURIComponent(message);
-  return targetPhone ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  return waUrl(targetPhone, message);
 }
 
 /**
@@ -56,30 +80,31 @@ export function createSessionNotesWaLink(params: {
   materi: string;
   pr?: string | null;
   portalUrl?: string;
+  t: TranslateFn;
 }): string {
   const targetPhone = formatPhoneNumberToWA(params.phone);
+  const t = params.t;
 
   const lines = [
-    `Yth. Orang Tua/Wali Murid ${params.className},`,
+    t("wa.notes.greeting", { className: params.className }),
     "",
-    `Berikut ringkasan materi dan kegiatan belajar sesi ${params.sessionDate}:`,
+    t("wa.notes.intro", { date: params.sessionDate }),
     "",
-    `📘 Topik Materi:`,
+    t("wa.notes.topic"),
     params.materi.trim(),
   ];
 
   if (params.pr && params.pr.trim().length > 0) {
-    lines.push("", `📝 Latihan / Tugas (PR):`, params.pr.trim());
+    lines.push("", t("wa.notes.homework"), params.pr.trim());
   }
 
   if (params.portalUrl) {
-    lines.push("", `Pantau perkembangan dan jadwal belajar ananda di:`, params.portalUrl);
+    lines.push("", t("wa.notes.portal"), params.portalUrl);
   }
 
-  lines.push("", "Terima kasih atas perhatian dan dukungannya.", "Salam, Pengajar Siedu");
+  lines.push("", t("wa.notes.thanks"), t("wa.notes.signOff"));
 
-  const encoded = encodeURIComponent(lines.join("\n"));
-  return targetPhone ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  return waUrl(targetPhone, lines.join("\n"));
 }
 
 /**
@@ -93,35 +118,38 @@ export function createReportCardWaLink(params: {
   averageScore?: number | null;
   attendancePercent?: number;
   reportUrl: string;
+  t: TranslateFn;
 }): string {
   const targetPhone = formatPhoneNumberToWA(params.phone);
-  const sapaan = params.parentName ? `Bapak/Ibu ${params.parentName}` : "Bapak/Ibu Orang Tua Siswa";
+  const t = params.t;
 
   const lines = [
-    `Yth. ${sapaan},`,
+    greeting(t, params.parentName),
     "",
-    `Laporan Capaian Belajar (E-Rapor) ananda ${params.studentName} pada kelas ${params.className} telah diterbitkan.`,
+    t("wa.report.intro", {
+      student: params.studentName,
+      className: params.className,
+    }),
   ];
 
   if (params.attendancePercent != null) {
-    lines.push(`• Tingkat Kehadiran: ${params.attendancePercent}%`);
+    lines.push(t("wa.report.attendance", { percent: params.attendancePercent }));
   }
   if (params.averageScore != null) {
-    lines.push(`• Rata-rata Capaian: ${params.averageScore}`);
+    lines.push(t("wa.report.average", { score: params.averageScore }));
   }
 
   lines.push(
     "",
-    "Dokumen E-Rapor resmi dapat diunduh dan dicetak melalui tautan berikut:",
+    t("wa.report.download"),
     params.reportUrl,
     "",
-    "Terima kasih atas kerja sama dan pendampingan belajar ananda.",
-    "Salam hangat,",
-    "Siedu Learning Center"
+    t("wa.report.thanks"),
+    t("wa.signOff"),
+    t("wa.brand"),
   );
 
-  const encoded = encodeURIComponent(lines.join("\n"));
-  return targetPhone ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  return waUrl(targetPhone, lines.join("\n"));
 }
 
 /**
@@ -136,29 +164,28 @@ export function createReceiptPaidWaLink(params: {
   amount: number;
   paidDate: string;
   receiptUrl: string;
+  t: TranslateFn;
 }): string {
   const targetPhone = formatPhoneNumberToWA(params.phone);
-  const sapaan = params.parentName ? `Bapak/Ibu ${params.parentName}` : "Bapak/Ibu Orang Tua Siswa";
+  const t = params.t;
 
   const lines = [
-    `Yth. ${sapaan},`,
+    greeting(t, params.parentName),
     "",
-    "Pembayaran bimbingan belajar Siedu Learning Center telah berhasil diverifikasi dan dinyatakan SAH / LUNAS:",
-    `• Nomor Kuitansi: ${params.receiptNumber}`,
-    `• Nama Siswa: ${params.studentName}`,
-    `• Kelas: ${params.className}`,
-    `• Jumlah: ${rupiah(params.amount)}`,
-    `• Tanggal: ${params.paidDate}`,
+    t("wa.receipt.intro"),
+    t("wa.receipt.number", { number: params.receiptNumber }),
+    t("wa.receipt.student", { name: params.studentName }),
+    t("wa.receipt.class", { name: params.className }),
+    t("wa.receipt.amount", { amount: rupiah(params.amount) }),
+    t("wa.receipt.date", { date: params.paidDate }),
     "",
-    "Kuitansi elektronik resmi dapat diakses dan dicetak melalui tautan berikut:",
+    t("wa.receipt.link"),
     params.receiptUrl,
     "",
-    "Terima kasih atas kerja sama dan kepercayaan Anda.",
-    "Salam hangat,",
-    "Siedu Learning Center",
+    t("wa.receipt.thanks"),
+    t("wa.signOff"),
+    t("wa.brand"),
   ];
 
-  const encoded = encodeURIComponent(lines.join("\n"));
-  return targetPhone ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
+  return waUrl(targetPhone, lines.join("\n"));
 }
-

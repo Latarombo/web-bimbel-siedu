@@ -42,7 +42,11 @@ export default async function TeacherLayout({ children }: { children: React.Reac
       ? collect(db.orm.public.JadwalItem.where((j) => j.kelasId.in(kelasIdsArray)).all())
       : Promise.resolve([]),
     collect(db.orm.public.PeriodePendaftaran.all()),
-    collect(db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId)).all()),
+    collect(
+      db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId))
+        .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
+        .all(),
+    ),
     kelasIdsArray.length
       ? collect(db.orm.public.Penilaian.where((p) => p.dibuatOleh.eq(guruId)).all())
       : Promise.resolve([]),
@@ -55,7 +59,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
 
   const searchClasses: QuickSearchClassItem[] = kelas.map((k) => ({
     id: k.id,
-    name: k.mapel || k.nama || `Kelas #${k.id}`,
+    name: k.mapel || k.nama || t("classId", { id: k.id }),
     jenjang: k.jenjang,
     tingkat: k.tingkat,
   }));
@@ -66,13 +70,13 @@ export default async function TeacherLayout({ children }: { children: React.Reac
     : [];
   const anakById = new Map(anakList.map((a) => [a.id, a.nama]));
   const kelasNamaById = new Map(
-    kelas.map((k) => [k.id, k.mapel || k.nama || `Kelas #${k.id}`])
+    kelas.map((k) => [k.id, k.mapel || k.nama || t("classId", { id: k.id })])
   );
 
   const searchStudents: QuickSearchStudentItem[] = siswaAktif.map((s) => ({
     id: s.id,
-    nama: anakById.get(s.anakId) ?? `Siswa #${s.anakId}`,
-    kelasNama: (s.kelasId ? kelasNamaById.get(s.kelasId) : undefined) ?? "Kelas",
+    nama: anakById.get(s.anakId) ?? t("childFallback", { id: s.anakId }),
+    kelasNama: (s.kelasId ? kelasNamaById.get(s.kelasId) : undefined) ?? t("class"),
   }));
 
   // Hitung notifikasi operasional guru secara nyata dari database
@@ -82,7 +86,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   const batas7Hari = tanggalWIB(tujuhHariLalu);
 
   const periodeMap = new Map(periode.map((p) => [p.id, p]));
-  const presKeys = new Set(presensi.map((p) => `${p.jadwalItemId}:${p.tanggalPertemuan}`));
+  const presKeys = new Set(
+    presensi.map((p) => `${p.sesiPertemuan.jadwalItemId}:${p.tanggalPertemuan}`),
+  );
 
   let unrecorded7HariCount = 0;
   let totalUnrecordedCount = 0;
@@ -139,9 +145,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   if (unrecorded7HariCount > 0) {
     notifications.push({
       id: "notif-attendance-unrecorded",
-      title: "Presensi Belum Lengkap",
-      description: `Terdapat ${unrecorded7HariCount} sesi pertemuan minggu ini belum presensi.`,
-      time: "7 hari terakhir",
+      title: t("notifAttendanceTitle"),
+      description: t("notifAttendanceWeekDesc", { count: unrecorded7HariCount }),
+      time: t("notifLast7Days"),
       unread: true,
       category: "attendance",
       href: "/teacher/attendance",
@@ -149,9 +155,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   } else if (totalUnrecordedCount > 0) {
     notifications.push({
       id: "notif-attendance-unrecorded",
-      title: "Presensi Belum Lengkap",
-      description: `Terdapat ${totalUnrecordedCount} sesi pertemuan belum presensi.`,
-      time: "Perlu ditinjau",
+      title: t("notifAttendanceTitle"),
+      description: t("notifAttendanceAllDesc", { count: totalUnrecordedCount }),
+      time: t("notifNeedsReview"),
       unread: true,
       category: "attendance",
       href: "/teacher/attendance",
@@ -162,9 +168,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   if (pendingGradingCount > 0) {
     notifications.push({
       id: "notif-pending-grades",
-      title: "Penilaian Menunggu",
-      description: `Terdapat ${pendingGradingCount} tugas siswa menunggu penilaian.`,
-      time: "Tugas aktif",
+      title: t("notifGradingTitle"),
+      description: t("notifGradingDesc", { count: pendingGradingCount }),
+      time: t("notifActiveTasks"),
       unread: true,
       category: "task",
       href: "/teacher/grades",
@@ -175,9 +181,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   if (todaySessionsCount > 0) {
     notifications.push({
       id: "notif-today-classes",
-      title: "Jadwal Hari Ini",
-      description: `Hari ini Anda memiliki ${todaySessionsCount} sesi pembelajaran yang dijadwalkan.`,
-      time: "Hari ini",
+      title: t("notifTodayTitle"),
+      description: t("notifTodayDesc", { count: todaySessionsCount }),
+      time: t("notifToday"),
       unread: false,
       category: "class",
       href: "/teacher/calendar",

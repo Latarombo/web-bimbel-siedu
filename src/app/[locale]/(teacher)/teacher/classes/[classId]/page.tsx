@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
@@ -22,6 +22,7 @@ export default async function TeacherClassDetail({
   params: Promise<{ classId: string }>;
 }) {
   const locale = await getLocale();
+  const t = await getTranslations("teacher");
   const session = await auth();
   if (!session?.user) return redirect("/login?next=/teacher/dashboard");
   const { classId } = await params;
@@ -45,7 +46,11 @@ export default async function TeacherClassDetail({
     ),
     collect(db.orm.public.Anak.all()),
     collect(db.orm.public.User.where((u) => u.role.eq("orang_tua")).all()),
-    collect(db.orm.public.Presensi.where((x) => x.dicatatOleh.eq(guruId)).all()),
+    collect(
+      db.orm.public.Presensi.where((x) => x.dicatatOleh.eq(guruId))
+        .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
+        .all(),
+    ),
     collect(db.orm.public.Penilaian.where((p) => p.kelasId.eq(kid)).all()),
   ]);
 
@@ -192,7 +197,8 @@ export default async function TeacherClassDetail({
 
   const nHadir = new Map<number, number>();
   for (const x of presensiByGuru) {
-    if (!sesiIds.has(x.jadwalItemId) || x.status !== "hadir") continue;
+    const slotId = x.sesiPertemuan.jadwalItemId;
+    if (!sesiIds.has(slotId) || x.status !== "hadir") continue;
     nHadir.set(x.pendaftaranId, (nHadir.get(x.pendaftaranId) ?? 0) + 1);
   }
 
@@ -246,7 +252,7 @@ export default async function TeacherClassDetail({
       return {
         id: p.id,
         anakId: p.anakId,
-        nama: anak?.nama ?? `Siswa #${p.anakId}`,
+      nama: anakById.get(p.anakId)?.nama ?? t("childFallback", { id: p.anakId }),
         status: p.status,
         nNilai,
         rata,
@@ -286,8 +292,9 @@ export default async function TeacherClassDetail({
 
   const attendanceBySlotAndDate = new Map<string, number>();
   for (const pres of presensiByGuru) {
-    if (sesiIds.has(pres.jadwalItemId)) {
-      const key = `${pres.jadwalItemId}:${pres.tanggalPertemuan}`;
+    const slotId = pres.sesiPertemuan.jadwalItemId;
+    if (sesiIds.has(slotId)) {
+      const key = `${slotId}:${pres.tanggalPertemuan}`;
       attendanceBySlotAndDate.set(key, (attendanceBySlotAndDate.get(key) ?? 0) + 1);
     }
   }
@@ -318,9 +325,9 @@ export default async function TeacherClassDetail({
       })),
     ];
 
-    const namaMapel = kelas.mapel || kelas.nama || "Kelas";
+    const namaMapel = kelas.mapel || kelas.nama || t("class");
     const formatTingkat = kelas.tingkat
-      ? (kelas.tingkat.toLowerCase().startsWith("kelas") ? kelas.tingkat : `Kelas ${kelas.tingkat}`)
+      ? (kelas.tingkat.toLowerCase().startsWith("kelas") ? kelas.tingkat : t("classDetailLevelPrefix", { level: kelas.tingkat }))
       : null;
     const kelasDisplayName = `${namaMapel} · ${kelas.jenjang}${formatTingkat ? ` (${formatTingkat})` : ""}`;
     const pesertaCount = pendaftaran.length;
@@ -377,7 +384,7 @@ export default async function TeacherClassDetail({
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <ClassDetailView
         classId={kid}
-        className={kelas.mapel || kelas.nama || "Kelas"}
+        className={kelas.mapel || kelas.nama || t("class")}
         jenjang={kelas.jenjang}
         tingkat={kelas.tingkat}
         classStatus={kelas.status}
@@ -406,7 +413,7 @@ export default async function TeacherClassDetail({
           activeStudents: rows.length,
           totalGradeEntries: hasilPenilaianList.filter((h) => h.statusHasil === "dinilai").length,
           totalRecordedAttendance: presensiByGuru.filter((x) =>
-            sesiIds.has(x.jadwalItemId),
+            sesiIds.has(x.sesiPertemuan.jadwalItemId),
           ).length,
         }}
       />

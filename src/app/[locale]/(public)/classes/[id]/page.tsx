@@ -50,13 +50,22 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
   } = hitungStatusKuota(kc.kuota);
   const kuotaTone =
     hampirPenuh || sisaKuota <= 0
-      ? { bar: "bg-rose-500", text: "text-rose-600" }
+      ? { bar: "bg-rose-500", text: "text-rose-600 dark:text-rose-400" }
       : pct >= 50
-        ? { bar: "bg-amber-500", text: "text-amber-600" }
-        : { bar: "bg-emerald-500", text: "text-emerald-600" };
-  const targets = resolveTargetPembelajaran(k.targetPembelajaran, kc.mapel, kc.jenjang);
-  const fasilitasList = resolveFasilitasKelas(k.fasilitas);
-  const ketentuanList = resolveKetentuanPendaftaran(k.ketentuan, kc.kuotaMinimum);
+        ? { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400" }
+        : { bar: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400" };
+  const targets = resolveTargetPembelajaran(
+    k.targetPembelajaran,
+    kc.mapel,
+    kc.jenjang,
+    tr,
+  );
+  const fasilitasList = resolveFasilitasKelas(k.fasilitas, tr);
+  const ketentuanList = resolveKetentuanPendaftaran(
+    k.ketentuan,
+    kc.kuotaMinimum,
+    tr,
+  );
   const lokasi = resolveLokasiKelas(k);
 
   const session = await auth();
@@ -142,9 +151,9 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
 
       if (!pendaftaranKelasIni) {
         for (const p of pendaftaranAnak) {
-          if (p.periodeId === k.periodeId) {
-            const otherK = otherClassesMap.get(p.kelasId);
-            if (otherK && otherK.jadwalItem && k.jadwalItem) {
+          const otherK = otherClassesMap.get(p.kelasId);
+          if (otherK?.periodeId === k.periodeId) {
+            if (otherK.jadwalItem && k.jadwalItem) {
               for (const j1 of k.jadwalItem) {
                 for (const j2 of otherK.jadwalItem) {
                   if (
@@ -194,12 +203,14 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
   ];
 
   const namaTingkat = kc.tingkat
-    ? (kc.tingkat.toLowerCase().startsWith("kelas") ? kc.tingkat : `Kelas ${kc.tingkat}`)
-    : "Kelas";
+    ? (kc.tingkat.toLowerCase().startsWith("kelas")
+        ? kc.tingkat
+        : tr("gradeLabel", { grade: kc.tingkat }))
+    : tr("classLevelFallback");
   const judulKelas = `${kc.mapel} - ${kc.jenjang} - ${namaTingkat}`;
 
   return (
-    <div className="min-h-full bg-slate-50 pb-20">
+    <div className="min-h-full bg-slate-50 dark:bg-slate-900/40 pb-20">
       {/* Header Kelas: Warna Biru Murni Brand Siedu (Blue-800 -> Blue-700 -> Blue-600) */}
       <section className="relative overflow-hidden bg-brand pt-6 pb-16 sm:pt-8 sm:pb-20 lg:pt-10 lg:pb-24 text-white border-b border-blue-900/20 shadow-xs">
         {/* Vektor kurva gelombang organik berlapis (clean & elegan di tepi sudut) */}
@@ -256,7 +267,7 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
           <div className="relative flex items-center justify-center min-h-11 sm:min-h-12">
             <Link
               href="/classes"
-              className="absolute left-0 grid size-9 sm:size-10 place-items-center rounded-full bg-white text-slate-800 hover:bg-slate-50 shadow-sm transition-transform active:scale-95 z-10 shrink-0"
+              className="absolute left-0 grid size-9 sm:size-10 place-items-center rounded-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-900/40 shadow-sm transition-transform active:scale-95 z-10 shrink-0"
               aria-label={tr("text258")}
             >
               <ArrowLeft className="size-4 sm:size-5" aria-hidden />
@@ -279,11 +290,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
         <div className="grid gap-6 lg:gap-8 lg:grid-cols-12">
           {/* Kolom Kiri (Lebar 7): Card Utama Terpadu */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white overflow-hidden shadow-xs">
+            <div className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-xs">
               {/* Header Card */}
-              <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7 sm:py-5 border-b border-slate-100 bg-white">
-                <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
-                  Detail Pelaksanaan Kelas
+              <div className="flex items-center justify-between gap-3 px-5 py-4 sm:px-7 sm:py-5 border-b border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+                  {tr("classDetailHeading")}
                 </h2>
                 <ModalPilihKelas
                   currentClassId={kc.id}
@@ -298,11 +309,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
               <div className="p-5 sm:p-7 space-y-6">
                 {/* 0. Tentang / Deskripsi Kelas (tampil jika terisi) */}
                 {k.deskripsi?.trim() ? (
-                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:p-5 space-y-1.5">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                      Tentang Kelas
+                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 space-y-1.5">
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {tr("classAboutHeading")}
                     </h3>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed whitespace-pre-line">
                       {k.deskripsi.trim()}
                     </p>
                   </div>
@@ -311,17 +322,17 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                 {/* 1. Jadwal & Kuota */}
                 <div className="space-y-3">
                   {/* Jadwal Sesi Belajar */}
-                  <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+                  <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 space-y-3">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                        Jadwal Sesi Belajar
+                      <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {tr("classScheduleTitle")}
                       </h3>
-                      <span className="text-xs text-slate-500">
-                        {k.jadwalItem?.length ?? 0} {locale === "en" ? "sessions / week" : "sesi per minggu"}
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {tr("classSessionsPerWeek", { count: k.jadwalItem?.length ?? 0 })}
                       </span>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200 bg-white divide-y divide-slate-100 overflow-hidden">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
                       {k.jadwalItem && k.jadwalItem.length > 0 ? (
                         k.jadwalItem.map((item) => {
                           const menit = durasiMenit(item.jamMulai, item.jamSelesai);
@@ -331,34 +342,34 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                               className="flex items-center justify-between px-3.5 py-3 sm:px-4 text-xs sm:text-sm"
                             >
                               <div className="flex items-center gap-3 sm:gap-6">
-                                <span className="w-16 sm:w-20 font-bold text-slate-900">
+                                <span className="w-16 sm:w-20 font-bold text-slate-900 dark:text-slate-100">
                                   {labelHari(item.hari, locale)}
                                 </span>
-                                <span className="font-semibold text-slate-700">
+                                <span className="font-semibold text-slate-700 dark:text-slate-300">
                                   {String(item.jamMulai).slice(0, 5)} - {String(item.jamSelesai).slice(0, 5)} WIB
                                 </span>
                               </div>
-                              <span className="text-xs text-slate-500 shrink-0">
-                                {menit} menit
+                              <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0">
+                                {tr("classSessionMinutes", { minutes: menit })}
                               </span>
                             </div>
                           );
                         })
                       ) : (
-                        <div className="p-4 text-center text-xs text-slate-500">
-                          {locale === "en" ? "Schedule to follow" : "Jadwal menyusul"}
+                        <div className="p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+                          {tr("classSchedulePending")}
                         </div>
                       )}
                     </div>
                   </div>
 
                   {/* Kuota & Ketersediaan Kelas */}
-                  <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                  <div className="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 space-y-2.5">
                     <div className="flex items-center justify-between text-xs sm:text-sm">
-                      <h3 className="font-bold text-slate-900 text-xs sm:text-sm">
+                      <h3 className="font-bold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
                         {tr("text208")}
                       </h3>
-                      <span className="text-xs text-slate-600">
+                      <span className="text-xs text-slate-600 dark:text-slate-400">
                         {tr.rich("detailQuotaStudents", {
                           filled: kuotaTerisi,
                           total: kuotaMaksimum,
@@ -366,14 +377,14 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                             <strong className={`font-bold ${kuotaTone.text}`}>{chunks}</strong>
                           ),
                           totalTag: (chunks) => (
-                            <strong className="font-bold text-slate-800">{chunks}</strong>
+                            <strong className="font-bold text-slate-800 dark:text-slate-200">{chunks}</strong>
                           ),
                         })}
                       </span>
                     </div>
 
                     <div
-                      className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+                      className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700/60"
                       role="progressbar"
                       aria-valuenow={pct}
                       aria-valuemin={0}
@@ -386,7 +397,7 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                       />
                     </div>
 
-                    <div className="flex items-center justify-between text-xs text-slate-600 pt-0.5">
+                    <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 pt-0.5">
                       <span>
                         {sisaKuota > 0
                           ? tr("detailSeatsRemaining", {
@@ -401,17 +412,17 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                 </div>
 
                 {/* 2. Target Pembelajaran */}
-                <div className="border-t border-slate-100 pt-5 space-y-3">
+                <div className="border-t border-slate-100 dark:border-slate-800/70 pt-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                      Target Pembelajaran
+                    <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                      {tr("classObjectivesHeading")}
                     </h3>
-                    <span className="text-[11px] font-semibold text-slate-600">
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                       {kc.mapel} · {kc.jenjang}
                     </span>
                   </div>
-                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:p-5">
-                    <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600">
+                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5">
+                    <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                       {targets.map((t) => (
                         <li key={t} className="flex items-start gap-2.5">
                           <span
@@ -426,11 +437,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                 </div>
 
                 {/* 3. Fasilitas & Pendampingan Belajar */}
-                <div className="border-t border-slate-100 pt-5 space-y-3">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    Fasilitas & Pendampingan Belajar
+                <div className="border-t border-slate-100 dark:border-slate-800/70 pt-5 space-y-3">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {tr("classFacilitiesHeading")}
                   </h3>
-                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 bg-slate-50 p-4 sm:p-5">
+                  <div className="rounded-xl sm:rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5">
                     <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5">
                       {fasilitasList.map((item, idx) => (
                         <li key={`${item.judul}-${idx}`} className="flex items-start gap-2.5">
@@ -438,9 +449,9 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                             <Check className="size-3 text-white" strokeWidth={3} />
                           </span>
                           <div>
-                            <strong className="text-xs sm:text-sm font-semibold text-slate-900 block">{item.judul}</strong>
+                            <strong className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-slate-100 block">{item.judul}</strong>
                             {item.deskripsi ? (
-                              <span className="text-xs text-slate-500 leading-relaxed block mt-0.5">
+                              <span className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed block mt-0.5">
                                 {item.deskripsi}
                               </span>
                             ) : null}
@@ -452,29 +463,29 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                 </div>
 
                 {/* 4. Lokasi Belajar */}
-                <div className="border-t border-slate-100 pt-5 space-y-3">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    Lokasi Belajar
+                <div className="border-t border-slate-100 dark:border-slate-800/70 pt-5 space-y-3">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {tr("classLocationTitle")}
                   </h3>
-                  <div className="rounded-xl sm:rounded-2xl bg-slate-50 border border-slate-200/80 p-4 sm:p-5 space-y-4">
+                  <div className="rounded-xl sm:rounded-2xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200/80 dark:border-slate-800/80 p-4 sm:p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                       <div>
-                        <strong className="text-xs sm:text-sm font-bold text-slate-900 block">{lokasi.nama}</strong>
-                        <span className="text-xs text-slate-500 block leading-relaxed mt-0.5">{lokasi.alamat}</span>
+                        <strong className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 block">{lokasi.nama}</strong>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 block leading-relaxed mt-0.5">{lokasi.alamat}</span>
                       </div>
                       <a
                         href={lokasi.mapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 shrink-0 transition-colors shadow-2xs cursor-pointer"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 shrink-0 transition-colors shadow-2xs cursor-pointer"
                       >
-                        <ExternalLink className="size-3.5 text-slate-500" />
-                        Buka di Maps
+                        <ExternalLink className="size-3.5 text-slate-500 dark:text-slate-400" />
+                        {tr("classOpenMaps")}
                       </a>
                     </div>
 
                     {/* Interactive Leaflet Map Preview */}
-                    <div className="relative h-[260px] w-full rounded-xl overflow-hidden border border-slate-200 shadow-2xs bg-slate-100">
+                    <div className="relative h-[260px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xs bg-slate-100 dark:bg-slate-800/60">
                       <PetaLokasi
                         lat={lokasi.lat}
                         lng={lokasi.lng}
@@ -486,17 +497,17 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
                 </div>
 
                 {/* 5. Ketentuan Kelas & Pembayaran */}
-                <div className="border-t border-slate-100 pt-5 space-y-3">
-                  <h3 className="text-xs sm:text-sm font-bold text-slate-900">
-                    Ketentuan Pendaftaran & Pembayaran
+                <div className="border-t border-slate-100 dark:border-slate-800/70 pt-5 space-y-3">
+                  <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {tr("classTermsHeading")}
                   </h3>
-                  <div className="rounded-xl sm:rounded-2xl bg-amber-50/80 border border-amber-200/90 p-4 sm:p-5">
-                    <ul className="space-y-3 text-xs sm:text-sm text-slate-700">
+                  <div className="rounded-xl sm:rounded-2xl bg-amber-50/80 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 p-4 sm:p-5">
+                    <ul className="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                       {ketentuanList.map((ket, idx) => (
                         <li key={idx} className="flex items-start gap-2.5">
-                          <span className="font-bold shrink-0 text-amber-600 leading-5">•</span>
+                          <span className="font-bold shrink-0 text-amber-600 dark:text-amber-400 leading-5">•</span>
                           <span className="leading-relaxed">
-                            <strong className="text-slate-900 font-semibold">{ket.judul}:</strong>{" "}
+                            <strong className="text-slate-900 dark:text-slate-100 font-semibold">{ket.judul}:</strong>{" "}
                             {ket.deskripsi}
                           </span>
                         </li>

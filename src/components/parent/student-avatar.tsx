@@ -141,7 +141,7 @@ export function StudentAvatar({
 
   return (
     <div
-      className={`relative ${sizeClass} rounded-full overflow-hidden shrink-0 border border-slate-200/90 bg-slate-100 shadow-xs ${ringClass} ${className}`}
+      className={`relative ${sizeClass} rounded-full overflow-hidden shrink-0 border border-slate-200/90 dark:border-slate-800/90 bg-slate-100 dark:bg-slate-800/60 shadow-xs ${ringClass} ${className}`}
     >
       <Image
         src={avatarUrl}

@@ -83,9 +83,6 @@ function getSunday(d: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), diff);
 }
 
-// 3-letter Day abbreviations matching Google Classroom screenshot
-const DAY_SHORT_NAMES = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
-
 // Day name mappings
 const DAY_KEYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 
@@ -187,7 +184,7 @@ export function TeacherCalendarView({
       const dayIndex = d.getDay();
       const dayKey = DAY_KEYS[dayIndex];
       const dayName = t(`day_${dayKey}`);
-      const dayNameShort = DAY_SHORT_NAMES[dayIndex];
+      const dayNameShort = t(`day_${DAY_KEYS[dayIndex]}`).slice(0, 3);
       const fullDateFormatted = d.toLocaleDateString(locale === 'en' ? 'en-GB' : 'id-ID', {
         day: 'numeric',
         month: 'short',
@@ -293,7 +290,7 @@ export function TeacherCalendarView({
       return `${startStr} – ${endStr}`;
     }
 
-    return t('allPeriods') || 'Semua Jadwal';
+    return t('allPeriods');
   }, [viewMode, timeScope, anchorDate, locale, t]);
 
   // Stepper handlers
@@ -453,14 +450,14 @@ export function TeacherCalendarView({
                   value={String(selectedClassId ?? '')}
                   onChange={(val) => setSelectedClassId(val ? Number(val) : null)}
                   options={[
-                    { value: '', label: 'Semua kelas' },
+                    { value: '', label: t('calAllClasses') },
                     ...classes.map((c) => ({
                       value: String(c.id),
                       label: c.displayName,
                     })),
                   ]}
                   size="sm"
-                  ariaLabel="Pilih kelas"
+                  ariaLabel={t("attOverviewSelectClass")}
                 />
               </div>
             ) : null}
@@ -469,12 +466,12 @@ export function TeacherCalendarView({
           {/* Center: Navigation Stepper (Chevron Left + Date Range Label + Chevron Right) - ALWAYS CENTERED */}
           <div className="flex items-center justify-center">
             <div className="inline-flex items-center gap-1 sm:gap-2">
-              <SimpleTooltip content={t('prevPeriod') || 'Sebelumnya'}>
+              <SimpleTooltip content={t('prevPeriod')}>
                 <button
                   type="button"
                   onClick={handlePrev}
                   disabled={viewMode === 'agenda'}
-                  aria-label={t('prevPeriod') || 'Sebelumnya'}
+                  aria-label={t('prevPeriod')}
                   className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <ChevronLeft className="size-4" />
@@ -485,12 +482,12 @@ export function TeacherCalendarView({
                 {rangeLabel}
               </h2>
 
-              <SimpleTooltip content={t('nextPeriod') || 'Berikutnya'}>
+              <SimpleTooltip content={t('nextPeriod')}>
                 <button
                   type="button"
                   onClick={handleNext}
                   disabled={viewMode === 'agenda'}
-                  aria-label={t('nextPeriod') || 'Berikutnya'}
+                  aria-label={t('nextPeriod')}
                   className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <ChevronRight className="size-4" />
@@ -505,14 +502,14 @@ export function TeacherCalendarView({
               <div
                 className="relative inline-flex items-center rounded-xl bg-slate-200/50 dark:bg-slate-900/60 p-1 border border-slate-300/60 dark:border-slate-800/80 backdrop-blur-md shadow-[inset_0_1px_2.5px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.4)] gap-1"
                 role="group"
-                aria-label="Mode tampilan kalender"
+                aria-label={t("calViewModeAria")}
               >
                 {([
-                  { key: 'daily' as const, label: t('dailyView') || 'Harian', scope: 'day' as const },
-                  { key: 'weekly' as const, label: t('weeklyGrid') || 'Mingguan', scope: 'week' as const },
-                  { key: 'monthly' as const, label: t('monthlyGrid') || 'Bulanan', scope: 'month' as const },
+                  { key: 'daily' as const, label: t('dailyView'), scope: 'day' as const },
+                  { key: 'weekly' as const, label: t('weeklyGrid'), scope: 'week' as const },
+                  { key: 'monthly' as const, label: t('monthlyGrid'), scope: 'month' as const },
                   ...(allowedViews.includes('agenda')
-                    ? [{ key: 'agenda' as const, label: t('agendaView') || 'Agenda Kompak', scope: 'all' as const }]
+                    ? [{ key: 'agenda' as const, label: t('agendaView'), scope: 'all' as const }]
                     : []),
                 ] as const)
                   .filter((item) => allowedViews.includes(item.key))
@@ -563,7 +560,7 @@ export function TeacherCalendarView({
             {dailySessions.length === 0 ? (
               <div className="p-10 text-center space-y-3">
                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                  {t('noUpcomingSessions') || 'Tidak ada sesi pertemuan pada tanggal ini.'}
+                  {t('noUpcomingSessions')}
                 </p>
                 {anchorDateStr !== todayStr && (
                   <button
@@ -571,7 +568,7 @@ export function TeacherCalendarView({
                     onClick={handleToday}
                     className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                   >
-                    Kembali ke Hari Ini
+                    {t("calViewBackToToday")}
                   </button>
                 )}
               </div>
@@ -591,12 +588,12 @@ export function TeacherCalendarView({
                     </span>
                     {isDailyToday && (
                       <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white">
-                        {t('todayLabel') || 'HARI INI'}
+                        {t('todayLabel')}
                       </span>
                     )}
                   </div>
                   <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
-                    {dailySessions.length} Sesi
+                    {t("calViewSessionCount", { count: dailySessions.length })}
                   </span>
                 </div>
 
@@ -735,7 +732,7 @@ export function TeacherCalendarView({
           <div>
             {/* Day Headers (Sun - Sat) */}
             <div className="grid grid-cols-7 border-b border-slate-300 dark:border-slate-700 divide-x divide-slate-300 dark:divide-slate-700 bg-slate-50/90 dark:bg-slate-800/60 text-center">
-              {['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'].map((day) => (
+              {[t('day_Minggu'), t('day_Senin'), t('day_Selasa'), t('day_Rabu'), t('day_Kamis'), t('day_Jumat'), t('day_Sabtu')].map((day) => (
                 <div key={day} className="py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
                   <span className="hidden sm:inline">{day}</span>
                   <span className="sm:hidden">{day.slice(0, 3)}</span>
@@ -797,7 +794,7 @@ export function TeacherCalendarView({
                           return (
                             <div
                               key={`${s.jadwalItemId}-${s.tanggalPertemuan}`}
-                              title={`${s.jamMulai} ${s.kelasDisplayName} (Dibatalkan)`}
+                              title={t("calViewCancelledTitle", { time: s.jamMulai, class: s.kelasDisplayName })}
                               className={`hidden sm:flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold truncate opacity-60 line-through cursor-not-allowed text-white shadow-2xs ${solidColor}`}
                             >
                               {chipInner}
@@ -846,7 +843,7 @@ export function TeacherCalendarView({
             {sessionsByDate.size === 0 ? (
               <div className="p-10 text-center">
                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                  {t('noUpcomingSessions') || 'Tidak ada sesi pertemuan untuk filter ini.'}
+                  {t('noUpcomingSessions')}
                 </p>
               </div>
             ) : (
@@ -882,12 +879,12 @@ export function TeacherCalendarView({
                           </span>
                           {isDateToday && (
                             <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white">
-                              {t('todayLabel') || 'HARI INI'}
+                              {t('todayLabel')}
                             </span>
                           )}
                         </div>
                         <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
-                          {items.length} Sesi
+                          {t("calViewSessionCount", { count: items.length })}
                         </span>
                       </div>
 
@@ -914,7 +911,7 @@ export function TeacherCalendarView({
                                 </div>
                                 {hasTasks && (
                                   <span className="hidden md:inline-flex rounded bg-amber-100/90 dark:bg-amber-950/60 px-2 py-0.5 text-[10px] font-bold text-amber-900 dark:text-amber-200 shrink-0">
-                                    {session.tugasList.length} Tugas
+                                    {t("calViewTaskCount", { count: session.tugasList.length })}
                                   </span>
                                 )}
                               </div>
@@ -923,14 +920,14 @@ export function TeacherCalendarView({
                               <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                                 <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
                                   {isCancelled
-                                    ? 'Dibatalkan'
+                                    ? t("classDetailCancelled")
                                     : isFilled
-                                    ? `${session.presensiCount}/${session.pesertaCount} hadir`
-                                    : 'Belum presensi'}
+                                    ? t("calViewPresentCount", { present: session.presensiCount, total: session.pesertaCount })
+                                    : t("calViewNotRecordedShort")}
                                 </span>
                                 {!isCancelled && (
                                   <span className="text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                                    Buka Sesi →
+                                    {t("calViewOpenSession")}
                                   </span>
                                 )}
                               </div>

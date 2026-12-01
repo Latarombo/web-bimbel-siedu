@@ -30,9 +30,19 @@ export default async function EditClassAssessment({
   }
 
   const [assessment] = await collect(
-    db.orm.public.Penilaian.where({ id: assessmentId, dibuatOleh: guruId }).all(),
+    db.orm.public.Penilaian.where({ id: assessmentId }).all(),
   );
   if (!assessment) {
+    notFound();
+  }
+
+  // Wewenang mengikuti pemilik kelas SAAT INI (kelas.guruId), bukan penulis
+  // asesmen, supaya guru lama tidak bisa membuka roster dan nilai kelas yang
+  // sudah dipindahkan ke guru lain.
+  const [kelas] = await collect(
+    db.orm.public.Kelas.where({ id: assessment.kelasId, guruId }).all(),
+  );
+  if (!kelas) {
     notFound();
   }
 
@@ -49,14 +59,9 @@ export default async function EditClassAssessment({
   const parentHref = isFromClass
     ? `/teacher/classes/${assessment.kelasId}`
     : "/teacher/grades";
-  const parentLabel = isFromClass
-    ? (t("class") || "Kelas")
-    : (t("grades") || "Nilai");
+  const parentLabel = isFromClass ? t("class") : t("grades");
 
-  const [kelas] = await collect(
-    db.orm.public.Kelas.where({ id: assessment.kelasId }).all(),
-  );
-  const mapelName = kelas ? (kelas.mapel || kelas.nama) : "Kelas";
+  const mapelName = kelas ? (kelas.mapel || kelas.nama) : t("class");
   const kelasLabel = kelas ? `${mapelName} · ${kelas.jenjang}${kelas.tingkat ? ` (${kelas.tingkat})` : ""}` : "";
 
   const [pendaftaranRows, anakRows, hasilRows, jadwalRows] = await Promise.all([
@@ -116,7 +121,7 @@ export default async function EditClassAssessment({
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
       {/* Top breadcrumb navigation */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+      <nav aria-label={t("assessBreadcrumb")} className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
         <Link
           href={parentHref}
           title={isFromClass ? (kelasLabel || undefined) : undefined}
@@ -126,7 +131,7 @@ export default async function EditClassAssessment({
         </Link>
         <ChevronRight className="size-3.5 text-slate-400 dark:text-slate-600 shrink-0" aria-hidden="true" />
         <span className="font-semibold text-slate-900 dark:text-slate-100">
-          Input
+          {t("assessInput")}
         </span>
       </nav>
 
@@ -137,7 +142,7 @@ export default async function EditClassAssessment({
       <div className="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-200">
         <div className="grid grid-cols-[max-content_auto_1fr] items-baseline gap-x-2.5 sm:gap-x-3 gap-y-1.5 sm:gap-y-2">
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Nama Tugas
+            {t("classDetailTaskNameColumn")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -147,7 +152,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Mata Pelajaran
+            {t("assessSubject")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -157,7 +162,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Kelas
+            {t("class")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -167,7 +172,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Sesi Pertemuan
+            {t("assessSession")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -177,7 +182,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Tanggal Pertemuan
+            {t("classDetailMeetingDateColumn")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -187,7 +192,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Tanggal Penilaian
+            {t("classDetailAssessmentDateColumn")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :
@@ -197,7 +202,7 @@ export default async function EditClassAssessment({
           </span>
 
           <span className="font-semibold text-slate-700 dark:text-slate-300">
-            Jumlah Siswa
+            {t("assessStudentCount")}
           </span>
           <span className="font-semibold text-slate-400 dark:text-slate-500 select-none" aria-hidden="true">
             :

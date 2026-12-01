@@ -140,15 +140,15 @@ export function AdminReportsView({
           setPage(1);
         }}
         searchPlaceholder={t('text106')}
-        searchAriaLabel="Cari laporan periode"
-        tableAriaLabel="Tabel laporan per semester"
+        searchAriaLabel={t('reportSearchAria')}
+        tableAriaLabel={t('reportTableAria')}
         minWidthClass="min-w-[1040px]"
         totalRawCount={periods.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="semester"
+        itemLabel={t('periodsItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
@@ -156,7 +156,7 @@ export function AdminReportsView({
           setPage(1);
         }}
         emptyTitle={t('text116')}
-        emptyDescription="Ringkasan laporan per semester akan tampil di sini."
+        emptyDescription={t('reportsEmptyDesc')}
         toolbarRight={
           <FilterDropdown
             value={statusFilter}
@@ -165,7 +165,7 @@ export function AdminReportsView({
               setPage(1);
             }}
             size="sm"
-            prefixLabel="Status:"
+            prefixLabel={t('statusFilter')}
             options={[
               { value: 'all', label: t('text67') },
               { value: 'dibuka', label: labelPeriode('dibuka') },

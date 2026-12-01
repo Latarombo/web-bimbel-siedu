@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Search,
   X,
@@ -53,7 +54,7 @@ const SORT_HEADER_TONE = {
     button:
       'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white',
     activeIcon: 'text-blue-600 dark:text-blue-400',
-    idleIcon: 'text-slate-400 opacity-60',
+    idleIcon: 'text-slate-400 dark:text-slate-500 opacity-60',
   },
   blue: {
     button:
@@ -117,13 +118,13 @@ export function AdminTableShell({
   currentPage,
   totalPages,
   itemsPerPage = 10,
-  itemLabel = 'data',
+  itemLabel,
   onPageChange,
   onResetFilters,
-  emptyTitle = 'Belum ada data',
-  emptyDescription = 'Data yang ditambahkan akan tampil di sini.',
-  filteredEmptyTitle = 'Tidak ada data yang cocok',
-  filteredEmptyDescription = 'Tidak ditemukan data dengan kata kunci atau filter yang dipilih.',
+  emptyTitle,
+  emptyDescription,
+  filteredEmptyTitle,
+  filteredEmptyDescription,
   tableAriaLabel,
   minWidthClass = 'min-w-[820px]',
   thead,
@@ -151,6 +152,14 @@ export function AdminTableShell({
   thead: React.ReactNode;
   tbody: React.ReactNode;
 }) {
+  const t = useTranslations('admin');
+  const resolvedItemLabel = itemLabel ?? t('tableItemFallback');
+  const resolvedEmptyTitle = emptyTitle ?? t('tableEmptyTitle');
+  const resolvedEmptyDescription = emptyDescription ?? t('tableEmptyDescription');
+  const resolvedFilteredEmptyTitle = filteredEmptyTitle ?? t('tableFilteredEmptyTitle');
+  const resolvedFilteredEmptyDescription =
+    filteredEmptyDescription ?? t('tableFilteredEmptyDescription');
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -160,7 +169,7 @@ export function AdminTableShell({
               {searchAriaLabel}
             </label>
             <Search
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -176,8 +185,8 @@ export function AdminTableShell({
               <button
                 type="button"
                 onClick={() => onSearchChange('')}
-                aria-label="Hapus kata kunci pencarian"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                aria-label={t('searchClearAria')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -193,19 +202,19 @@ export function AdminTableShell({
       {totalRawCount === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {emptyTitle}
+            {resolvedEmptyTitle}
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            {emptyDescription}
+            {resolvedEmptyDescription}
           </p>
         </div>
       ) : filteredCount === 0 ? (
         <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
           <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {filteredEmptyTitle}
+            {resolvedFilteredEmptyTitle}
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-            {filteredEmptyDescription}
+            {resolvedFilteredEmptyDescription}
           </p>
           {onResetFilters ? (
             <div className="mt-4">
@@ -214,7 +223,7 @@ export function AdminTableShell({
                 onClick={onResetFilters}
                 className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                Reset Pencarian
+                {t('resetSearch')}
               </button>
             </div>
           ) : null}
@@ -240,7 +249,7 @@ export function AdminTableShell({
             totalPages={totalPages}
             totalItems={filteredCount}
             itemsPerPage={itemsPerPage}
-            itemLabel={itemLabel}
+            itemLabel={resolvedItemLabel}
             onPageChange={onPageChange}
           />
         </div>
@@ -264,6 +273,7 @@ export function AdminModal({
   maxWidthClass?: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations('admin');
   return (
     <NativeDialog
       isOpen={isOpen}
@@ -286,8 +296,8 @@ export function AdminModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup dialog"
-            className="grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors cursor-pointer"
+            aria-label={t('closeDialog')}
+            className="grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors cursor-pointer"
           >
             <X className="size-4" aria-hidden="true" />
           </button>
@@ -313,6 +323,8 @@ export function AdminDeleteModal({
   description?: string;
   onConfirm: () => Promise<{ ok?: boolean; error?: string }>;
 }) {
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -338,7 +350,7 @@ export function AdminDeleteModal({
     <AdminModal isOpen={isOpen} onClose={onClose} title={title} maxWidthClass="sm:max-w-md">
       <div className="space-y-4">
         <p className="text-sm text-slate-600 dark:text-slate-300">
-          {description ?? `Yakin ingin menghapus "${itemName}"? Tindakan ini bersifat permanen.`}
+          {description ?? t('deleteConfirmBody', { name: itemName })}
         </p>
         {error ? (
           <div
@@ -355,7 +367,7 @@ export function AdminDeleteModal({
             disabled={isPending}
             className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
-            Batal
+            {tf('common.cancel')}
           </button>
           <button
             type="button"
@@ -363,7 +375,7 @@ export function AdminDeleteModal({
             disabled={isPending}
             className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 transition-colors cursor-pointer"
           >
-            {isPending ? 'Menghapus…' : 'Ya, Hapus'}
+            {isPending ? t('deleting') : t('confirmDeleteYes')}
           </button>
         </div>
       </div>
@@ -388,7 +400,7 @@ export function RowActionIconBtn({
     tone === 'danger'
       ? 'text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:bg-rose-950/40'
       : tone === 'success'
-        ? 'text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'
+        ? 'text-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/40'
         : 'text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-slate-800';
 
   return (

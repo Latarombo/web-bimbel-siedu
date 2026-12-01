@@ -12,7 +12,7 @@ import { rupiah } from "@/lib/format/format";
 import { sanitizeIntegerDigits } from "@/lib/format/digits";
 import {
   DEFAULT_LOKASI_KELAS,
-  FASILITAS_KELAS,
+  getFasilitasKelas,
   extractCoordsFromMapsUrl,
   getKetentuanPendaftaran,
   targetPembelajaran as buildDefaultTargets,
@@ -75,6 +75,7 @@ function JudulDeskripsiBuilder({
   deskripsiPlaceholder: string;
   error?: string;
 }) {
+  const t = useTranslations("adminForms");
   const serialized = JSON.stringify(
     items
       .map((item) => ({
@@ -100,7 +101,7 @@ function JudulDeskripsiBuilder({
             onClick={onReset}
             className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            Reset Default
+            {t("common.resetDefault")}
           </button>
           {items.length < MAX_KONTEN_ITEMS ? (
             <button
@@ -108,7 +109,7 @@ function JudulDeskripsiBuilder({
               onClick={onAdd}
               className="rounded-lg bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
             >
-              + Tambah Item
+              {t("common.addItem")}
             </button>
           ) : null}
         </div>
@@ -120,7 +121,7 @@ function JudulDeskripsiBuilder({
             key={item.uid}
             className="grid gap-2.5 items-start sm:grid-cols-[1fr_1.5fr_auto] rounded-lg border border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 p-3"
           >
-            <Field label={`Judul ${idx + 1}`}>
+            <Field label={t("common.itemTitle", { number: idx + 1 })}>
               <Input
                 maxLength={100}
                 placeholder={judulPlaceholder}
@@ -128,7 +129,7 @@ function JudulDeskripsiBuilder({
                 onChange={(e) => onUpdate(item.uid, { judul: e.target.value })}
               />
             </Field>
-            <Field label={`Deskripsi ${idx + 1}`}>
+            <Field label={t("common.itemDescription", { number: idx + 1 })}>
               <Input
                 maxLength={350}
                 placeholder={deskripsiPlaceholder}
@@ -137,12 +138,12 @@ function JudulDeskripsiBuilder({
               />
             </Field>
             {items.length > 1 ? (
-              <SimpleTooltip content={`Hapus item ${idx + 1}`}>
+              <SimpleTooltip content={t("common.removeItem", { number: idx + 1 })}>
                 <button
                   type="button"
                   onClick={() => onRemove(item.uid)}
-                  aria-label={`Hapus item ${idx + 1}`}
-                  className="sm:mt-7 grid size-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
+                  aria-label={t("common.removeItem", { number: idx + 1 })}
+                  className="sm:mt-7 grid size-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 dark:hover:border-red-500/40 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
@@ -238,6 +239,7 @@ export default function KelasForm({
   onSuccess?: () => void;
 }) {
   const t = useTranslations("adminForms");
+  const tPublic = useTranslations("public");
   const locale = useLocale() === "en" ? "en" : "id";
   const nextUid = useRef(Math.max(1, defaultJadwal.length));
   const kontenUid = useRef(100);
@@ -280,7 +282,11 @@ export default function KelasForm({
   const [targetRows, setTargetRows] = useState<TargetRow[]>(() => {
     const initialList = hasSavedTargets
       ? defaults!.targetPembelajaran!
-      : buildDefaultTargets(defaults?.mapel || "", defaults?.jenjang || "SD");
+      : buildDefaultTargets(
+          defaults?.mapel || "",
+          defaults?.jenjang || "SD",
+          tPublic,
+        );
     return initialList.map((text, idx) => ({ uid: idx + 1, text }));
   });
 
@@ -288,7 +294,10 @@ export default function KelasForm({
   const [fasilitasRows, setFasilitasRows] = useState<PairRow[]>(() => {
     const initialList = hasSavedFasilitas
       ? defaults!.fasilitas!
-      : FASILITAS_KELAS.map(({ judul, deskripsi }) => ({ judul, deskripsi }));
+      : getFasilitasKelas(tPublic).map(({ judul, deskripsi }) => ({
+        judul,
+        deskripsi,
+      }));
     return initialList.map((item, idx) => ({ uid: idx + 1, ...item }));
   });
 
@@ -298,7 +307,7 @@ export default function KelasForm({
     const minQ = defaults?.kuotaMinimum && defaults.kuotaMinimum > 0 ? defaults.kuotaMinimum : 5;
     const initialList = hasSavedKetentuan
       ? defaults!.ketentuan!
-      : getKetentuanPendaftaran(minQ);
+      : getKetentuanPendaftaran(minQ, tPublic);
     return initialList.map((item, idx) => ({ uid: idx + 1, ...item }));
   });
 
@@ -429,20 +438,20 @@ export default function KelasForm({
 
   function handleMapelOrJenjangChange(nextMapel: string, nextJenjang: string) {
     if (!targetEdited) {
-      const defaultsList = buildDefaultTargets(nextMapel, nextJenjang);
+      const defaultsList = buildDefaultTargets(nextMapel, nextJenjang, tPublic);
       setTargetRows(defaultsList.map((text) => ({ uid: allocUid(), text })));
     }
   }
 
   function handleResetTargets() {
     setTargetEdited(false);
-    const defaultsList = buildDefaultTargets(mapelValue, jenjangValue);
+    const defaultsList = buildDefaultTargets(mapelValue, jenjangValue, tPublic);
     setTargetRows(defaultsList.map((text) => ({ uid: allocUid(), text })));
   }
 
   function handleResetFasilitas() {
     setFasilitasRows(
-      FASILITAS_KELAS.map(({ judul, deskripsi }) => ({
+      getFasilitasKelas(tPublic).map(({ judul, deskripsi }) => ({
         uid: allocUid(),
         judul,
         deskripsi,
@@ -454,7 +463,10 @@ export default function KelasForm({
     setKetentuanEdited(false);
     const minQ = Number(kuotaMinValue) > 0 ? Number(kuotaMinValue) : 5;
     setKetentuanRows(
-      getKetentuanPendaftaran(minQ).map((item) => ({ uid: allocUid(), ...item })),
+      getKetentuanPendaftaran(minQ, tPublic).map((item) => ({
+        uid: allocUid(),
+        ...item,
+      })),
     );
   }
 
@@ -502,18 +514,14 @@ export default function KelasForm({
         .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng));
       if (items.length === 0) {
         setMapResults([]);
-        setMapSearchError(
-          "Lokasi tidak ditemukan. Coba kata kunci lain atau klik langsung pada peta.",
-        );
+        setMapSearchError(t("kelas.mapErrorNotFound"));
       } else {
         setMapResults(items);
         setLokasiLat(String(Math.round(items[0].lat * 1_000_000) / 1_000_000));
         setLokasiLng(String(Math.round(items[0].lng * 1_000_000) / 1_000_000));
       }
     } catch {
-      setMapSearchError(
-        "Pencarian peta sedang tidak tersedia. Klik langsung pada peta untuk memilih titik.",
-      );
+      setMapSearchError(t("kelas.mapErrorUnavailable"));
     } finally {
       setMapSearching(false);
     }
@@ -570,21 +578,21 @@ export default function KelasForm({
           {t("kelas.sectionIdentity")}
         </legend>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama Kelas" required error={err("nama")}>
+          <Field label={t("kelas.name")} required error={err("nama")}>
             <Input
               name="nama"
               required
               maxLength={120}
-              placeholder="cth. Matematika SD Kelas 6A"
+              placeholder={t("kelas.namePlaceholder")}
               defaultValue={defaults?.nama ?? ""}
             />
           </Field>
-          <Field label="Mata Pelajaran" required error={err("mapel")}>
+          <Field label={t("kelas.subject")} required error={err("mapel")}>
             <Input
               name="mapel"
               required
               maxLength={100}
-              placeholder="cth. Matematika"
+              placeholder={t("mapel.example")}
               value={mapelValue}
               onChange={(e) => {
                 const next = e.target.value;
@@ -647,14 +655,14 @@ export default function KelasForm({
             <Input
               name="tingkat"
               maxLength={30}
-              placeholder="cth. Kelas 6"
+              placeholder={t("kelas.gradePlaceholder")}
               defaultValue={defaults?.tingkat ?? ""}
             />
           </Field>
         </div>
         <Field
-          label="Deskripsi Kelas (Opsional)"
-          hint="Ringkasan fokus materi, metode belajar, atau informasi penting kelas."
+          label={t("kelas.description")}
+          hint={t("kelas.descriptionHint")}
           error={err("deskripsi")}
         >
           <Textarea
@@ -662,7 +670,7 @@ export default function KelasForm({
             rows={3}
             maxLength={1000}
             showCount
-            placeholder="cth. Kelas intensif pemahaman konsep dasar hingga soal penalaran HOTS, disertai pembahasan PR mingguan."
+            placeholder={t("kelas.descriptionPlaceholder")}
             defaultValue={defaults?.deskripsi ?? ""}
           />
         </Field>
@@ -703,7 +711,7 @@ export default function KelasForm({
                 if (!ketentuanEdited) {
                   const minQ = Number(clean) > 0 ? Number(clean) : 5;
                   setKetentuanRows(
-                    getKetentuanPendaftaran(minQ).map((item) => ({
+                    getKetentuanPendaftaran(minQ, tPublic).map((item) => ({
                       uid: allocUid(),
                       ...item,
                     })),
@@ -742,7 +750,7 @@ export default function KelasForm({
             name="biaya_periode"
             maxLength={9}
             inputMode="numeric"
-            placeholder="cth. 1200000"
+            placeholder={t("kelas.feePlaceholder")}
             className="tabular-nums"
             required
             value={biayaPeriode}
@@ -861,7 +869,7 @@ export default function KelasForm({
                     name="biaya_dp"
                     maxLength={9}
                     inputMode="numeric"
-                    placeholder="cth. 300000"
+                    placeholder={t("kelas.depositPlaceholder")}
                     className="tabular-nums"
                     required
                     value={biayaDp}
@@ -923,7 +931,9 @@ export default function KelasForm({
                         amount: rupiah(installmentAmount, locale),
                       })}
                       {installmentRemainder > 0
-                        ? ` (+${rupiah(installmentRemainder, locale)} akhir)`
+                        ? t("kelas.simRemainder", {
+                            amount: rupiah(installmentRemainder, locale),
+                          })
                         : ""}
                     </dd>
                   </div>
@@ -949,7 +959,7 @@ export default function KelasForm({
         </legend>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Atur sesi per hari sesuai kebutuhan hingga 7 hari dalam seminggu.
+            {t("kelas.scheduleHint")}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {rows.length < MAX_JADWAL_SESI ? (
@@ -959,14 +969,14 @@ export default function KelasForm({
                   onClick={fillFullWeek}
                   className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
-                  Isi 7 Hari
+                  {t("kelas.fillWeek")}
                 </button>
                 <button
                   type="button"
                   onClick={addRow}
                   className="rounded-lg bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
                 >
-                  + Tambah Sesi
+                  {t("kelas.addSession")}
                 </button>
               </>
             ) : null}
@@ -1012,18 +1022,18 @@ export default function KelasForm({
                 <Input
                   name={`jadwal_tempat_${i}`}
                   maxLength={150}
-                  placeholder="cth. Gedung A - Ruang 2A"
+                  placeholder={t("kelas.roomPlaceholder")}
                   value={row.tempat}
                   onChange={(e) => updateRow(row.uid, { tempat: e.target.value })}
                 />
               </Field>
               {rows.length > 1 ? (
-                <SimpleTooltip content={`Hapus sesi jadwal ${i + 1}`}>
+                <SimpleTooltip content={t("kelas.removeSession", { number: i + 1 })}>
                   <button
                     type="button"
                     onClick={() => removeRow(row.uid)}
-                    aria-label={`Hapus sesi jadwal ${i + 1}`}
-                    className="mb-0.5 grid size-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    aria-label={t("kelas.removeSession", { number: i + 1 })}
+                    className="mb-0.5 grid size-9 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 dark:hover:border-red-500/40 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
@@ -1039,33 +1049,33 @@ export default function KelasForm({
       {/* Bagian 5: Lokasi Belajar */}
       <fieldset className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
         <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Lokasi Belajar
+          {t("kelas.sectionLocation")}
         </legend>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Atur nama lokasi, alamat lengkap, dan titik peta untuk kelas ini.
+            {t("kelas.locationHint")}
           </span>
           <button
             type="button"
             onClick={handleResetLokasi}
             className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
           >
-            Reset Default
+            {t("common.resetDefault")}
           </button>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama Lokasi / Gedung" error={err("lokasi_nama")}>
+          <Field label={t("kelas.locationName")} error={err("lokasi_nama")}>
             <Input
               name="lokasi_nama"
               maxLength={120}
-              placeholder="cth. Siedu Kampus Pusat"
+              placeholder={t("kelas.locationNamePlaceholder")}
               value={lokasiNama}
               onChange={(e) => setLokasiNama(e.target.value)}
             />
           </Field>
           <Field
-            label="Link Google Maps (Opsional)"
-            hint="Tempel tautan Google Maps untuk otomatis menyesuaikan pin peta, atau kosongkan."
+            label={t("kelas.mapsLink")}
+            hint={t("kelas.mapsLinkHint")}
             error={err("lokasi_maps_url")}
           >
             <Input
@@ -1078,12 +1088,12 @@ export default function KelasForm({
             />
           </Field>
         </div>
-        <Field label="Alamat Lengkap" error={err("lokasi_alamat")}>
+        <Field label={t("kelas.address")} error={err("lokasi_alamat")}>
           <Textarea
             name="lokasi_alamat"
             rows={2}
             maxLength={500}
-            placeholder="Jl. ... (dapat dipisah baris baru)"
+            placeholder={t("kelas.addressPlaceholder")}
             value={lokasiAlamat}
             onChange={(e) => setLokasiAlamat(e.target.value)}
           />
@@ -1091,7 +1101,7 @@ export default function KelasForm({
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-              Titik Lokasi di Peta
+              {t("kelas.mapPoint")}
             </span>
             {lokasiAlamat.trim() ? (
               <button
@@ -1103,14 +1113,14 @@ export default function KelasForm({
                 disabled={mapSearching}
                 className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline disabled:opacity-50 cursor-pointer"
               >
-                Cari sesuai alamat di atas
+                {t("kelas.searchByAddress")}
               </button>
             ) : null}
           </div>
           <div className="flex gap-2">
             <Input
-              placeholder="Cari nama jalan, gedung, atau area di peta..."
-              aria-label="Cari lokasi di peta"
+              placeholder={t("kelas.mapSearchPlaceholder")}
+              aria-label={t("kelas.mapSearchAria")}
               value={mapQuery}
               onChange={(e) => setMapQuery(e.target.value)}
               onKeyDown={(e) => {
@@ -1126,7 +1136,7 @@ export default function KelasForm({
               disabled={mapSearching || !mapQuery.trim()}
               className="shrink-0 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3.5 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer"
             >
-              {mapSearching ? "Mencari…" : "Cari di Peta"}
+              {mapSearching ? t("kelas.mapSearching") : t("kelas.mapSearch")}
             </button>
           </div>
           {mapSearchError ? (
@@ -1153,7 +1163,7 @@ export default function KelasForm({
             </div>
           ) : null}
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Klik pada peta atau seret penanda biru untuk menentukan titik lokasi secara presisi.
+            {t("kelas.mapHint")}
           </p>
           <LokasiPetaPicker
             lat={safeMapLat}
@@ -1165,7 +1175,10 @@ export default function KelasForm({
           />
           <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-xs">
             <span className="tabular-nums text-slate-500 dark:text-slate-400">
-              Titik terpilih: {safeMapLat.toFixed(6)}, {safeMapLng.toFixed(6)}
+              {t("kelas.selectedPoint", {
+                lat: safeMapLat.toFixed(6),
+                lng: safeMapLng.toFixed(6),
+              })}
             </span>
             <button
               type="button"
@@ -1173,8 +1186,8 @@ export default function KelasForm({
               className="font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white underline-offset-2 hover:underline cursor-pointer"
             >
               {showManualCoords || err("lokasi_lat") || err("lokasi_lng")
-                ? "Sembunyikan koordinat manual"
-                : "Atur koordinat manual"}
+                ? t("kelas.hideManualCoords")
+                : t("kelas.showManualCoords")}
             </button>
           </div>
           {showManualCoords || err("lokasi_lat") || err("lokasi_lng") ? (
@@ -1210,7 +1223,7 @@ export default function KelasForm({
       {/* Bagian 6: Target Pembelajaran */}
       <fieldset className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
         <legend className="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Target Pembelajaran
+          {t("kelas.sectionTargets")}
         </legend>
         <input
           type="hidden"
@@ -1221,7 +1234,7 @@ export default function KelasForm({
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-slate-500 dark:text-slate-400">
-            Poin capaian belajar siswa pada kelas ini (terisi otomatis sesuai mapel & jenjang).
+            {t("kelas.targetsHint")}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -1229,7 +1242,7 @@ export default function KelasForm({
               onClick={handleResetTargets}
               className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              Reset Default
+              {t("common.resetDefault")}
             </button>
             {targetRows.length < MAX_KONTEN_ITEMS ? (
               <button
@@ -1240,7 +1253,7 @@ export default function KelasForm({
                 }}
                 className="rounded-lg bg-slate-900 dark:bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-slate-200 transition-colors cursor-pointer"
               >
-                + Tambah Poin
+                {t("kelas.addTarget")}
               </button>
             ) : null}
           </div>
@@ -1251,8 +1264,8 @@ export default function KelasForm({
               <div className="flex-1">
                 <Input
                   maxLength={350}
-                  placeholder={`Target pembelajaran ${idx + 1}`}
-                  aria-label={`Target pembelajaran ${idx + 1}`}
+                  placeholder={t("kelas.targetPlaceholder", { number: idx + 1 })}
+                  aria-label={t("kelas.targetPlaceholder", { number: idx + 1 })}
                   value={row.text}
                   onChange={(e) => {
                     setTargetEdited(true);
@@ -1266,7 +1279,7 @@ export default function KelasForm({
                 />
               </div>
               {targetRows.length > 1 ? (
-                <SimpleTooltip content={`Hapus target ${idx + 1}`}>
+                <SimpleTooltip content={t("kelas.removeTarget", { number: idx + 1 })}>
                   <button
                     type="button"
                     onClick={() => {
@@ -1275,8 +1288,8 @@ export default function KelasForm({
                         prev.filter((r) => r.uid !== row.uid),
                       );
                     }}
-                    aria-label={`Hapus target ${idx + 1}`}
-                    className="grid size-10 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
+                    aria-label={t("kelas.removeTarget", { number: idx + 1 })}
+                    className="grid size-10 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:border-red-300 dark:hover:border-red-500/40 hover:bg-red-50 hover:text-red-700 dark:text-slate-400 dark:hover:bg-red-950/30 dark:hover:text-red-400 transition-colors cursor-pointer"
                   >
                     <X className="size-4" aria-hidden="true" />
                   </button>
@@ -1294,12 +1307,12 @@ export default function KelasForm({
 
       {/* Bagian 7: Fasilitas & Pendampingan Belajar */}
       <JudulDeskripsiBuilder
-        legend="Fasilitas & Pendampingan Belajar"
-        subtitle="Daftar fasilitas yang ditampilkan di detail kelas dan ringkasan pendaftaran."
+        legend={t("kelas.sectionFacilities")}
+        subtitle={t("kelas.facilitiesHint")}
         hiddenName="fasilitas_json"
         items={fasilitasRows}
-        judulPlaceholder="cth. Modul Cetak & Bank Soal"
-        deskripsiPlaceholder="cth. Bahan ajar kurikulum sekolah terkini."
+        judulPlaceholder={t("kelas.facilityPlaceholder")}
+        deskripsiPlaceholder={t("kelas.facilityDescPlaceholder")}
         onAdd={() =>
           setFasilitasRows((prev) => [
             ...prev,
@@ -1320,12 +1333,12 @@ export default function KelasForm({
 
       {/* Bagian 8: Ketentuan Pendaftaran & Pembayaran */}
       <JudulDeskripsiBuilder
-        legend="Ketentuan Pendaftaran & Pembayaran"
-        subtitle="Aturan pendaftaran, kuota minimum, dan skema cicilan kelas."
+        legend={t("kelas.sectionTerms")}
+        subtitle={t("kelas.termsHint")}
         hiddenName="ketentuan_json"
         items={ketentuanRows}
-        judulPlaceholder="cth. Batas Waktu Pembayaran"
-        deskripsiPlaceholder="cth. Pembayaran diselesaikan maksimal 24 jam."
+        judulPlaceholder={t("kelas.termPlaceholder")}
+        deskripsiPlaceholder={t("kelas.termDescPlaceholder")}
         onAdd={() => {
           setKetentuanEdited(true);
           setKetentuanRows((prev) => [

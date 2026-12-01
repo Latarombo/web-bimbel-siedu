@@ -14,11 +14,11 @@ export default async function FinalCta({
 
     return (
         <section
-            className={`relative overflow-x-clip bg-white pt-20 pb-12 sm:pt-24 sm:pb-14 lg:pt-36 lg:pb-16 ${className}`}
+            className={`relative overflow-x-clip bg-white dark:bg-slate-900 pt-20 pb-12 sm:pt-24 sm:pb-14 lg:pt-36 lg:pb-16 ${className}`}
         >
             <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
                 {/* Coursera-style Soft Blue Card Container — Ringkas & Proporsional */}
-                <div className="relative rounded-2xl border border-blue-200/70 bg-[#ebf3ff] px-6 pt-8 pb-0 sm:px-8 sm:pt-10 sm:pb-0 lg:px-12 lg:py-12 xl:px-16 shadow-sm">
+                <div className="relative rounded-2xl border border-blue-200/70 dark:border-blue-500/30 bg-[#ebf3ff] dark:bg-blue-950/30 px-6 pt-8 pb-0 sm:px-8 sm:pt-10 sm:pb-0 lg:px-12 lg:py-12 xl:px-16 shadow-sm">
                     {/* Efek melengkung ribbon khas Coursera di sisi kanan — digeser lebih ke kanan */}
                     <div
                         aria-hidden="true"
@@ -54,12 +54,12 @@ export default async function FinalCta({
 
                     {/* Right Column — Heading, Copy & Action Buttons */}
                     <div className="relative z-10 text-center lg:ml-[340px] xl:ml-[380px] lg:text-left">
-                        <h2 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-[1.85rem] lg:leading-tight">
+                        <h2 className="text-balance text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl lg:text-[1.85rem] lg:leading-tight">
                             {tr('text71')}{' '}
                             <span className="text-brand">{tr('text73')}</span>
                         </h2>
 
-                        <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-slate-600 sm:text-base lg:mx-0">
+                        <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:text-base lg:mx-0">
                             {tr('text74')}
                         </p>
 
@@ -72,7 +72,7 @@ export default async function FinalCta({
                             </Link>
                             <Link
                                 href="/contact"
-                                className="inline-flex items-center justify-center rounded-lg border-2 border-brand bg-white px-5 py-2.5 text-sm font-semibold text-brand shadow-sm transition-all duration-200 hover:bg-brand-soft/40 hover:border-brand-strong active:scale-[0.98]"
+                                className="inline-flex items-center justify-center rounded-lg border-2 border-brand bg-white dark:bg-slate-900 px-5 py-2.5 text-sm font-semibold text-brand shadow-sm transition-all duration-200 hover:bg-brand-soft/40 hover:border-brand-strong active:scale-[0.98]"
                             >
                                 {tr('text75')}
                             </Link>

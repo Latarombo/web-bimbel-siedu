@@ -40,26 +40,26 @@ function hariIniWIB(): string {
 
 export const KELAS_OPTIONS = {
     TK: [
-        { value: 'TK A', label: 'TK A' },
-        { value: 'TK B', label: 'TK B' },
+        { value: 'TK A', label: 'TK A', labelKey: 'kindergartenLabel', labelValue: 'A' },
+        { value: 'TK B', label: 'TK B', labelKey: 'kindergartenLabel', labelValue: 'B' },
     ],
     SD: [
-        { value: 'Kelas 1', label: 'Kelas 1' },
-        { value: 'Kelas 2', label: 'Kelas 2' },
-        { value: 'Kelas 3', label: 'Kelas 3' },
-        { value: 'Kelas 4', label: 'Kelas 4' },
-        { value: 'Kelas 5', label: 'Kelas 5' },
-        { value: 'Kelas 6', label: 'Kelas 6' },
+        { value: 'Kelas 1', label: 'Kelas 1', labelKey: 'gradeLabel', labelValue: 1 },
+        { value: 'Kelas 2', label: 'Kelas 2', labelKey: 'gradeLabel', labelValue: 2 },
+        { value: 'Kelas 3', label: 'Kelas 3', labelKey: 'gradeLabel', labelValue: 3 },
+        { value: 'Kelas 4', label: 'Kelas 4', labelKey: 'gradeLabel', labelValue: 4 },
+        { value: 'Kelas 5', label: 'Kelas 5', labelKey: 'gradeLabel', labelValue: 5 },
+        { value: 'Kelas 6', label: 'Kelas 6', labelKey: 'gradeLabel', labelValue: 6 },
     ],
     SMP: [
-        { value: 'Kelas 7', label: 'Kelas 7' },
-        { value: 'Kelas 8', label: 'Kelas 8' },
-        { value: 'Kelas 9', label: 'Kelas 9' },
+        { value: 'Kelas 7', label: 'Kelas 7', labelKey: 'gradeLabel', labelValue: 7 },
+        { value: 'Kelas 8', label: 'Kelas 8', labelKey: 'gradeLabel', labelValue: 8 },
+        { value: 'Kelas 9', label: 'Kelas 9', labelKey: 'gradeLabel', labelValue: 9 },
     ],
     SMA: [
-        { value: 'Kelas 10', label: 'Kelas 10' },
-        { value: 'Kelas 11', label: 'Kelas 11' },
-        { value: 'Kelas 12', label: 'Kelas 12' },
+        { value: 'Kelas 10', label: 'Kelas 10', labelKey: 'gradeLabel', labelValue: 10 },
+        { value: 'Kelas 11', label: 'Kelas 11', labelKey: 'gradeLabel', labelValue: 11 },
+        { value: 'Kelas 12', label: 'Kelas 12', labelKey: 'gradeLabel', labelValue: 12 },
     ],
 } as const;
 
@@ -103,7 +103,7 @@ export function inferJenjangDanKelasFromBirthDate(birthDateStr: string): {
 function FieldIcon({ d }: { d: string }) {
     return (
         <svg
-            className="w-5 h-5 text-slate-600 shrink-0"
+            className="w-5 h-5 text-slate-600 dark:text-slate-400 shrink-0"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -155,6 +155,7 @@ export default function ChildInfoForm({
     onCancel?: () => void;
 }) {
     const t = useTranslations('auth');
+    const tg = useTranslations('public');
     const locale = useLocale();
 
     const JENJANG_LIST = [
@@ -278,7 +279,7 @@ export default function ChildInfoForm({
     };
 
     const inputBase =
-        'w-full h-11 pl-10 sm:pl-11 pr-4 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 bg-white';
+        'w-full h-11 pl-10 sm:pl-11 pr-4 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 bg-white dark:bg-slate-900';
 
     const currentKelasOptions = jenjang ? KELAS_OPTIONS[jenjang] : [];
 
@@ -287,16 +288,16 @@ export default function ChildInfoForm({
             className={
                 isModal
                     ? 'w-full'
-                    : 'bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md mx-auto transition-all'
+                    : 'bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md mx-auto transition-all'
             }
         >
             {!isModal && (
                 <>
-                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-2">
+                    <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2">
                         {title ?? t('childTitle')}
                     </h2>
                     {subtitle ? (
-                        <p className="text-sm text-slate-600 mb-6 leading-relaxed">
+                        <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed">
                             {subtitle}
                         </p>
                     ) : (
@@ -320,7 +321,7 @@ export default function ChildInfoForm({
                 <div>
                     <label
                         htmlFor="nama"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('childFullName')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -351,14 +352,14 @@ export default function ChildInfoForm({
                             className={`${inputBase} ${
                                 errors.nama
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
+                                    : 'border-slate-200 dark:border-slate-800'
                             }`}
                         />
                     </div>
                     {errors.nama ? (
                         <p
                             id="nama-error"
-                            className="mt-1.5 text-xs text-rose-600 font-medium"
+                            className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                         >
                             {errors.nama}
                         </p>
@@ -369,7 +370,7 @@ export default function ChildInfoForm({
                 <div>
                     <label
                         htmlFor="tanggal_lahir"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('childBirth')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -393,7 +394,7 @@ export default function ChildInfoForm({
                     {errors.tanggal_lahir ? (
                         <p
                             id="tgl-error"
-                            className="mt-1.5 text-xs text-rose-600 font-medium"
+                            className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                         >
                             {errors.tanggal_lahir}
                         </p>
@@ -406,7 +407,7 @@ export default function ChildInfoForm({
                     <div>
                         <label
                             htmlFor="jenjang_terakhir"
-                            className="block text-sm font-semibold text-slate-700 mb-1.5"
+                            className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                         >
                             {t('educationLevel')}{' '}
                             <span className="text-danger" aria-hidden="true">
@@ -438,7 +439,7 @@ export default function ChildInfoForm({
                         {errors.jenjang_terakhir ? (
                             <p
                                 id="jenjang-error"
-                                className="mt-1.5 text-xs text-rose-600 font-medium"
+                                className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                             >
                                 {errors.jenjang_terakhir}
                             </p>
@@ -449,7 +450,7 @@ export default function ChildInfoForm({
                     <div>
                         <label
                             htmlFor="tingkat"
-                            className="block text-sm font-semibold text-slate-700 mb-1.5"
+                            className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                         >
                             {t('classLevel')}{' '}
                             <span className="text-danger" aria-hidden="true">
@@ -467,7 +468,10 @@ export default function ChildInfoForm({
                                 setDraftField('tingkat', val);
                             }}
                             disabled={!jenjang}
-                            options={currentKelasOptions}
+                            options={currentKelasOptions.map((opt) => ({
+                                value: opt.value,
+                                label: tg(opt.labelKey, { grade: opt.labelValue }),
+                            }))}
                             placeholder={t('selectClassPrompt')}
                             modalTitle={t('classLevel')}
                             icon={<FieldIcon d={ICON_USER} />}
@@ -479,7 +483,7 @@ export default function ChildInfoForm({
                         {errors.tingkat ? (
                             <p
                                 id="tingkat-error"
-                                className="mt-1.5 text-xs text-rose-600 font-medium"
+                                className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                             >
                                 {errors.tingkat}
                             </p>
@@ -491,7 +495,7 @@ export default function ChildInfoForm({
                 <div>
                     <label
                         htmlFor="nomor_telepon"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('childPhoneLabel')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -528,15 +532,15 @@ export default function ChildInfoForm({
                             className={`${inputBase} ${
                                 errors.nomor_telepon
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
-                            } ${hpTerkunci ? 'bg-slate-50 text-slate-500' : ''}`}
+                                    : 'border-slate-200 dark:border-slate-800'
+                            } ${hpTerkunci ? 'bg-slate-50 dark:bg-slate-900/40 text-slate-500 dark:text-slate-400' : ''}`}
                         />
                     </div>
                     {ortuPunyaHp && (
                         <div className="mt-2 flex justify-end">
                             <label
                                 htmlFor="hp_sama"
-                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer select-none text-xs font-medium text-slate-600"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800/80 transition-colors cursor-pointer select-none text-xs font-medium text-slate-600 dark:text-slate-400"
                             >
                                 <span>{t('samePhone')}</span>
                                 <input
@@ -563,7 +567,7 @@ export default function ChildInfoForm({
                                 />
                                 <span
                                     aria-hidden="true"
-                                    className="w-7 h-4 rounded-full bg-slate-200 peer-checked:bg-brand relative transition-colors cursor-pointer shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-3"
+                                    className="w-7 h-4 rounded-full bg-slate-200 dark:bg-slate-700/60 peer-checked:bg-brand relative transition-colors cursor-pointer shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-white dark:after:bg-slate-900 after:transition-transform peer-checked:after:translate-x-3"
                                 />
                             </label>
                         </div>
@@ -571,7 +575,7 @@ export default function ChildInfoForm({
                     {errors.nomor_telepon ? (
                         <p
                             id="hp-error"
-                            className="mt-1.5 text-xs text-rose-600 font-medium"
+                            className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                         >
                             {errors.nomor_telepon}
                         </p>
@@ -582,10 +586,10 @@ export default function ChildInfoForm({
                 <div>
                     <label
                         htmlFor="email_notifikasi"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('childEmail')}{' '}
-                        <span className="text-xs font-normal text-slate-500">
+                        <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                             {t('optionalParen')}
                         </span>
                     </label>
@@ -619,14 +623,14 @@ export default function ChildInfoForm({
                             className={`${inputBase} ${
                                 errors.email_notifikasi
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
+                                    : 'border-slate-200 dark:border-slate-800'
                             }`}
                         />
                     </div>
                     {errors.email_notifikasi ? (
                         <p
                             id="email-error"
-                            className="mt-1.5 text-xs text-rose-600 font-medium"
+                            className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium"
                         >
                             {errors.email_notifikasi}
                         </p>
@@ -635,11 +639,11 @@ export default function ChildInfoForm({
 
                 {state.error ? (
                     <div
-                        className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                        className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300"
                         role="alert"
                     >
                         <svg
-                            className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                            className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"

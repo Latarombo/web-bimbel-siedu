@@ -174,7 +174,7 @@ export function AdminHeader({
             {/* Sisi kanan: bahasa + notifikasi + profil */}
             <div className="flex items-center gap-2 sm:gap-3">
                 <div className="flex items-center">
-                    <LanguageSwitcher variant="icon" placement="bottom" align="right" />
+                    <LanguageSwitcher compact placement="bottom" align="right" />
                 </div>
 
                 {/* Notifikasi */}
@@ -257,7 +257,7 @@ export function AdminHeader({
                                                     </p>
                                                 </div>
                                                 {item.href && (
-                                                    <ChevronRight className="size-4 shrink-0 self-center text-slate-400" />
+                                                    <ChevronRight className="size-4 shrink-0 self-center text-slate-400 dark:text-slate-500" />
                                                 )}
                                             </div>
                                         );

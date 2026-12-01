@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -41,7 +42,7 @@ export function FilterDropdown<T extends string = string>({
   value,
   onChange,
   options,
-  placeholder = "Pilih…",
+  placeholder,
   triggerLabel,
   prefixLabel,
   icon,
@@ -56,6 +57,7 @@ export function FilterDropdown<T extends string = string>({
   portal,
   container,
 }: FilterDropdownProps<T>) {
+  const t = useTranslations("common");
   const [searchQuery, setSearchQuery] = React.useState("");
   const isSm = size === "sm";
 
@@ -68,7 +70,8 @@ export function FilterDropdown<T extends string = string>({
   }, [options, searchQuery, shouldSearch]);
 
   const selectedOption = options.find((opt) => opt.value === value);
-  const displayLabel = triggerLabel ?? selectedOption?.label ?? placeholder;
+  const displayLabel =
+    triggerLabel ?? selectedOption?.label ?? placeholder ?? t("selectPlaceholder");
 
   return (
     <div className={cn("inline-block", className)}>
@@ -91,7 +94,7 @@ export function FilterDropdown<T extends string = string>({
           >
             <div className="flex items-center gap-1.5 truncate">
               {icon && (
-                <span className="text-slate-400 size-3.5 shrink-0 flex items-center justify-center" aria-hidden="true">
+                <span className="text-slate-400 dark:text-slate-500 size-3.5 shrink-0 flex items-center justify-center" aria-hidden="true">
                   {icon}
                 </span>
               )}
@@ -103,7 +106,7 @@ export function FilterDropdown<T extends string = string>({
               <span className="truncate">{displayLabel}</span>
             </div>
             <ChevronDown
-              className="size-3.5 text-slate-400 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-180 group-data-[state=open]:text-brand"
+              className="size-3.5 text-slate-400 dark:text-slate-500 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-180 group-data-[state=open]:text-brand"
               aria-hidden="true"
             />
           </button>
@@ -122,15 +125,15 @@ export function FilterDropdown<T extends string = string>({
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
             >
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 pointer-events-none" aria-hidden="true" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-slate-400 dark:text-slate-500 pointer-events-none" aria-hidden="true" />
               <input
                 type="text"
                 autoFocus
-                placeholder="Cari opsi…"
+                placeholder={t("searchOptions")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()}
-                className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 py-1.5 pl-8 pr-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
+                className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 py-1.5 pl-8 pr-2.5 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
               />
             </div>
           ) : null}
@@ -146,7 +149,7 @@ export function FilterDropdown<T extends string = string>({
                 <DropdownMenuRadioItem key={opt.value} value={opt.value} className="rounded-md">
                   <div className="flex items-center gap-2 truncate">
                     {opt.icon && (
-                      <span className="size-4 shrink-0 text-slate-400" aria-hidden="true">
+                      <span className="size-4 shrink-0 text-slate-400 dark:text-slate-500" aria-hidden="true">
                         {opt.icon}
                       </span>
                     )}
@@ -156,7 +159,7 @@ export function FilterDropdown<T extends string = string>({
               ))
             ) : (
               <p className="px-3 py-3 text-center text-xs text-slate-400 dark:text-slate-500">
-                Tidak ada opsi yang cocok.
+                {t("noMatchingOptions")}
               </p>
             )}
           </DropdownMenuRadioGroup>

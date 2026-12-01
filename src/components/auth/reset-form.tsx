@@ -38,7 +38,7 @@ export default function ResetForm({
         return (
             <div className="text-center py-2">
                 {/* Badge Ikon Centang Hijau Emerald Siedu (Proporsional h-14 w-14) */}
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-xs">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 shadow-xs">
                     <svg
                         className="h-7 w-7"
                         fill="none"
@@ -56,10 +56,10 @@ export default function ResetForm({
                 </div>
 
                 {/* Judul & Subtitle Sesuai Proporsi Halaman Lupa Password */}
-                <h2 className="text-2xl sm:text-[22px] font-bold text-slate-900 tracking-tight mb-2">
+                <h2 className="text-2xl sm:text-[22px] font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-2">
                     {t('resetSuccessTitle')}
                 </h2>
-                <p className="text-sm text-slate-600 mb-6 leading-relaxed max-w-sm mx-auto">
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed max-w-sm mx-auto">
                     {t('resetSuccessSubtitle')}
                 </p>
 
@@ -91,7 +91,7 @@ export default function ResetForm({
         <div>
             {/* Header Kartu: Badge Ikon Kunci Biru Siedu (Proporsional h-14 w-14) */}
             <div className="text-center mb-6">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-brand shadow-xs">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-500/15 text-brand shadow-xs">
                     <svg
                         className="h-7 w-7"
                         fill="none"
@@ -107,14 +107,14 @@ export default function ResetForm({
                         />
                     </svg>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-2">
                     {t('setNewPasswordTitle')}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
                     {t('setNewPasswordSubtitle')}
                 </p>
                 {email && (
-                    <p className="mt-1.5 text-xs font-medium text-slate-500">
+                    <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                         {email}
                     </p>
                 )}
@@ -125,11 +125,11 @@ export default function ResetForm({
 
                 {state.error ? (
                     <div
-                        className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-4"
+                        className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300 mb-4"
                         role="alert"
                     >
                         <svg
-                            className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                            className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -159,7 +159,7 @@ export default function ResetForm({
                 <div>
                     <label
                         htmlFor="password"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('password')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -179,16 +179,16 @@ export default function ResetForm({
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder={t('createPassword')}
                             disabled={pending}
-                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                 state.fieldErrors?.password
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
+                                    : 'border-slate-200 dark:border-slate-800'
                             }`}
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 focus:outline-none cursor-pointer transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none cursor-pointer transition-colors"
                             aria-label={
                                 showPassword
                                     ? t('hidePassword')
@@ -238,8 +238,8 @@ export default function ResetForm({
                         <li
                             className={`flex items-center gap-1.5 text-xs ${
                                 password.length >= 8
-                                    ? 'text-emerald-600'
-                                    : 'text-slate-600'
+                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    : 'text-slate-600 dark:text-slate-400'
                             }`}
                         >
                             {password.length >= 8 ? (
@@ -260,7 +260,7 @@ export default function ResetForm({
                                 </svg>
                             ) : (
                                 <span
-                                    className="w-3.5 h-3.5 shrink-0 rounded-full border border-slate-300"
+                                    className="w-3.5 h-3.5 shrink-0 rounded-full border border-slate-300 dark:border-slate-700"
                                     aria-hidden="true"
                                 />
                             )}
@@ -269,7 +269,7 @@ export default function ResetForm({
                     </ul>
 
                     {state.fieldErrors?.password ? (
-                        <p className="mt-1 text-xs text-rose-600 font-medium">
+                        <p className="mt-1 text-xs text-rose-600 dark:text-rose-400 font-medium">
                             {state.fieldErrors.password}
                         </p>
                     ) : null}
@@ -279,7 +279,7 @@ export default function ResetForm({
                 <div>
                     <label
                         htmlFor="password_confirm"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('confirmPassword')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -299,11 +299,11 @@ export default function ResetForm({
                             onChange={(e) => setPasswordConfirm(e.target.value)}
                             placeholder={t('confirmPassword')}
                             disabled={pending}
-                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                 isMismatch ||
                                 state.fieldErrors?.password_confirm
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
+                                    : 'border-slate-200 dark:border-slate-800'
                             }`}
                         />
                         <button
@@ -311,7 +311,7 @@ export default function ResetForm({
                             onClick={() =>
                                 setShowPasswordConfirm(!showPasswordConfirm)
                             }
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 focus:outline-none cursor-pointer transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none cursor-pointer transition-colors"
                             aria-label={
                                 showPasswordConfirm
                                     ? t('hidePassword')
@@ -356,11 +356,11 @@ export default function ResetForm({
                         </button>
                     </div>
                     {isMismatch ? (
-                        <p className="mt-1.5 text-xs text-rose-600 font-medium">
+                        <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
                             {t('passwordMismatch')}
                         </p>
                     ) : state.fieldErrors?.password_confirm ? (
-                        <p className="mt-1.5 text-xs text-rose-600 font-medium">
+                        <p className="mt-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
                             {state.fieldErrors.password_confirm}
                         </p>
                     ) : null}

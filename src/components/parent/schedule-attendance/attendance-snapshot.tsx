@@ -53,8 +53,8 @@ export function AttendanceSnapshot() {
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-bold text-slate-900">{percentage}%</span>
-              <span className="text-[10px] uppercase font-semibold text-slate-500">{tr("text116")}</span>
+              <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">{percentage}%</span>
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">{tr("text116")}</span>
             </div>
           </div>
         </CardPad>

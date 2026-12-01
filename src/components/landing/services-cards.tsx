@@ -41,7 +41,7 @@ export default async function ServicesCards() {
     ];
 
     return (
-        <section className="bg-white">
+        <section className="bg-white dark:bg-slate-900">
             <div className="mx-auto max-w-7xl px-4 pb-24 pt-8 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-2xl text-center">
                     <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">

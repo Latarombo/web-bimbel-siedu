@@ -115,7 +115,7 @@ export function ChildEditForm({
     const umur = hitungUmur(anak.tanggalLahir, tr);
 
     const inputBase =
-        'w-full h-11 pl-10 pr-4 text-base sm:text-sm text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all placeholder:text-slate-500 bg-white';
+        'w-full h-11 pl-10 pr-4 text-base sm:text-sm text-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand transition-all placeholder:text-slate-500 dark:placeholder:text-slate-400 bg-white dark:bg-slate-900';
 
     const currentKelasOptions = jenjang ? KELAS_OPTIONS[jenjang] : [];
 
@@ -152,7 +152,7 @@ export function ChildEditForm({
                                 {inisial}
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
+                                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight truncate">
                                     {anak.nama}
                                 </h3>
                                 <div className="mt-1 flex items-center gap-1.5 flex-wrap">
@@ -165,40 +165,39 @@ export function ChildEditForm({
                                             ? ` • ${anak.tingkat}`
                                             : ''}
                                     </span>
-                                    <span className="text-xs text-slate-500 font-medium">
+                                    <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                                         {umur}
                                     </span>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="flex items-start gap-2.5 rounded-xl bg-amber-50/90 border border-amber-200/90 p-3 text-xs text-amber-800">
-                            <Lock className="size-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="flex items-start gap-2.5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/90 dark:border-amber-500/30 p-3 text-xs text-amber-800 dark:text-amber-300">
+                            <Lock className="size-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                             <p className="leading-relaxed">
-                                {tr('editLockedNotice') ||
-                                    'Data profil anak terkunci secara penuh karena sedang terdaftar dalam kelas aktif Siedu.'}
+                                {tr('editLockedNotice')}
                             </p>
                         </div>
                     </div>
 
                     {/* Rincian Kontak Statis */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-xs text-slate-700">
+                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 p-4 space-y-2.5 text-xs text-slate-700 dark:text-slate-300">
                         <div className="flex items-center justify-between">
-                            <span className="text-slate-500 flex items-center gap-1.5">
-                                <Phone className="size-3.5 text-slate-400" />{' '}
+                            <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                <Phone className="size-3.5 text-slate-400 dark:text-slate-500" />{' '}
                                 {t('childPhone')}
                             </span>
-                            <span className="font-semibold tabular-nums text-slate-900">
+                            <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                                 {formatPhoneDisplay(anak.nomorTelepon)}
                             </span>
                         </div>
                         {anak.emailNotifikasi && (
                             <div className="flex items-center justify-between">
-                                <span className="text-slate-500 flex items-center gap-1.5">
-                                    <Mail className="size-3.5 text-slate-400" />{' '}
+                                <span className="text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                                    <Mail className="size-3.5 text-slate-400 dark:text-slate-500" />{' '}
                                     {t('childEmail')}
                                 </span>
-                                <span className="font-semibold text-slate-900">
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">
                                     {anak.emailNotifikasi}
                                 </span>
                             </div>
@@ -232,7 +231,7 @@ export function ChildEditForm({
                         <div>
                             <label
                                 htmlFor="nama"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('childFullName')}{' '}
                                 <span
@@ -244,7 +243,7 @@ export function ChildEditForm({
                             </label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                                    <User className="size-4 sm:size-5 text-slate-600 shrink-0" />
+                                    <User className="size-4 sm:size-5 text-slate-600 dark:text-slate-400 shrink-0" />
                                 </span>
                                 <input
                                     type="text"
@@ -269,7 +268,7 @@ export function ChildEditForm({
                             {errors.nama && (
                                 <p
                                     id="nama-error"
-                                    className="mt-1 text-xs text-rose-600"
+                                    className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                                 >
                                     {errors.nama}
                                 </p>
@@ -280,7 +279,7 @@ export function ChildEditForm({
                         <div>
                             <label
                                 htmlFor="tanggal_lahir"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('childBirth')}{' '}
                                 <span
@@ -317,7 +316,7 @@ export function ChildEditForm({
                             {errors.tanggal_lahir && (
                                 <p
                                     id="birth-error"
-                                    className="mt-1 text-xs text-rose-600"
+                                    className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                                 >
                                     {errors.tanggal_lahir}
                                 </p>
@@ -329,7 +328,7 @@ export function ChildEditForm({
                             <div>
                                 <label
                                     htmlFor="jenjang_terakhir"
-                                    className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                    className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                                 >
                                     {t('educationLevel')}{' '}
                                     <span
@@ -367,14 +366,14 @@ export function ChildEditForm({
                                     placeholder={t('selectEducationLevel')}
                                     modalTitle={t('educationLevel')}
                                     icon={
-                                        <BookOpen className="size-4 sm:size-5 text-slate-600" />
+                                        <BookOpen className="size-4 sm:size-5 text-slate-600 dark:text-slate-400" />
                                     }
                                     ariaInvalid={Boolean(
                                         errors.jenjang_terakhir,
                                     )}
                                 />
                                 {errors.jenjang_terakhir && (
-                                    <p className="mt-1 text-xs text-rose-600">
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                         {errors.jenjang_terakhir}
                                     </p>
                                 )}
@@ -383,7 +382,7 @@ export function ChildEditForm({
                             <div>
                                 <label
                                     htmlFor="tingkat"
-                                    className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                    className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                                 >
                                     {t('classLevel')}{' '}
                                     <span
@@ -404,12 +403,12 @@ export function ChildEditForm({
                                     placeholder={t('selectClassPrompt')}
                                     modalTitle={t('classLevel')}
                                     icon={
-                                        <BookOpen className="size-4 sm:size-5 text-slate-600" />
+                                        <BookOpen className="size-4 sm:size-5 text-slate-600 dark:text-slate-400" />
                                     }
                                     ariaInvalid={Boolean(errors.tingkat)}
                                 />
                                 {errors.tingkat && (
-                                    <p className="mt-1 text-xs text-rose-600">
+                                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                                         {errors.tingkat}
                                     </p>
                                 )}
@@ -418,12 +417,12 @@ export function ChildEditForm({
                     </>
 
                     {/* KONTAK & KOMUNIKASI (Dapat Diubah Orang Tua Saat Belum Ada Kelas Aktif) */}
-                    <div className="pt-2 border-t border-slate-100 space-y-4">
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800/70 space-y-4">
                         {/* Field Nomor Telepon Anak */}
                         <div>
                             <label
                                 htmlFor="nomor_telepon"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('childPhoneLabel')}{' '}
                                 <span
@@ -435,7 +434,7 @@ export function ChildEditForm({
                             </label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                                    <Phone className="size-4 sm:size-5 text-slate-600 shrink-0" />
+                                    <Phone className="size-4 sm:size-5 text-slate-600 dark:text-slate-400 shrink-0" />
                                 </span>
                                 <input
                                     type="tel"
@@ -464,7 +463,7 @@ export function ChildEditForm({
                                 <div className="mt-2 flex justify-end">
                                     <label
                                         htmlFor="hp_sama"
-                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition-colors cursor-pointer select-none text-xs font-medium text-slate-600"
+                                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800/80 transition-colors cursor-pointer select-none text-xs font-medium text-slate-600 dark:text-slate-400"
                                     >
                                         <span>{t('samePhone')}</span>
                                         <input
@@ -486,7 +485,7 @@ export function ChildEditForm({
                                         />
                                         <span
                                             aria-hidden="true"
-                                            className="w-7 h-4 rounded-full bg-slate-200 peer-checked:bg-brand relative transition-colors cursor-pointer shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-3"
+                                            className="w-7 h-4 rounded-full bg-slate-200 dark:bg-slate-700/60 peer-checked:bg-brand relative transition-colors cursor-pointer shrink-0 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-3 after:h-3 after:rounded-full after:bg-white dark:after:bg-slate-900 after:transition-transform peer-checked:after:translate-x-3"
                                         />
                                     </label>
                                 </div>
@@ -494,7 +493,7 @@ export function ChildEditForm({
                             {errors.nomor_telepon && (
                                 <p
                                     id="phone-error"
-                                    className="mt-1 text-xs text-rose-600"
+                                    className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                                 >
                                     {errors.nomor_telepon}
                                 </p>
@@ -505,16 +504,16 @@ export function ChildEditForm({
                         <div>
                             <label
                                 htmlFor="email_notifikasi"
-                                className="block text-sm font-semibold text-slate-700 mb-1.5"
+                                className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                             >
                                 {t('childEmail')}{' '}
-                                <span className="text-xs font-normal text-slate-500">
+                                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
                                     {t('optionalParen')}
                                 </span>
                             </label>
                             <div className="relative">
                                 <span className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none">
-                                    <Mail className="size-4 sm:size-5 text-slate-600 shrink-0" />
+                                    <Mail className="size-4 sm:size-5 text-slate-600 dark:text-slate-400 shrink-0" />
                                 </span>
                                 <input
                                     type="email"
@@ -547,7 +546,7 @@ export function ChildEditForm({
                             {errors.email_notifikasi && (
                                 <p
                                     id="email-error"
-                                    className="mt-1 text-xs text-rose-600"
+                                    className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                                 >
                                     {errors.email_notifikasi}
                                 </p>
@@ -558,11 +557,11 @@ export function ChildEditForm({
                     {/* Global Error Banner */}
                     {state.error && (
                         <div
-                            className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+                            className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300"
                             role="alert"
                         >
                             <svg
-                                className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                                className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                                 fill="none"
                                 stroke="currentColor"
                                 viewBox="0 0 24 24"
@@ -604,14 +603,14 @@ export function ChildEditForm({
                             <button
                                 type="button"
                                 onClick={onCancel}
-                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 text-slate-700 dark:text-slate-200 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
+                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-slate-100 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
                             >
                                 <span>{tr('cancel')}</span>
                             </button>
                         ) : (
                             <Link
                                 href="/children"
-                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 hover:text-slate-900 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
+                                className="w-full flex items-center justify-center py-2.5 sm:py-3 px-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 text-xs sm:text-sm font-semibold transition-all duration-150 active:scale-[0.99] cursor-pointer shadow-xs"
                             >
                                 <span>{tr('cancelBackChildren')}</span>
                             </Link>

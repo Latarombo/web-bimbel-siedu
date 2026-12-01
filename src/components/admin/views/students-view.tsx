@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useMemo, useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -74,6 +75,8 @@ function AnakForm({
   );
 
   const [isPendingTransition, startTransition] = useTransition();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveAnakAdmin(prev, formData);
@@ -118,15 +121,15 @@ function AnakForm({
       noValidate
     >
       {student ? <input type="hidden" name="anak_id" value={student.id} /> : null}
-      <Field label="Orang Tua / Wali" required error={err('orang_tua_id')}>
+      <Field label={t('parentGuardian')} required error={err('orang_tua_id')}>
         <Combobox
           name="orang_tua_id"
           required
           value={selectedParentId}
           onValueChange={handleParentChange}
-          placeholder="— pilih orang tua —"
-          searchPlaceholder="Cari nama atau telepon orang tua…"
-          emptyText="Orang tua tidak ditemukan."
+          placeholder={t('parentPick')}
+          searchPlaceholder={t('parentSearch')}
+          emptyText={t('parentNotFound')}
           options={parentOptions.map((o) => {
             const phoneDisplay = o.telepon ? formatPhoneDisplay(o.telepon, '') : '';
             return {
@@ -138,15 +141,15 @@ function AnakForm({
         />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nama Anak" required error={err('nama')}>
+        <Field label={t('studentName')} required error={err('nama')}>
           <Input name="nama" required maxLength={100} defaultValue={student?.nama ?? ''} />
         </Field>
-        <Field label="Tanggal Lahir" required error={err('tanggal_lahir')}>
+        <Field label={t('birthDate')} required error={err('tanggal_lahir')}>
           <Input type="date" name="tanggal_lahir" required defaultValue={student?.tanggalLahir ?? ''} />
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Jenjang" required error={err('jenjang_terakhir')}>
+        <Field label={tf('kelas.level')} required error={err('jenjang_terakhir')}>
           <Select name="jenjang_terakhir" required defaultValue={student?.jenjang || 'SD'}>
             <option value="TK">TK</option>
             <option value="SD">SD</option>
@@ -154,41 +157,41 @@ function AnakForm({
             <option value="SMA">SMA</option>
           </Select>
         </Field>
-        <Field label="Tingkat / Kelas" error={err('tingkat')}>
-          <Input name="tingkat" maxLength={30} placeholder="cth. Kelas 6" defaultValue={student?.tingkat ?? ''} />
+        <Field label={tf('kelas.grade')} error={err('tingkat')}>
+          <Input name="tingkat" maxLength={30} placeholder={tf('kelas.gradePlaceholder')} defaultValue={student?.tingkat ?? ''} />
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nomor Telepon" error={err('nomor_telepon')}>
+        <Field label={tf('common.phoneNumber')} error={err('nomor_telepon')}>
           <Input
             name="nomor_telepon"
             type="tel"
             inputMode="tel"
             autoComplete="tel"
             maxLength={PHONE_INPUT_MAX_LENGTH}
-            placeholder={`${PHONE_PLACEHOLDER} (opsional)`}
+            placeholder={`${PHONE_PLACEHOLDER} ${tf('common.optional')}`}
             defaultValue={normalizePhoneForInput(student?.nomorTelepon)}
             onInput={(e) => {
               e.currentTarget.value = sanitizePhoneInput(e.currentTarget.value);
             }}
           />
         </Field>
-        <Field label="Email" error={err('email')}>
+        <Field label={tf('common.email')} error={err('email')}>
           <Input
             type="email"
             name="email"
             maxLength={255}
-            placeholder="Email anak (opsional)"
+            placeholder={t('studentEmailPlaceholder')}
             value={emailValue}
             onChange={(e) => setEmailValue(e.target.value)}
           />
         </Field>
       </div>
-      <Field label="Alamat" error={err('alamat')}>
+      <Field label={tf('common.address')} error={err('alamat')}>
         <Input
           name="alamat"
           maxLength={500}
-          placeholder="Alamat anak (opsional)"
+          placeholder={t('studentAddressPlaceholder')}
           value={alamatValue}
           onChange={(e) => setAlamatValue(e.target.value)}
         />
@@ -200,7 +203,7 @@ function AnakForm({
       ) : null}
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
+          {isSubmitting ? tf('common.saving') : tf('common.save')}
         </Button>
       </div>
     </form>
@@ -215,6 +218,8 @@ export function AdminStudentsView({
   parentOptions: ParentOption[];
 }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [search, setSearch] = useState('');
   const [jenjangFilter, setJenjangFilter] = useState('all');
   const [page, setPage] = useState(1);
@@ -276,8 +281,8 @@ export function AdminStudentsView({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Data Anak / Siswa"
-        description="Kelola profil lengkap siswa, jenjang pendidikan, kontak, dan orang tua terkait."
+        title={t('studentsTitle')}
+        description={t('studentsDesc')}
       />
 
       <AdminTableShell
@@ -286,24 +291,24 @@ export function AdminStudentsView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari siswa, orang tua, atau tingkat…"
-        searchAriaLabel="Cari anak"
-        tableAriaLabel="Tabel data anak"
+        searchPlaceholder={t('studentsSearch')}
+        searchAriaLabel={t('studentsSearchAria')}
+        tableAriaLabel={t('studentsTableAria')}
         minWidthClass="min-w-[1140px]"
         totalRawCount={students.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="anak"
+        itemLabel={t('studentsItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setJenjangFilter('all');
           setPage(1);
         }}
-        emptyTitle="Belum ada data anak"
-        emptyDescription="Tambahkan data anak baru untuk mendaftarkan siswa ke kelas."
+        emptyTitle={t('studentsEmptyTitle')}
+        emptyDescription={t('studentsEmptyDesc')}
         toolbarRight={
           <>
             <FilterDropdown
@@ -313,9 +318,9 @@ export function AdminStudentsView({
                 setPage(1);
               }}
               size="sm"
-              prefixLabel="Jenjang:"
+              prefixLabel={t('levelFilter')}
               options={[
-                { value: 'all', label: 'Semua' },
+                { value: 'all', label: t('text67') },
                 { value: 'TK', label: 'TK' },
                 { value: 'SD', label: 'SD' },
                 { value: 'SMP', label: 'SMP' },
@@ -330,21 +335,21 @@ export function AdminStudentsView({
               }}
               className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
             >
-              Tambah Anak
+              {t('addStudent')}
             </button>
           </>
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Nama Anak"
+                label={t('studentName')}
                 tone="blue"
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
@@ -353,7 +358,7 @@ export function AdminStudentsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Nama Orang Tua"
+                label={t('parentName')}
                 tone="blue"
                 active={sort?.key === 'orangTua'}
                 dir={sort?.dir}
@@ -362,7 +367,7 @@ export function AdminStudentsView({
             </th>
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
-                label="Jenjang"
+                label={tf('kelas.level')}
                 tone="blue"
                 align="center"
                 active={sort?.key === 'jenjang'}
@@ -371,17 +376,17 @@ export function AdminStudentsView({
               />
             </th>
             <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">
-              Nomor Telepon
+              {tf('common.phoneNumber')}
             </th>
             <th scope="col" className="py-3 px-4 whitespace-nowrap">
-              Email
+              {tf('common.email')}
             </th>
             <th scope="col" className="py-3 px-4 whitespace-nowrap">
-              Alamat
+              {tf('common.address')}
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Tanggal Lahir"
+                label={t('birthDate')}
                 tone="blue"
                 align="right"
                 active={sort?.key === 'tanggalLahir'}
@@ -391,7 +396,7 @@ export function AdminStudentsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Tingkat / Kelas"
+                label={tf('kelas.grade')}
                 tone="blue"
                 active={sort?.key === 'tingkat'}
                 dir={sort?.dir}
@@ -400,9 +405,9 @@ export function AdminStudentsView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -442,13 +447,13 @@ export function AdminStudentsView({
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 {emailDisplay ? (
                   <OverflowTooltip
-                    content={`${emailDisplay}${!s.email ? ' (wali)' : ''}`}
+                    content={`${emailDisplay}${!s.email ? ` ${t('guardianTag')}` : ''}`}
                     wrapperClassName="max-w-[200px]"
                   >
                     <span data-truncate className="block truncate">
                       {emailDisplay}
                       {!s.email ? (
-                        <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
+                        <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-500">{t('guardianTag')}</span>
                       ) : null}
                     </span>
                   </OverflowTooltip>
@@ -459,13 +464,13 @@ export function AdminStudentsView({
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[220px]">
                 {alamatDisplay ? (
                   <OverflowTooltip
-                    content={`${alamatDisplay}${!s.alamat ? ' (wali)' : ''}`}
+                    content={`${alamatDisplay}${!s.alamat ? ` ${t('guardianTag')}` : ''}`}
                     wrapperClassName="max-w-[200px]"
                   >
                     <span data-truncate className="block truncate">
                       {alamatDisplay}
                       {!s.alamat ? (
-                        <span className="ml-1 text-[10px] text-slate-400">(wali)</span>
+                        <span className="ml-1 text-[10px] text-slate-400 dark:text-slate-500">{t('guardianTag')}</span>
                       ) : null}
                     </span>
                   </OverflowTooltip>
@@ -479,22 +484,22 @@ export function AdminStudentsView({
               <td className="px-4 py-3 text-xs text-slate-700 dark:text-slate-300 max-w-[150px]">
                 <TruncatedText text={s.tingkat} maxWidthClass="max-w-[130px]" />
               </td>
-              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
                   <RowActionIconBtn
                     onClick={() => {
                       setEditing(s);
                       setFormOpen(true);
                     }}
-                    ariaLabel={`Edit anak ${s.nama}`}
-                    title="Edit anak"
+                    ariaLabel={t('studentEditAria', { name: s.nama })}
+                    title={t('studentEdit')}
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
                   <RowActionIconBtn
                     onClick={() => setDeleting(s)}
-                    ariaLabel={`Hapus anak ${s.nama}`}
-                    title="Hapus anak"
+                    ariaLabel={t('studentDeleteAria', { name: s.nama })}
+                    title={t('studentDelete')}
                     tone="danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -509,8 +514,8 @@ export function AdminStudentsView({
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Anak: ${editing.nama}` : 'Tambah Anak Baru'}
-        subtitle="Lengkapi identitas anak, orang tua, jenjang, kontak, dan alamat."
+        title={editing ? t('editStudentTitle', { name: editing.nama }) : t('addStudentTitle')}
+        subtitle={t('studentFormSubtitle')}
         maxWidthClass="sm:max-w-lg"
       >
         <AnakForm
@@ -527,10 +532,10 @@ export function AdminStudentsView({
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Data Anak"
+        title={t('deleteStudentTitle')}
         itemName={deleting?.nama ?? ''}
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusAnakAdmin(deleting.id);
           if (res.ok) router.refresh();
           return res;

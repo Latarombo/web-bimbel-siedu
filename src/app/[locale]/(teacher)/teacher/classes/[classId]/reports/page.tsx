@@ -1,4 +1,4 @@
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound, redirect } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
 import { auth } from '@/lib/auth';
@@ -16,6 +16,7 @@ export default async function TeacherClassReportsPage({
     params: Promise<{ classId: string }>;
 }) {
     const locale = await getLocale();
+    const t = await getTranslations('teacher');
     const session = await auth();
     if (!session?.user) return redirect('/login?next=/teacher/dashboard');
 
@@ -61,17 +62,17 @@ export default async function TeacherClassReportsPage({
                     className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
                 >
                     <ArrowLeft className="size-4" />
-                    <span>Kembali ke Detail Kelas</span>
+                    <span>{t('reportListBack')}</span>
                 </Link>
                 <div className="mt-2 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
-                            Rapor Semester: {raporData.namaMapel}
+                            {t('reportListTitle', { subject: raporData.namaMapel })}
                         </h1>
                         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                             {raporData.jenjang}{' '}
                             {raporData.tingkat ? `· ${raporData.tingkat}` : ''}{' '}
-                            · Periode: {raporData.namaPeriode}
+                            {t('reportListPeriod', { period: raporData.namaPeriode })}
                         </p>
                     </div>
                 </div>
@@ -81,49 +82,49 @@ export default async function TeacherClassReportsPage({
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Total Siswa
+                        {t('reportListTotalStudents')}
                     </span>
                     <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
                         {totalSiswa}
                     </p>
-                    <span className="mt-1 block text-2xs text-slate-500">
-                        Terdaftar di kelas
+                    <span className="mt-1 block text-2xs text-slate-500 dark:text-slate-400">
+                        {t('reportListRegistered')}
                     </span>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Rapor Diterbitkan
+                        {t('reportListPublished')}
                     </span>
                     <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
                         {totalDiterbitkan}/{totalSiswa}
                     </p>
-                    <span className="mt-1 block text-2xs text-slate-500">
-                        Telah sampai ke ortu
+                    <span className="mt-1 block text-2xs text-slate-500 dark:text-slate-400">
+                        {t('reportListPublishedDesc')}
                     </span>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Rata-rata Nilai
+                        {t('reportListAverage')}
                     </span>
                     <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
                         {rataRataKelas != null ? rataRataKelas : "—"}
                     </p>
-                    <span className="mt-1 block text-2xs text-slate-500">
-                        Skala 100 akumulasi
+                    <span className="mt-1 block text-2xs text-slate-500 dark:text-slate-400">
+                        {t('reportListAverageDesc')}
                     </span>
                 </div>
 
                 <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-2xs">
                     <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-                        Rata-rata Presensi
+                        {t('reportListAttendance')}
                     </span>
                     <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
                         {rataKehadiranKelas}%
                     </p>
-                    <span className="mt-1 block text-2xs text-slate-500">
-                        Kehadiran seluruh sesi
+                    <span className="mt-1 block text-2xs text-slate-500 dark:text-slate-400">
+                        {t('reportListAttendanceDesc')}
                     </span>
                 </div>
             </div>
@@ -132,11 +133,10 @@ export default async function TeacherClassReportsPage({
             <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden">
                 <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
                     <h2 className="text-sm font-semibold text-slate-950 dark:text-slate-50">
-                        Daftar Evaluasi Rapor Siswa
+                        {t('reportListTableTitle')}
                     </h2>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        Buka rapor tiap siswa untuk memeriksa perhitungan
-                        otomatis dan memberikan catatan nilai subjektif.
+                        {t('reportListTableDesc')}
                     </p>
                 </div>
 
@@ -145,24 +145,24 @@ export default async function TeacherClassReportsPage({
                         <thead className="bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100 border-b border-blue-200 dark:border-blue-900">
                             <tr>
                                 <th className="py-3 px-4 text-center w-12">
-                                    No
+                                    {t('classDetailTableNo')}
                                 </th>
                                 <th className="py-3 px-4 text-left">
-                                    Nama Siswa
+                                    {t('reportListStudentName')}
                                 </th>
                                 <th className="py-3 px-4 text-right">
-                                    Kehadiran
+                                    {t('classDetailAttendanceColumn')}
                                 </th>
                                 <th className="py-3 px-4 text-right">
-                                    Tugas Dinilai
+                                    {t('gradesViewGradedTasksColumn')}
                                 </th>
                                 <th className="py-3 px-4 text-right">
-                                    Rata-rata Nilai
+                                    {t('reportListAverage')}
                                 </th>
                                 <th className="py-3 px-4 text-center">
-                                    Status Rapor
+                                    {t('reportListStatusColumn')}
                                 </th>
-                                <th className="py-3 px-4 text-right">Aksi</th>
+                                <th className="py-3 px-4 text-right">{t('actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -170,10 +170,9 @@ export default async function TeacherClassReportsPage({
                                 <tr>
                                     <td
                                         colSpan={7}
-                                        className="py-12 text-center text-slate-500"
+                                        className="py-12 text-center text-slate-500 dark:text-slate-400"
                                     >
-                                        Tidak ada siswa terdaftar pada kelas
-                                        ini.
+                                        {t('reportListEmpty')}
                                     </td>
                                 </tr>
                             ) : (
@@ -197,7 +196,7 @@ export default async function TeacherClassReportsPage({
                                             </span>
                                         </td>
                                         <td className="py-3 px-4 text-right tabular-nums text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                                            {s.totalTugasDinilai} tugas
+                                            {t('gradesViewTaskCount', { count: s.totalTugasDinilai })}
                                         </td>
                                         <td className="py-3 px-4 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums text-sm">
                                             {s.rataRataNilai != null
@@ -217,22 +216,26 @@ export default async function TeacherClassReportsPage({
                                                 }
                                             >
                                                 {s.statusRapor === 'diterbitkan'
-                                                    ? 'Diterbitkan'
+                                                    ? t('gradesViewPublishedLabel')
                                                     : s.statusRapor === 'draf'
-                                                      ? 'Draf Catatan'
-                                                      : 'Belum Diisi'}
+                                                      ? t('reportListBadgeDraft')
+                                                      : t('reportListBadgeEmpty')}
                                             </Badge>
                                         </td>
                                         <td className="py-3 px-4 text-right">
                                             <div className="flex items-center justify-end gap-1">
                                                 <TableActionIconLink
                                                     href={`/teacher/classes/${kid}/reports/${s.pendaftaranId}`}
-                                                    ariaLabel={`${s.statusRapor === 'belum_diisi' ? 'Isi' : 'Buka'} rapor ${s.nama}`}
+                                                    ariaLabel={
+                                                        s.statusRapor === 'belum_diisi'
+                                                            ? t('reportListFillAria', { name: s.nama })
+                                                            : t('reportListOpenAria', { name: s.nama })
+                                                    }
                                                     tooltip={
                                                         s.statusRapor ===
                                                         'belum_diisi'
-                                                            ? 'Isi Rapor'
-                                                            : 'Buka Rapor'
+                                                            ? t('reportListFill')
+                                                            : t('reportListOpen')
                                                     }
                                                     tone="primary"
                                                 >

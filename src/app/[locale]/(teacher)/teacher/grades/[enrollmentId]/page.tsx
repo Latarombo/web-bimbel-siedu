@@ -82,7 +82,7 @@ export default async function GradeInputPage({
     const k = kelasMap.get(rp.kelasId);
     return {
       pendaftaranId: rp.id,
-      namaKelas: k ? `${k.mapel || k.nama} · ${k.jenjang}` : `Kelas #${rp.kelasId}`,
+      namaKelas: k ? `${k.mapel || k.nama} · ${k.jenjang}` : t("classId", { id: rp.kelasId }),
       status: rp.status,
       isCurrent: rp.id === pid,
     };
@@ -134,13 +134,13 @@ export default async function GradeInputPage({
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-slate-500 dark:text-slate-400">Total Tugas Dinilai</dt>
+                <dt className="text-slate-500 dark:text-slate-400">{t("geTotalGraded")}</dt>
                 <dd className="font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                  {dinilaiRows.length} dari {semuaPenilaian.length}
+                  {t("geGradedOfTotal", { graded: dinilaiRows.length, total: semuaPenilaian.length })}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3">
-                <dt className="text-slate-500 dark:text-slate-400">Rata-rata Nilai</dt>
+                <dt className="text-slate-500 dark:text-slate-400">{t("gradesViewAverageColumn")}</dt>
                 <dd className="font-bold tabular-nums text-blue-600 dark:text-blue-400">
                   {rataRata != null ? rataRata : "-"}
                 </dd>
@@ -151,11 +151,11 @@ export default async function GradeInputPage({
           {/* Histori Kelas Terkait */}
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden shadow-2xs">
             <div className="border-b border-slate-100 dark:border-slate-800 px-4 py-3 sm:px-6">
-              <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">Histori Kelas Terkait</h3>
+              <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100">{t("geRelatedClasses")}</h3>
             </div>
             <div className="p-4 sm:p-6">
               {kelasTerkait.length === 0 ? (
-                <p className="text-xs text-slate-500 dark:text-slate-400">Tidak ada kelas lain.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">{t("geNoOtherClasses")}</p>
               ) : (
                 <ul className="space-y-2 text-xs">
                   {kelasTerkait.map((kt) => (
@@ -185,31 +185,31 @@ export default async function GradeInputPage({
             <div className="border-b border-slate-100 dark:border-slate-800 px-4 py-4 sm:px-6 flex items-center justify-between gap-3">
               <div>
                 <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-950 dark:text-slate-100">
-                  Riwayat Tugas & Penilaian Kelas
+                  {t("geHistoryTitle")}
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Seluruh asesmen kelas yang diikuti siswa ini. Guru dapat langsung memperbarui nilai dan catatan kapan saja.
+                  {t("geHistoryDesc")}
                 </p>
               </div>
               <Link
                 href={`/teacher/classes/${kelas.id}?tab=asesmen`}
                 className="shrink-0 inline-flex items-center rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition-colors"
               >
-                + Buat Tugas Baru
+                + {t("classDetailNewTask")}
               </Link>
             </div>
 
             {semuaPenilaian.length === 0 ? (
               <div className="px-4 py-14 text-center sm:px-6">
                 <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                  Belum ada tugas atau penilaian yang dibuat di kelas ini.
+                  {t("geNoAssessments")}
                 </p>
                 <div className="mt-3">
                   <Link
                     href={`/teacher/classes/${kelas.id}?tab=asesmen`}
                     className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
                   >
-                    Mulai Buat Tugas Pertama →
+                    {t("geStartFirstTask")}
                   </Link>
                 </div>
               </div>
@@ -239,13 +239,13 @@ export default async function GradeInputPage({
                             {pen.draf ? (
                               <>
                                 <span>•</span>
-                                <span className="font-semibold text-amber-600 dark:text-amber-400">Draf</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">{t("classDetailDraft")}</span>
                               </>
                             ) : null}
                           </p>
                           {catatanVal ? (
                             <p className="mt-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 p-3 text-xs text-slate-700 dark:text-slate-300 leading-relaxed border border-slate-100 dark:border-slate-800">
-                              <span className="font-semibold text-slate-600 dark:text-slate-400 mr-1">Catatan:</span>
+                              <span className="font-semibold text-slate-600 dark:text-slate-400 mr-1">{t("geNotesLabel")}</span>
                               {catatanVal}
                             </p>
                           ) : null}
@@ -264,8 +264,8 @@ export default async function GradeInputPage({
                             {statusHasil === "dinilai"
                               ? nilaiVal
                               : statusHasil === "tidak_ikut"
-                                ? "Tidak Ikut"
-                                : "Belum Dinilai"}
+                                ? t("penilaianNotJoined")
+                                : t("statusBelumDinilai")}
                           </span>
                         </div>
                       </div>

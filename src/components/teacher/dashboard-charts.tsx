@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/chart";
 import { PieChart as PieChartIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useTranslations } from "next-intl";
 
 export type RekapSlice = { key: string; label: string; value: number; color: string };
 export type HariAktivitas = {
@@ -31,6 +32,7 @@ export type HariAktivitas = {
 
 /** Donut rekap status presensi (hadir/izin/sakit/alpa). */
 export function RekapPresensiDonut({ data, total }: { data: RekapSlice[]; total: number }) {
+  const t = useTranslations("teacher");
   const [pos, setPos] = useState<{ x: number; y: number } | undefined>(undefined);
 
   const config: ChartConfig = Object.fromEntries(
@@ -39,11 +41,11 @@ export function RekapPresensiDonut({ data, total }: { data: RekapSlice[]; total:
 
   if (total === 0) {
     return (
-      <div className="flex aspect-square h-44 w-full flex-col items-center justify-center rounded-xl bg-slate-50/60 p-4 text-center">
-        <div className="grid size-10 place-items-center rounded-full bg-slate-100 text-slate-400 mb-2">
+      <div className="flex aspect-square h-44 w-full flex-col items-center justify-center rounded-xl bg-slate-50/60 dark:bg-slate-900/40 p-4 text-center">
+        <div className="grid size-10 place-items-center rounded-full bg-slate-100 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 mb-2">
           <PieChartIcon className="size-5" />
         </div>
-        <p className="text-xs font-semibold text-slate-600">Belum ada presensi</p>
+        <p className="text-xs font-semibold text-slate-600 dark:text-slate-400">{t("chartNoAttendance")}</p>
       </div>
     );
   }
@@ -129,6 +131,7 @@ export function RekapPresensiDonut({ data, total }: { data: RekapSlice[]; total:
 
 /** Bar jumlah presensi tercatat per hari, 7 hari terakhir. */
 export function AktivitasMingguanBar({ data, label }: { data: HariAktivitas[]; label: string }) {
+  const t = useTranslations("teacher");
   const config = { hadir: { label, color: "#2563eb" } } satisfies ChartConfig;
   return (
     <ChartContainer config={config} className="h-[192px] w-full">
@@ -175,10 +178,10 @@ export function AktivitasMingguanBar({ data, label }: { data: HariAktivitas[]; l
                     <div className="flex items-center justify-between gap-4">
                       <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                         <span className="size-2 rounded-full shrink-0 bg-blue-600" />
-                        Hadir:
+                        {t("chartHadirLabel")}
                       </span>
                       <span className="font-bold text-slate-950 dark:text-slate-50 tabular-nums">
-                        {hadirVal} siswa
+                        {t("chartStudentCount", { count: hadirVal })}
                       </span>
                     </div>
 
@@ -186,10 +189,10 @@ export function AktivitasMingguanBar({ data, label }: { data: HariAktivitas[]; l
                       <div className="flex items-center justify-between gap-4">
                         <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                           <span className="size-2 rounded-full shrink-0 bg-amber-500" />
-                          Izin/Sakit:
+                          {t("chartIzinSakitLabel")}
                         </span>
                         <span className="font-medium text-amber-700 dark:text-amber-400 tabular-nums">
-                          {izinVal + sakitVal} siswa
+                          {t("chartStudentCount", { count: izinVal + sakitVal })}
                         </span>
                       </div>
                     ) : null}
@@ -198,17 +201,17 @@ export function AktivitasMingguanBar({ data, label }: { data: HariAktivitas[]; l
                       <div className="flex items-center justify-between gap-4">
                         <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-400">
                           <span className="size-2 rounded-full shrink-0 bg-rose-500" />
-                          Alpa:
+                          {t("chartAlpaLabel")}
                         </span>
                         <span className="font-medium text-rose-700 dark:text-rose-400 tabular-nums">
-                          {alpaVal} siswa
+                          {t("chartStudentCount", { count: alpaVal })}
                         </span>
                       </div>
                     ) : null}
 
                     {totalVal > 0 ? (
                       <div className="pt-1.5 mt-0.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-                        <span>Tingkat Hadir:</span>
+                        <span>{t("chartAttendanceRateLabel")}</span>
                         <span className="font-bold text-slate-900 dark:text-slate-100 tabular-nums">{rateVal}%</span>
                       </div>
                     ) : null}
@@ -255,10 +258,11 @@ export function TrenKehadiranCard({
   totalAktivitasIzinSakit = 0,
   totalAktivitasAlpa = 0,
   totalPresensi7Hari = 0,
-  emptyTitle = "Belum ada presensi 7 hari terakhir",
-  emptyDesc = "Presensi yang Anda catat saat sesi mengajar akan langsung terangkum dalam grafik tren ini.",
+  emptyTitle,
+  emptyDesc,
   className,
 }: TrenKehadiranCardProps) {
+  const t = useTranslations("teacher");
   const hasData = totalPresensi7Hari > 0 || totalAktivitasHadir > 0;
 
   return (
@@ -281,7 +285,7 @@ export function TrenKehadiranCard({
           </div>
           <div className="text-right shrink-0">
             <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
-              Tingkat Hadir
+              {t("chartRateHeader")}
             </span>
             <div className="flex items-baseline justify-end gap-1 mt-0.5">
               <span
@@ -302,30 +306,30 @@ export function TrenKehadiranCard({
         {/* Stat Strip Ringkasan 7 Hari (Multi-status) */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-4">
           <div className="flex flex-col rounded-lg border border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-800/40 p-2 text-center">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Hadir</span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("chartTotalPresent")}</span>
             <span className="mt-1 text-base sm:text-lg font-bold text-slate-950 dark:text-slate-50 tabular-nums">
-              {totalAktivitasHadir} <span className="text-xs font-normal text-slate-500">siswa</span>
+              {t("chartStudentCount", { count: totalAktivitasHadir })}
             </span>
           </div>
 
           <div className="flex flex-col rounded-lg border border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-800/40 p-2 text-center">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Izin / Sakit</span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("chartTotalExcusedSick")}</span>
             <span className={`mt-1 text-base sm:text-lg font-bold tabular-nums ${totalAktivitasIzinSakit > 0 ? "text-amber-700 dark:text-amber-400" : "text-slate-950 dark:text-slate-50"}`}>
-              {totalAktivitasIzinSakit} <span className="text-xs font-normal text-slate-500">siswa</span>
+              {t("chartStudentCount", { count: totalAktivitasIzinSakit })}
             </span>
           </div>
 
           <div className="flex flex-col rounded-lg border border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-800/40 p-2 text-center">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Alpa</span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("chartTotalAbsent")}</span>
             <span className={`mt-1 text-base sm:text-lg font-bold tabular-nums ${totalAktivitasAlpa > 0 ? "text-rose-700 dark:text-rose-400" : "text-slate-950 dark:text-slate-50"}`}>
-              {totalAktivitasAlpa} <span className="text-xs font-normal text-slate-500">siswa</span>
+              {t("chartStudentCount", { count: totalAktivitasAlpa })}
             </span>
           </div>
 
           <div className="flex flex-col rounded-lg border border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-800/40 p-2 text-center">
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Total Presensi</span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">{t("chartTotalRecords")}</span>
             <span className="mt-1 text-base sm:text-lg font-bold text-slate-950 dark:text-slate-50 tabular-nums">
-              {totalPresensi7Hari} <span className="text-xs font-normal text-slate-500">catatan</span>
+              {t("chartRecordCount", { count: totalPresensi7Hari })}
             </span>
           </div>
         </div>
@@ -334,11 +338,11 @@ export function TrenKehadiranCard({
       {/* Visualisasi Grafik atau State Kosong */}
       <div className="pt-4 mt-auto">
         {hasData ? (
-          <AktivitasMingguanBar data={aktivitasData} label="Siswa Hadir" />
+          <AktivitasMingguanBar data={aktivitasData} label={t("chartLabelPresent")} />
         ) : (
           <div className="flex h-[192px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center">
             <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              {emptyTitle}
+              {emptyTitle ?? t("chartEmptyTitle")}
             </p>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
               {emptyDesc}
@@ -414,7 +418,7 @@ export function RekapPresensiCard({
             </div>
           ) : (
             <div className="py-8 text-center">
-              <div className="grid size-12 place-items-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 mx-auto mb-2">
+              <div className="grid size-12 place-items-center rounded-lg bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 mx-auto mb-2">
                 <PieChartIcon className="size-6 stroke-[1.5]" />
               </div>
               <p className="text-xs font-bold text-slate-900 dark:text-slate-100">{noAttendanceYet}</p>
@@ -454,13 +458,14 @@ export function TeacherAnalyticsSection({
   overallAttendanceRate,
   labels,
 }: TeacherAnalyticsSectionProps) {
+  const t = useTranslations("teacher");
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <RekapPresensiCard
         rekapData={rekapData}
         totalPresensi={totalPresensi}
         title={labels.distributionTitle}
-        subtitle="Proporsi status kehadiran siswa semester ini."
+        subtitle={t("chartSectionSubtitle")}
         noAttendanceYet={labels.noAttendanceYet}
         noAttendanceDesc={labels.noAttendanceDesc}
       />

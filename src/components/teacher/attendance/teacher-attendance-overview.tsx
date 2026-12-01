@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { UnderlineTabs } from "@/components/ui/underline-tabs";
 import { FilterDropdown } from "@/components/ui/filter-dropdown";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -74,6 +75,7 @@ export interface TeacherAttendanceOverviewProps {
   sessions: SessionAttendanceRow[];
   classes: ClassFilterOption[];
   locale: string;
+  initialClassId?: number;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -84,9 +86,14 @@ export function TeacherAttendanceOverview({
   sessions,
   classes,
   locale,
+  initialClassId,
 }: TeacherAttendanceOverviewProps) {
+  const t = useTranslations("teacher");
   const [activeTab, setActiveTab] = useState<"students" | "sessions">("students");
-  const [selectedClass, setSelectedClass] = useState<string>("all");
+  // Filter kelas bisa dipreset dari ?classId= (tautan "Rekap Presensi" per kelas).
+  const [selectedClass, setSelectedClass] = useState<string>(() =>
+    initialClassId && classes.some((c) => c.id === initialClassId) ? String(initialClassId) : "all",
+  );
   const [studentStatusFilter, setStudentStatusFilter] = useState<string>("all");
   const [studentSearch, setStudentSearch] = useState<string>("");
   const [sessionSearch, setSessionSearch] = useState<string>("");
@@ -151,29 +158,29 @@ export function TeacherAttendanceOverview({
     useMemo(
       () => ({
         type: "attendance",
-        label: "Isi Presensi Sesi Terdekat",
+        label: t("attOverviewFillNearest"),
         href: targetAttendanceSession?.attendanceUrl,
       }),
-      [targetAttendanceSession]
+      [targetAttendanceSession, t]
     )
   );
 
   // Dropdown options
   const classOptions = useMemo(() => {
     return [
-      { value: "all", label: "Semua Kelas Binaan" },
+      { value: "all", label: t("attOverviewAllClasses") },
       ...classes.map((c) => ({
         value: String(c.id),
         label: `${c.nama} (${c.jenjang}${c.tingkat ? ` · ${c.tingkat}` : ""})`,
       })),
     ];
-  }, [classes]);
+  }, [classes, t]);
 
   const studentStatusOptions = [
-    { value: "all", label: "Semua Status Kehadiran" },
-    { value: "sangat_baik", label: "Sangat Baik (≥ 90%)" },
-    { value: "cukup", label: "Cukup (75% - 89%)" },
-    { value: "perlu_perhatian", label: "Perlu Perhatian (< 75%)" },
+    { value: "all", label: t("attOverviewAllStatuses") },
+    { value: "sangat_baik", label: t("attOverviewStatusVeryGood") },
+    { value: "cukup", label: t("attOverviewStatusFair") },
+    { value: "perlu_perhatian", label: t("attOverviewStatusAttention") },
   ];
 
   // Filtered Students
@@ -293,10 +300,10 @@ export function TeacherAttendanceOverview({
       {/* 1. Header (Clean, confident typography without badge soup) */}
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
-          Rekapitulasi Presensi
+          {t("attOverviewTitle")}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
-          Pantau tingkat kehadiran seluruh murid, rekapitulasi semester, dan kelola sesi pembelajaran kelas binaan.
+          {t("attOverviewDescription")}
         </p>
       </div>
 
@@ -307,7 +314,7 @@ export function TeacherAttendanceOverview({
             {stats.rataRataKehadiran}%
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Rata-rata Kehadiran Kelas
+            {t("attOverviewAvgAttendance")}
           </p>
         </div>
 
@@ -316,7 +323,7 @@ export function TeacherAttendanceOverview({
             {stats.totalHadir}
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Akumulasi Hadir
+            {t("attOverviewTotalPresent")}
           </p>
         </div>
 
@@ -325,7 +332,7 @@ export function TeacherAttendanceOverview({
             {stats.totalIzinSakit}
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Keterangan Izin & Sakit
+            {t("attOverviewExcusedSick")}
           </p>
         </div>
 
@@ -334,7 +341,7 @@ export function TeacherAttendanceOverview({
             {stats.totalAlpa}
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-            Total Tanpa Keterangan (Alpa)
+            {t("attOverviewTotalAbsent")}
           </p>
         </div>
       </div>
@@ -344,18 +351,18 @@ export function TeacherAttendanceOverview({
         tabs={[
           {
             id: "students",
-            label: "Rekapitulasi Murid",
+            label: t("attOverviewTabStudents"),
             count: filteredStudents.length,
           },
           {
             id: "sessions",
-            label: "Daftar Sesi Pertemuan",
+            label: t("attOverviewTabSessions"),
             count: filteredSessions.length,
           },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
-        ariaLabel="Tabs Presensi Guru"
+        ariaLabel={t("attOverviewTabsAria")}
         layoutId="teacher-attendance-tabs"
       />
 
@@ -364,9 +371,44 @@ export function TeacherAttendanceOverview({
       {/* ================================================================= */}
       {activeTab === "students" ? (
         <div className="space-y-4">
-          {/* Toolbar Filters */}
+          {/* Toolbar Filters: Searchbar & Filters on Left */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full sm:w-72">
+                <label htmlFor="search-student" className="sr-only">
+                  {t("attOverviewSearchStudentLabel")}
+                </label>
+                <Search
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="search-student"
+                  type="search"
+                  autoComplete="off"
+                  placeholder={t("attOverviewSearchStudentPlaceholder")}
+                  value={studentSearch}
+                  onChange={(e) => {
+                    setStudentSearch(e.target.value);
+                    setStudentPage(1);
+                  }}
+                  className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                />
+                {studentSearch ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStudentSearch("");
+                      setStudentPage(1);
+                    }}
+                    aria-label={t("attOverviewClearStudentSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+
               <FilterDropdown
                 value={selectedClass}
                 onChange={(val) => {
@@ -375,7 +417,7 @@ export function TeacherAttendanceOverview({
                   setSessionPage(1);
                 }}
                 options={classOptions}
-                placeholder="Pilih Kelas"
+                placeholder={t("attOverviewSelectClass")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
@@ -387,45 +429,10 @@ export function TeacherAttendanceOverview({
                   setStudentPage(1);
                 }}
                 options={studentStatusOptions}
-                placeholder="Status"
+                placeholder={t("status")}
                 size="sm"
                 className="w-full sm:w-auto"
               />
-
-              <div className="relative">
-                <label htmlFor="search-student" className="sr-only">
-                  Cari nama murid
-                </label>
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="search-student"
-                  type="search"
-                  autoComplete="off"
-                  placeholder="Cari nama murid…"
-                  value={studentSearch}
-                  onChange={(e) => {
-                    setStudentSearch(e.target.value);
-                    setStudentPage(1);
-                  }}
-                  className="h-9 w-full sm:w-64 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
-                />
-                {studentSearch ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStudentSearch("");
-                      setStudentPage(1);
-                    }}
-                    aria-label="Hapus filter murid"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
-                  >
-                    <X className="size-3.5" aria-hidden="true" />
-                  </button>
-                ) : null}
-              </div>
             </div>
           </div>
 
@@ -433,10 +440,10 @@ export function TeacherAttendanceOverview({
           {filteredStudents.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Tidak ada data murid ditemukan
+                {t("attOverviewEmptyStudentsTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Silakan sesuaikan filter kelas atau kata kunci pencarian Anda.
+                {t("attOverviewEmptyStudentsBody")}
               </p>
             </div>
           ) : (
@@ -445,14 +452,14 @@ export function TeacherAttendanceOverview({
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel rekapitulasi kehadiran murid"
+                aria-label={t("attOverviewStudentTableAria")}
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 <table className="w-full min-w-[1000px] text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
                       <th
                         scope="col"
                         aria-sort={studentSort?.key === "nama" ? (studentSort.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -463,7 +470,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("nama")}
                           className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Murid</span>
+                          <span>{t("attOverviewStudentColumn")}</span>
                           {renderSortIcon(studentSort, "nama")}
                         </button>
                       </th>
@@ -477,7 +484,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("kelas")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Kelas</span>
+                          <span>{t("attOverviewClassColumn")}</span>
                           {renderSortIcon(studentSort, "kelas")}
                         </button>
                       </th>
@@ -491,7 +498,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("jenjang")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Jenjang</span>
+                          <span>{t("attOverviewLevelColumn")}</span>
                           {renderSortIcon(studentSort, "jenjang")}
                         </button>
                       </th>
@@ -505,12 +512,12 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("hadir")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Hadir</span>
+                          <span>{t("summaryPresent")}</span>
                           {renderSortIcon(studentSort, "hadir")}
                         </button>
                       </th>
-                      <th scope="col" className="px-3 py-3 text-right whitespace-nowrap">Izin</th>
-                      <th scope="col" className="px-3 py-3 text-right whitespace-nowrap">Sakit</th>
+                      <th scope="col" className="px-3 py-3 text-right whitespace-nowrap">{t("summaryExcused")}</th>
+                      <th scope="col" className="px-3 py-3 text-right whitespace-nowrap">{t("summarySick")}</th>
                       <th
                         scope="col"
                         aria-sort={studentSort?.key === "alpa" ? (studentSort.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -521,7 +528,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("alpa")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Alpa</span>
+                          <span>{t("summaryAbsent")}</span>
                           {renderSortIcon(studentSort, "alpa")}
                         </button>
                       </th>
@@ -535,7 +542,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("total")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-3 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Total Sesi</span>
+                          <span>{t("attOverviewTotalSessionsColumn")}</span>
                           {renderSortIcon(studentSort, "total")}
                         </button>
                       </th>
@@ -549,12 +556,12 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleStudentSort("persentase")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>% Kehadiran</span>
+                          <span>{t("attOverviewAttendancePctColumn")}</span>
                           {renderSortIcon(studentSort, "persentase")}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-center bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                        Status
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-center bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                        {t("status")}
                       </th>
                     </tr>
                   </thead>
@@ -619,7 +626,7 @@ export function TeacherAttendanceOverview({
                         </td>
 
                         {/* 10. Status (Sticky Right on Desktop) */}
-                        <td className="md:sticky md:right-0 md:z-10 px-4 py-3 text-center whitespace-nowrap bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                        <td className="md:sticky md:right-0 md:z-10 px-4 py-3 text-center whitespace-nowrap bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                           <Badge
                             tone={
                               s.statusKehadiran === "sangat_baik"
@@ -630,10 +637,10 @@ export function TeacherAttendanceOverview({
                             }
                           >
                             {s.statusKehadiran === "sangat_baik"
-                              ? "Sangat Baik"
+                              ? t("attOverviewBadgeVeryGood")
                               : s.statusKehadiran === "cukup"
-                                ? "Cukup"
-                                : "Perlu Perhatian"}
+                                ? t("attOverviewBadgeFair")
+                                : t("attOverviewBadgeAttention")}
                           </Badge>
                         </td>
                       </tr>
@@ -648,7 +655,7 @@ export function TeacherAttendanceOverview({
                 totalPages={totalStudentPages}
                 totalItems={filteredStudents.length}
                 itemsPerPage={ITEMS_PER_PAGE}
-                itemLabel="murid"
+                itemLabel={t("attOverviewItemStudents")}
                 onPageChange={setStudentPage}
               />
             </div>
@@ -661,41 +668,28 @@ export function TeacherAttendanceOverview({
       {/* ================================================================= */}
       {activeTab === "sessions" ? (
         <div className="space-y-4">
-          {/* Toolbar Filters */}
+          {/* Toolbar Filters: Searchbar & Filter on Left */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <FilterDropdown
-                value={selectedClass}
-                onChange={(val) => {
-                  setSelectedClass(val);
-                  setStudentPage(1);
-                  setSessionPage(1);
-                }}
-                options={classOptions}
-                placeholder="Pilih Kelas"
-                size="sm"
-                className="w-full sm:w-auto"
-              />
-
-              <div className="relative">
+              <div className="relative w-full sm:w-72">
                 <label htmlFor="search-session" className="sr-only">
-                  Cari sesi
+                  {t("attOverviewSearchSessionLabel")}
                 </label>
                 <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none"
                   aria-hidden="true"
                 />
                 <input
                   id="search-session"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari kelas atau tanggal…"
+                  placeholder={t("attOverviewSearchSessionPlaceholder")}
                   value={sessionSearch}
                   onChange={(e) => {
                     setSessionSearch(e.target.value);
                     setSessionPage(1);
                   }}
-                  className="h-9 w-full sm:w-72 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                  className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
                 />
                 {sessionSearch ? (
                   <button
@@ -704,13 +698,26 @@ export function TeacherAttendanceOverview({
                       setSessionSearch("");
                       setSessionPage(1);
                     }}
-                    aria-label="Hapus filter sesi"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    aria-label={t("attOverviewClearSessionSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
                 ) : null}
               </div>
+
+              <FilterDropdown
+                value={selectedClass}
+                onChange={(val) => {
+                  setSelectedClass(val);
+                  setStudentPage(1);
+                  setSessionPage(1);
+                }}
+                options={classOptions}
+                placeholder={t("attOverviewSelectClass")}
+                size="sm"
+                className="w-full sm:w-auto"
+              />
             </div>
           </div>
 
@@ -718,10 +725,10 @@ export function TeacherAttendanceOverview({
           {filteredSessions.length === 0 ? (
             <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-800 bg-white dark:bg-slate-900/60 p-8 sm:p-12 text-center">
               <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                Tidak ada sesi pertemuan ditemukan
+                {t("attOverviewEmptySessionsTitle")}
               </h3>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                Belum ada data sesi pertemuan pada kelas yang dipilih.
+                {t("attOverviewEmptySessionsBody")}
               </p>
             </div>
           ) : (
@@ -730,14 +737,14 @@ export function TeacherAttendanceOverview({
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Tabel daftar sesi pertemuan"
+                aria-label={t("attOverviewSessionTableAria")}
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
                 <table className="w-full min-w-[860px] text-left text-sm border-collapse">
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
+                      <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
                       <th
                         scope="col"
                         aria-sort={sessionSort?.key === "tanggal" ? (sessionSort.dir === "asc" ? "ascending" : "descending") : undefined}
@@ -748,7 +755,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleSessionSort("tanggal")}
                           className="flex w-full items-center justify-between gap-1.5 py-3 px-4 sm:px-6 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Tanggal & Waktu</span>
+                          <span>{t("attOverviewDateTimeColumn")}</span>
                           {renderSortIcon(sessionSort, "tanggal")}
                         </button>
                       </th>
@@ -762,7 +769,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleSessionSort("kelas")}
                           className="inline-flex w-full items-center justify-between gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Kelas</span>
+                          <span>{t("attOverviewClassColumn")}</span>
                           {renderSortIcon(sessionSort, "kelas")}
                         </button>
                       </th>
@@ -776,7 +783,7 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleSessionSort("kehadiran")}
                           className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Kehadiran</span>
+                          <span>{t("classDetailAttendanceColumn")}</span>
                           {renderSortIcon(sessionSort, "kehadiran")}
                         </button>
                       </th>
@@ -790,12 +797,12 @@ export function TeacherAttendanceOverview({
                           onClick={() => toggleSessionSort("status")}
                           className="inline-flex w-full items-center justify-center gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
                         >
-                          <span>Status Sesi</span>
+                          <span>{t("attOverviewSessionStatusColumn")}</span>
                           {renderSortIcon(sessionSort, "status")}
                         </button>
                       </th>
-                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                        Aksi
+                      <th scope="col" className="md:sticky md:right-0 md:z-20 px-4 py-3 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+                        {t("actions")}
                       </th>
                     </tr>
                   </thead>
@@ -837,11 +844,11 @@ export function TeacherAttendanceOverview({
                             ) : sess.terisiCount > 0 ? (
                               <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs sm:text-sm">
                                 {sess.hadirCount}/{sess.totalSiswa}{" "}
-                                <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">hadir</span>
+                                <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">{t("attOverviewPresentSuffix")}</span>
                               </span>
                             ) : (
                               <span className="text-amber-600 dark:text-amber-400 font-medium text-xs sm:text-sm">
-                                Belum diisi
+                                {t("attOverviewNotFilled")}
                               </span>
                             )}
                           </td>
@@ -860,25 +867,29 @@ export function TeacherAttendanceOverview({
                               }
                             >
                               {isCancelled
-                                ? "Dibatalkan"
+                                ? t("classDetailCancelled")
                                 : isComplete
-                                  ? `Lengkap (${sess.terisiCount}/${sess.totalSiswa})`
+                                  ? t("attOverviewBadgeComplete", { filled: sess.terisiCount, total: sess.totalSiswa })
                                   : isPartial
-                                    ? `Sebagian (${sess.terisiCount}/${sess.totalSiswa})`
-                                    : "Belum Presensi"}
+                                    ? t("attOverviewBadgePartial", { filled: sess.terisiCount, total: sess.totalSiswa })
+                                    : t("classDetailNotRecorded")}
                             </Badge>
                           </td>
 
                           {/* 6. Aksi (Sticky Right on Desktop) */}
-                          <td className="md:sticky md:right-0 md:z-10 px-4 py-3 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
+                          <td className="md:sticky md:right-0 md:z-10 px-4 py-3 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
                             <div className="flex items-center justify-end gap-1">
                               {isCancelled ? (
                                 <span className="text-xs text-slate-400 dark:text-slate-500 px-2">—</span>
                               ) : (
                                 <TableActionIconLink
                                   href={sess.attendanceUrl}
-                                  ariaLabel={`${sess.terisiCount > 0 ? "Edit" : "Catat"} presensi ${sess.kelasNama} ${sess.tanggal}`}
-                                  tooltip={sess.terisiCount > 0 ? "Edit Presensi" : "Catat Presensi"}
+                                  ariaLabel={
+                                    sess.terisiCount > 0
+                                      ? t("attOverviewEditSessionAria", { class: sess.kelasNama, date: sess.tanggal })
+                                      : t("attOverviewRecordSessionAria", { class: sess.kelasNama, date: sess.tanggal })
+                                  }
+                                  tooltip={sess.terisiCount > 0 ? t("attOverviewEditAttendance") : t("attOverviewRecordAttendance")}
                                   tone="primary"
                                 >
                                   {sess.terisiCount > 0 ? (
@@ -903,7 +914,7 @@ export function TeacherAttendanceOverview({
                 totalPages={totalSessionPages}
                 totalItems={filteredSessions.length}
                 itemsPerPage={ITEMS_PER_PAGE}
-                itemLabel="sesi"
+                itemLabel={t("attOverviewItemSessions")}
                 onPageChange={setSessionPage}
               />
             </div>

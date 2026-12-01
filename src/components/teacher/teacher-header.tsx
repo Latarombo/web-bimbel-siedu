@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LanguageSwitcher } from '@/components/common/language-switcher';
@@ -63,6 +64,7 @@ export function TeacherHeader({
   onOpenMobileDrawer,
   onOpenLogout,
 }: TeacherHeaderProps) {
+  const t = useTranslations("teacher");
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -99,13 +101,13 @@ export function TeacherHeader({
     effectiveLabel = action.label;
   } else if (isClassDetail) {
     effectiveType = 'create';
-    effectiveLabel = 'Buat Tugas Baru';
+    effectiveLabel = t('classDetailNewTask');
   } else if (isStatusPage) {
     effectiveType = 'camera';
-    effectiveLabel = 'Bagikan Status Belajar';
+    effectiveLabel = t('statusHubShareAction');
   } else if (isAttendancePage) {
     effectiveType = 'attendance';
-    effectiveLabel = 'Isi Presensi';
+    effectiveLabel = t('tHeaderFillAttendance');
   }
 
   const handleActionClick = () => {
@@ -244,16 +246,16 @@ export function TeacherHeader({
   return (
     <header
       className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/95 sm:px-6"
-      aria-label="Header Portal Guru"
+      aria-label={t("tHeaderAria")}
     >
       {/* Sisi Kiri: Mobile Hamburger + Quick Brand */}
       <div className="flex items-center gap-3">
         {/* Tombol Mobile Drawer Trigger */}
-        <SimpleTooltip content="Buka navigasi menu" side="bottom">
+        <SimpleTooltip content={t("tHeaderOpenNav")} side="bottom">
           <button
             type="button"
             onClick={onOpenMobileDrawer}
-            aria-label="Buka navigasi menu"
+            aria-label={t("tHeaderOpenNav")}
             className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden cursor-pointer"
           >
             <Menu className="size-5" />
@@ -262,7 +264,7 @@ export function TeacherHeader({
 
         {/* Mobile Brand Logo */}
         <div className="flex items-center lg:hidden">
-          <Link href="/teacher/dashboard" className="flex items-center" aria-label="Siedu Portal Guru">
+          <Link href="/teacher/dashboard" className="flex items-center" aria-label={t("tHeaderBrandAria")}>
             <Image
               src="/images/Logo.png"
               alt="Siedu"
@@ -288,21 +290,21 @@ export function TeacherHeader({
         {/* Dynamic Page Action Button (Create di Kelas, Kamera di Status, Presensi di Presensi) */}
         {renderActionButton()}
 
-        {/* Tombol Pengubah Bahasa (Icon dropdown) */}
+        {/* Tombol Pengubah Bahasa (Dropdown) */}
         <div className="flex items-center">
-          <LanguageSwitcher variant="icon" placement="bottom" align="right" />
+          <LanguageSwitcher compact placement="bottom" align="right" />
         </div>
 
         {/* Popover Notifikasi */}
         <div ref={notifRef} className="relative">
-          <SimpleTooltip content="Notifikasi" side="bottom">
+          <SimpleTooltip content={t("tHeaderNotifications")} side="bottom">
             <button
               type="button"
               onClick={handleToggleNotif}
               aria-label={
                 unreadCount > 0
-                  ? `Notifikasi, ${unreadCount} pesan belum dibaca`
-                  : 'Notifikasi'
+                  ? t("tHeaderNotificationsAria", { count: unreadCount })
+                  : t("tHeaderNotifications")
               }
               aria-expanded={isNotifOpen}
               aria-haspopup="dialog"
@@ -319,15 +321,15 @@ export function TeacherHeader({
           {isNotifOpen && (
             <div
               role="dialog"
-              aria-label="Panel Notifikasi"
+              aria-label={t("tHeaderNotifPanel")}
               className="absolute right-0 top-full mt-2 w-80 sm:w-92 rounded-xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
             >
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-semibold">Notifikasi</span>
+                  <span className="text-sm font-semibold">{t("tHeaderNotifications")}</span>
                   {unreadCount > 0 && (
                     <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                      {unreadCount} baru
+                      {t("tHeaderNewCount", { count: unreadCount })}
                     </span>
                   )}
                 </div>
@@ -338,7 +340,7 @@ export function TeacherHeader({
                     className="flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 cursor-pointer"
                   >
                     <CheckCheck className="size-3.5" />
-                    <span>Tandai dibaca</span>
+                    <span>{t("tHeaderMarkRead")}</span>
                   </button>
                 )}
               </div>
@@ -365,7 +367,7 @@ export function TeacherHeader({
                           </p>
                         </div>
                         {item.href && (
-                          <ChevronRight className="size-4 shrink-0 self-center text-slate-400" />
+                          <ChevronRight className="size-4 shrink-0 self-center text-slate-400 dark:text-slate-500" />
                         )}
                       </div>
                     );
@@ -399,7 +401,7 @@ export function TeacherHeader({
                   })
                 ) : (
                   <div className="py-8 text-center text-xs text-slate-500 dark:text-slate-400">
-                    Tidak ada notifikasi baru
+                    {t("tHeaderNoNotifications")}
                   </div>
                 )}
               </div>
@@ -412,7 +414,7 @@ export function TeacherHeader({
           <button
             type="button"
             onClick={handleToggleProfile}
-            aria-label={`Menu profil ${userName}`}
+            aria-label={t("tHeaderProfileMenuAria", { name: userName })}
             aria-expanded={isProfileOpen}
             aria-haspopup="menu"
             className="group relative flex size-9.5 shrink-0 items-center justify-center rounded-full ring-2 ring-slate-200/80 hover:ring-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:ring-slate-700 dark:hover:ring-slate-500 transition-all cursor-pointer"
@@ -436,7 +438,7 @@ export function TeacherHeader({
           {isProfileOpen && (
             <div
               role="menu"
-              aria-label="Menu pengguna"
+              aria-label={t("tHeaderUserMenu")}
               className="absolute right-0 top-full mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-slate-900 shadow-xl dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 animate-in fade-in-0 zoom-in-95 duration-150 z-50"
             >
               {/* Header Kartu Profil Singkat */}
@@ -460,7 +462,7 @@ export function TeacherHeader({
                   className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white transition-colors"
                 >
                   <User className="size-4 text-slate-500 dark:text-slate-400" />
-                  <span>Profil Saya</span>
+                  <span>{t("tHeaderMyProfile")}</span>
                 </Link>
 
                 <button
@@ -473,7 +475,7 @@ export function TeacherHeader({
                   className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 hover:text-rose-700 dark:text-rose-400 dark:hover:bg-rose-950/30 dark:hover:text-rose-300 transition-colors cursor-pointer"
                 >
                   <LogOut className="size-4" />
-                  <span>Keluar</span>
+                  <span>{t("tHeaderLogout")}</span>
                 </button>
               </div>
             </div>

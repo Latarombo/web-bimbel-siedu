@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ChevronDown, UserPlus } from 'lucide-react';
 import { StudentAvatar } from '@/components/parent/student-avatar';
@@ -27,11 +28,14 @@ interface Props {
 export function ChildSwitcherDropdown({
   anakList,
   dipilihId,
-  label = 'Pilih Anak',
-  addChildLabel = 'Tambah Profil Anak',
+  label,
+  addChildLabel,
   parentPhone = '',
   variant = 'surface',
 }: Props) {
+  const t = useTranslations('parent');
+  const labelTeks = label ?? t('dashSwitcherLabel');
+  const addChildTeks = addChildLabel ?? t('bentoAddChildTitle');
   const [isOpen, setIsOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -87,7 +91,7 @@ export function ChildSwitcherDropdown({
         aria-haspopup="true"
         className={`group inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-2xs transition-all focus:outline-hidden focus:ring-2 active:scale-[0.98] cursor-pointer ${
           isHero
-            ? 'border-white/25 bg-white/10 text-white backdrop-blur-xs hover:border-white/40 hover:bg-white/15 focus:ring-white/40'
+            ? 'border-white/25 bg-white/10 dark:bg-slate-900/10 text-white backdrop-blur-xs hover:border-white/40 hover:bg-white/15 dark:hover:bg-slate-900/15 focus:ring-white/40'
             : 'border-slate-200 bg-white text-slate-900 hover:border-slate-300 hover:bg-slate-50 focus:ring-blue-600/30 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-800'
         }`}
       >
@@ -109,10 +113,10 @@ export function ChildSwitcherDropdown({
           className={`size-2 rounded-full ${getDotColor(dipilih)}`}
           title={
             dipilih.tertunggak
-              ? 'Ada tunggakan'
+              ? t('statusOverdue')
               : dipilih.belumDibayar > 0
-                ? 'Ada tagihan aktif'
-                : 'Semua aman'
+                ? t('statusPending')
+                : t('dashAllClear')
           }
         />
         <ChevronDown
@@ -134,10 +138,10 @@ export function ChildSwitcherDropdown({
           <div className="mb-1 flex items-center justify-between gap-2 rounded-xl bg-brand/5 dark:bg-blue-950/50 px-3 py-2">
             <span className="flex items-center gap-2 text-[11px] font-semibold text-brand dark:text-blue-400">
               <span className="size-1.5 rounded-full bg-brand dark:bg-blue-400" />
-              {label}
+              {labelTeks}
             </span>
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
-              {anakList.length} profil
+              {t('profileCount', { count: anakList.length })}
             </span>
           </div>
 
@@ -177,7 +181,7 @@ export function ChildSwitcherDropdown({
                         {child.nama}
                       </p>
                       <p className="truncate text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                        {child.kelas?.mapel || child.jenjang || 'Belum memilih kelas'}
+                        {child.kelas?.mapel || child.jenjang || t('childNoClass')}
                       </p>
                     </div>
                   </div>
@@ -188,7 +192,7 @@ export function ChildSwitcherDropdown({
                     className={`flex size-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
                       isSelected
                         ? 'border-brand dark:border-blue-400'
-                        : 'border-slate-300 dark:border-slate-600 group-hover:border-slate-400'
+                        : 'border-slate-300 dark:border-slate-600 group-hover:border-slate-400 dark:group-hover:border-slate-600'
                     }`}
                   >
                     {isSelected && (
@@ -212,7 +216,7 @@ export function ChildSwitcherDropdown({
               <span className="flex size-6 items-center justify-center rounded-full bg-brand/10 dark:bg-blue-900/50">
                 <UserPlus className="size-3.5" aria-hidden="true" />
               </span>
-              <span>{addChildLabel}</span>
+              <span>{addChildTeks}</span>
             </button>
           </div>
         </div>

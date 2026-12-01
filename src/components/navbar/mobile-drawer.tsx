@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'motion/react';
 import { LanguageSwitcher } from '@/components/common/language-switcher';
+import { ThemeToggle } from '@/components/common/theme-toggle';
 import { SITE } from '@/lib/site';
 import {
   Home,
@@ -33,12 +34,10 @@ export function MobileDrawer({
   isOpen,
   onClose,
   pathname,
-  locale,
   dashboardHref = null,
 }: MobileDrawerProps) {
   const [isProgramOpen, setIsProgramOpen] = useState(() => globalIsProgramOpen);
   const t = useTranslations('chrome.nav');
-  const isEn = locale === 'en';
 
   const handleToggleProgram = () => {
     setIsProgramOpen((prev) => {
@@ -77,10 +76,7 @@ export function MobileDrawer({
 
   // Nomor WhatsApp resmi Siedu
   const cleanWa = SITE.whatsapp.replace(/\D/g, '').replace(/^0/, '62');
-  const waText = isEn
-    ? 'Hello Siedu Admin, I would like to consult about learning programs.'
-    : 'Halo Admin Siedu, saya ingin konsultasi mengenai program bimbingan belajar.';
-  const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(waText)}`;
+  const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(t('whatsappPrefill'))}`;
 
   return (
     <AnimatePresence>
@@ -101,7 +97,7 @@ export function MobileDrawer({
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-label={isEn ? 'Navigation Menu' : 'Menu Navigasi'}
+            aria-label={t('navigationMenu')}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
@@ -115,10 +111,10 @@ export function MobileDrawer({
                 onClose();
               }
             }}
-            className="fixed top-0 right-0 bottom-0 z-50 flex flex-col w-[86vw] max-w-sm sm:max-w-md bg-white shadow-2xl border-l border-slate-200/90 overflow-hidden touch-pan-y"
+            className="fixed top-0 right-0 bottom-0 z-50 flex flex-col w-[86vw] max-w-sm sm:max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200/90 dark:border-slate-800/90 overflow-hidden touch-pan-y"
           >
             {/* Header Drawer */}
-            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-white/95">
+            <div className="shrink-0 flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-slate-800/70 bg-white/95 dark:bg-slate-900/95">
               <Link
                 href="/"
                 onClick={onClose}
@@ -140,7 +136,7 @@ export function MobileDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label={t('menuClose')}
-                className="grid size-11 place-items-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                className="grid size-11 place-items-center rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
               >
                 <X className="size-5.5" aria-hidden="true" />
               </button>
@@ -148,8 +144,8 @@ export function MobileDrawer({
 
             {/* Scrollable Navigation Body */}
             <div className="flex-1 overflow-y-auto px-4 py-3.5 space-y-1 overscroll-contain">
-              <span className="block px-3 py-1 text-[11px] font-medium text-slate-600">
-                {isEn ? 'Main Menu' : 'Menu Utama'}
+              <span className="block px-3 py-1 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                {t('mainMenu')}
               </span>
 
               <ul className="flex flex-col space-y-1">
@@ -161,12 +157,12 @@ export function MobileDrawer({
                     onClick={onClose}
                     className={`flex min-h-11 items-center gap-3.5 px-3.5 rounded-xl text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                       isHomeActive
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-slate-700 hover:bg-slate-50 active:bg-slate-100'
+                        ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900/40 active:bg-slate-100 dark:active:bg-slate-800/60'
                     }`}
                   >
                     <Home
-                      className={`size-5 shrink-0 ${isHomeActive ? 'text-blue-600' : 'text-slate-600'}`}
+                      className={`size-5 shrink-0 ${isHomeActive ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'}`}
                       aria-hidden="true"
                     />
                     <span>{t('home')}</span>
@@ -175,12 +171,12 @@ export function MobileDrawer({
 
                 {/* 2. Program / Kelas dengan Accordion Multi-Kategori */}
                 <li>
-                  <div className="rounded-xl overflow-hidden bg-slate-50/50 border border-slate-100/80">
+                  <div className="rounded-xl overflow-hidden bg-slate-50/50 dark:bg-slate-900/40 border border-slate-100/80 dark:border-slate-800/70/80">
                     <div
                       className={`flex min-h-11 items-center justify-between px-3.5 text-sm font-semibold transition-colors ${
                         isClassesActive
-                          ? 'bg-blue-50/80 text-blue-700'
-                          : 'text-slate-700'
+                          ? 'bg-blue-50/80 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                          : 'text-slate-700 dark:text-slate-300'
                       }`}
                     >
                       <Link
@@ -189,7 +185,7 @@ export function MobileDrawer({
                         className="flex items-center gap-3.5 flex-1 min-h-11 focus-visible:ring-2 focus-visible:ring-blue-600 rounded-lg outline-none"
                       >
                         <BookOpen
-                          className={`size-5 shrink-0 ${isClassesActive ? 'text-blue-600' : 'text-slate-600'}`}
+                          className={`size-5 shrink-0 ${isClassesActive ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'}`}
                           aria-hidden="true"
                         />
                         <span>{t('classes')}</span>
@@ -200,12 +196,12 @@ export function MobileDrawer({
                         type="button"
                         onClick={handleToggleProgram}
                         aria-expanded={isProgramOpen}
-                        aria-label={isEn ? 'Toggle program options' : 'Buka pilihan jenjang program'}
-                        className="grid size-11 place-items-center text-slate-600 hover:text-blue-700 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                        aria-label={t('toggleProgramOptions')}
+                        className="grid size-11 place-items-center text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                       >
                         <ChevronDown
                           className={`size-4.5 stroke-[2.25] transition-transform duration-200 ${
-                            isProgramOpen ? 'rotate-180 text-blue-700' : 'text-slate-600'
+                            isProgramOpen ? 'rotate-180 text-blue-700' : 'text-slate-600 dark:text-slate-400'
                           }`}
                           aria-hidden="true"
                         />
@@ -220,23 +216,23 @@ export function MobileDrawer({
                           animate={{ height: 'auto', opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
                           transition={{ duration: 0.22, ease: 'easeInOut' }}
-                          className="overflow-hidden border-t border-slate-100 bg-white"
+                          className="overflow-hidden border-t border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900"
                         >
                           <div className="px-3.5 py-2.5 space-y-3.5">
                             {PROGRAM_CATEGORIES.map((category) => (
-                              <div key={category.titleId} className="space-y-1">
-                                <span className="block px-2 text-[11px] font-medium text-slate-600">
-                                  {isEn ? category.titleEn : category.titleId}
+                              <div key={category.titleKey} className="space-y-1">
+                                <span className="block px-2 text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                                  {t(category.titleKey)}
                                 </span>
                                 <div className="space-y-0.5">
                                   {category.items.map((item) => (
                                     <Link
-                                      key={item.labelId}
+                                      key={item.labelKey}
                                       href={item.href}
                                       onClick={onClose}
-                                      className="flex min-h-[38px] items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 active:bg-blue-50 transition-colors"
+                                      className="flex min-h-[38px] items-center px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50/50 dark:hover:bg-blue-500/10 active:bg-blue-50 dark:active:bg-blue-500/10 transition-colors"
                                     >
-                                      {isEn ? item.labelEn : item.labelId}
+                                      {t(item.labelKey)}
                                     </Link>
                                   ))}
                                 </div>
@@ -244,11 +240,11 @@ export function MobileDrawer({
                             ))}
 
                             {/* Tombol Lihat Semua Kelas */}
-                            <div className="pt-2 border-t border-slate-100">
+                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800/70">
                               <Link
                                 href="/classes"
                                 onClick={onClose}
-                                className="flex min-h-10 items-center justify-between px-3 py-2 text-xs font-bold text-blue-600 hover:text-blue-700 bg-blue-50/70 hover:bg-blue-100/70 rounded-lg transition-colors group"
+                                className="flex min-h-10 items-center justify-between px-3 py-2 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 bg-blue-50/70 dark:bg-blue-500/10 hover:bg-blue-100/70 dark:hover:bg-blue-500/15 rounded-lg transition-colors group"
                               >
                                 <span>{t('allClasses')}</span>
                                 <ArrowRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -269,12 +265,12 @@ export function MobileDrawer({
                     onClick={onClose}
                     className={`flex min-h-11 items-center gap-3.5 px-3.5 rounded-xl text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                       isAboutActive
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-slate-700 hover:bg-slate-50 active:bg-slate-100'
+                        ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900/40 active:bg-slate-100 dark:active:bg-slate-800/60'
                     }`}
                   >
                     <Info
-                      className={`size-5 shrink-0 ${isAboutActive ? 'text-blue-600' : 'text-slate-600'}`}
+                      className={`size-5 shrink-0 ${isAboutActive ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'}`}
                       aria-hidden="true"
                     />
                     <span>{t('about')}</span>
@@ -289,12 +285,12 @@ export function MobileDrawer({
                     onClick={onClose}
                     className={`flex min-h-11 items-center gap-3.5 px-3.5 rounded-xl text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                       isContactActive
-                        ? 'bg-blue-50 text-blue-700'
-                        : 'text-slate-700 hover:bg-slate-50 active:bg-slate-100'
+                        ? 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900/40 active:bg-slate-100 dark:active:bg-slate-800/60'
                     }`}
                   >
                     <PhoneCall
-                      className={`size-5 shrink-0 ${isContactActive ? 'text-blue-600' : 'text-slate-600'}`}
+                      className={`size-5 shrink-0 ${isContactActive ? 'text-blue-600' : 'text-slate-600 dark:text-slate-400'}`}
                       aria-hidden="true"
                     />
                     <span>{t('contact')}</span>
@@ -304,13 +300,16 @@ export function MobileDrawer({
             </div>
 
             {/* Bottom Action Card (Sticky Footer) */}
-            <div className="shrink-0 p-4 border-t border-slate-100 bg-slate-50/80 space-y-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <div className="shrink-0 p-4 border-t border-slate-100 dark:border-slate-800/70 bg-slate-50/80 dark:bg-slate-900/40 space-y-3 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               {/* Language Switcher Bar */}
-              <div className="flex items-center justify-between px-3 py-1.5 bg-white rounded-xl border border-slate-200/80 shadow-2xs">
-                <span className="text-xs font-semibold text-slate-500">
-                  {isEn ? 'Language:' : 'Pilih Bahasa:'}
+              <div className="flex items-center justify-between px-3 py-1.5 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800/80 shadow-2xs">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  {t('languageLabel')}
                 </span>
-                <LanguageSwitcher variant="toggle" />
+                <div className="flex items-center gap-1.5">
+                  <ThemeToggle />
+                  <LanguageSwitcher compact placement="top" align="right" />
+                </div>
               </div>
 
               {/* Auth Button (Single Full-Width Button) */}
@@ -327,11 +326,11 @@ export function MobileDrawer({
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex min-h-10 items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-emerald-700 bg-emerald-50/90 border border-emerald-200/80 rounded-lg hover:bg-emerald-100/80 active:scale-[0.98] transition-all focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none"
+                className="flex min-h-10 items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50/90 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 rounded-lg hover:bg-emerald-100/80 dark:hover:bg-emerald-500/15 active:scale-[0.98] transition-all focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:outline-none"
               >
-                <MessageCircle className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <MessageCircle className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                 <span>
-                  {isEn ? 'Need help? Chat CS via WhatsApp' : 'Butuh bantuan? Chat CS via WhatsApp'}
+                  {t('needHelpWhatsapp')}
                 </span>
               </a>
             </div>

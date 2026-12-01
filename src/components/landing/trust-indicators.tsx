@@ -29,9 +29,9 @@ export default async function TrustIndicators({
     ];
 
     return (
-        <section className="bg-white">
+        <section className="bg-white dark:bg-slate-900">
             <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-                <div className="mx-auto grid max-w-5xl grid-cols-2 rounded-2xl border border-border bg-white lg:grid-cols-4">
+                <div className="mx-auto grid max-w-5xl grid-cols-2 rounded-2xl border border-border bg-white dark:bg-slate-900 lg:grid-cols-4">
                     {ITEMS.map((it, i) => (
                         <div
                             key={it.label}
@@ -54,13 +54,13 @@ export default async function TrustIndicators({
                                     className="absolute left-0 top-1/2 hidden h-14 w-px -translate-y-1/2 bg-border lg:block"
                                 />
                             )}
-                            <p className="text-3xl font-black tracking-tight text-slate-900 tabular-nums sm:text-4xl">
+                            <p className="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100 tabular-nums sm:text-4xl">
                                 <CountUp
                                     value={it.value}
                                     decimals={it.decimals}
                                 />
                             </p>
-                            <p className="mt-1.5 text-sm text-slate-500">
+                            <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
                                 {it.label}
                             </p>
                         </div>

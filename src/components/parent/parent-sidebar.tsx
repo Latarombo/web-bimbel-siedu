@@ -332,7 +332,7 @@ export function ParentSidebar({
               <button
                 type="button"
                 onClick={onCloseDrawer}
-                className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                className="grid size-8 place-items-center rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
                 aria-label={ts('menuClose')}
               >
                 <X className="size-5" />

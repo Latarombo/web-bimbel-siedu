@@ -3,6 +3,7 @@
 import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
 import { LanguageSwitcher } from '@/components/common/language-switcher';
+import { ThemeToggle } from '@/components/common/theme-toggle';
 
 interface NavActionsProps {
   dashboardHref?: string | null;
@@ -13,10 +14,12 @@ export function NavActions({ dashboardHref = null }: NavActionsProps) {
 
   return (
     <div className="hidden lg:flex items-center gap-2.5">
-      {/* Pengalih Bahasa Toggle (Opsi A: Minimalist Compact Pill, height 32px) */}
-      <div className="border-r border-slate-200/80 pr-2.5 mr-0.5">
-        <LanguageSwitcher variant="toggle" />
+      {/* Pengalih Bahasa (Dropdown) */}
+      <div className="border-r border-slate-200/80 dark:border-slate-800/80 pr-2.5 mr-0.5">
+        <LanguageSwitcher compact placement="bottom" align="right" />
       </div>
+
+      <ThemeToggle />
 
       {/* Auth Action Button (Seragam height 32px / h-8) */}
       <Link

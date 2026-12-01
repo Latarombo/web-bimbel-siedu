@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
@@ -26,6 +26,7 @@ function getFallbackIso() {
 }
 
 export default async function PayPage({ params }: Props) {
+  const tr = await getTranslations("parent");
   const locale = await getLocale();
   const session = await auth();
 
@@ -92,9 +93,11 @@ export default async function PayPage({ params }: Props) {
     totalBiayaKelas - (totalDibayar + nominalSaatIni),
   );
 
-  const mapelNama = kelas.mapel || kelas.nama || "Bimbingan Belajar";
+  const mapelNama = kelas.mapel || kelas.nama || tr("tutoringFallback");
   const namaTingkat = kelas.tingkat
-    ? (kelas.tingkat.toLowerCase().startsWith("kelas") ? kelas.tingkat : `Kelas ${kelas.tingkat}`)
+    ? (kelas.tingkat.toLowerCase().startsWith("kelas")
+        ? kelas.tingkat
+        : tr("classLevelPrefix", { level: kelas.tingkat }))
     : "";
   const labelKelas = `${namaTingkat ? `${namaTingkat} · ` : ""}${kelas.jenjang}`;
 
@@ -107,10 +110,10 @@ export default async function PayPage({ params }: Props) {
 
   const labelTahap =
     tagihanAktif.tipe === "dp"
-      ? "Pembayaran Awal (Uang Muka)"
+      ? tr("stageDp")
       : tagihanAktif.tipe === "cicilan"
-        ? `Cicilan Ke-${tagihanAktif.cicilanKe ?? 1}`
-        : "Pelunasan Penuh Biaya Kelas";
+        ? tr("billTypeInstallment", { n: tagihanAktif.cicilanKe ?? 1 })
+        : tr("stageFull");
 
   return (
     <div className="min-h-screen bg-white dark:bg-slate-950 pb-16 pt-6 sm:pt-8 transition-colors duration-200">
@@ -119,17 +122,17 @@ export default async function PayPage({ params }: Props) {
         <div className="mb-6">
           <Link
             href={`/enrollments/${pid}`}
-            aria-label="Kembali ke Rincian Pendaftaran"
-            className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+            aria-label={tr("backToEnrollmentAria")}
+            className="inline-flex size-9 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-slate-900 dark:hover:text-slate-100"
           >
             <ArrowLeft className="size-4" />
           </Link>
           <div className="mt-4">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Kasir Pembayaran Tagihan
+            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
+              {tr("cashierTitle")}
             </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Selesaikan transaksi tagihan untuk mengonfirmasi kelangsungan belajar anak.
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {tr("cashierDesc")}
             </p>
           </div>
         </div>
@@ -139,75 +142,75 @@ export default async function PayPage({ params }: Props) {
           {/* Kolom Kiri: Rincian Faktur & Siswa */}
           <div className="space-y-6 lg:col-span-7">
             {/* Kartu Profil Siswa & Kelas */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Rincian Pendaftaran
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                {tr("enrollmentDetailTitle")}
               </h2>
 
-              <dl className="mt-4 divide-y divide-slate-100 text-sm">
+              <dl className="mt-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500">Nama Siswa</dt>
-                  <dd className="font-medium text-slate-900">{anak.nama}</dd>
+                  <dt className="text-slate-500 dark:text-slate-400">{tr("paymentSummaryStudent")}</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">{anak.nama}</dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500">Mata Pelajaran</dt>
-                  <dd className="font-medium text-slate-900">{mapelNama}</dd>
+                  <dt className="text-slate-500 dark:text-slate-400">{tr("subjectLabel")}</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">{mapelNama}</dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500">Kelas & Jenjang</dt>
-                  <dd className="font-medium text-slate-900">
+                  <dt className="text-slate-500 dark:text-slate-400">{tr("paymentSummaryClass")}</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">
                     {labelKelas}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500">Skema Pembayaran</dt>
-                  <dd className="font-medium text-slate-900">
+                  <dt className="text-slate-500 dark:text-slate-400">{tr("paymentScheme")}</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100">
                     {pendaftaran.metodeBayar === "dp_cicilan"
-                      ? "Uang Muka & Cicilan Bulanan"
-                      : "Pelunasan Penuh"}
+                      ? tr("schemeDpMonthly")
+                      : tr("billTypeFull")}
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-slate-500">Tahap Pembayaran</dt>
-                  <dd className="font-semibold text-blue-600">{labelTahap}</dd>
+                  <dt className="text-slate-500 dark:text-slate-400">{tr("paymentStage")}</dt>
+                  <dd className="font-semibold text-blue-600 dark:text-blue-400">{labelTahap}</dd>
                 </div>
               </dl>
             </div>
 
             {/* Kartu Rincian Biaya (Faktur Transparan) */}
-            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="font-display text-base font-semibold text-slate-900">
-                Faktur Pembayaran
+            <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
+                {tr("invoiceTitle")}
               </h2>
 
               <div className="mt-4 space-y-3 text-sm">
-                <div className="flex items-center justify-between text-slate-600">
-                  <span>Total Biaya Paket Kelas</span>
-                  <span className="font-medium tabular-nums text-slate-900">
+                <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                  <span>{tr("totalClassFee")}</span>
+                  <span className="font-medium tabular-nums text-slate-900 dark:text-slate-100">
                     {rupiah(totalBiayaKelas)}
                   </span>
                 </div>
 
                 {totalDibayar > 0 ? (
-                  <div className="flex items-center justify-between text-emerald-700">
-                    <span>Telah Dibayarkan Sebelumnya</span>
+                  <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-300">
+                    <span>{tr("previouslyPaid")}</span>
                     <span className="font-medium tabular-nums">
                       - {rupiah(totalDibayar)}
                     </span>
                   </div>
                 ) : null}
 
-                <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-slate-900">
-                  <span className="font-semibold">Jumlah Tagihan Saat Ini</span>
-                  <span className="font-bold tabular-nums text-blue-600">
+                <div className="flex items-center justify-between border-t border-slate-100 dark:border-slate-800/70 pt-3 text-slate-900 dark:text-slate-100">
+                  <span className="font-semibold">{tr("currentBillAmount")}</span>
+                  <span className="font-bold tabular-nums text-blue-600 dark:text-blue-400">
                     {rupiah(nominalSaatIni)}
                   </span>
                 </div>
 
                 {sisaSetelahBayar > 0 ? (
-                  <div className="flex items-center justify-between border-t border-dashed border-slate-200 pt-3 text-xs text-slate-500">
-                    <span>Sisa Tagihan Berikutnya</span>
-                    <span className="tabular-nums font-medium text-slate-700">
+                  <div className="flex items-center justify-between border-t border-dashed border-slate-200 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400">
+                    <span>{tr("remainingNextBill")}</span>
+                    <span className="tabular-nums font-medium text-slate-700 dark:text-slate-300">
                       {rupiah(sisaSetelahBayar)}
                     </span>
                   </div>
@@ -215,10 +218,10 @@ export default async function PayPage({ params }: Props) {
               </div>
 
               {/* Jaminan Keamanan */}
-              <div className="mt-5 flex items-start gap-2.5 rounded-lg bg-slate-50 p-3 text-xs text-slate-500">
-                <ShieldCheck className="size-4 flex-shrink-0 text-slate-400 mt-0.5" />
+              <div className="mt-5 flex items-start gap-2.5 rounded-lg bg-slate-50 dark:bg-slate-900/40 p-3 text-xs text-slate-500 dark:text-slate-400">
+                <ShieldCheck className="size-4 flex-shrink-0 text-slate-400 dark:text-slate-500 mt-0.5" />
                 <p className="leading-relaxed">
-                  Transaksi diproses aman melalui Midtrans Payment Gateway terenkripsi. Pembayaran diverifikasi otomatis seketika Anda menyelesaikan transaksi.
+                  {tr("midtransSecureNote")}
                 </p>
               </div>
             </div>

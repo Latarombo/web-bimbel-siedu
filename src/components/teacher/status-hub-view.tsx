@@ -207,10 +207,10 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
     useMemo(
       () => ({
         type: 'camera',
-        label: 'Bagikan Status Belajar',
+        label: t('statusHubShareAction'),
         onClick: handleOpenPhotoCreator,
       }),
-      []
+      [t]
     )
   );
 
@@ -288,7 +288,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
   };
 
   const handleDelete = (statusId: number) => {
-    if (!window.confirm(t('deleteStatusConfirm') || 'Apakah Anda yakin ingin menghapus status ini?')) return;
+    if (!window.confirm(t('deleteStatusConfirm'))) return;
     startTransition(async () => {
       setErrorMsg(null);
       setDeletedStatusIds((prev) => new Set(prev).add(statusId));
@@ -301,7 +301,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
           return next;
         });
       } else {
-        setSuccessMsg(t('statusDeletedSuccess') || 'Status berhasil dihapus.');
+        setSuccessMsg(t('statusDeletedSuccess'));
         // If viewer is currently viewing this deleted status, close it
         setIsViewerOpen(false);
       }
@@ -310,7 +310,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
 
   const handleDeleteAllArchived = () => {
     if (archivedStatuses.length === 0) return;
-    if (!window.confirm(`Apakah Anda yakin ingin menghapus seluruh ${archivedStatuses.length} status pada riwayat?`)) return;
+    if (!window.confirm(t("statusHubDeleteAllConfirm", { count: archivedStatuses.length }))) return;
 
     startTransition(async () => {
       setErrorMsg(null);
@@ -331,7 +331,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
         }
       }
       if (!failed) {
-        setSuccessMsg('Seluruh riwayat status berhasil dibersihkan.');
+        setSuccessMsg(t("statusHubClearedAll"));
       }
     });
   };
@@ -349,12 +349,12 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
     <div className="space-y-6">
       {/* Alert Notifikasi */}
       {errorMsg && (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs font-semibold text-rose-800">
+        <div className="rounded-xl border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-4 text-xs font-semibold text-rose-800 dark:text-rose-300">
           {errorMsg}
         </div>
       )}
       {successMsg && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800">
+        <div className="rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
           {successMsg}
         </div>
       )}
@@ -371,7 +371,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                 type="button"
                 onClick={handleOpenMyStatus}
                 className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-full transition-transform active:scale-95 cursor-pointer"
-                title={activeStatuses.length > 0 ? "Klik untuk melihat status Anda" : "Klik untuk membuat status"}
+                title={activeStatuses.length > 0 ? t("statusHubViewHint") : t("statusHubCreateHint")}
               >
                 <WhatsAppStoryRing
                   count={activeStatuses.length}
@@ -389,12 +389,12 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
 
               {/* Plus Badge with Popover Dropdown (Foto & Video / Teks) */}
               <DropdownMenu>
-                <SimpleTooltip content="Buat Pembaruan Status">
+                <SimpleTooltip content={t("statusHubCreateUpdate")}>
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
                       className="absolute -bottom-0.5 -right-0.5 z-20 grid size-5.5 place-items-center rounded-full bg-emerald-500 text-white shadow-sm hover:bg-emerald-400 hover:scale-110 active:scale-95 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      aria-label="Buat pembaruan status"
+                      aria-label={t("statusHubCreateUpdateAria")}
                     >
                       <Plus className="size-3.5 stroke-[3]" />
                     </button>
@@ -410,7 +410,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   >
                     <div className="flex items-center gap-2.5 w-full text-left">
                       <ImageIcon className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                      <span>Foto & Video</span>
+                      <span>{t("statusHubPhotoVideo")}</span>
                     </div>
                   </DropdownMenuItem>
                   <DropdownMenuItem
@@ -419,7 +419,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   >
                     <div className="flex items-center gap-2.5 w-full text-left">
                       <Pencil className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                      <span>Teks</span>
+                      <span>{t("statusHubText")}</span>
                     </div>
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -430,15 +430,15 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
             <div
               onClick={handleOpenMyStatus}
               className="min-w-0 cursor-pointer group/title"
-              title={activeStatuses.length > 0 ? "Klik untuk melihat status Anda" : "Klik untuk membuat status"}
+              title={activeStatuses.length > 0 ? t("statusHubViewHint") : t("statusHubCreateHint")}
             >
               <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 group-hover/title:text-emerald-600 dark:group-hover/title:text-emerald-400 transition-colors">
-                Status saya
+                {t("statusHubMyStatusTitle")}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                 {latestActiveStatus
-                  ? `${formatWhatsAppTime(latestActiveStatus.diterbitkanPada)} (Klik untuk melihat)`
-                  : 'Klik untuk membuat pembaruan status'}
+                  ? t("statusHubViewedAtHint", { time: formatWhatsAppTime(latestActiveStatus.diterbitkanPada) })
+                  : t("statusHubCreateUpdateHint")}
               </p>
             </div>
           </div>
@@ -452,7 +452,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-950/60 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-emerald-800 dark:text-emerald-300 shadow-2xs transition-all cursor-pointer"
                 >
                   <Plus className="size-4 shrink-0" />
-                  <span>Tambah Status</span>
+                  <span>{t("statusHubAddStatus")}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent
@@ -465,7 +465,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                 >
                   <div className="flex items-center gap-2.5 w-full text-left">
                     <ImageIcon className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                    <span>Foto & Video</span>
+                    <span>{t("statusHubPhotoVideo")}</span>
                   </div>
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -474,7 +474,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                 >
                   <div className="flex items-center gap-2.5 w-full text-left">
                     <Pencil className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                    <span>Teks</span>
+                    <span>{t("statusHubText")}</span>
                   </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -490,7 +490,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
         <section className="space-y-3">
           <div className="px-1">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              TERBARU
+              {t("statusHubLatestSection")}
             </span>
           </div>
 
@@ -508,7 +508,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   key={item.id}
                   className="flex items-center justify-between gap-4 p-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition-colors group/row cursor-pointer"
                   onClick={() => handleOpenActiveStatus(item.id)}
-                  title="Klik untuk melihat status ini"
+                  title={t("statusHubClickToView")}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
                     {/* Segmented Ring Avatar (Hijau jika baru, Abu-abu jika sudah dilihat) */}
@@ -544,7 +544,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                             title={item.kontenTeks}
                           >
                             <span className="text-[9px] font-bold text-white text-center line-clamp-2 leading-tight break-words px-0.5">
-                              {item.kontenTeks || 'Status'}
+                              {item.kontenTeks || t("statusHubStatusFallback")}
                             </span>
                           </div>
                         )}
@@ -574,18 +574,18 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                         handleOpenViewersModal(item.id, item.kelasNama);
                       }}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                      title="Lihat siapa saja yang telah melihat status ini"
+                      title={t("statusHubViewersTooltip")}
                     >
                       <Eye className="size-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
-                      <span>Dilihat oleh {item.viewCount ?? 0}</span>
+                      <span>{t("statusHubViewedBy", { count: item.viewCount ?? 0 })}</span>
                     </button>
-                    <SimpleTooltip content="Hapus status ini">
+                    <SimpleTooltip content={t("statusHubDeleteThis")}>
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
                         disabled={isPending}
-                        className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                        aria-label={`Hapus status ${item.kelasNama}`}
+                        className="size-8 grid place-items-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label={t("statusHubDeleteAria", { class: item.kelasNama })}
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -611,16 +611,16 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
               aria-expanded={isHistoryOpen}
             >
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors">
-                RIWAYAT
+                {t("statusHubHistorySection")}
               </span>
               <ChevronDown
-                className={`size-3.5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-200 ${
+                className={`size-3.5 text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-transform duration-200 ${
                   isHistoryOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
               />
-              <span className="text-xs text-slate-500 font-medium ml-1">
-                ({archivedStatuses.length} kedaluwarsa)
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium ml-1">
+                {t("statusHubExpiredCount", { count: archivedStatuses.length })}
               </span>
             </button>
 
@@ -629,9 +629,9 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                 type="button"
                 onClick={handleDeleteAllArchived}
                 disabled={isPending}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:underline cursor-pointer disabled:opacity-50"
+                className="text-xs font-semibold text-rose-600 hover:text-rose-700 dark:hover:text-rose-300 dark:text-rose-400 hover:underline cursor-pointer disabled:opacity-50"
               >
-                Hapus Semua Riwayat
+                {t("statusHubDeleteAllHistory")}
               </button>
             )}
           </div>
@@ -643,10 +643,10 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                   key={item.id}
                   className="flex items-center justify-between gap-4 p-4 hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors opacity-80 hover:opacity-100 cursor-pointer group/hist"
                   onClick={() => handleOpenArchivedStatus(item.id)}
-                  title="Klik untuk melihat status riwayat ini"
+                  title={t("statusHubClickToViewHistory")}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="size-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 shrink-0">
+                    <div className="size-11 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-400 dark:text-slate-500 shrink-0">
                       <Clock className="size-5" />
                     </div>
                     <div className="min-w-0">
@@ -654,7 +654,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                         {item.kelasNama}
                       </p>
                       <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                        {formatWhatsAppTime(item.diterbitkanPada)} · Kedaluwarsa (&gt; 24 jam)
+                        {t("statusHubExpiredLine", { time: formatWhatsAppTime(item.diterbitkanPada) })}
                       </p>
                     </div>
                   </div>
@@ -670,18 +670,18 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                         handleOpenViewersModal(item.id, item.kelasNama);
                       }}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                      title="Lihat siapa saja yang telah melihat status ini"
+                      title={t("statusHubViewersTooltip")}
                     >
                       <Eye className="size-3.5 text-slate-400 dark:text-slate-500 shrink-0" aria-hidden="true" />
-                      <span>Dilihat oleh {item.viewCount ?? 0}</span>
+                      <span>{t("statusHubViewedBy", { count: item.viewCount ?? 0 })}</span>
                     </button>
-                    <SimpleTooltip content="Hapus status kedaluwarsa ini">
+                    <SimpleTooltip content={t("statusHubDeleteExpired")}>
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
                         disabled={isPending}
-                        className="size-8 grid place-items-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                        aria-label={`Hapus status kedaluwarsa kelas ${item.kelasNama}`}
+                        className="size-8 grid place-items-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                        aria-label={t("statusHubDeleteExpiredAria", { class: item.kelasNama })}
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -715,7 +715,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
         initialMode={creatorInitialMode}
         initialPhotos={creatorPhotos}
         onSuccess={() => {
-          setSuccessMsg('Status kegiatan berhasil dibagikan ke orang tua murid.');
+          setSuccessMsg(t("statusHubSharedSuccess"));
         }}
       />
 
@@ -742,18 +742,18 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
               <div>
                 <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                   <Eye className="size-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Dilihat oleh ({viewersList.length})</span>
+                  <span>{t("statusHubViewersHeading", { count: viewersList.length })}</span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate max-w-[220px]">
                   {viewersModalClassName}
                 </p>
               </div>
-              <SimpleTooltip content="Tutup">
+              <SimpleTooltip content={t("statusHubClose")}>
                 <button
                   type="button"
                   onClick={() => setViewersModalStatusId(null)}
-                  className="grid size-8 place-items-center rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                  aria-label="Tutup"
+                  className="grid size-8 place-items-center rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  aria-label={t("statusHubClose")}
                 >
                   <X className="size-4" />
                 </button>
@@ -762,15 +762,15 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
 
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {isLoadingViewers ? (
-                <div className="py-8 flex flex-col items-center justify-center text-slate-400 space-y-2">
+                <div className="py-8 flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 space-y-2">
                   <Loader2 className="size-6 animate-spin text-emerald-500" />
-                  <p className="text-xs">Memuat daftar penonton...</p>
+                  <p className="text-xs">{t("statusHubLoadingViewers")}</p>
                 </div>
               ) : viewersList.length === 0 ? (
-                <div className="py-8 text-center text-slate-400 text-xs">
+                <div className="py-8 text-center text-slate-400 dark:text-slate-500 text-xs">
                   <Eye className="size-8 mx-auto mb-2 opacity-30" />
-                  <p className="font-medium text-slate-600 dark:text-slate-400">Belum ada yang melihat</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Orang tua murid yang membuka status ini akan tercatat di sini.</p>
+                  <p className="font-medium text-slate-600 dark:text-slate-400">{t("statusHubNoViewers")}</p>
+                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">{t("statusHubNoViewersDesc")}</p>
                 </div>
               ) : (
                 viewersList.map((viewer) => {
@@ -788,12 +788,12 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                           <p className="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate">
                             {viewer.userName}
                           </p>
-                          <p className="text-[10px] text-slate-400">
-                            Wali Murid
+                          <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                            {t("statusHubGuardian")}
                           </p>
                         </div>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0 font-medium">
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-medium">
                         {formatWhatsAppTime(viewer.viewedAt)}
                       </span>
                     </div>
@@ -808,7 +808,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
                 onClick={() => setViewersModalStatusId(null)}
                 className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
               >
-                Tutup
+                {t("statusHubClose")}
               </button>
             </footer>
           </div>

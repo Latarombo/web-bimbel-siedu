@@ -36,7 +36,7 @@ export function AttendanceHistory() {
   return (
     <div className="mt-6">
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-bold text-slate-900">{tr("attendanceHistory")}</h3>
+        <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">{tr("attendanceHistory")}</h3>
         <FilterDropdown
           value={filter}
           onChange={(val) => setFilter(val)}
@@ -79,22 +79,22 @@ export function AttendanceHistory() {
                     {(r.catatan || r.materi || r.pr) && (
                       <div className="mt-3.5 space-y-2">
                         {r.catatan && (
-                          <div className="rounded-lg border border-slate-200/70 bg-slate-50 px-3 py-2.5 text-xs text-slate-700">
-                            <span className="font-semibold text-slate-600 block mb-0.5">💬 {tr("teacherNote")}</span>
+                          <div className="rounded-lg border border-slate-200/70 dark:border-slate-800/70 bg-slate-50 dark:bg-slate-900/40 px-3 py-2.5 text-xs text-slate-700 dark:text-slate-300">
+                            <span className="font-semibold text-slate-600 dark:text-slate-400 block mb-0.5">💬 {tr("teacherNote")}</span>
                             <span className="leading-relaxed">{r.catatan}</span>
                           </div>
                         )}
                         {(r.materi || r.pr) && (
-                          <div className="rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2.5 text-xs text-slate-700 space-y-2">
+                          <div className="rounded-lg border border-blue-100 dark:border-blue-500/20 bg-blue-50/50 dark:bg-blue-500/10 px-3 py-2.5 text-xs text-slate-700 dark:text-slate-300 space-y-2">
                             {r.materi && (
                               <div>
-                                <span className="font-semibold text-blue-900 block mb-0.5">📚 {tr("sessionMaterials")}</span>
+                                <span className="font-semibold text-blue-900 dark:text-blue-300 block mb-0.5">📚 {tr("sessionMaterials")}</span>
                                 <span className="leading-relaxed">{r.materi}</span>
                               </div>
                             )}
                             {r.pr && (
-                              <div className={r.materi ? "border-t border-blue-100/70 pt-2" : ""}>
-                                <span className="font-semibold text-blue-900 block mb-0.5">📝 {tr("sessionHomework")}</span>
+                              <div className={r.materi ? "border-t border-blue-100/70 dark:border-blue-500/20 pt-2" : ""}>
+                                <span className="font-semibold text-blue-900 dark:text-blue-300 block mb-0.5">📝 {tr("sessionHomework")}</span>
                                 <span className="leading-relaxed">{r.pr}</span>
                               </div>
                             )}

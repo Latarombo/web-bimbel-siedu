@@ -52,7 +52,7 @@ export default function GoogleButton({
                 type="button"
                 disabled
                 title={title ?? t('soon')}
-                className="w-full border border-slate-200 text-slate-700 text-sm font-semibold py-3 rounded-lg flex items-center justify-center space-x-3 cursor-not-allowed opacity-60"
+                className="w-full border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 text-sm font-semibold py-3 rounded-lg flex items-center justify-center space-x-3 cursor-not-allowed opacity-60"
             >
                 <GoogleGlyph />
                 <span>{label}</span>
@@ -72,7 +72,7 @@ export default function GoogleButton({
                     redirectTo: getPathname({ href: '/', locale }),
                 }).catch(() => setRedirecting(false));
             }}
-            className="w-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold py-3 rounded-lg flex items-center justify-center space-x-3 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-300 text-sm font-semibold py-3 rounded-lg flex items-center justify-center space-x-3 transition-colors cursor-pointer disabled:opacity-60"
         >
             <GoogleGlyph />
             <span>{redirecting ? t('redirecting') : label}</span>

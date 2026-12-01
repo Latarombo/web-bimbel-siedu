@@ -184,14 +184,18 @@ export async function getRaporDetail(
   );
   if (!pendaftaran) return null;
 
-  const [anakArr, kelasArr, periodeArr] = await Promise.all([
+  const [anakArr, kelasArr] = await Promise.all([
     collect(db.orm.public.Anak.where({ id: pendaftaran.anakId }).all()),
     collect(db.orm.public.Kelas.where({ id: pendaftaran.kelasId }).all()),
-    collect(db.orm.public.PeriodePendaftaran.where({ id: pendaftaran.periodeId }).all()),
   ]);
+  const kelas = kelasArr[0];
+  const periodeArr = kelas
+    ? await collect(
+        db.orm.public.PeriodePendaftaran.where({ id: kelas.periodeId }).all(),
+      )
+    : [];
 
   const anak = anakArr[0];
-  const kelas = kelasArr[0];
   const periode = periodeArr[0];
   if (!anak || !kelas || !periode) return null;
 

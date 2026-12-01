@@ -62,7 +62,7 @@ export function TableOfContents({
   return (
     <aside className="w-full lg:max-w-64">
       {/* Mobile View (< lg): Accordion lipat cepat dengan search bar */}
-      <div className="lg:hidden rounded-2xl border border-border bg-white/90 p-4 shadow-xs backdrop-blur-md">
+      <div className="lg:hidden rounded-2xl border border-border bg-white/90 dark:bg-slate-900/90 p-4 shadow-xs backdrop-blur-md">
         <details className="group">
           <summary className="flex cursor-pointer list-none items-center justify-between font-bold text-sm text-foreground [&::-webkit-details-marker]:hidden">
             <span className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export function TableOfContents({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="w-full rounded-lg border border-border bg-slate-50/70 pl-8 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand"
+                className="w-full rounded-lg border border-border bg-slate-50/70 dark:bg-slate-900/40 pl-8 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted focus:border-brand focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-brand"
               />
               {searchQuery && (
                 <button
@@ -118,7 +118,7 @@ export function TableOfContents({
                         className={`group relative block overflow-hidden rounded-r-md py-1.5 pl-3 text-xs font-medium transition-all duration-300 ${
                           isActive
                             ? "text-brand font-bold bg-brand/5"
-                            : "text-slate-600 hover:text-brand hover:bg-brand/5"
+                            : "text-slate-600 dark:text-slate-400 hover:text-brand hover:bg-brand/5"
                         }`}
                       >
                         {/* Garis brand kiri */}
@@ -147,13 +147,13 @@ export function TableOfContents({
 
       {/* Desktop View (>= lg): Sticky Sidebar dengan hover effects */}
       <nav aria-label={title} className="hidden lg:block sticky top-28 space-y-3">
-        <div className="rounded-2xl border border-border/80 bg-white/90 p-5 shadow-xs backdrop-blur-md">
+        <div className="rounded-2xl border border-border/80 bg-white/90 dark:bg-slate-900/90 p-5 shadow-xs backdrop-blur-md">
           <div className="flex items-center justify-between mb-3 px-1">
             <h2 className="text-xs font-bold uppercase tracking-wider text-foreground/80 flex items-center gap-1.5">
               <ListCollapse className="size-3.5 text-brand" />
               <span>{title}</span>
             </h2>
-            <span className="text-[11px] font-semibold text-body bg-slate-100 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-body bg-slate-100 dark:bg-slate-800/60 px-2 py-0.5 rounded-full">
               {filteredSections.length}
             </span>
           </div>
@@ -166,7 +166,7 @@ export function TableOfContents({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={searchPlaceholder}
-              className="w-full rounded-lg border border-border bg-slate-50/70 pl-8 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted focus:border-brand focus:bg-white focus:outline-none focus:ring-1 focus:ring-brand transition-colors"
+              className="w-full rounded-lg border border-border bg-slate-50/70 dark:bg-slate-900/40 pl-8 pr-7 py-1.5 text-xs text-foreground placeholder:text-muted focus:border-brand focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-1 focus:ring-brand transition-colors"
             />
             {searchQuery && (
               <button
@@ -199,7 +199,7 @@ export function TableOfContents({
                       className={`group relative flex items-center overflow-hidden rounded-r-lg pl-3.5 py-1.5 text-xs font-medium transition-all duration-300 ${
                         isActive
                           ? "text-brand font-bold bg-brand/5"
-                          : "text-slate-600 hover:text-brand hover:bg-brand/5"
+                          : "text-slate-600 dark:text-slate-400 hover:text-brand hover:bg-brand/5"
                       }`}
                     >
                       {/* Garis brand vertikal (magic line) */}

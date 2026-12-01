@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '@/prisma/db';
 import { authConfig } from '@/lib/auth/auth.config';
 import { prismaNextAdapter } from '@/lib/auth/auth-adapter';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 // Google hanya aktif kalau kredensial OAuth tersedia — dev tanpa .env Google
 // tetap jalan (tombol Google di UI membaca GOOGLE_ENABLED untuk fallback disabled).
@@ -27,12 +28,35 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     providers: [
         Credentials({
             credentials: { email: {}, password: {} },
-            async authorize(creds) {
+            async authorize(creds, request) {
                 const email = String(creds?.email ?? '')
                     .trim()
                     .toLowerCase();
                 const password = String(creds?.password ?? '');
                 if (!email || !password) return null;
+
+                // Batas percobaan ditegakkan di titik keputusan ini, bukan hanya di
+                // server action login(), supaya jalur framework
+                // POST /api/auth/callback/credentials (yang memanggil authorize
+                // langsung) tidak menjadi pintu tanpa batas. Per-email yang
+                // menegakkan (5 / 15 menit) mencakup semua jalur; per-IP (10 / 15
+                // menit) membatasi satu klien. Tolak sebelum bcrypt supaya
+                // percobaan yang diblokir tidak membakar CPU.
+                const clientIp = getClientIp(
+                    request?.headers ?? new Headers(),
+                );
+                const emailRate = checkRateLimit(
+                    `auth_email:${email}`,
+                    5,
+                    15 * 60 * 1000,
+                );
+                const ipRate = checkRateLimit(
+                    `auth_ip:${clientIp}`,
+                    10,
+                    15 * 60 * 1000,
+                );
+                if (!emailRate.allowed || !ipRate.allowed) return null;
+
                 const user = await db.orm.public.User.where((u) =>
                     u.email.eq(email),
                 ).first();

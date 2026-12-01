@@ -59,8 +59,8 @@ export default function PeriodeForm({
           <option value="selesai">{t("periodStatus.selesai")}</option>
         </Select>
       </Field>
-      {state.error ? <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700" role="alert">{state.error}</p> : null}
-      {state.ok && !state.error ? <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{t("common.saved")}</p> : null}
+      {state.error ? <p className="rounded-xl bg-rose-50 dark:bg-rose-500/10 px-3 py-2 text-sm text-rose-700 dark:text-rose-300" role="alert">{state.error}</p> : null}
+      {state.ok && !state.error ? <p className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300" role="status">{t("common.saved")}</p> : null}
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={isSubmitting}>{isSubmitting ? t("common.saving") : t("common.save")}</Button>
       </div>

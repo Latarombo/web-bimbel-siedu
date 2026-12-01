@@ -132,7 +132,7 @@ Seluruh warna antarmuka dikelola melalui token semantik. Dilarang menggunakan ni
 | `--surface-alt`  | `#f8fafc` (`slate-50`)    | `#090d16`                 | Background sidebar, alternating section, baris tabel zebra      |
 | `--foreground`   | `#0f172a` (`slate-900`)   | `#f8fafc` (`slate-50`)    | Heading utama, judul halaman, teks berbobot kontras tinggi      |
 | `--body`         | `#475569` (`slate-600`)   | `#94a3b8` (`slate-400`)   | Teks paragraf, nilai data tabel, deskripsi sekunder             |
-| `--muted`        | `#64748b` (`slate-500`)   | `#64748b` (`slate-500`)   | Label keterangan kecil, metadata tanggal, placeholder input     |
+| `--muted`        | `#64748b` (`slate-500`)   | `#94a3b8` (`slate-400`)   | Label keterangan kecil, metadata tanggal, placeholder input     |
 | `--border`       | `#e2e8f0` (`slate-200`)   | `#1e293b` (`slate-800`)   | Garis pemisah halus antar komponen dan border kontainer         |
 
 ### B. Kontras & Aksesibilitas (WCAG AA)

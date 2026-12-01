@@ -68,7 +68,7 @@ export default function PetaLokasi({ lat, lng, mapsHref, className }: PetaLokasi
       const marker = L.marker([lat, lng], { icon: ikon }).addTo(mapInstance);
       if (mapsHref) {
         marker.bindPopup(
-          `<a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="font-size:12px; font-weight:600; color:#1e40af; text-decoration:none;">Buka di Google Maps &rarr;</a>`
+          `<a href="${mapsHref}" target="_blank" rel="noopener noreferrer" style="font-size:12px; font-weight:600; color:var(--brand); text-decoration:none;">Buka di Google Maps &rarr;</a>`
         );
       }
 

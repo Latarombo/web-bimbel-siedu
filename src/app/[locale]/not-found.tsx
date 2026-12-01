@@ -1,7 +1,7 @@
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { HelpCircle } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
+import NotFoundIllustration from "@/components/common/not-found-illustration";
 
 export default async function NotFound() {
   const t = await getTranslations("common.notFound");
@@ -10,15 +10,8 @@ export default async function NotFound() {
     <div className="flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center px-4 py-12 text-center">
       <div className="mx-auto flex w-full max-w-xl flex-col items-center">
         {/* 404 Illustration */}
-        <div className="mb-6 w-full px-2">
-          <Image
-            src="/404.png"
-            alt={t("title")}
-            width={1774}
-            height={887}
-            className="h-auto w-full object-contain"
-            priority
-          />
+        <div className="mb-6 w-full px-2 text-foreground">
+          <NotFoundIllustration className="h-auto w-full" />
         </div>
 
         {/* Title */}

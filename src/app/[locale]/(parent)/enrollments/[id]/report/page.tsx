@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { auth } from "@/lib/auth";
 import { redirect, Link } from "@/i18n/navigation";
 import { getRaporDetail } from "@/lib/rapor";
@@ -14,6 +14,7 @@ export default async function ParentReportPage({
   params: Promise<{ id: string }>;
 }) {
   const session = await auth();
+  const tr = await getTranslations("parent");
   const locale = await getLocale();
 
   if (!session?.user) {
@@ -37,25 +38,25 @@ export default async function ParentReportPage({
   if (!rapor.isDiterbitkan) {
     return (
       <div className="min-h-[80vh] flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 text-center space-y-4 shadow-sm">
-          <div className="size-12 mx-auto rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800/80 p-6 sm:p-8 text-center space-y-4 shadow-sm">
+          <div className="size-12 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
             <Clock className="size-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
-              Rapor Belum Diterbitkan
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
+              {tr("reportNotPublished")}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-2 leading-relaxed">
-              Guru pengampu mata pelajaran <b>{rapor.namaMapel}</b> sedang dalam tahap finalisasi rekapitulasi penilaian semester. Rapor akan tampil di sini setelah resmi diterbitkan.
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+              {tr("reportNotPublishedDesc", { subject: rapor.namaMapel })}
             </p>
           </div>
           <div className="pt-2">
             <Link
               href={`/enrollments/${pendaftaranId}`}
-              className="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 hover:text-blue-700"
+              className="inline-flex items-center gap-2 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
             >
               <ArrowLeft className="size-3.5" />
-              <span>Kembali ke Rincian Pendaftaran</span>
+              <span>{tr("backToEnrollmentAria")}</span>
             </Link>
           </div>
         </div>

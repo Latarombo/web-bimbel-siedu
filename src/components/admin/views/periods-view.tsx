@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -33,6 +34,8 @@ const ITEMS_PER_PAGE = 10;
 
 export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [page, setPage] = useState(1);
@@ -92,13 +95,17 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
     status === 'dibuka' ? 'emerald' : status === 'ditutup' ? 'amber' : 'slate';
 
   const statusLabel = (status: string) =>
-    status === 'dibuka' ? 'Dibuka' : status === 'ditutup' ? 'Ditutup' : 'Selesai';
+    status === 'dibuka'
+      ? tf('periodStatus.dibuka')
+      : status === 'ditutup'
+        ? tf('periodStatus.ditutup')
+        : tf('periodStatus.selesai');
 
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Semester & Periode"
-        description="Atur semester akademik, rentang tanggal belajar, dan status pembukaan pendaftaran."
+        title={t('periodsTitle')}
+        description={t('periodsDesc')}
       />
 
       <AdminTableShell
@@ -107,24 +114,24 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari nama semester…"
-        searchAriaLabel="Cari semester"
-        tableAriaLabel="Tabel daftar semester"
+        searchPlaceholder={t('periodsSearch')}
+        searchAriaLabel={t('periodsSearchAria')}
+        tableAriaLabel={t('periodsTableAria')}
         minWidthClass="min-w-[780px]"
         totalRawCount={periods.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="semester"
+        itemLabel={t('periodsItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setStatusFilter('all');
           setPage(1);
         }}
-        emptyTitle="Belum ada semester"
-        emptyDescription="Tambahkan semester baru untuk membuka periode pembelajaran."
+        emptyTitle={t('periodsEmptyTitle')}
+        emptyDescription={t('periodsEmptyDesc')}
         toolbarRight={
           <>
             <FilterDropdown
@@ -134,12 +141,12 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
                 setPage(1);
               }}
               size="sm"
-              prefixLabel="Status:"
+              prefixLabel={t('statusFilter')}
               options={[
-                { value: 'all', label: 'Semua' },
-                { value: 'dibuka', label: 'Dibuka' },
-                { value: 'ditutup', label: 'Ditutup' },
-                { value: 'selesai', label: 'Selesai' },
+                { value: 'all', label: t('text67') },
+                { value: 'dibuka', label: tf('periodStatus.dibuka') },
+                { value: 'ditutup', label: tf('periodStatus.ditutup') },
+                { value: 'selesai', label: tf('periodStatus.selesai') },
               ]}
             />
             <button
@@ -150,21 +157,21 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
               }}
               className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
             >
-              Tambah Semester
+              {t('addPeriod')}
             </button>
           </>
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[200px] max-w-[280px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Semester"
+                label={t('text9')}
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('nama')}
@@ -172,7 +179,7 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
             </th>
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
-                label="Status"
+                label={t('text32')}
                 align="center"
                 active={sort?.key === 'status'}
                 dir={sort?.dir}
@@ -181,7 +188,7 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Tanggal Mulai"
+                label={tf('periode.start')}
                 align="right"
                 active={sort?.key === 'mulai'}
                 dir={sort?.dir}
@@ -190,7 +197,7 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Tanggal Selesai"
+                label={tf('periode.end')}
                 align="right"
                 active={sort?.key === 'selesai'}
                 dir={sort?.dir}
@@ -199,9 +206,9 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -229,22 +236,22 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
             <td className="px-4 py-3 text-right tabular-nums text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">
               {p.tanggalSelesaiLabel}
             </td>
-            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-end gap-1">
                 <RowActionIconBtn
                   onClick={() => {
                     setEditing(p);
                     setFormOpen(true);
                   }}
-                  ariaLabel={`Edit semester ${p.nama}`}
-                  title="Edit semester"
+                  ariaLabel={t('periodEditAria', { name: p.nama })}
+                  title={t('periodEdit')}
                 >
                   <Pencil className="size-4" aria-hidden="true" />
                 </RowActionIconBtn>
                 <RowActionIconBtn
                   onClick={() => setDeleting(p)}
-                  ariaLabel={`Hapus semester ${p.nama}`}
-                  title="Hapus semester"
+                  ariaLabel={t('periodDeleteAria', { name: p.nama })}
+                  title={t('periodDelete')}
                   tone="danger"
                 >
                   <Trash2 className="size-4" aria-hidden="true" />
@@ -258,8 +265,8 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Semester: ${editing.nama}` : 'Tambah Semester Baru'}
-        subtitle="Tentukan nama semester, jadwal pembukaan, dan tanggal selesai belajar."
+        title={editing ? t('editPeriodTitle', { name: editing.nama }) : t('addPeriodTitle')}
+        subtitle={t('periodFormSubtitle')}
         maxWidthClass="sm:max-w-lg"
       >
         <PeriodeForm
@@ -285,10 +292,10 @@ export function AdminPeriodsView({ periods }: { periods: AdminPeriodRow[] }) {
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Semester"
+        title={t('deletePeriodTitle')}
         itemName={deleting?.nama ?? ''}
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusPeriodeAction(deleting.id);
           if (res.ok) router.refresh();
           return res;

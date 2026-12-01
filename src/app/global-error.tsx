@@ -20,20 +20,20 @@ export default function GlobalError({
 
   return (
     <html lang="id">
-      <body className="flex min-h-screen flex-col items-center justify-center bg-white p-4 font-sans text-center text-slate-900 antialiased">
+      <body className="flex min-h-screen flex-col items-center justify-center bg-white dark:bg-slate-900 p-4 font-sans text-center text-slate-900 dark:text-slate-100 antialiased">
         <div className="mx-auto flex max-w-md flex-col items-center">
-          <span className="mb-3 inline-flex items-center rounded-full bg-rose-50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rose-700">
+          <span className="mb-3 inline-flex items-center rounded-full bg-rose-50 dark:bg-rose-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">
             500 Fatal Error
           </span>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
             Terjadi Kesalahan Sistem
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-600">
+          <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
             Aplikasi mengalami kendala kritis saat memuat kerangka utama. Silakan coba muat ulang halaman.
           </p>
 
           {error.digest ? (
-            <div className="mt-4 rounded border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-mono text-slate-500">
+            <div className="mt-4 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-3 py-1 text-xs font-mono text-slate-500 dark:text-slate-400">
               ID Pelaporan: #{error.digest}
             </div>
           ) : null}
@@ -48,7 +48,7 @@ export default function GlobalError({
             </button>
             <Link
               href="/"
-              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 text-sm font-medium text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40"
             >
               Kembali ke Beranda
             </Link>

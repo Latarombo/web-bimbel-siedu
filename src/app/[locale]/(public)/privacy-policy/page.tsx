@@ -23,7 +23,7 @@ export default async function PrivacyPage() {
   const { meta: PRIVASI_META, sections: PRIVASI_SECTIONS } = getPrivasi(tr);
 
   return (
-    <div className="relative min-h-screen bg-slate-50/70">
+    <div className="relative min-h-screen bg-slate-50/70 dark:bg-slate-900/40">
       {/* Ambient Lighting Glow Bersih & Elegan */}
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -61,11 +61,11 @@ export default async function PrivacyPage() {
           />
 
           {/* Satu Card Utuh */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-2xs">
+          <div className="rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-2xs">
             {PRIVASI_SECTIONS.map((s, idx) => (
               <section key={s.id} id={s.id} className="scroll-mt-28">
                 {idx > 0 && (
-                  <hr className="my-6 border-t border-slate-100" />
+                  <hr className="my-6 border-t border-slate-100 dark:border-slate-800/70" />
                 )}
                 <h2 className="text-lg font-bold leading-snug tracking-tight text-foreground sm:text-xl">
                   {s.judul}

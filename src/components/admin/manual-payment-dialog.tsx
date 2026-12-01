@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { konfirmasiPembayaranManualAdmin } from "@/app/actions/admin";
 import { rupiah } from "@/lib/format/format";
 
@@ -16,11 +17,18 @@ export function ManualPaymentDialog({
   tipe: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations("admin");
+  const tf = useTranslations("adminForms");
   const [catatan, setCatatan] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  const labelTipe = tipe === "dp" ? "Uang Muka (DP)" : tipe === "cicilan" ? `Cicilan #${cicilanKe}` : "Pelunasan";
+  const labelTipe =
+    tipe === "dp"
+      ? t("paymentTypeDp")
+      : tipe === "cicilan"
+        ? t("paymentTypeInstallment", { number: cicilanKe ?? 0 })
+        : t("paymentTypeLunas");
 
   const handleConfirm = () => {
     setError(null);
@@ -44,7 +52,7 @@ export function ManualPaymentDialog({
         onClick={() => setOpen(true)}
         className="inline-flex items-center rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-1 dark:bg-emerald-600 dark:hover:bg-emerald-500"
       >
-        Konfirmasi Bayar
+        {t('confirmManualShort')}
       </button>
 
       {open ? (
@@ -56,10 +64,14 @@ export function ManualPaymentDialog({
             aria-labelledby="manual-pay-title"
           >
             <h2 id="manual-pay-title" className="font-display text-lg font-bold text-slate-900 dark:text-slate-100">
-              Konfirmasi Pembayaran Manual
+              {t('confirmManualTitle')}
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Konfirmasi penerimaan pembayaran secara tunai atau transfer langsung untuk tagihan <strong>{labelTipe}</strong> sebesar <strong>{rupiah(nominal)}</strong>.
+              {t.rich('manualPaymentBody', {
+                termin: labelTipe,
+                amount: rupiah(nominal),
+                b: (chunks) => <strong>{chunks}</strong>,
+              })}
             </p>
 
             {error ? (
@@ -70,14 +82,14 @@ export function ManualPaymentDialog({
 
             <div className="mt-4">
               <label htmlFor="catatan-manual" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Catatan Penerimaan (Opsional)
+                {tf('common.manualNoteLabel')}
               </label>
               <textarea
                 id="catatan-manual"
                 rows={2}
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
-                placeholder="Contoh: Diterima tunai di meja kasir kantor bimbel"
+                placeholder={t('manualPaymentNotePlaceholder')}
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
@@ -89,7 +101,7 @@ export function ManualPaymentDialog({
                 disabled={isPending}
                 className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
               >
-                Batal
+                {tf('common.cancel')}
               </button>
               <button
                 type="button"
@@ -97,7 +109,7 @@ export function ManualPaymentDialog({
                 disabled={isPending}
                 className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-50 dark:bg-emerald-600 dark:hover:bg-emerald-500"
               >
-                {isPending ? "Memproses..." : "Ya, Konfirmasi Lunas"}
+                {isPending ? t('processing') : t('confirmPaidYes')}
               </button>
             </div>
           </div>

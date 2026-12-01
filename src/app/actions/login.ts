@@ -32,7 +32,10 @@ export async function login(
     if (!parsed.success)
         return { error: t('invalidCredentials'), email: emailKetik };
 
-    // Proteksi Brute-Force: per IP (maks 10 attempt / 15 menit) & per Email (maks 5 attempt / 15 menit)
+    // Proteksi Brute-Force: per IP (maks 10 attempt / 15 menit) & per Email (maks 5 attempt / 15 menit).
+    // Ini hanya memberi pesan terlokalisasi; penegakan sebenarnya ada di
+    // Credentials.authorize (src/lib/auth.ts) supaya jalur
+    // /api/auth/callback/credentials ikut terbatas.
     const headerList = await headers();
     const clientIp = getClientIp(headerList);
     const ipRate = checkRateLimit(`login_ip:${clientIp}`, 10, 15 * 60 * 1000);

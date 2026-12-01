@@ -9,6 +9,7 @@ import {
     X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useTranslations } from 'next-intl';
 import { useNativeDialog } from '@/components/common/native-dialog';
 
 export interface DatePickerProps {
@@ -147,8 +148,8 @@ export function DatePicker({
     const isEn = locale.toLowerCase().startsWith('en');
     const months = isEn ? MONTHS_EN : MONTHS_ID;
     const daysHeader = isEn ? DAYS_EN : DAYS_ID;
-    const defaultPlaceholder =
-        placeholder || (isEn ? 'Pick a date' : 'Pilih tanggal');
+    const t = useTranslations('common.datePicker');
+    const defaultPlaceholder = placeholder || t('placeholder');
 
     const containerRef = useRef<HTMLDivElement>(null);
     const popoverRef = useRef<HTMLDivElement>(null);
@@ -422,7 +423,7 @@ export function DatePicker({
                 <div className="flex items-center gap-3 overflow-hidden min-w-0">
                     <CalendarIcon
                         className={cn(
-                            'text-slate-400 shrink-0',
+                            'text-slate-400 dark:text-slate-500 shrink-0',
                             size === 'sm' ? 'w-4 h-4' : 'w-4.5 h-4.5',
                         )}
                         aria-hidden="true"
@@ -442,7 +443,7 @@ export function DatePicker({
                 </div>
                 <ChevronDown
                     className={cn(
-                        'w-4 h-4 text-slate-400 shrink-0 ml-2 transition-transform duration-150',
+                        'w-4 h-4 text-slate-400 dark:text-slate-500 shrink-0 ml-2 transition-transform duration-150',
                         isOpen && 'rotate-180 text-brand',
                     )}
                     aria-hidden="true"
@@ -467,29 +468,29 @@ export function DatePicker({
                         id={`${inputId}-dialog`}
                         role="dialog"
                         aria-modal="true"
-                        aria-label="Pilih Tanggal"
+                        aria-label={t('dialogLabel')}
                         data-lenis-prevent
                         style={inNativeDialog ? fixedStyle : undefined}
                         className={cn(
                             // Base styling
-                            'bg-white z-50 transition-all overscroll-contain',
+                            'bg-white dark:bg-slate-900 z-50 transition-all overscroll-contain',
                             // Mobile (<640px): Bottom Sheet Modal
                             'fixed inset-x-0 bottom-0 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto sm:max-h-none sm:overflow-visible shadow-2xl animate-in slide-in-from-bottom duration-200',
                             // Desktop (>=640px): Popover Dropdown (fixed saat di dalam NativeDialog agar tidak terpotong scroll/overflow)
                             inNativeDialog
-                                ? 'sm:fixed sm:inset-auto sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150'
-                                : 'sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150',
+                                ? 'sm:fixed sm:inset-auto sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 dark:sm:border-slate-800 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150'
+                                : 'sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-[328px] sm:rounded-2xl sm:p-4 sm:border sm:border-slate-200 dark:sm:border-slate-800 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150',
                         )}
                     >
                         {/* Mobile Handle & Close Bar */}
-                        <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 sm:hidden">
-                            <span className="font-semibold text-slate-800 text-base">
-                                {isEn ? 'Pick a Date' : 'Pilih Tanggal'}
+                        <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800/70 sm:hidden">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-base">
+                                {t('dialogLabel')}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
-                                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -501,9 +502,9 @@ export function DatePicker({
                                 type="button"
                                 onClick={handlePrevMonth}
                                 disabled={viewMode !== 'calendar'}
-                                aria-label="Bulan sebelumnya"
+                                aria-label={t('previousMonth')}
                                 className={cn(
-                                    'w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer',
+                                    'w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 active:bg-slate-100 dark:active:bg-slate-800/60 transition-colors cursor-pointer',
                                     viewMode !== 'calendar' &&
                                         'opacity-0 pointer-events-none',
                                 )}
@@ -521,16 +522,16 @@ export function DatePicker({
                                             : 'calendar',
                                     );
                                 }}
-                                className="text-base font-semibold text-slate-900 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer group"
+                                className="text-base font-semibold text-slate-900 dark:text-slate-100 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors flex items-center gap-1.5 cursor-pointer group"
                             >
                                 <span>
                                     {months[currentMonth]} {currentYear}
                                 </span>
                                 <ChevronDown
                                     className={cn(
-                                        'w-4 h-4 text-slate-600 group-hover:text-slate-600 transition-transform duration-200',
+                                        'w-4 h-4 text-slate-600 dark:text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-400 transition-transform duration-200',
                                         viewMode === 'years' &&
-                                            'rotate-180 text-blue-600',
+                                            'rotate-180 text-blue-600 dark:text-blue-400',
                                     )}
                                     aria-hidden="true"
                                 />
@@ -540,9 +541,9 @@ export function DatePicker({
                                 type="button"
                                 onClick={handleNextMonth}
                                 disabled={viewMode !== 'calendar'}
-                                aria-label="Bulan berikutnya"
+                                aria-label={t('nextMonth')}
                                 className={cn(
-                                    'w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 active:bg-slate-100 transition-colors cursor-pointer',
+                                    'w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40 active:bg-slate-100 dark:active:bg-slate-800/60 transition-colors cursor-pointer',
                                     viewMode !== 'calendar' &&
                                         'opacity-0 pointer-events-none',
                                 )}
@@ -559,7 +560,7 @@ export function DatePicker({
                                     {daysHeader.map((d, index) => (
                                         <div
                                             key={index}
-                                            className="text-center text-xs font-semibold text-slate-600 py-1"
+                                            className="text-center text-xs font-semibold text-slate-600 dark:text-slate-400 py-1"
                                         >
                                             {d}
                                         </div>
@@ -597,16 +598,16 @@ export function DatePicker({
                                                     'relative h-10 w-full rounded-xl flex flex-col items-center justify-center text-sm transition-all duration-150 cursor-pointer select-none',
                                                     // Bulan lain (faded)
                                                     !cell.isCurrentMonth &&
-                                                        'text-slate-300 font-normal',
+                                                        'text-slate-300 dark:text-slate-600 font-normal',
                                                     // Bulan ini
                                                     cell.isCurrentMonth &&
                                                         !isSelected &&
                                                         !isToday &&
-                                                        'text-slate-800 font-medium hover:bg-slate-100',
+                                                        'text-slate-800 dark:text-slate-200 font-medium hover:bg-slate-100 dark:hover:bg-slate-800/60',
                                                     // Hari ini (Today) — persis tanggal 4 di screenshot: pill abu-abu lembut + aksen dot
                                                     isToday &&
                                                         !isSelected &&
-                                                        'bg-slate-100 font-semibold text-slate-900',
+                                                        'bg-slate-100 dark:bg-slate-800/60 font-semibold text-slate-900 dark:text-slate-100',
                                                     // Terpilih (Selected) — persis tanggal 8 di screenshot: rounded rectangle biru cerah
                                                     isSelected &&
                                                         'bg-blue-600 text-white font-semibold rounded-xl shadow-sm hover:bg-blue-700',
@@ -631,10 +632,10 @@ export function DatePicker({
                         {viewMode === 'years' && (
                             <div className="flex flex-col h-[288px]">
                                 <div className="flex items-center justify-between mb-2.5 px-1 shrink-0">
-                                    <span className="text-xs font-semibold text-slate-500">
-                                        {isEn ? 'Select Year' : 'Pilih Tahun'}
+                                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                        {t('selectYear')}
                                     </span>
-                                    <span className="text-xs text-slate-600">
+                                    <span className="text-xs text-slate-600 dark:text-slate-400">
                                         {
                                             availableYears[
                                                 availableYears.length - 1
@@ -668,7 +669,7 @@ export function DatePicker({
                                                     'py-2 text-sm font-medium rounded-xl text-center transition-all cursor-pointer select-none',
                                                     isSelectedYear
                                                         ? 'bg-blue-600 text-white font-semibold shadow-xs'
-                                                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 active:bg-slate-200',
+                                                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-900 dark:hover:text-slate-100 active:bg-slate-200 dark:active:bg-slate-700/60',
                                                 )}
                                             >
                                                 {yr}

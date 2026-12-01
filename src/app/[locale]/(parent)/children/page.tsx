@@ -96,9 +96,7 @@ export default async function ChildrenPage({
                 {tr("text009")}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                {isEn
-                  ? "Add your children's profiles first to easily enroll them in Siedu tutoring classes and monitor their daily learning progress."
-                  : "Daftarkan profil putra-putri Anda terlebih dahulu untuk memudahkan proses pendaftaran kelas bimbingan belajar dan pemantauan belajar harian."}
+                {tr("childrenEmptyDesc")}
               </p>
             </div>
             <div className="pt-2">

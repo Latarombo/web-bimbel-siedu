@@ -49,6 +49,7 @@
     ]
   },
   "compare": {
+    "kicker": "Transformation",
     "titleBefore": "The old way vs",
     "titleHighlight": "Siedu",
     "lead": "These aren't promises. Every item on the right already runs in this system today.",
@@ -112,6 +113,7 @@
     ]
   },
   "mission": {
+    "kicker": "Our commitment",
     "titleBefore": "Vision &",
     "titleHighlight": "Mission",
     "visionLabel": "Vision",

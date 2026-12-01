@@ -312,9 +312,9 @@ export function PenilaianForm({
                     <button
                         type="button"
                         onClick={() => setErrorMsg(null)}
-                        className="text-xs font-bold text-rose-700 hover:text-rose-900 dark:text-rose-300 cursor-pointer"
+                        className="text-xs font-bold text-rose-700 hover:text-rose-900 dark:hover:text-rose-300 dark:text-rose-300 cursor-pointer"
                     >
-                        Tutup
+                        {t('penilaianClose')}
                     </button>
                 </div>
             ) : null}
@@ -322,18 +322,18 @@ export function PenilaianForm({
             {/* 2. Canonical Underline Tab Navigation with sliding indicator */}
             <UnderlineTabs
                 tabs={[
-                    { id: 'grading', label: 'Daftar Nilai Siswa' },
-                    { id: 'settings', label: 'Pengaturan Asesmen' },
+                    { id: 'grading', label: t('penilaianTabGrading') },
+                    { id: 'settings', label: t('penilaianTabSettings') },
                 ]}
                 activeTab={activeTab}
                 onChange={setActiveTab}
-                ariaLabel="Tabs Penilaian & Pengaturan"
+                ariaLabel={t('penilaianTabsAria')}
                 layoutId="teacher-penilaian-tabs"
             />
 
             {/* 3. Tab Panels */}
             {activeTab === 'grading' ? (
-                <section aria-label="Lembar Nilai Siswa" className="space-y-4">
+                <section aria-label={t('penilaianGradeSheetAria')} className="space-y-4">
                     {/* Standalone Control Toolbar: Search Bar on Left, Quick Actions on Right */}
                     <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
                         {/* Live Search Input (Left) */}
@@ -342,10 +342,10 @@ export function PenilaianForm({
                                 htmlFor="search-student"
                                 className="sr-only"
                             >
-                                Cari siswa
+                                {t('penilaianSearchLabel')}
                             </label>
                             <Search
-                                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+                                className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500"
                                 aria-hidden="true"
                             />
                             <input
@@ -357,15 +357,15 @@ export function PenilaianForm({
                                 onChange={(e) =>
                                     setSearchQuery(e.target.value)
                                 }
-                                placeholder="Cari nama siswa…"
+                                placeholder={t('penilaianSearchPlaceholder')}
                                 className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-8 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors"
                             />
                             {searchQuery && (
                                 <button
                                     type="button"
                                     onClick={() => setSearchQuery('')}
-                                    aria-label="Hapus kata kunci pencarian"
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                                    aria-label={t('penilaianClearSearch')}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                                 >
                                     <X
                                         className="size-4"
@@ -382,14 +382,14 @@ export function PenilaianForm({
                                 onClick={handleMarkAllRated}
                                 className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 cursor-pointer"
                             >
-                                <span>Beri Nilai Maks Semua</span>
+                                <span>{t('penilaianMarkAllMax')}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={handleClearAllScores}
                                 className="inline-flex h-9 items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 text-xs font-semibold text-rose-600 dark:text-rose-400 shadow-2xs transition-colors hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-700 dark:hover:text-rose-300 hover:border-rose-300 dark:hover:border-rose-800 cursor-pointer"
                             >
-                                <span>Reset</span>
+                                <span>{t('penilaianReset')}</span>
                             </button>
                         </div>
                     </div>
@@ -399,7 +399,7 @@ export function PenilaianForm({
                         <div
                             tabIndex={0}
                             role="region"
-                            aria-label="Tabel spreadsheet penilaian siswa"
+                            aria-label={t('penilaianTableAria')}
                             className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                             style={{ WebkitOverflowScrolling: 'touch' }}
                         >
@@ -410,28 +410,28 @@ export function PenilaianForm({
                                             scope="col"
                                             className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center"
                                         >
-                                            No
+                                            {t('classDetailTableNo')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-blue-100 dark:bg-blue-950 py-3 px-4 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
                                         >
-                                            Siswa
+                                            {t('penilaianStudentColumn')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="w-56 px-4 py-3 text-center whitespace-nowrap"
                                         >
-                                            Status Penilaian
+                                            {t('penilaianStatusColumn')}
                                         </th>
                                         <th
                                             scope="col"
                                             className="w-28 px-4 py-3 text-right whitespace-nowrap"
                                         >
-                                            Nilai
+                                            {t('penilaianScoreColumn')}
                                         </th>
                                         <th scope="col" className="px-4 py-3">
-                                            Catatan & Umpan Balik Guru
+                                            {t('penilaianNotesColumn')}
                                         </th>
                                     </tr>
                                 </thead>
@@ -442,9 +442,7 @@ export function PenilaianForm({
                                                 colSpan={5}
                                                 className="py-12 text-center text-slate-500 dark:text-slate-400"
                                             >
-                                                Tidak ada siswa yang cocok
-                                                dengan pencarian &quot;
-                                                {searchQuery}&quot;.
+                                                {t('penilaianNoMatch', { query: searchQuery })}
                                             </td>
                                         </tr>
                                     ) : (
@@ -494,10 +492,10 @@ export function PenilaianForm({
                                                                             'dinilai',
                                                                         )
                                                                     }
-                                                                    className="size-4 text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-600 cursor-pointer"
+                                                                    className="size-4 text-blue-600 dark:text-blue-400 focus:ring-blue-500 border-slate-300 dark:border-slate-600 cursor-pointer"
                                                                 />
                                                                 <span>
-                                                                    Dinilai
+                                                                    {t('penilaianGraded')}
                                                                 </span>
                                                             </label>
 
@@ -516,10 +514,10 @@ export function PenilaianForm({
                                                                             'tidak_ikut',
                                                                         )
                                                                     }
-                                                                    className="size-4 text-rose-600 focus:ring-rose-500 border-slate-300 dark:border-slate-600 cursor-pointer"
+                                                                    className="size-4 text-rose-600 dark:text-rose-400 focus:ring-rose-500 border-slate-300 dark:border-slate-600 cursor-pointer"
                                                                 />
                                                                 <span>
-                                                                    Tidak Ikut
+                                                                    {t('penilaianNotJoined')}
                                                                 </span>
                                                             </label>
                                                         </div>
@@ -550,7 +548,7 @@ export function PenilaianForm({
                                                                         ),
                                                                     )
                                                                 }
-                                                                aria-label={`Nilai untuk ${s.nama}`}
+                                                                aria-label={t('penilaianScoreAria', { name: s.nama })}
                                                                 placeholder="-"
                                                                 className="w-16 py-1 px-1.5 text-right font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm bg-transparent rounded border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none transition-colors disabled:text-slate-400 dark:disabled:text-slate-600 disabled:cursor-not-allowed placeholder:text-slate-400 dark:placeholder:text-slate-600"
                                                             />
@@ -570,13 +568,10 @@ export function PenilaianForm({
                                                                         .value,
                                                                 )
                                                             }
-                                                            aria-label={`Catatan untuk ${s.nama}`}
-                                                            placeholder={
-                                                                t(
-                                                                    'notesPlaceholder',
-                                                                ) ||
-                                                                'Tambah catatan...'
-                                                            }
+                                                            aria-label={t('penilaianNoteAria', { name: s.nama })}
+                                                            placeholder={t(
+                                                                'notesPlaceholder',
+                                                            )}
                                                             className="w-full py-1 px-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 bg-transparent rounded border border-transparent hover:border-slate-300 dark:hover:border-slate-700 focus:border-blue-600 dark:focus:border-blue-500 focus:bg-white dark:focus:bg-slate-800 focus:outline-none transition-colors placeholder:text-slate-400/80 dark:placeholder:text-slate-500"
                                                         />
                                                     </td>
@@ -611,7 +606,7 @@ export function PenilaianForm({
                                 {isPending ? (
                                     <span className="inline-flex items-center gap-2">
                                         <Loader2 className="size-4 animate-spin" />
-                                        <span>Menyimpan...</span>
+                                        <span>{t('penilaianSaving')}</span>
                                     </span>
                                 ) : (
                                     <span>{t('saveDraft')}</span>
@@ -627,7 +622,7 @@ export function PenilaianForm({
                                 {isPending ? (
                                     <span className="inline-flex items-center gap-2">
                                         <Loader2 className="size-4 animate-spin" />
-                                        <span>Menyimpan...</span>
+                                        <span>{t('penilaianSaving')}</span>
                                     </span>
                                 ) : (
                                     <span>
@@ -640,17 +635,16 @@ export function PenilaianForm({
                         </div>
                 </section>
             ) : (
-                <section aria-label="Pengaturan Asesmen">
+                <section aria-label={t('penilaianTabSettings')}>
                     {/* Card matching SessionJournalForm */}
                     <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-2xs">
                         <div className="mb-6 border-b border-slate-100 dark:border-slate-800 pb-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h2 className="text-base font-bold text-slate-950 dark:text-slate-50">
-                                    Informasi & Pengaturan Asesmen
+                                    {t('penilaianSettingsTitle')}
                                 </h2>
                                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                                    Atur nama tugas/ujian, tanggal pelaksanaan,
-                                    dan batas skor maksimum penilaian.
+                                    {t('penilaianSettingsDesc')}
                                 </p>
                             </div>
                             <div className="flex items-center gap-2">
@@ -667,7 +661,7 @@ export function PenilaianForm({
                                 </span>
                                 {!isDraf && publishedAt && (
                                     <span className="text-xs text-slate-500 dark:text-slate-400 hidden sm:inline">
-                                        · Diterbitkan:{' '}
+                                        · {t('penilaianPublishedAt')}{' '}
                                         {new Date(
                                             publishedAt,
                                         ).toLocaleDateString('id-ID', {
@@ -734,7 +728,7 @@ export function PenilaianForm({
                                         htmlFor="assessment-session"
                                         className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2"
                                     >
-                                        {t('linkedSession')} (Opsional)
+                                        {t('linkedSession')} {t('penilaianOptionalSuffix')}
                                     </label>
                                     <select
                                         id="assessment-session"
@@ -758,8 +752,7 @@ export function PenilaianForm({
                                         ))}
                                     </select>
                                     <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                                        Tugas ini akan terhubung ke sesi
-                                        pertemuan kelas yang dipilih.
+                                        {t('penilaianLinkedSessionHelp')}
                                     </p>
                                 </div>
                             )}
@@ -774,10 +767,10 @@ export function PenilaianForm({
                                     {isPending ? (
                                         <span className="inline-flex items-center gap-2">
                                             <Loader2 className="size-4 animate-spin" />
-                                            <span>Menyimpan...</span>
+                                            <span>{t('penilaianSaving')}</span>
                                         </span>
                                     ) : (
-                                        <span>Simpan Pengaturan Asesmen</span>
+                                        <span>{t('penilaianSaveSettings')}</span>
                                     )}
                                 </button>
                             </div>
@@ -790,10 +783,7 @@ export function PenilaianForm({
                                                 {t('deleteAssessment')}
                                             </h4>
                                             <p className="text-xs text-rose-700 dark:text-rose-300/80 mt-0.5">
-                                                Tindakan ini permanen. Seluruh
-                                                skor dan catatan nilai siswa
-                                                pada tugas ini akan ikut
-                                                dihapus.
+                                                {t('penilaianDeleteWarning')}
                                             </p>
                                         </div>
                                         <button
@@ -803,7 +793,7 @@ export function PenilaianForm({
                                             className="inline-flex items-center justify-center rounded-lg bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                                         >
                                             {isPending
-                                                ? 'Menghapus...'
+                                                ? t('penilaianDeleting')
                                                 : t('deleteAssessment')}
                                         </button>
                                     </div>
@@ -835,8 +825,8 @@ export function PenilaianForm({
                         <button
                             type="button"
                             onClick={() => setSuccessMsg(null)}
-                            aria-label="Tutup notifikasi"
-                            className="rounded-md p-1 text-slate-400 hover:text-white dark:hover:text-slate-900 transition-colors cursor-pointer"
+                            aria-label={t('penilaianCloseNotification')}
+                            className="rounded-md p-1 text-slate-400 dark:text-slate-500 hover:text-white dark:hover:text-slate-900 transition-colors cursor-pointer"
                         >
                             <X className="size-3.5" />
                         </button>

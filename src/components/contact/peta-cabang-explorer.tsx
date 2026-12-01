@@ -37,6 +37,7 @@ export default function PetaCabangExplorer({
   initialTab,
 }: PetaCabangExplorerProps = {}) {
   const t = useTranslations("public");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const [search, setSearch] = useState("");
 
@@ -316,17 +317,17 @@ export default function PetaCabangExplorer({
   return (
     <div
       id="peta-lokasi"
-      className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden scroll-mt-24"
+      className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 shadow-2xs overflow-hidden scroll-mt-24"
     >
       {/* 1. Mobile Tab Switcher (Hanya Muncul di Smartphone < 640px) */}
-      <div className="flex sm:hidden border-b border-slate-200 bg-slate-100 p-1">
+      <div className="flex sm:hidden border-b border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/60 p-1">
         <button
           type="button"
           onClick={() => handleSelectTab("list")}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
             activeTab === "list"
-              ? "bg-white text-slate-900 shadow-2xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
           }`}
         >
           {t("branchTabList", { count: filteredCabang.length })}
@@ -341,8 +342,8 @@ export default function PetaCabangExplorer({
           }}
           className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${
             activeTab === "map"
-              ? "bg-white text-brand shadow-2xs"
-              : "text-slate-600 hover:text-slate-900"
+              ? "bg-white dark:bg-slate-900 text-brand shadow-2xs"
+              : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
           }`}
         >
           {t("branchTabMap")}
@@ -350,11 +351,11 @@ export default function PetaCabangExplorer({
       </div>
 
       {/* 3. Split View Explorer Container (Lebih Lega & Proporsional di Layar Desktop) */}
-      <div className="flex flex-col sm:flex-row h-[460px] sm:h-[500px] md:h-[520px] lg:h-[560px] relative overflow-hidden bg-slate-50">
+      <div className="flex flex-col sm:flex-row h-[460px] sm:h-[500px] md:h-[520px] lg:h-[560px] relative overflow-hidden bg-slate-50 dark:bg-slate-900/40">
         {/* Sisi Kiri: Sidebar Pencarian & List Cabang */}
         <div
           data-lenis-prevent
-          className={`w-full sm:w-[320px] md:w-[360px] lg:w-[390px] flex flex-col h-full min-h-0 border-r border-slate-200 bg-white shrink-0 z-10 transition-all ${
+          className={`w-full sm:w-[320px] md:w-[360px] lg:w-[390px] flex flex-col h-full min-h-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shrink-0 z-10 transition-all ${
             activeTab === "map" ? "hidden sm:flex" : "flex"
           } ${
             isHighlighted
@@ -363,9 +364,9 @@ export default function PetaCabangExplorer({
           }`}
         >
           {/* Kolom Pencarian */}
-          <div className="shrink-0 p-3.5 border-b border-slate-100 bg-white">
+          <div className="shrink-0 p-3.5 border-b border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500 dark:text-slate-400" />
               <input
                 ref={searchRef}
                 type="search"
@@ -373,21 +374,21 @@ export default function PetaCabangExplorer({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder={t("branchSearchExplorerPlaceholder")}
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
+                className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-2 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 transition-all"
               />
               {search ? (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  aria-label="Hapus kata kunci pencarian"
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                  aria-label={tCommon("clearSearch")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
                 >
                   <X className="size-4" aria-hidden="true" />
                 </button>
               ) : null}
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between text-xs text-slate-500">
+            <div className="mt-2.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
               <span className="font-medium">
                 {t("branchShowingExplorer", { count: filteredCabang.length })}
               </span>
@@ -418,32 +419,32 @@ export default function PetaCabangExplorer({
                     onClick={() => handleSelectCabang(c)}
                     className={`group cursor-pointer rounded-xl border p-3.5 transition-all text-left ${
                       isSelected
-                        ? "border-brand bg-blue-50/50 shadow-xs ring-1 ring-brand/20"
-                        : "border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/50 shadow-2xs"
+                        ? "border-brand bg-blue-50/50 dark:bg-blue-500/10 shadow-xs ring-1 ring-brand/20"
+                        : "border-slate-200/80 dark:border-slate-800/80 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50/50 dark:hover:bg-slate-900/40 shadow-2xs"
                     }`}
                   >
                     {/* Header: Ikon Lokasi + Nama Cabang (Tanpa pill badge & tanpa truncate) */}
                     <div className="flex items-start gap-2">
                       <MapPin
                         className={`size-4 shrink-0 mt-0.5 ${
-                          c.id === "pusat" ? "text-rose-600" : "text-slate-700"
+                          c.id === "pusat" ? "text-rose-600" : "text-slate-700 dark:text-slate-300"
                         }`}
                         strokeWidth={2}
                       />
-                      <h4 className="text-sm font-bold tracking-tight text-slate-900 leading-snug">
+                      <h4 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 leading-snug">
                         {getCabangNama(c, locale)}
                       </h4>
                     </div>
 
                     {/* Alamat Cabang Lengkap Tanpa Pemotongan */}
-                    <p className="mt-1.5 text-xs text-slate-600 leading-relaxed font-normal">
+                    <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                       {c.alamat}
                     </p>
 
                     {c.telepon && (
-                      <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-600">
-                        <span className="font-normal text-slate-500">{t("branchPhonePrefix")}</span>
-                        <span className="font-normal text-slate-600">
+                      <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                        <span className="font-normal text-slate-500 dark:text-slate-400">{t("branchPhonePrefix")}</span>
+                        <span className="font-normal text-slate-600 dark:text-slate-400">
                           {c.telepon}
                         </span>
                       </div>
@@ -451,7 +452,7 @@ export default function PetaCabangExplorer({
 
                     {/* Tombol aksi yang muncul saat card di-hover atau aktif terpilih */}
                     <div
-                      className={`mt-2.5 pt-2 border-t border-slate-100 items-center gap-2 transition-all ${
+                      className={`mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/70 items-center gap-2 transition-all ${
                         isSelected ? "flex" : "hidden group-hover:flex"
                       }`}
                       onClick={(e) => e.stopPropagation()}
@@ -469,7 +470,7 @@ export default function PetaCabangExplorer({
                       {c.telepon && (
                         <a
                           href={`tel:${c.telepon.replace(/\D/g, "")}`}
-                          className="flex-1 inline-flex items-center justify-center rounded-lg border border-brand bg-white hover:bg-blue-50 hover:border-brand-strong py-1.5 px-2 text-xs font-semibold text-brand shadow-2xs transition-all"
+                          className="flex-1 inline-flex items-center justify-center rounded-lg border border-brand bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:border-brand-strong py-1.5 px-2 text-xs font-semibold text-brand shadow-2xs transition-all"
                           title={t("branchContact")}
                         >
                           <span className="truncate">{t("branchContact")}</span>
@@ -480,8 +481,8 @@ export default function PetaCabangExplorer({
                 );
               })
             ) : (
-              <div className="py-12 text-center text-xs text-slate-500">
-                <Search className="size-6 mx-auto mb-2 opacity-40 text-slate-400" />
+              <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400">
+                <Search className="size-6 mx-auto mb-2 opacity-40 text-slate-400 dark:text-slate-500" />
                 <p>{t("branchExplorerNotFound", { search })}</p>
               </div>
             )}
@@ -496,19 +497,19 @@ export default function PetaCabangExplorer({
         >
           <div
             ref={wadahRef}
-            className="h-full w-full z-0 cursor-grab active:cursor-grabbing bg-slate-100"
+            className="h-full w-full z-0 cursor-grab active:cursor-grabbing bg-slate-100 dark:bg-slate-800/60"
           />
 
           {/* Floating Action Card di Peta (Pojok Kiri Bawah) - Dinamis Sesuai Cabang Aktif */}
           {selectedCabang && (
             <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto sm:left-4 sm:bottom-4 z-10">
-              <div className="pointer-events-auto flex flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-xl shadow-slate-900/10 backdrop-blur-md max-w-[360px] sm:max-w-[380px] transition-all">
+              <div className="pointer-events-auto flex flex-col gap-2.5 rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white/95 dark:bg-slate-900/95 p-4 shadow-xl shadow-slate-900/10 backdrop-blur-md max-w-[360px] sm:max-w-[380px] transition-all">
                 {/* Baris Atas: Wilayah/Kategori di atas nama + Ikon Lokasi & Nama Cabang + Tombol Tutup */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <span
                       className={`text-[11px] font-semibold tracking-wide ${
-                        selectedCabang.id === "pusat" ? "text-rose-600" : "text-brand"
+                        selectedCabang.id === "pusat" ? "text-rose-600 dark:text-rose-400" : "text-brand"
                       }`}
                     >
                       {selectedCabang.id === "pusat" ? t("contactHeadOffice") : getCabangWilayah(selectedCabang, locale)}
@@ -516,11 +517,11 @@ export default function PetaCabangExplorer({
                     <div className="mt-1 flex items-start gap-1.5">
                       <MapPin
                         className={`size-4 shrink-0 mt-0.5 ${
-                          selectedCabang.id === "pusat" ? "text-rose-600" : "text-slate-700"
+                          selectedCabang.id === "pusat" ? "text-rose-600" : "text-slate-700 dark:text-slate-300"
                         }`}
                         strokeWidth={2}
                       />
-                      <h4 className="text-sm sm:text-base font-bold text-slate-900 leading-snug tracking-tight">
+                      <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 leading-snug tracking-tight">
                         {getCabangNama(selectedCabang, locale)}
                       </h4>
                     </div>
@@ -531,7 +532,7 @@ export default function PetaCabangExplorer({
                       setSelectedId(null);
                       updateUrl(null, activeTab);
                     }}
-                    className="rounded-lg p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                    className="rounded-lg p-1 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer shrink-0"
                     aria-label={t("cardSelectClose")}
                     title={t("cardSelectClose")}
                   >
@@ -540,17 +541,17 @@ export default function PetaCabangExplorer({
                 </div>
 
                 {/* Baris Tengah: Alamat Cabang Lengkap */}
-                <p className="text-xs text-slate-600 leading-relaxed font-normal">
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed font-normal">
                   {selectedCabang.alamat}
                 </p>
 
                 {/* Baris Nomor Telepon */}
                 {selectedCabang.telepon && (
-                  <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                    <span className="font-normal text-slate-500">{t("branchPhonePrefix")}</span>
+                  <div className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400">
+                    <span className="font-normal text-slate-500 dark:text-slate-400">{t("branchPhonePrefix")}</span>
                     <a
                       href={`tel:${selectedCabang.telepon.replace(/\D/g, "")}`}
-                      className="font-normal text-slate-600 hover:text-brand hover:underline transition-colors"
+                      className="font-normal text-slate-600 dark:text-slate-400 hover:text-brand hover:underline transition-colors"
                     >
                       {selectedCabang.telepon}
                     </a>
@@ -558,7 +559,7 @@ export default function PetaCabangExplorer({
                 )}
 
                 {/* Baris Bawah: Tombol Aksi (Petunjuk Arah & Hubungi) */}
-                <div className="mt-1 pt-2.5 border-t border-slate-100 flex items-center gap-2">
+                <div className="mt-1 pt-2.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center gap-2">
                   <a
                     href={selectedCabang.mapsUrl}
                     target="_blank"
@@ -572,7 +573,7 @@ export default function PetaCabangExplorer({
                   {selectedCabang.telepon && (
                     <a
                       href={`tel:${selectedCabang.telepon.replace(/\D/g, "")}`}
-                      className="flex-1 inline-flex items-center justify-center rounded-lg border border-brand bg-white hover:bg-blue-50 hover:border-brand-strong py-1.5 px-2 text-xs font-semibold text-brand shadow-2xs transition-all"
+                      className="flex-1 inline-flex items-center justify-center rounded-lg border border-brand bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:border-brand-strong py-1.5 px-2 text-xs font-semibold text-brand shadow-2xs transition-all"
                       title={t("branchContact")}
                     >
                       <span className="truncate">{t("branchContact")}</span>
@@ -586,13 +587,13 @@ export default function PetaCabangExplorer({
       </div>
 
       {/* 4. Attribution Bar OpenStreetMap */}
-      <div className="border-t border-slate-100 bg-white px-4 py-2 text-center text-xs text-slate-500">
+      <div className="border-t border-slate-100 dark:border-slate-800/70 bg-white dark:bg-slate-900 px-4 py-2 text-center text-xs text-slate-500 dark:text-slate-400">
         {t("branchMapAttribution")}{" "}
         <a
           href={MAPS_ATTRIBUTION_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="underline hover:text-slate-800"
+          className="underline hover:text-slate-800 dark:hover:text-slate-200"
         >
           OpenStreetMap
         </a>

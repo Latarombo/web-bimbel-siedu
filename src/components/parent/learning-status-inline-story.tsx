@@ -223,7 +223,7 @@ export function LearningStatusInlineStory({ statuses }: Props) {
                   strokeWidth={2.5}
                   gap={3}
                 >
-                  <span className="flex size-8.5 items-center justify-center rounded-full border border-white/80 bg-amber-100 text-xs font-bold text-amber-950 shadow-xs">
+                  <span className="flex size-8.5 items-center justify-center rounded-full border border-white/80 bg-amber-100 dark:bg-amber-500/15 text-xs font-bold text-amber-950 dark:text-amber-200 shadow-xs">
                     {group.avatarText}
                   </span>
                 </WhatsAppStoryRing>

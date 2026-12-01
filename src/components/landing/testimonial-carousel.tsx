@@ -36,7 +36,7 @@ function Kartu({ t, hiasan }: { t: Testimoni; hiasan?: boolean }) {
     return (
         <article
             aria-hidden={hiasan || undefined}
-            className="group relative flex w-[min(84vw,400px)] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md select-none"
+            className="group relative flex w-[min(84vw,400px)] shrink-0 flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md select-none"
         >
             <div className="relative">
                 {/* Baris Atas: 5 Bintang Emas & Ikon Petik Dua Lucide */}
@@ -57,25 +57,25 @@ function Kartu({ t, hiasan }: { t: Testimoni; hiasan?: boolean }) {
                 </div>
 
                 {/* Teks Kutipan Testimoni */}
-                <p className="mt-4 text-sm font-medium leading-relaxed text-slate-700">
+                <p className="mt-4 text-sm font-medium leading-relaxed text-slate-700 dark:text-slate-300">
                     &ldquo;{t.kutip}&rdquo;
                 </p>
             </div>
 
             {/* Profil Orang Tua di Bawah (Pemisah Halus) */}
-            <div className="relative mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
+            <div className="relative mt-5 flex items-center gap-3 border-t border-slate-100 dark:border-slate-800/70 pt-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                     src={t.foto}
                     alt={hiasan ? '' : t.nama}
                     draggable={false}
-                    className="size-11 rounded-full object-cover ring-2 ring-slate-100 shadow-2xs shrink-0"
+                    className="size-11 rounded-full object-cover ring-2 ring-slate-100 dark:ring-slate-800 shadow-2xs shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                    <p className="text-sm font-extrabold text-slate-900 leading-snug truncate">
+                    <p className="text-sm font-extrabold text-slate-900 dark:text-slate-100 leading-snug truncate">
                         {t.nama}
                     </p>
-                    <p className="text-xs font-medium text-slate-500 mt-0.5 truncate">
+                    <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                         {t.peran}
                     </p>
                 </div>

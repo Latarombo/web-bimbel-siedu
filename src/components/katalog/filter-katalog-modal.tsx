@@ -24,43 +24,46 @@ export type FilterKatalogModalProps = {
 
 type JenjangKey = "TK" | "SD" | "SMP" | "SMA" | "Semua";
 
-const JENJANG_BUTTONS: Array<{ id: JenjangKey; label: string; badge?: string }> = [
+const JENJANG_BUTTONS: Array<{ id: JenjangKey; label: string; labelKey?: string }> = [
   { id: "TK", label: "TK" },
   { id: "SD", label: "SD" },
   { id: "SMP", label: "SMP" },
   { id: "SMA", label: "SMA" },
-  { id: "Semua", label: "Semua Jenjang" },
+  { id: "Semua", label: "", labelKey: "filterAllLevels" },
 ];
 
-const KELAS_PER_JENJANG: Record<JenjangKey, Array<{ value: string; label: string }>> = {
+const KELAS_PER_JENJANG: Record<
+  JenjangKey,
+  Array<{ value: string; labelKey: string; labelValue?: string | number }>
+> = {
   TK: [
-    { value: "TK A", label: "TK A" },
-    { value: "TK B", label: "TK B" },
-    { value: "Semua", label: "Semua Kelas TK" },
+    { value: "TK A", labelKey: "kindergartenLabel", labelValue: "A" },
+    { value: "TK B", labelKey: "kindergartenLabel", labelValue: "B" },
+    { value: "Semua", labelKey: "filterAllClassesTK" },
   ],
   SD: [
-    { value: "Kelas 1", label: "Kelas 1" },
-    { value: "Kelas 2", label: "Kelas 2" },
-    { value: "Kelas 3", label: "Kelas 3" },
-    { value: "Kelas 4", label: "Kelas 4" },
-    { value: "Kelas 5", label: "Kelas 5" },
-    { value: "Kelas 6", label: "Kelas 6" },
-    { value: "Semua", label: "Semua Kelas SD" },
+    { value: "Kelas 1", labelKey: "gradeLabel", labelValue: 1 },
+    { value: "Kelas 2", labelKey: "gradeLabel", labelValue: 2 },
+    { value: "Kelas 3", labelKey: "gradeLabel", labelValue: 3 },
+    { value: "Kelas 4", labelKey: "gradeLabel", labelValue: 4 },
+    { value: "Kelas 5", labelKey: "gradeLabel", labelValue: 5 },
+    { value: "Kelas 6", labelKey: "gradeLabel", labelValue: 6 },
+    { value: "Semua", labelKey: "filterAllClassesSD" },
   ],
   SMP: [
-    { value: "Kelas 7", label: "Kelas 7" },
-    { value: "Kelas 8", label: "Kelas 8" },
-    { value: "Kelas 9", label: "Kelas 9" },
-    { value: "Semua", label: "Semua Kelas SMP" },
+    { value: "Kelas 7", labelKey: "gradeLabel", labelValue: 7 },
+    { value: "Kelas 8", labelKey: "gradeLabel", labelValue: 8 },
+    { value: "Kelas 9", labelKey: "gradeLabel", labelValue: 9 },
+    { value: "Semua", labelKey: "filterAllClassesSMP" },
   ],
   SMA: [
-    { value: "Kelas 10", label: "Kelas 10" },
-    { value: "Kelas 11", label: "Kelas 11" },
-    { value: "Kelas 12", label: "Kelas 12" },
-    { value: "Semua", label: "Semua Kelas SMA" },
+    { value: "Kelas 10", labelKey: "gradeLabel", labelValue: 10 },
+    { value: "Kelas 11", labelKey: "gradeLabel", labelValue: 11 },
+    { value: "Kelas 12", labelKey: "gradeLabel", labelValue: 12 },
+    { value: "Semua", labelKey: "filterAllClassesSMA" },
   ],
   Semua: [
-    { value: "Semua", label: "Semua Kelas & Jenjang" },
+    { value: "Semua", labelKey: "filterAllClassesAndLevels" },
   ],
 };
 
@@ -74,6 +77,7 @@ export function FilterKatalogModal({
   translations,
 }: FilterKatalogModalProps) {
   const tCommon = useTranslations("common");
+  const tr = useTranslations("public");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -153,14 +157,14 @@ export function FilterKatalogModal({
     >
       <div
         data-lenis-prevent
-        className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl transition-all border border-slate-100 max-h-[90vh] overflow-y-auto"
+        className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xl transition-all border border-slate-100 dark:border-slate-800/70 max-h-[90vh] overflow-y-auto"
       >
         {/* Tombol Tutup Silang di pojok kanan atas */}
         <button
           type="button"
           onClick={onClose}
           aria-label={tCommon("closeDialog")}
-          className="absolute top-5 right-5 rounded-full p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+          className="absolute top-5 right-5 rounded-full p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-600 dark:hover:text-slate-400 transition cursor-pointer"
         >
           <svg
             className="h-5 w-5"
@@ -205,10 +209,10 @@ export function FilterKatalogModal({
                   } ${
                     isActive
                       ? "border-2 border-brand bg-brand-soft text-brand font-bold"
-                      : "border border-border bg-white text-foreground hover:bg-slate-50"
+                      : "border border-border bg-white dark:bg-slate-900 text-foreground hover:bg-slate-50 dark:hover:bg-slate-900/40"
                   }`}
                 >
-                  {item.label}
+                  {item.labelKey ? tr(item.labelKey) : item.label}
                 </button>
               );
             })}
@@ -232,10 +236,10 @@ export function FilterKatalogModal({
                   className={`rounded-lg py-2 px-3 text-center text-sm font-medium transition-colors cursor-pointer ${
                     isClassActive
                       ? "border-2 border-brand bg-brand-soft text-brand font-bold"
-                      : "border border-border bg-white text-body hover:bg-slate-50"
+                      : "border border-border bg-white dark:bg-slate-900 text-body hover:bg-slate-50 dark:hover:bg-slate-900/40"
                   }`}
                 >
-                  {opt.label}
+                  {tr(opt.labelKey, { grade: opt.labelValue ?? "" })}
                 </button>
               );
             })}
@@ -250,12 +254,12 @@ export function FilterKatalogModal({
             onClick={handleApply}
             className="flex-1 rounded-lg bg-brand hover:bg-brand-strong text-white py-2.5 px-4 font-bold text-sm transition-colors cursor-pointer disabled:opacity-50"
           >
-            {isPending ? "Memuat..." : translations.applyFilterSelection}
+            {isPending ? tr("catalogLoading") : translations.applyFilterSelection}
           </button>
           <button
             type="button"
             onClick={handleReset}
-            className="rounded-lg border border-border py-2.5 px-4 text-xs font-semibold text-muted hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+            className="rounded-lg border border-border py-2.5 px-4 text-xs font-semibold text-muted hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-foreground transition-colors cursor-pointer"
           >
             {translations.resetFilter}
           </button>

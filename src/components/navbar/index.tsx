@@ -103,8 +103,8 @@ export function Navbar({ dashboardHref = null }: NavbarProps) {
             suppressHydrationWarning
             className={`flex items-center justify-between ${transitionClass} ${
               isScrolled
-                ? 'h-14 sm:h-15 px-4 sm:px-5 lg:px-6 rounded-2xl bg-white/85 backdrop-blur-xl border border-white/70 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.08),0_2px_6px_-2px_rgba(0,0,0,0.04)] scale-[1] will-change-transform'
-                : 'h-16 px-4 sm:px-6 lg:px-8 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs'
+                ? 'h-14 sm:h-15 px-4 sm:px-5 lg:px-6 rounded-2xl bg-white/85 dark:bg-slate-900/85 backdrop-blur-xl border border-white/70 dark:border-slate-700/70 shadow-[0_10px_30px_-8px_rgba(0,0,0,0.08),0_2px_6px_-2px_rgba(0,0,0,0.04)] scale-[1] will-change-transform'
+                : 'h-16 px-4 sm:px-6 lg:px-8 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs'
             }`}
           >
             {/* Logo Brand */}
@@ -133,9 +133,9 @@ export function Navbar({ dashboardHref = null }: NavbarProps) {
 
             {/* Mobile / Tablet Header Right: Language Toggle + Auth CTAs + Hamburger Trigger */}
             <div className="lg:hidden flex items-center gap-1.5 sm:gap-2">
-              {/* Language Switcher Pill */}
+              {/* Language Switcher Dropdown */}
               <div className="flex items-center">
-                <LanguageSwitcher variant="toggle" />
+                <LanguageSwitcher compact placement="bottom" align="right" />
               </div>
 
               {/* Quick Action: Login / Dashboard (Disembunyikan pada layar sangat kecil <400px agar tidak sesak) */}
@@ -150,7 +150,7 @@ export function Navbar({ dashboardHref = null }: NavbarProps) {
               <button
                 type="button"
                 onClick={handleOpenDrawer}
-                className="grid size-11 place-items-center text-slate-700 hover:text-blue-700 hover:bg-slate-100/80 rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                className="grid size-11 place-items-center text-slate-700 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                 aria-label={t('menuOpen')}
                 aria-expanded={isMobileMenuOpen}
               >

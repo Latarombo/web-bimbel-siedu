@@ -38,19 +38,19 @@ export default function RegisterForm({
     });
 
     return (
-        <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-6 sm:mb-8">
+        <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6 sm:mb-8">
                 {t('registerTitle')}
             </h2>
 
             {/* Error dari server — banner rose dengan ikon lingkaran seru sesuai referensi */}
             {state.error ? (
                 <div
-                    className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-5"
+                    className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300 mb-5"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export default function RegisterForm({
                 <div>
                     <label
                         htmlFor="email"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('email')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -104,16 +104,16 @@ export default function RegisterForm({
                         aria-describedby={
                             errors.email ? 'email-error' : undefined
                         }
-                        className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                        className={`w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                             errors.email
                                 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                : 'border-slate-200'
+                                : 'border-slate-200 dark:border-slate-800'
                         }`}
                     />
                     {errors.email ? (
                         <p
                             id="email-error"
-                            className="mt-1 text-xs text-rose-600"
+                            className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                         >
                             {errors.email}
                         </p>
@@ -124,7 +124,7 @@ export default function RegisterForm({
                 <div>
                     <label
                         htmlFor="password"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('password')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -155,16 +155,16 @@ export default function RegisterForm({
                                     .filter(Boolean)
                                     .join(' ') || undefined
                             }
-                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 ${
+                            className={`w-full h-11 px-3.5 pr-12 text-base sm:text-sm text-slate-800 border rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 ${
                                 errors.password
                                     ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/15'
-                                    : 'border-slate-200'
+                                    : 'border-slate-200 dark:border-slate-800'
                             }`}
                         />
                         <button
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-100 focus:outline-none cursor-pointer transition-colors"
+                            className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 focus:outline-none cursor-pointer transition-colors"
                             aria-label={
                                 showPassword
                                     ? t('hidePassword')
@@ -221,8 +221,8 @@ export default function RegisterForm({
                                     key={rule.key}
                                     className={`flex items-center gap-1.5 text-xs ${
                                         ok
-                                            ? 'text-emerald-600'
-                                            : 'text-slate-600'
+                                            ? 'text-emerald-600 dark:text-emerald-400'
+                                            : 'text-slate-600 dark:text-slate-400'
                                     }`}
                                 >
                                     {ok ? (
@@ -243,7 +243,7 @@ export default function RegisterForm({
                                         </svg>
                                     ) : (
                                         <span
-                                            className="w-3.5 h-3.5 shrink-0 rounded-full border border-slate-300"
+                                            className="w-3.5 h-3.5 shrink-0 rounded-full border border-slate-300 dark:border-slate-700"
                                             aria-hidden="true"
                                         />
                                     )}
@@ -255,7 +255,7 @@ export default function RegisterForm({
                     {errors.password ? (
                         <p
                             id="password-error"
-                            className="mt-1 text-xs text-rose-600"
+                            className="mt-1 text-xs text-rose-600 dark:text-rose-400"
                         >
                             {errors.password}
                         </p>
@@ -275,10 +275,10 @@ export default function RegisterForm({
             {/* Divider — pola identik LoginForm */}
             <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-200"></div>
+                    <div className="w-full border-t border-slate-200 dark:border-slate-800"></div>
                 </div>
                 <div className="relative flex justify-center">
-                    <span className="bg-white px-4 text-xs font-medium text-slate-600 tracking-wider">
+                    <span className="bg-white dark:bg-slate-900 px-4 text-xs font-medium text-slate-600 dark:text-slate-400 tracking-wider">
                         {t('or')}
                     </span>
                 </div>

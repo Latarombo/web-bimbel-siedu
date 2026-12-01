@@ -77,6 +77,7 @@ export function DataTable({
     mobileAdaptive?: boolean;
 }) {
     const t = useTranslations('shared.table');
+    const tCommon = useTranslations('common');
     const locale = useLocale();
     const [sort, setSort] = React.useState(initialSort ?? null);
     const [q, setQ] = React.useState('');
@@ -164,7 +165,7 @@ export function DataTable({
                                 type="button"
                                 onClick={() => setQ('')}
                                 aria-label={t('clearSearch')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                             >
                                 <svg
                                     aria-hidden="true"
@@ -188,7 +189,7 @@ export function DataTable({
             <div
                 tabIndex={0}
                 role="region"
-                aria-label={caption || 'Tabel data'}
+                aria-label={caption || tCommon('tableAria')}
                 className="max-h-[70dvh] overflow-auto overscroll-x-contain rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-hidden focus:ring-1 focus:ring-blue-600/30"
             >
                 {/* Mobile Cards View (< md) */}
@@ -251,7 +252,7 @@ export function DataTable({
                 <div className={mobileAdaptive ? 'hidden md:block' : ''}>
                     <table className="w-full text-sm">
                         <caption className="sr-only">
-                            {caption || 'Tabel data'}
+                            {caption || tCommon('tableAria')}
                         </caption>
                         <thead>
                             <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950">

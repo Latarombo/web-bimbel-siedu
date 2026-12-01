@@ -52,9 +52,9 @@ export default function ForgotForm() {
         return (
             <div className="text-center py-2">
                 {/* Success icon */}
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 shadow-xs">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/15 shadow-xs">
                     <svg
-                        className="h-7 w-7 text-emerald-600"
+                        className="h-7 w-7 text-emerald-600 dark:text-emerald-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -69,17 +69,17 @@ export default function ForgotForm() {
                     </svg>
                 </div>
 
-                <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 mb-2">
+                <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 dark:text-slate-100 mb-2">
                     {t('resetSentTitle')}
                 </h2>
-                <p className="text-sm text-slate-600 mb-4 leading-relaxed max-w-sm mx-auto">
+                <p className="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed max-w-sm mx-auto">
                     {t('resetSentDesc', { email: state.email || email })}
                 </p>
 
                 {/* Resend button / Cooldown indicator */}
                 <div className="mb-6">
                     {cooldown > 0 ? (
-                        <p className="text-xs text-slate-500 font-medium">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
                             {t('resendCooldown', { seconds: cooldown })}
                         </p>
                     ) : (
@@ -135,7 +135,7 @@ export default function ForgotForm() {
         <div>
             {/* Header Kartu: Badge Ikon Gembok Biru Siedu (Proporsional h-14 w-14) */}
             <div className="text-center mb-6">
-                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-brand shadow-xs">
+                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-500/15 text-brand shadow-xs">
                     <svg
                         className="h-7 w-7"
                         fill="none"
@@ -151,21 +151,21 @@ export default function ForgotForm() {
                         />
                     </svg>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mb-2">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight mb-2">
                     {t('forgotTitle')}
                 </h2>
-                <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
+                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm mx-auto">
                     {t('forgotSubtitle')}
                 </p>
             </div>
 
             {state.error ? (
                 <div
-                    className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 mb-5"
+                    className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300 mb-5"
                     role="alert"
                 >
                     <svg
-                        className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+                        className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -199,7 +199,7 @@ export default function ForgotForm() {
                 <div>
                     <label
                         htmlFor="email"
-                        className="block text-sm font-semibold text-slate-700 mb-1.5"
+                        className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5"
                     >
                         {t('email')}{' '}
                         <span className="text-danger" aria-hidden="true">
@@ -217,7 +217,7 @@ export default function ForgotForm() {
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder={t('forgotEmailPlaceholder')}
                         disabled={pending}
-                        className="w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400"
+                        className="w-full h-11 px-3.5 text-base sm:text-sm text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500"
                     />
                 </div>
 

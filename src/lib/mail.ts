@@ -1,6 +1,8 @@
 import nodemailer from 'nodemailer';
 import path from 'node:path';
 import fs from 'node:fs';
+import { getTranslations } from 'next-intl/server';
+import { isLocale, routing, type Locale } from '@/i18n/routing';
 
 export type SendResetEmailParams = {
   to: string;
@@ -19,6 +21,9 @@ export type SendEmailResult = {
  * Mengirimkan email reset kata sandi kepada pengguna.
  * Jika kredensial SMTP belum diisi (mode development/simulasi), tautan akan dicetak ke terminal
  * agar alur pengembangan dan pengujian tidak terhambat.
+ *
+ * Teks email diambil dari kamus `auth` memakai locale eksplisit (tidak memanggil
+ * cookies(): lib ini juga dipanggil dari luar request scope).
  */
 export async function sendPasswordResetEmail({
   to,
@@ -32,12 +37,16 @@ export async function sendPasswordResetEmail({
   const pass = process.env['SMTP_PASS']?.replace(/\s+/g, '').trim();
   const from = process.env['SMTP_FROM']?.trim() || 'Siedu Bimbel <noreply@siedu.id>';
 
+  const localeAktif: Locale = isLocale(locale) ? locale : routing.defaultLocale;
+  const t = await getTranslations({ locale: localeAktif, namespace: 'auth' });
+  const subject = t('mail.subject');
+
   // Mode Simulasi / Dev-first jika kredensial belum ada di .env
   if (!user || !pass) {
     console.log('\n============================================================');
     console.log(' [SIEDU EMAIL SIMULATION / DEV MODE]');
     console.log(` To       : ${to}`);
-    console.log(` Subject  : Atur Ulang Kata Sandi Akun Siedu`);
+    console.log(` Subject  : ${subject}`);
     console.log(` Reset URL: ${resetUrl}`);
     console.log(' Masa aktif link: 1 jam');
     console.log(' (Isi SMTP_USER & SMTP_PASS di .env untuk kirim via Gmail riil)');
@@ -45,18 +54,13 @@ export async function sendPasswordResetEmail({
     return { success: true, simulated: true };
   }
 
-  const isEn = locale === 'en';
-  const subject = isEn
-    ? 'Reset Your Siedu Account Password'
-    : 'Atur Ulang Kata Sandi Akun Siedu';
-
   // Periksa keberadaan file logo resmi Siedu
   const logoPath = path.join(process.cwd(), 'public', 'images', 'Logo.png');
   const hasLogo = fs.existsSync(logoPath);
 
   const htmlContent = `
 <!DOCTYPE html>
-<html lang="${locale}">
+<html lang="${localeAktif}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -78,7 +82,7 @@ export async function sendPasswordResetEmail({
                   : `<h1 style="margin: 0; font-size: 26px; font-weight: 800; color: #2563eb; letter-spacing: -0.5px;">SIEDU</h1>`
               }
               <p style="margin: 8px 0 0 0; font-size: 13px; color: #64748b; font-weight: 500; letter-spacing: -0.1px;">
-                Bimbingan Belajar &amp; Sistem Edukasi Terpadu
+                ${t('mail.tagline')}
               </p>
             </td>
           </tr>
@@ -87,23 +91,15 @@ export async function sendPasswordResetEmail({
           <tr>
             <td style="padding: 36px;">
               <h2 style="margin: 0 0 16px 0; font-size: 20px; font-weight: 700; color: #0f172a; letter-spacing: -0.3px;">
-                ${isEn ? 'Reset Your Password' : 'Atur Ulang Kata Sandi'}
+                ${t('mail.heading')}
               </h2>
               
               <p style="margin: 0 0 16px 0; font-size: 15px; color: #334155; line-height: 1.6;">
-                ${
-                  isEn
-                    ? `Hello, we received a request to reset the password for your Siedu account associated with <strong>${to}</strong>.`
-                    : `Halo, kami menerima permintaan untuk mengatur ulang kata sandi akun Siedu yang terdaftar dengan alamat email <strong>${to}</strong>.`
-                }
+                ${t('mail.requestIntro', { email: `<strong>${to}</strong>` })}
               </p>
               
               <p style="margin: 0 0 24px 0; font-size: 15px; color: #475569; line-height: 1.6;">
-                ${
-                  isEn
-                    ? 'Click the button below to choose a new password:'
-                    : 'Silakan klik tombol di bawah ini untuk membuat kata sandi baru:'
-                }
+                ${t('mail.cta')}
               </p>
 
               <!-- Primary Action CTA Button -->
@@ -111,7 +107,7 @@ export async function sendPasswordResetEmail({
                 <tr>
                   <td align="center">
                     <a href="${resetUrl}" target="_blank" style="display: inline-block; background-color: #2563eb; color: #ffffff; text-decoration: none; font-size: 15px; font-weight: 600; padding: 14px 32px; border-radius: 10px; box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2); transition: background-color 0.2s ease;">
-                      ${isEn ? 'Reset Password' : 'Atur Ulang Kata Sandi'}
+                      ${t('mail.button')}
                     </a>
                   </td>
                 </tr>
@@ -120,31 +116,19 @@ export async function sendPasswordResetEmail({
               <!-- Security Information Box (High Trust Badge) -->
               <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb; border-radius: 10px; padding: 14px 18px; margin-bottom: 28px;">
                 <p style="margin: 0 0 6px 0; font-size: 13px; font-weight: 600; color: #1e40af;">
-                  ${isEn ? 'Security Notice:' : 'Catatan Keamanan:'}
+                  ${t('mail.securityTitle')}
                 </p>
                 <p style="margin: 0 0 4px 0; font-size: 13px; color: #1e3a8a; line-height: 1.5;">
-                  &bull; ${
-                    isEn
-                      ? 'This link will expire in <strong>60 minutes (1 hour)</strong>.'
-                      : 'Tautan ini hanya berlaku selama <strong>60 menit (1 jam)</strong>.'
-                  }
+                  &bull; ${t('mail.expire')}
                 </p>
                 <p style="margin: 0; font-size: 13px; color: #1e3a8a; line-height: 1.5;">
-                  &bull; ${
-                    isEn
-                      ? 'If you did not request this, you can safely ignore this email. Your password will remain unchanged.'
-                      : 'Jika Anda tidak merasa meminta ini, abaikan email ini dengan aman. Kata sandi akun Anda tidak akan berubah.'
-                  }
+                  &bull; ${t('mail.ignore')}
                 </p>
               </div>
 
               <!-- Fallback Plaintext Link Box -->
               <p style="margin: 0 0 8px 0; font-size: 13px; color: #64748b; line-height: 1.5;">
-                ${
-                  isEn
-                    ? 'Having trouble with the button? Copy and paste this URL into your web browser:'
-                    : 'Tombol di atas tidak berfungsi? Salin dan tempel tautan berikut ke browser Anda:'
-                }
+                ${t('mail.fallback')}
               </p>
               <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; word-break: break-all;">
                 <a href="${resetUrl}" style="color: #2563eb; text-decoration: underline; font-size: 12px; line-height: 1.5;">${resetUrl}</a>
@@ -156,14 +140,10 @@ export async function sendPasswordResetEmail({
           <tr>
             <td style="padding: 24px 36px; background-color: #f8fafc; border-top: 1px solid #f1f5f9; text-align: center;">
               <p style="margin: 0 0 6px 0; font-size: 12px; color: #94a3b8; line-height: 1.5;">
-                ${
-                  isEn
-                    ? 'This is an automated email from Siedu. Please do not reply directly to this message.'
-                    : 'Email otomatis ini dikirim oleh sistem Siedu. Mohon tidak membalas email ini secara langsung.'
-                }
+                ${t('mail.automated')}
               </p>
               <p style="margin: 0; font-size: 12px; font-weight: 500; color: #64748b;">
-                &copy; ${new Date().getFullYear()} Siedu &bull; Sistem Edukasi Sekolah Terpadu.
+                ${t('mail.footer', { year: new Date().getFullYear() })}
               </p>
             </td>
           </tr>
@@ -176,9 +156,7 @@ export async function sendPasswordResetEmail({
 </html>
   `;
 
-  const textContent = isEn
-    ? `Hello,\n\nWe received a request to reset your Siedu account password (${to}).\n\nPlease visit the following link to choose a new password (valid for 1 hour):\n${resetUrl}\n\nIf you did not request this, you can safely ignore this email.\n\nSiedu - Sistem Edukasi Sekolah Terpadu`
-    : `Halo,\n\nKami menerima permintaan untuk mengatur ulang kata sandi akun Siedu Anda (${to}).\n\nSilakan kunjungi tautan berikut untuk membuat kata sandi baru (berlaku 1 jam):\n${resetUrl}\n\nJika Anda tidak meminta ini, abaikan email ini dengan aman.\n\nSiedu - Sistem Edukasi Sekolah Terpadu`;
+  const textContent = t('mail.textBody', { email: to, url: resetUrl });
 
   try {
     const transporter = nodemailer.createTransport({

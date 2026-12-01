@@ -119,7 +119,7 @@ export default async function ScheduleAttendancePage({
         hari: j.hari,
         jamMulai: j.jamMulai,
         jamSelesai: j.jamSelesai,
-        mapel: p.kelas.mapel ?? `Kelas #${p.kelasId}`,
+        mapel: p.kelas.mapel ?? tr('classFallback', { id: p.kelasId }),
         guru: guru.get(p.kelas.guruId) ?? '-',
         ruangan: j.tempat ?? null,
         anak: namaAnak.get(p.anakId) ?? tr('text162'),
@@ -183,7 +183,7 @@ export default async function ScheduleAttendancePage({
             id: `${p.id}-${s.id}`,
             tanggal: s.tanggalPertemuan,
             status: s.status as 'hadir' | 'izin' | 'sakit' | 'alpa',
-            mapel: p.kelas.mapel ?? `Kelas #${p.kelasId}`,
+            mapel: p.kelas.mapel ?? tr('classFallback', { id: p.kelasId }),
             anak: namaAnak.get(p.anakId) ?? tr('text162'),
             catatan: s.catatan,
             materi: sesi && !sesi.catatanDraf ? sesi.catatanMateri : null,
@@ -212,7 +212,7 @@ export default async function ScheduleAttendancePage({
                 anakNama: namaAnak.get(pend.anakId) ?? tr('text162'),
                 mapelNama:
                     pend.kelas.mapel ??
-                    `Kelas #${pend.kelasId}`,
+                    tr('classFallback', { id: pend.kelasId }),
             };
         })
         .sort((a, b) => b.pen.tanggal.localeCompare(a.pen.tanggal));
@@ -359,12 +359,12 @@ export default async function ScheduleAttendancePage({
                 ) : (
                     <div className="space-y-4">
                         {hasilMilikSaya.length === 0 ? (
-                            <Card className="mt-4 border-dashed border-slate-200 bg-slate-50/50">
+                            <Card className="mt-4 border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40">
                                 <CardPad className="py-14 text-center">
-                                    <div className="mx-auto size-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-3">
+                                    <div className="mx-auto size-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
                                         <Award className="size-6" />
                                     </div>
-                                    <p className="text-base font-bold text-slate-800">
+                                    <p className="text-base font-bold text-slate-800 dark:text-slate-200">
                                         {tr('classAssessmentsTitle')}
                                     </p>
                                     <p className="mx-auto mt-1 max-w-sm text-xs sm:text-sm text-muted leading-relaxed">
@@ -389,11 +389,11 @@ export default async function ScheduleAttendancePage({
                                                     <CardPad className="py-4">
                                                         <div className="flex items-start justify-between gap-3">
                                                             <div className="min-w-0 flex-1">
-                                                                <p className="text-sm sm:text-base font-bold text-slate-900">
+                                                                <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                                                                     {pen.nama}
                                                                 </p>
-                                                                <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
-                                                                    <span className="font-semibold text-blue-700">
+                                                                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                                                                    <span className="font-semibold text-blue-700 dark:text-blue-300">
                                                                         {
                                                                             mapelNama
                                                                         }
@@ -401,7 +401,7 @@ export default async function ScheduleAttendancePage({
                                                                     <span>
                                                                         •
                                                                     </span>
-                                                                    <span className="font-medium text-slate-700">
+                                                                    <span className="font-medium text-slate-700 dark:text-slate-300">
                                                                         {
                                                                             anakNama
                                                                         }
@@ -431,11 +431,8 @@ export default async function ScheduleAttendancePage({
                                                                             <span>
                                                                                 •
                                                                             </span>
-                                                                            <span className="font-medium text-slate-600">
-                                                                                {locale ===
-                                                                                'en'
-                                                                                    ? 'Session'
-                                                                                    : 'Sesi'}
+                                                                            <span className="font-medium text-slate-600 dark:text-slate-400">
+                                                                                {tr('sessionWord')}
                                                                                 :{' '}
                                                                                 {new Date(
                                                                                     `${sesi.tanggalPertemuan}T00:00:00+07:00`,
@@ -461,11 +458,11 @@ export default async function ScheduleAttendancePage({
                                                                     className={`inline-flex rounded-xl px-3 py-1 text-xs font-bold tabular-nums ${
                                                                         h.statusHasil ===
                                                                         'dinilai'
-                                                                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                                                                            ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30'
                                                                             : h.statusHasil ===
                                                                                 'tidak_ikut'
-                                                                              ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                                                                              : 'bg-slate-100 text-slate-700 border border-slate-200'
+                                                                              ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-500/30'
+                                                                              : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
                                                                     }`}
                                                                 >
                                                                     {
@@ -475,8 +472,8 @@ export default async function ScheduleAttendancePage({
                                                             </div>
                                                         </div>
                                                         {h.catatan ? (
-                                                            <div className="mt-3 rounded-xl border border-slate-200/70 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-700">
-                                                                <span className="font-semibold text-slate-600 mr-1.5">
+                                                            <div className="mt-3 rounded-xl border border-slate-200/70 dark:border-slate-800/70 bg-slate-50 dark:bg-slate-900/40 px-3.5 py-2.5 text-xs text-slate-700 dark:text-slate-300">
+                                                                <span className="font-semibold text-slate-600 dark:text-slate-400 mr-1.5">
                                                                     💬{' '}
                                                                     {tr(
                                                                         'teacherNote',

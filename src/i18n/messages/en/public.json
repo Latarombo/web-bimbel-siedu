@@ -411,9 +411,9 @@
     "searchPlaceholderCatalog": "Search subjects, teachers, topics...",
     "searchButtonCatalog": "Search",
     "levelPAUD": "Preschool / TK",
-    "levelSD": "Elementary (SD)",
-    "levelSMP": "Junior High (SMP)",
-    "levelSMA": "Senior High (SMA)",
+    "levelSD": "SD (Primary School)",
+    "levelSMP": "SMP (Junior High School)",
+    "levelSMA": "SMA (Senior High School)",
     "allLevelsFull": "All Levels",
     "legalPrivacyTab": "Privacy Policy",
     "legalTermsTab": "Terms of Service",
@@ -555,7 +555,218 @@
     "contactFindNearest": "Find nearest branch?",
     "contactSchoolPlaceholder": "e.g. SMAN 1 Malang",
     "levelTK": "TK (Kindergarten)",
-    "levelSD": "SD (Primary School)",
-    "levelSMP": "SMP (Junior High School)",
-    "levelSMA": "SMA (Senior High School)"
+    "langkahStepTab": "Step {n}",
+    "step1Judul": "Create parent account",
+    "step1Window": "Enter credentials and address",
+    "step1Desc": "Sign up with your email and password, then add your WhatsApp contact and home address to access the parent portal.",
+    "step1Note": "No fees at this step.",
+    "step2Judul": "Choose a class",
+    "step2Window": "Pick a class that matches the level",
+    "step2Desc": "Filter classes by level and subject, then check the remaining seats. The quota locks the moment you enroll.",
+    "step2Note": "Full classes cannot be selected, and there is no hidden waitlist.",
+    "step3Judul": "Complete the payment",
+    "step3Window": "Full payment or down payment + installments",
+    "step3Desc": "Pay through Midtrans, either in full or with a down payment plus manual installments. There is a seven working day grace period, and the due date shows in the parent portal.",
+    "step3Note": "No auto-debit, the full amount is shown before you pay.",
+    "step4Judul": "Follow the progress",
+    "step4Window": "Attendance and grades",
+    "step4Desc": "Teachers record attendance and grades at every session. Everything appears in your account right away, no need to ask in a chat.",
+    "step4Note": "Grade history can only be corrected through an official, logged flow.",
+    "langkahPayMockTitle": "Complete the payment via QRIS",
+    "langkahPayMockSubtitle": "Scan the official QRIS code with your mobile banking app or e-wallet for instant verification",
+    "langkahPayTotalLabel": "Total amount:",
+    "langkahPayExpiryLabel": "Expires:",
+    "langkahPayStepsTitle": "How to pay:",
+    "langkahPayStep1": "Open your mobile banking app or e-wallet",
+    "langkahPayAllChannels": "+All",
+    "langkahPayStep2": "Scan the QR code and check the amount",
+    "langkahPayStep3": "Enter your PIN for automatic verification",
+    "langkahPaySecureNote": "Instant verification, no transfer receipt to upload",
+    "langkahPayVerified": "Payment verified",
+    "langkahPayProduct": "Regular, grade 5",
+    "langkahAria": "Getting started steps at Siedu",
+    "langkahAccTitle": "Create a parent account",
+    "langkahAccSubtitle": "Fill in your login credentials, personal contact, and home address",
+    "langkahAccCredentials": "1. Account credentials",
+    "langkahAccEmail": "Email address",
+    "langkahAccPassword": "Password",
+    "langkahAccPersonal": "2. Personal details and address",
+    "langkahAccFullName": "Full name",
+    "langkahAccPhone": "Phone / WhatsApp",
+    "langkahAccDistrict": "District / region",
+    "langkahAccDistrictPlaceholder": "Select a district / region...",
+    "langkahAccStreet": "Home address details",
+    "langkahAccStreetPlaceholder": "Example: 15 Buring Street...",
+    "langkahPickTitle": "Select level and grade",
+    "langkahPickSubtitle": "Filter the class catalog by your child's level and grade",
+    "langkahPickGradeHeading": "Elementary grades",
+    "langkahEvalTitle": "Learning assessment result #08",
+    "langkahEvalSubtitle": "Student learning assessment with a final score of 75.00%",
+    "langkahEvalCorrect": "Correct: 30 (75.00%)",
+    "langkahEvalWrong": "Incorrect: 10 (25.00%)",
+    "langkahEvalEmpty": "Unanswered: 0",
+    "langkahEvalTopics": "Topic breakdown",
+    "langkahEvalTopic1": "General reasoning",
+    "langkahEvalTopic2": "Reading literacy",
+    "langkahEvalTopic3": "Mathematical reasoning",
+    "langkahEvalTopic4": "Quantitative skills",
+    "langkahCtaTitle": "Everything runs in one parent portal",
+    "langkahCtaDesc": "Follow class schedules, daily attendance, and your child's progress openly.",
+    "gradeLabel": "Grade {grade}",
+    "kindergartenLabel": "Kindergarten {grade}",
+    "modalPickAria": "Change the selected class",
+    "modalPickButton": "Change class",
+    "modalPickSubtitle": "Choose the level and grade you want",
+    "modalPickNotAvailable": "Not available",
+    "modalPickCurrent": "Current",
+    "modalPickApply": "Apply selection",
+    "filterAllClassesAndLevels": "All classes and levels",
+    "searchClearKeyword": "Clear the search keyword",
+    "searchSuggestionsHeading": "Matching classes",
+    "searchTeacherLine": "Teacher: {name} ({period})",
+    "searchOpenClass": "Open class",
+    "searchViewAll": "See all results for \"{query}\"",
+    "searchEmptyHint": "Try another keyword or pick a level from the filter menu.",
+    "enrollTitle": "Class enrollment",
+    "enrollPurchaseTarget": "Enrolling for",
+    "enrollSelectStudent": "Choose a student profile",
+    "enrollLoginPrompt": "Sign in to a parent account to choose which child you are enrolling.",
+    "enrollParentOnlyNote": "Your account is not registered as a parent. Class enrollment is only available for parent accounts.",
+    "enrollNoChildTitle": "No child profile yet",
+    "enrollNoChildDesc": "Add your child's profile first to choose this class.",
+    "enrollAddChild": "Add a child profile",
+    "enrollLevelPrefix": "Level: {level}",
+    "enrollLevelUnset": "Not set",
+    "enrollStatusRegistered": "Enrolled",
+    "enrollStatusWaitingPayment": "Awaiting payment",
+    "enrollStatusActive": "Active / enrolled",
+    "enrollStatusWaitingFull": "Awaiting payment",
+    "enrollStatusConflict": "Conflict",
+    "enrollAlreadyActive": "Already has an active enrollment in this class",
+    "enrollConflictLine": "Conflict: {class} ({day} {start} to {end})",
+    "enrollAlreadyTitle": "{name} is already enrolled in this class",
+    "enrollAlreadyDesc": "A profile for {name} is already enrolled in this class (status: <b>{status}</b>). You don't need to enroll this child again.",
+    "enrollOpenEnrollment": "Open enrollment details and class ticket",
+    "enrollConflictTitle": "Schedule conflict with another class",
+    "enrollConflictDesc": "{name} is already enrolled in <b>{class}</b>, <b>{day}</b>, <b>{start} to {end}</b> WIB. A student cannot take two classes with overlapping schedules.",
+    "enrollMismatchWarning": "Warning: {name}'s level ({profileLevel}) differs from this class's level ({classLevel}). Enrollment may be rejected if the levels don't match.",
+    "enrollOr": "or",
+    "enrollNewChildProfile": "Create a new child profile",
+    "enrollLoginCta": "Sign in to enroll",
+    "enrollParentOnlyCta": "Parent accounts only",
+    "enrollQuotaFull": "This class is full",
+    "enrollAddChildFirst": "Add a child profile first",
+    "enrollAlreadyRegisteredCta": "Already enrolled in this class",
+    "enrollViewEnrollment": "View enrollment details for {name}",
+    "enrollStickyLogin": "Sign in",
+    "enrollStickyParentOnly": "Parents only",
+    "enrollStickyFull": "Full",
+    "enrollStickyAddChild": "+ Add child",
+    "enrollStickyViewTicket": "View ticket",
+    "accountStep1Title": "Complete your personal details",
+    "accountStep1Desc": "Enter your full name and an active phone number so we can confirm your enrollment.",
+    "accountStep2Desc": "Choose your district and home address so we can match classes and learning locations.",
+    "phoneVerifyFailed": "Couldn't verify the phone number. Please try again.",
+    "wilayahKlojen": "Klojen (Malang City)",
+    "wilayahLowokwaru": "Lowokwaru (Malang City)",
+    "wilayahBlimbing": "Blimbing (Malang City)",
+    "wilayahSukun": "Sukun (Malang City)",
+    "wilayahKedungkandang": "Kedungkandang (Malang City)",
+    "wilayahKabupatenMalang": "Malang Regency",
+    "wilayahLuarKota": "Outside the city / other",
+    "classDetailHeading": "Class details",
+    "classAboutHeading": "About this class",
+    "classScheduleTitle": "Learning session schedule",
+    "classSessionsPerWeek": "{count, plural, one {# session per week} other {# sessions per week}}",
+    "classSessionMinutes": "{minutes} min",
+    "classSchedulePending": "Schedule to follow",
+    "classObjectivesHeading": "Learning objectives",
+    "classFacilitiesHeading": "Facilities and learning support",
+    "classLocationTitle": "Learning location",
+    "classOpenMaps": "Open in Maps",
+    "classTermsHeading": "Enrollment and payment terms",
+    "classLevelFallback": "Class",
+    "fasilitas": {
+        "tatapMuka": {
+            "title": "Intensive In-Person Classes",
+            "desc": "Air-conditioned classrooms with a measured tutor to student ratio."
+        },
+        "modulCetak": {
+            "title": "Printed Modules & Question Bank",
+            "desc": "Current school curriculum materials and varied practice sets."
+        },
+        "bimbinganPr": {
+            "title": "Homework & School Assignment Support",
+            "desc": "Guided help to work through daily homework difficulties."
+        },
+        "laporanProgres": {
+            "title": "Progress Reports for Parents",
+            "desc": "Attendance and grade recaps stay visible in the guardian portal."
+        },
+        "simulasiUjian": {
+            "title": "Exam Simulations & Tryouts",
+            "desc": "Regular practice ahead of midterms, finals, or school exams."
+        },
+        "konsultasiPersonal": {
+            "title": "Personal Consultation & Remedial",
+            "desc": "Extra question and answer sessions for topics not yet mastered."
+        }
+    },
+    "ketentuan": {
+        "paymentDeadline": {
+            "title": "Payment Deadline",
+            "desc": "Payment must be completed within 24 hours of the invoice being issued, otherwise the system cancels the enrollment automatically."
+        },
+        "minQuota": {
+            "title": "Minimum Class Quota",
+            "desc": "A class starts once the minimum quota of {count} students is met before the first session."
+        },
+        "modulePickup": {
+            "title": "Collecting Course Materials",
+            "desc": "The guidebook and printed modules are handed to students at the first in-person meeting at the tutoring location."
+        },
+        "installmentScheme": {
+            "title": "Settlement & Installment Plan",
+            "desc": "Registrants who choose the down payment option must settle each following installment themselves before its monthly due date."
+        }
+    },
+    "targets": {
+        "math": {
+            "tk": {
+                "0": "Number recognition, basic counting, and pattern and shape logic in a cheerful and interactive way.",
+                "1": "Stimulating simple problem solving and fine motor skills.",
+                "2": "Building a love of numbers, confidence, and enthusiasm for counting from an early age."
+            },
+            "sd": {
+                "0": "Mastery of essential arithmetic concepts (fractions, decimals, mixed operations, LCM and GCD).",
+                "1": "Reasoning through word problems based on numeracy literacy and applied mathematical logic.",
+                "2": "Readiness for daily quizzes, school exams, and grade promotion assessments."
+            },
+            "smp": {
+                "0": "Deep understanding of algebra, geometry, linear equations, statistics, and relation functions.",
+                "1": "Ability to solve analytical higher order thinking skills (HOTS) problems.",
+                "2": "Readiness for end of term summative assessments and a solid foundation for high school math."
+            },
+            "sma": {
+                "0": "Mastery of calculus, analytical trigonometry, matrices, and statistical probability.",
+                "1": "Intensive practice with mathematical reasoning patterns for exams and university entrance selection.",
+                "2": "Strengthening key concepts to support better academic report card grades."
+            }
+        },
+        "science": {
+            "0": "Understanding of fundamental science concepts and school curriculum material at the {level} level.",
+            "1": "Experiment analysis, formula comprehension, and evidence based scientific reasoning.",
+            "2": "Readiness for daily quizzes, term exams, and school lab work."
+        },
+        "english": {
+            "0": "Expanding vocabulary, grammar accuracy, and reading fluency.",
+            "1": "Reading comprehension skills and the ability to build well structured sentences.",
+            "2": "Readiness for school exams, language assessments, and presentation tasks."
+        },
+        "general": {
+            "0": "Mastery of core curriculum concepts for {subject} at the {level} level.",
+            "1": "Varied practice problems, school assignment guidance, and daily homework consultation.",
+            "2": "Thorough preparation for daily quizzes, midterm assessments, and school exams."
+        }
+    }
 }

@@ -1,128 +1,89 @@
 import { SITE, MAPS_SEARCH_URL, LOKASI_LAT, LOKASI_LNG } from "@/lib/site";
 
+import type { TranslateFn } from "@/i18n/translate";
+
 export type FasilitasItem = {
   id: string;
   judul: string;
   deskripsi: string;
 };
 
-/**
- * Daftar fasilitas standar paket bimbingan belajar Siedu.
- * Digunakan pada Halaman Detail Kelas (/classes/[id]).
- */
-export const FASILITAS_KELAS: FasilitasItem[] = [
-  {
-    id: "tatap-muka",
-    judul: "Tatap Muka Kelas Intensif",
-    deskripsi: "Ruang kelas ber-AC dengan rasio tutor dan murid terukur.",
-  },
-  {
-    id: "modul-cetak",
-    judul: "Modul Cetak & Bank Soal",
-    deskripsi: "Bahan ajar kurikulum sekolah terkini dan latihan variatif.",
-  },
-  {
-    id: "bimbingan-pr",
-    judul: "Bimbingan PR & Tugas Sekolah",
-    deskripsi: "Pendampingan langsung menyelesaikan kesulitan PR harian.",
-  },
-  {
-    id: "laporan-progres",
-    judul: "Laporan Progres ke Orang Tua",
-    deskripsi: "Presensi dan rekap nilai terpantau lewat portal wali.",
-  },
-  {
-    id: "simulasi-ujian",
-    judul: "Simulasi Ujian & Tryout",
-    deskripsi: "Latihan berkala menjelang PTS, PAS, atau ujian sekolah.",
-  },
-  {
-    id: "konsultasi-personal",
-    judul: "Konsultasi Personal & Remedial",
-    deskripsi: "Sesi tanya jawab ekstra untuk materi yang belum tuntas.",
-  },
-];
-
 export type KetentuanItem = {
   judul: string;
   deskripsi: string;
 };
 
-export function getKetentuanPendaftaran(kuotaMinimum: number): KetentuanItem[] {
+/**
+ * Fasilitas standar paket bimbingan belajar Siedu (konten marketing).
+ * `id` tetap slug stabil untuk pelacakan; teks diambil dari kamus `public`.
+ */
+const FASILITAS_KEYS = [
+  { id: "tatap-muka", key: "tatapMuka" },
+  { id: "modul-cetak", key: "modulCetak" },
+  { id: "bimbingan-pr", key: "bimbinganPr" },
+  { id: "laporan-progres", key: "laporanProgres" },
+  { id: "simulasi-ujian", key: "simulasiUjian" },
+  { id: "konsultasi-personal", key: "konsultasiPersonal" },
+] as const;
+
+export function getFasilitasKelas(t: TranslateFn): FasilitasItem[] {
+  return FASILITAS_KEYS.map(({ id, key }) => ({
+    id,
+    judul: t(`fasilitas.${key}.title`),
+    deskripsi: t(`fasilitas.${key}.desc`),
+  }));
+}
+
+export function getKetentuanPendaftaran(
+  kuotaMinimum: number,
+  t: TranslateFn,
+): KetentuanItem[] {
   return [
     {
-      judul: "Batas Waktu Pembayaran",
-      deskripsi:
-        "Pembayaran harus diselesaikan maksimal 24 jam setelah invoice dibuat agar pendaftaran tidak otomatis dibatalkan sistem.",
+      judul: t("ketentuan.paymentDeadline.title"),
+      deskripsi: t("ketentuan.paymentDeadline.desc"),
     },
     {
-      judul: "Kuota Minimum Kelas",
-      deskripsi: `Kelas dimulai efektif setelah kuota minimum ${kuotaMinimum} siswa terpenuhi sebelum jadwal sesi perdana.`,
+      judul: t("ketentuan.minQuota.title"),
+      deskripsi: t("ketentuan.minQuota.desc", { count: kuotaMinimum }),
     },
     {
-      judul: "Pengambilan Modul Materi",
-      deskripsi:
-        "Buku panduan dan modul cetak langsung dibagikan kepada siswa pada pertemuan tatap muka pertama di lokasi bimbel.",
+      judul: t("ketentuan.modulePickup.title"),
+      deskripsi: t("ketentuan.modulePickup.desc"),
     },
     {
-      judul: "Skema Pelunasan & Cicilan",
-      deskripsi:
-        "Pendaftar yang memilih opsi DP wajib melunasi angsuran berikutnya secara mandiri sebelum tanggal jatuh tempo tiap bulan.",
+      judul: t("ketentuan.installmentScheme.title"),
+      deskripsi: t("ketentuan.installmentScheme.desc"),
     },
   ];
 }
 
-export function targetPembelajaran(mapel: string, jenjang: string): string[] {
+export function targetPembelajaran(
+  mapel: string,
+  jenjang: string,
+  t: TranslateFn,
+): string[] {
   const m = mapel.toLowerCase();
   if (m.includes("matematika")) {
-    if (jenjang === "TK") {
-      return [
-        "Pengenalan angka, hitung dasar, serta logika pola dan bentuk secara ceria dan interaktif.",
-        "Stimulasi pemecahan masalah sederhana dan keterampilan motorik halus anak.",
-        "Membangun rasa suka, percaya diri, dan antusiasme belajar berhitung sejak usia dini.",
-      ];
-    }
-    if (jenjang === "SD") {
-      return [
-        "Penguasaan konsep berhitung esensial (pecahan, desimal, operasi hitung campuran, KPK & FPB).",
-        "Kecakapan menalar soal cerita berbasis literasi numerasi AKM dan penerapan logika matematika.",
-        "Kesiapan optimal menghadapi ulangan harian, ujian sekolah, dan asesmen kenaikan kelas.",
-      ];
-    }
-    if (jenjang === "SMP") {
-      return [
-        "Pemahaman mendalam aljabar, geometri, persamaan linear, statistika, dan fungsi relasi.",
-        "Kemampuan menyelesaikan latihan soal analitis tipe HOTS (Higher Order Thinking Skills).",
-        "Kesiapan menghadapi asesmen sumatif semester dan pemantapan dasar matematika SMA.",
-      ];
-    }
-    if (jenjang === "SMA") {
-      return [
-        "Penguasaan materi kalkulus, trigonometri analitik, matriks, dan peluang statistik.",
-        "Latihan intensif pemecahan pola soal penalaran matematika untuk persiapan ujian dan seleksi PTN.",
-        "Peningkatan penguasaan konsep penting guna mendukung peningkatan nilai rapor akademik.",
-      ];
+    const level = jenjang.toLowerCase();
+    if (level === "tk" || level === "sd" || level === "smp" || level === "sma") {
+      return [0, 1, 2].map((i) => t(`targets.math.${level}.${i}`));
     }
   }
-  if (m.includes("ipa") || m.includes("biologi") || m.includes("fisika") || m.includes("kimia")) {
-    return [
-      `Pemahaman konsep fundamental sains & materi kurikulum sekolah jenjang ${jenjang}.`,
-      "Kemampuan analisis eksperimen, pemahaman rumus, dan penalaran ilmiah berbasis bukti.",
-      "Kesiapan menghadapi ulangan harian, ujian semester, serta praktikum sekolah.",
-    ];
+  if (
+    m.includes("ipa") ||
+    m.includes("biologi") ||
+    m.includes("fisika") ||
+    m.includes("kimia")
+  ) {
+    return [0, 1, 2].map((i) => t(`targets.science.${i}`, { level: jenjang }));
   }
   if (m.includes("inggris") || m.includes("english")) {
-    return [
-      "Peningkatan kosakata (vocabulary), tata bahasa (grammar), dan kelancaran membaca teks.",
-      "Kecakapan memahami teks bacaan (reading comprehension) dan menyusun kalimat terstruktur.",
-      "Kesiapan menghadapi ujian sekolah, asesmen bahasa, dan tugas presentasi.",
-    ];
+    return [0, 1, 2].map((i) => t(`targets.english.${i}`));
   }
-  return [
-    `Penguasaan konsep inti kurikulum mata pelajaran ${mapel} jenjang ${jenjang}.`,
-    "Pembahasan latihan soal variatif, penyelesaian tugas sekolah, dan konsultasi PR harian.",
-    "Kesiapan matang menghadapi ulangan harian, asesmen tengah semester, dan ujian sekolah.",
-  ];
+  return [0, 1, 2].map((i) =>
+    t(`targets.general.${i}`, { subject: mapel, level: jenjang }),
+  );
 }
 
 /**
@@ -290,8 +251,9 @@ export function resolveTargetPembelajaran(
   raw: string | null | undefined,
   mapel: string,
   jenjang: string,
+  t: TranslateFn,
 ): string[] {
-  return parseTargetPembelajaran(raw) ?? targetPembelajaran(mapel, jenjang);
+  return parseTargetPembelajaran(raw) ?? targetPembelajaran(mapel, jenjang, t);
 }
 
 export function parseJudulDeskripsiList(raw?: string | null): KetentuanItem[] | null {
@@ -319,16 +281,22 @@ export function parseJudulDeskripsiList(raw?: string | null): KetentuanItem[] | 
   }
 }
 
-export function resolveFasilitasKelas(raw?: string | null): KetentuanItem[] {
+export function resolveFasilitasKelas(
+  raw: string | null | undefined,
+  t: TranslateFn,
+): KetentuanItem[] {
   return (
     parseJudulDeskripsiList(raw) ??
-    FASILITAS_KELAS.map(({ judul, deskripsi }) => ({ judul, deskripsi }))
+    getFasilitasKelas(t).map(({ judul, deskripsi }) => ({ judul, deskripsi }))
   );
 }
 
 export function resolveKetentuanPendaftaran(
   raw: string | null | undefined,
   kuotaMinimum: number,
+  t: TranslateFn,
 ): KetentuanItem[] {
-  return parseJudulDeskripsiList(raw) ?? getKetentuanPendaftaran(kuotaMinimum);
+  return (
+    parseJudulDeskripsiList(raw) ?? getKetentuanPendaftaran(kuotaMinimum, t)
+  );
 }

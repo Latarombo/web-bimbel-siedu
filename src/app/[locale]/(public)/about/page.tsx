@@ -40,9 +40,9 @@ export default async function AboutPage() {
     const guruTampil = guruDariKelasAktif(kelasRows).slice(0, 3);
 
     return (
-        <div className="overflow-x-hidden bg-white">
+        <div className="overflow-x-hidden bg-white dark:bg-slate-900">
             {/* ─── 1. HERO (Proper & Balanced Presentation) ─────────────────── */}
-            <div className="relative overflow-hidden bg-gradient-to-b from-slate-50/60 via-white to-white">
+            <div className="relative overflow-hidden bg-gradient-to-b from-slate-50/60 dark:from-slate-900/40 via-white dark:via-slate-900 to-white dark:to-slate-900">
                 {/* Ambient lighting halus di latar belakang */}
                 <div
                     aria-hidden="true"
@@ -76,7 +76,7 @@ export default async function AboutPage() {
                                     className="group inline-flex items-center gap-3 text-sm font-semibold text-foreground transition-colors sm:text-base hover:text-brand"
                                 >
                                     {t('story.ctaCompare')}
-                                    <span className="flex size-9 items-center justify-center rounded-full bg-slate-100 text-foreground transition-all group-hover:translate-x-1.5 group-hover:bg-blue-50 group-hover:text-brand">
+                                    <span className="flex size-9 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800/60 text-foreground transition-all group-hover:translate-x-1.5 group-hover:bg-blue-50 dark:group-hover:bg-blue-500/10 group-hover:text-brand">
                                         <ArrowRight className="size-4 sm:size-5" />
                                     </span>
                                 </Link>
@@ -85,12 +85,7 @@ export default async function AboutPage() {
 
                         {/* Ilustrasi kanan / bawah — Proporsional & Responsif dengan Animasi Cosmic Orbit System */}
                         <div className="order-2 flex items-center justify-center px-4 sm:px-6 lg:order-2 lg:px-0">
-                            <HeroIllustrationVisual
-                                photoAlt={
-                                    t('story.photoAlt') ||
-                                    'Ilustrasi platform Siedu'
-                                }
-                            />
+                            <HeroIllustrationVisual photoAlt={t('story.photoAlt')} />
                         </div>
                     </div>
 
@@ -104,7 +99,7 @@ export default async function AboutPage() {
 
             {/* ─── 2. EVOLUSI (Cara Lama → Siedu: Animated Timeline Scroll) ── */}
             <TransformasiTimeline
-                kicker="Transformasi"
+                kicker={t('compare.kicker')}
                 titleBefore={t('compare.titleBefore')}
                 titleHighlight="Siedu"
                 lead={t('compare.lead')}
@@ -112,12 +107,12 @@ export default async function AboutPage() {
             />
 
             {/* ─── 3. VISI & MISI ──────────────────────────────────────────────
-          bg: #ebf3ff (selaras banner CTA)  |  Border: border-blue-200/70
+          bg: #ebf3ff (selaras banner CTA)  |  Border: border-blue-200/70 dark:border-blue-500/30
           H2: NAVY (#0f235f) + highlight TEAL (#2563eb)
           Visi: label TEAL + pull-quote border-l TEAL + teks slate-800 + catatan slate-600
           Misi: label TEAL, divide-blue-200/70, nomor TEAL, teks slate-700
       ─────────────────────────────────────────────────────────────────── */}
-            <div className="relative overflow-hidden border-y border-blue-200/70 bg-[#ebf3ff]">
+            <div className="relative overflow-hidden border-y border-blue-200/70 dark:border-blue-500/30 bg-[#ebf3ff] dark:bg-blue-950/30">
                 {/* Dekorasi lengkungan ribbon halus selaras banner CTA */}
                 <div
                     aria-hidden="true"
@@ -144,7 +139,7 @@ export default async function AboutPage() {
                     {/* Heading */}
                     <div className="max-w-2xl">
                         <p className="text-xs font-semibold uppercase tracking-widest text-brand mb-2 sm:mb-2.5">
-                            Komitmen Kami
+                            {t('mission.kicker')}
                         </p>
                         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
                             {t('mission.titleBefore')}{' '}
@@ -202,7 +197,7 @@ export default async function AboutPage() {
           body: text-muted
       ─────────────────────────────────────────────────────────────────── */}
             {guruTampil.length > 0 && (
-                <section className="bg-white py-14 sm:py-18 lg:py-24">
+                <section className="bg-white dark:bg-slate-900 py-14 sm:py-18 lg:py-24">
                     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div className="mx-auto max-w-2xl text-center mb-10 sm:mb-14 lg:mb-16">
                             {/* Kicker */}

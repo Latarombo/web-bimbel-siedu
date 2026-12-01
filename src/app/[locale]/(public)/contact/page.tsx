@@ -34,7 +34,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
   )}`;
 
   return (
-    <div className="relative min-h-full bg-slate-50">
+    <div className="relative min-h-full bg-slate-50 dark:bg-slate-900/40">
       {/* 1. HERO SECTION: Pola visual & ukuran persis halaman classes */}
       <section className="relative overflow-hidden bg-[#1d4ed8] pt-6 pb-16 text-white shadow-xs sm:pt-8 sm:pb-20 lg:pt-10 lg:pb-24">
         {/* Gelombang sudut tanpa gradient (persis halaman classes) */}
@@ -64,7 +64,7 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
             {tr("text289")}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100 dark:text-blue-200 sm:text-base">
             {tr("text290")}
           </p>
         </Section>
@@ -77,18 +77,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
           {/* Kolom Kiri: 4 Kartu Info Kontak Terpadu */}
           <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
             {/* 1. Kartu Lokasi */}
-            <div className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all">
               <div className="mb-3.5 flex items-center gap-2.5">
-                <MapPin className="size-5 shrink-0 text-slate-700" strokeWidth={2} />
-                <h3 className="font-bold text-slate-900 text-base">{tr("contactLocationHeading")}</h3>
+                <MapPin className="size-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={2} />
+                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{tr("contactLocationHeading")}</h3>
               </div>
-              <div className="space-y-4 text-sm text-slate-600">
+              <div className="space-y-4 text-sm text-slate-600 dark:text-slate-400">
                 <div>
-                  <span className="font-semibold text-slate-900 block">{tr("contactHeadOffice")}</span>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 block">{tr("contactHeadOffice")}</span>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     {tr("contactHeadOfficeDesc")}
                   </p>
-                  <p className="mt-2 leading-relaxed text-slate-600">
+                  <p className="mt-2 leading-relaxed text-slate-600 dark:text-slate-400">
                     {KANTOR_PUSAT.alamat}
                   </p>
                   <a
@@ -101,9 +101,9 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
                     <span>{tr("openGoogleMaps")}</span>
                   </a>
                 </div>
-                <div className="pt-3 border-t border-dashed border-slate-200">
-                  <span className="font-semibold text-slate-900 block">{tr("contactBranchOffice")}</span>
-                  <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+                <div className="pt-3 border-t border-dashed border-slate-200 dark:border-slate-800">
+                  <span className="font-semibold text-slate-900 dark:text-slate-100 block">{tr("contactBranchOffice")}</span>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                     {tr("contactBranchDesc")}
                   </p>
                   <div className="mt-2.5">
@@ -114,32 +114,32 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             </div>
 
             {/* 2. Kartu Telepon Kami */}
-            <div className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all">
               <div className="mb-3.5 flex items-center gap-2.5">
-                <Phone className="size-5 shrink-0 text-slate-700" strokeWidth={2} />
-                <h3 className="font-bold text-slate-900 text-base">{tr("contactPhoneHeading")}</h3>
+                <Phone className="size-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={2} />
+                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{tr("contactPhoneHeading")}</h3>
               </div>
               <div className="space-y-3 text-sm">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     {tr("contactCardOfficeLabel")}
                   </span>
                   <a
                     href={telpHref}
-                    className="mt-1 inline-block text-sm font-semibold text-slate-900 hover:text-brand hover:underline transition-colors"
+                    className="mt-1 inline-block text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-brand hover:underline transition-colors"
                   >
                     {SITE.telepon}
                   </a>
                 </div>
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     {tr("contactCardWaLabel")}
                   </span>
                   <a
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-1 inline-block text-sm font-semibold text-slate-900 hover:text-brand hover:underline transition-colors"
+                    className="mt-1 inline-block text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-brand hover:underline transition-colors"
                   >
                     {SITE.whatsapp}
                   </a>
@@ -148,18 +148,18 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             </div>
 
             {/* 3. Kartu Email Kami */}
-            <div className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all">
               <div className="mb-3.5 flex items-center gap-2.5">
-                <Mail className="size-5 shrink-0 text-slate-700" strokeWidth={2} />
-                <h3 className="font-bold text-slate-900 text-base">{tr("contactEmailHeading")}</h3>
+                <Mail className="size-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={2} />
+                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{tr("contactEmailHeading")}</h3>
               </div>
               <div className="text-sm">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                   {tr("contactCardEmailLabel")}
                 </span>
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="mt-1 inline-block text-sm font-semibold text-slate-900 hover:text-brand hover:underline transition-colors break-all"
+                  className="mt-1 inline-block text-sm font-semibold text-slate-900 dark:text-slate-100 hover:text-brand hover:underline transition-colors break-all"
                 >
                   {SITE.email}
                 </a>
@@ -167,19 +167,19 @@ export default async function ContactPage({ searchParams }: ContactPageProps) {
             </div>
 
             {/* 4. Jam Operasional */}
-            <div className="group rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs hover:border-slate-300 hover:shadow-xs transition-all">
+            <div className="group rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-2xs hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-xs transition-all">
               <div className="mb-3.5 flex items-center gap-2.5">
-                <Clock className="size-5 shrink-0 text-slate-700" strokeWidth={2} />
-                <h3 className="font-bold text-slate-900 text-base">{tr("contactHoursHeading")}</h3>
+                <Clock className="size-5 shrink-0 text-slate-700 dark:text-slate-300" strokeWidth={2} />
+                <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base">{tr("contactHoursHeading")}</h3>
               </div>
               <div className="space-y-2 text-sm">
                 <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 block">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 block">
                     {tr("contactCardHoursLabel")}
                   </span>
-                  <p className="mt-1 font-semibold text-slate-900">{tr("contactHoursWeekdays")}</p>
+                  <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">{tr("contactHoursWeekdays")}</p>
                 </div>
-                <p className="text-xs text-slate-500 pt-2 border-t border-dashed border-slate-200">
+                <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-dashed border-slate-200 dark:border-slate-800">
                   {tr("contactHoursClosed")}
                 </p>
               </div>

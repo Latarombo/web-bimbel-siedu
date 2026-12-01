@@ -90,8 +90,8 @@ export default async function EnrollmentDetailPage({
         COLLECT(db.orm.public.PeriodePendaftaran.where((per) => per.id.eq(k.periodeId)).all()),
       ])
     : [[], []];
-  const mapelNama = k?.mapel ?? `Kelas #${p.kelasId}`;
-  const guruNama = guru[0]?.name ?? "Pengajar Siedu";
+  const mapelNama = k?.mapel ?? tr("classFallback", { id: p.kelasId });
+  const guruNama = guru[0]?.name ?? tr("teacherFallback");
   const periodeNama = periode[0]?.nama ?? "";
 
   const sp = searchParams ? await searchParams : undefined;
@@ -136,7 +136,9 @@ export default async function EnrollmentDetailPage({
 
   const targetTingkat = k?.tingkat ?? null;
   const namaTingkat = targetTingkat
-    ? (targetTingkat.toLowerCase().startsWith("kelas") ? targetTingkat : `Kelas ${targetTingkat}`)
+    ? (targetTingkat.toLowerCase().startsWith("kelas")
+        ? targetTingkat
+        : tr("classLevelPrefix", { level: targetTingkat }))
     : "";
   const judulLengkap = `${mapelNama} ${namaTingkat ? `(${namaTingkat})` : ""} - ${k?.jenjang ?? ""}`;
 
@@ -149,6 +151,7 @@ export default async function EnrollmentDetailPage({
         amount: tagihanAwalNominal,
         dueDate: nextBill.jatuhTempo,
         paymentUrl: `https://siedu.id/${locale}/enrollments/${p.id}`,
+        t: tr,
       })
     : "";
 
@@ -156,18 +159,18 @@ export default async function EnrollmentDetailPage({
     <div className="min-h-screen bg-white dark:bg-slate-950 pb-20 pt-6 sm:pt-8 transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Navigation Bar / Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-slate-800/80 pb-4">
           <Link
             href="/home"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-600 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
             <ArrowLeft className="size-4" />
-            <span>Kembali ke Dashboard</span>
+            <span>{tr("backToDashboard")}</span>
           </Link>
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
-              <ShieldCheck className="size-3.5 text-emerald-600" aria-hidden="true" />
-              <span>100% Pembayaran Resmi & Terenkripsi</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
+              <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span>{tr("paymentSecureBadge")}</span>
             </span>
             <StatusBadge status={status} />
           </div>
@@ -179,32 +182,32 @@ export default async function EnrollmentDetailPage({
         {status === "menunggu_pembayaran" && nextBill ? (
           <div className="mt-6 space-y-6">
             {isPaymentFailed && (
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/90 p-4 text-xs text-blue-900 flex items-center gap-3">
-                <AlertTriangle className="size-5 text-blue-600 shrink-0" />
+              <div className="rounded-2xl border border-blue-200 dark:border-blue-500/30 bg-blue-50/90 dark:bg-blue-500/10 p-4 text-xs text-blue-900 dark:text-blue-300 flex items-center gap-3">
+                <AlertTriangle className="size-5 text-blue-600 dark:text-blue-400 shrink-0" />
                 <p>
-                  Sesi pembayaran sebelumnya telah dibatalkan atau ditutup. Tagihan Anda masih aktif dan Anda dapat mencoba membayar kembali kapan saja sebelum batas waktu.
+                  {tr("paymentSessionClosed")}
                 </p>
               </div>
             )}
             {/* Banner Countdown Urgensi (Solid Amber) */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 shadow-2xs">
+            <div className="rounded-2xl border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-4 sm:p-5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div className="flex items-start sm:items-center gap-3">
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
                     <Clock className="size-5" />
                   </span>
                   <div>
-                    <h2 className="text-sm sm:text-base font-bold text-amber-950">
-                      Batas Waktu Pembayaran
+                    <h2 className="text-sm sm:text-base font-bold text-amber-950 dark:text-amber-200">
+                      {tr("paymentDeadlineTitle")}
                     </h2>
-                    <p className="text-xs text-amber-900/80 mt-0.5">
-                      Selesaikan pembayaran sebelum batas waktu agar reservasi kursi siswa tidak dibatalkan otomatis.
+                    <p className="text-xs text-amber-900/80 dark:text-amber-300/80 mt-0.5">
+                      {tr("paymentDeadlineDesc")}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl bg-white/90 border border-amber-300/80 px-3.5 py-2 shadow-xs">
+                <div className="flex items-center gap-2 self-start sm:self-auto rounded-xl bg-white/90 dark:bg-slate-900/90 border border-amber-300/80 dark:border-amber-500/40 px-3.5 py-2 shadow-xs">
                   <span className="size-2 rounded-full bg-rose-500 animate-pulse shrink-0" />
-                  <span className="font-mono text-sm sm:text-base font-black text-rose-700 tabular-nums">
+                  <span className="font-mono text-sm sm:text-base font-black text-rose-700 dark:text-rose-300 tabular-nums">
                     {sisaWaktuTeks}
                   </span>
                 </div>
@@ -216,74 +219,74 @@ export default async function EnrollmentDetailPage({
               {/* Kolom Kiri: Detail Paket & Saluran Pembayaran (7 Kolom) */}
               <div className="space-y-6 lg:col-span-7">
                 {/* 1. Detail Paket Belajar Siswa */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-                  <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-800/70">
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400">
                       <BookOpen className="size-4" />
                     </span>
                     <div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Program Belajar
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                        {tr("learningProgram")}
                       </span>
-                      <h3 className="text-base font-bold text-slate-900 leading-tight">
+                      <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-tight">
                         {mapelNama}
                       </h3>
                     </div>
                   </div>
 
                   <dl className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <dt className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <User className="size-3.5 text-slate-400" />
-                        <span>Nama Siswa</span>
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/70">
+                      <dt className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
+                        <User className="size-3.5 text-slate-400 dark:text-slate-500" />
+                        <span>{tr("paymentSummaryStudent")}</span>
                       </dt>
-                      <dd className="mt-1 text-sm font-bold text-slate-900">
+                      <dd className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                         {a.nama}
                       </dd>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <dt className="text-slate-500 font-medium flex items-center gap-1.5">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/70">
+                      <dt className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
                         <Sparkles className="size-3.5 text-amber-500" />
-                        <span>Jenjang & Kelas</span>
+                        <span>{tr("paymentSummaryClass")}</span>
                       </dt>
-                      <dd className="mt-1 text-sm font-bold text-slate-900">
+                      <dd className="mt-1 text-sm font-bold text-slate-900 dark:text-slate-100">
                         {k?.jenjang} {namaTingkat ? `• ${namaTingkat}` : ""}
                       </dd>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <dt className="text-slate-500 font-medium flex items-center gap-1.5">
-                        <Calendar className="size-3.5 text-slate-400" />
-                        <span>Tutor / Pengajar</span>
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/70">
+                      <dt className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
+                        <Calendar className="size-3.5 text-slate-400 dark:text-slate-500" />
+                        <span>{tr("tutorLabel")}</span>
                       </dt>
-                      <dd className="mt-1 text-sm font-semibold text-slate-900">
+                      <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {guruNama}
                       </dd>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                      <dt className="text-slate-500 font-medium flex items-center gap-1.5">
+                    <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/70">
+                      <dt className="text-slate-500 dark:text-slate-400 font-medium flex items-center gap-1.5">
                         <CheckCircle2 className="size-3.5 text-emerald-500" />
-                        <span>Periode Semester</span>
+                        <span>{tr("semesterPeriodLabel")}</span>
                       </dt>
-                      <dd className="mt-1 text-sm font-semibold text-slate-900">
-                        {periodeNama || "Semester Aktif"}
+                      <dd className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {periodeNama || tr("activeSemester")}
                       </dd>
                     </div>
                   </dl>
 
                   {/* Sesi Belajar Mingguan */}
                   {jadwal.length > 0 && (
-                    <div className="mt-4 pt-4 border-t border-slate-100">
-                      <span className="text-xs font-semibold text-slate-500 block mb-2">
-                        Jadwal Pertemuan Mingguan ({jadwal.length} Sesi):
+                    <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/70">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 block mb-2">
+                        {tr("weeklyScheduleTitle", { count: jadwal.length })}
                       </span>
                       <div className="flex flex-wrap gap-2">
                         {jadwal.map((j, idx) => (
                           <span
                             key={idx}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-blue-50/70 px-2.5 py-1 text-xs font-semibold text-blue-900"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 dark:border-blue-500/20 bg-blue-50/70 dark:bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-900 dark:text-blue-300"
                           >
                             <span className="size-1.5 rounded-full bg-blue-600" />
                             {labelHari(j.hari, locale)} {String(j.jamMulai).slice(0, 5)} - {String(j.jamSelesai).slice(0, 5)} WIB
@@ -295,31 +298,31 @@ export default async function EnrollmentDetailPage({
                 </div>
 
                 {/* 2. Metode Pembayaran Resmi Tersedia (Midtrans Showcase) */}
-                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs">
-                  <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs">
+                  <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 dark:border-slate-800/70">
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                       <CreditCard className="size-4" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-bold text-slate-900">
-                        Metode Pembayaran Resmi
+                      <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {tr("officialPaymentMethods")}
                       </h3>
-                      <p className="text-xs text-slate-500">
-                        Didukung oleh Midtrans Payment Gateway resmi Bank Indonesia
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {tr("midtransSupportNote")}
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-4 space-y-3">
-                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                      <span className="text-xs font-bold text-slate-700 block mb-2">
-                        Virtual Account Bank (Verifikasi Instan 24 Jam):
+                    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 p-3.5">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-2">
+                        {tr("vaBankLabel")}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {["BCA", "Mandiri", "BRI", "BNI", "Permata", "CIMB Niaga"].map((bank) => (
                           <span
                             key={bank}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-slate-700 shadow-2xs"
+                            className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 shadow-2xs"
                           >
                             {bank}
                           </span>
@@ -327,15 +330,15 @@ export default async function EnrollmentDetailPage({
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-3.5">
-                      <span className="text-xs font-bold text-slate-700 block mb-2">
-                        E-Wallet & QRIS (Scan Semua Aplikasi M-Banking):
+                    <div className="rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/40 p-3.5">
+                      <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-2">
+                        {tr("ewalletQrisLabel")}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {["QRIS", "GoPay", "ShopeePay"].map((ew) => (
                           <span
                             key={ew}
-                            className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-bold text-emerald-700 shadow-2xs"
+                            className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 shadow-2xs"
                           >
                             {ew}
                           </span>
@@ -343,24 +346,24 @@ export default async function EnrollmentDetailPage({
                       </div>
                     </div>
 
-                    <p className="text-[11px] text-slate-500 leading-relaxed pt-1">
-                      💡 <strong>Catatan:</strong> Anda dapat langsung memilih bank atau e-wallet favorit Anda pada jendela aman Midtrans yang muncul setelah mengklik tombol <em>Bayar Sekarang</em>.
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                      💡 <strong>{tr("paymentNoteLabel")}:</strong> {tr("paymentMethodHint")}
                     </p>
                   </div>
                 </div>
 
                 {/* 3. Kartu Bantuan Customer Service */}
-                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+                <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
                   <div className="flex items-center gap-3">
-                    <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                    <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                       <MessageCircle className="size-5" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-slate-900">
-                        Butuh Bantuan Pembayaran?
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        {tr("needPaymentHelp")}
                       </p>
-                      <p className="text-[11px] text-slate-500">
-                        Tim admin Siedu siap membantu konfirmasi atau kendala tagihan Anda.
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {tr("paymentHelpDesc")}
                       </p>
                     </div>
                   </div>
@@ -368,54 +371,54 @@ export default async function EnrollmentDetailPage({
                     href={`https://wa.me/${SITE.whatsapp.replace(/\D/g, "")}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition-colors"
+                    className="shrink-0 rounded-xl border border-emerald-300 dark:border-emerald-500/40 bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-500/15 transition-colors"
                   >
-                    Chat WhatsApp
+                    {tr("chatWhatsapp")}
                   </a>
                 </div>
               </div>
 
               {/* Kolom Kanan: Ringkasan Tagihan & Tombol Bayar (5 Kolom Sticky) */}
               <div className="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
-                <div className="rounded-2xl border-2 border-blue-200/80 bg-white p-5 sm:p-6 shadow-sm">
-                  <h3 className="text-base font-bold text-slate-900 pb-3 border-b border-slate-100">
-                    Ringkasan Pembayaran
+                <div className="rounded-2xl border-2 border-blue-200/80 dark:border-blue-500/30 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm">
+                  <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 pb-3 border-b border-slate-100 dark:border-slate-800/70">
+                    {tr("quickPayTitle")}
                   </h3>
 
                   <dl className="mt-4 space-y-2.5 text-xs">
-                    <div className="flex justify-between text-slate-600">
-                      <span>Biaya Paket Belajar</span>
-                      <span className="font-semibold text-slate-900">
+                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                      <span>{tr("learningPackageFee")}</span>
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">
                         {k ? rupiah(Number(k.biayaPeriode)) : "-"}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-slate-600">
-                      <span>Skema Pembayaran</span>
-                      <span className="font-semibold text-slate-900">
-                        {p.metodeBayar === "dp_cicilan" ? "DP + Cicilan Bertahap" : "Lunas Penuh"}
+                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                      <span>{tr("paymentScheme")}</span>
+                      <span className="font-semibold text-slate-900 dark:text-slate-100">
+                        {p.metodeBayar === "dp_cicilan" ? tr("schemeDpInstallment") : tr("schemeFull")}
                       </span>
                     </div>
 
                     {p.metodeBayar === "dp_cicilan" && p.tenorBulan && (
-                      <div className="flex justify-between text-slate-600">
-                        <span>Jangka Waktu Tenor</span>
-                        <span className="font-semibold text-slate-900">
-                          {p.tenorBulan} Bulan (DP + {p.tenorBulan - 1}x Cicilan)
+                      <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                        <span>{tr("tenorDuration")}</span>
+                        <span className="font-semibold text-slate-900 dark:text-slate-100">
+                          {tr("tenorMonthsDetail", { months: p.tenorBulan, count: p.tenorBulan - 1 })}
                         </span>
                       </div>
                     )}
 
-                    <div className="flex justify-between text-slate-600">
-                      <span>Tagihan Pembayaran Ini</span>
-                      <span className="font-semibold text-blue-700">
+                    <div className="flex justify-between text-slate-600 dark:text-slate-400">
+                      <span>{tr("currentBillLabel")}</span>
+                      <span className="font-semibold text-blue-700 dark:text-blue-300">
                         {tagihanAwalLabel}
                       </span>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-baseline justify-between">
-                      <span className="text-sm font-bold text-slate-900">Total Tagihan</span>
-                      <span className="text-2xl font-black text-blue-600 tabular-nums">
+                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/70 flex items-baseline justify-between">
+                      <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{tr("totalBill")}</span>
+                      <span className="text-2xl font-black text-blue-600 dark:text-blue-400 tabular-nums">
                         {rupiah(tagihanAwalNominal)}
                       </span>
                     </div>
@@ -428,7 +431,7 @@ export default async function EnrollmentDetailPage({
                       size="lg"
                       className="w-full min-h-12 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow-md rounded-xl transition-all active:scale-[0.99] cursor-pointer"
                     >
-                      Bayar Sekarang • {rupiah(tagihanAwalNominal)}
+                      {tr("payNowAmount", { amount: rupiah(tagihanAwalNominal) })}
                     </ButtonLink>
 
                     {/* Tombol Kirim Tagihan ke WhatsApp */}
@@ -437,18 +440,18 @@ export default async function EnrollmentDetailPage({
                         href={waBillingLink}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/80 bg-amber-50/80 hover:bg-amber-100 text-amber-900 px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
+                        className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300/80 dark:border-amber-500/40 bg-amber-50/80 dark:bg-amber-500/10 hover:bg-amber-100 dark:hover:bg-amber-500/15 text-amber-900 dark:text-amber-300 px-4 py-2 text-xs font-bold transition-colors cursor-pointer"
                       >
                         <Share2 className="size-4" />
-                        <span>Kirim Rincian Tagihan ke WhatsApp</span>
+                        <span>{tr("sendBillWhatsapp")}</span>
                       </a>
                     ) : null}
                   </div>
 
                   {/* Trust Footer */}
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-2 text-[11px] text-slate-400">
-                    <Lock className="size-3.5 text-slate-400" />
-                    <span>Transaksi aman & terenkripsi 256-bit</span>
+                  <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
+                    <Lock className="size-3.5 text-slate-400 dark:text-slate-500" />
+                    <span>{tr("secureTransaction256")}</span>
                   </div>
                 </div>
               </div>
@@ -462,18 +465,18 @@ export default async function EnrollmentDetailPage({
         {status === "terdaftar" && k && (
           <div className="mt-6 space-y-6">
             {/* Banner Sukses Pendaftaran (Solid Emerald) */}
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-2xs">
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-5 shadow-2xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div className="flex items-center gap-3.5">
                   <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-xs">
                     <CheckCircle2 className="size-6" />
                   </span>
                   <div>
-                    <h2 className="text-base sm:text-lg font-bold text-emerald-950">
-                      Pendaftaran Berhasil & Siswa Resmi Terdaftar! 🎉
+                    <h2 className="text-base sm:text-lg font-bold text-emerald-950 dark:text-emerald-200">
+                      {tr("enrollSuccessTitle")}
                     </h2>
-                    <p className="text-xs sm:text-sm text-emerald-900/85 mt-0.5">
-                      Kursi belajar {a.nama} telah aman. Simpan atau cetak Tiket Masuk Kelas di bawah ini untuk persiapan hari pertama.
+                    <p className="text-xs sm:text-sm text-emerald-900/85 dark:text-emerald-300/85 mt-0.5">
+                      {tr("enrollSuccessDesc", { name: a.nama })}
                     </p>
                   </div>
                 </div>
@@ -505,23 +508,23 @@ export default async function EnrollmentDetailPage({
             })()}
 
             {/* Banner Akses Rapor Belajar Semester */}
-            <div className="mt-6 rounded-2xl border border-blue-200/90 bg-blue-50/80 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mt-6 rounded-2xl border border-blue-200/90 dark:border-blue-500/30 bg-blue-50/80 dark:bg-blue-500/10 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700">
-                  Laporan Akademik Semester
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+                  {tr("academicReportLabel")}
                 </span>
-                <h3 className="text-base font-bold text-slate-900 mt-0.5">
-                  Rapor Capaian Belajar Siswa
+                <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-0.5">
+                  {tr("academicReportTitle")}
                 </h3>
-                <p className="text-xs text-slate-600 mt-0.5 max-w-xl">
-                  Lihat rekapitulasi nilai tugas/asesmen, persentase presensi kehadiran, catatan evaluasi guru, dan cetak dokumen rapor resmi.
+                <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 max-w-xl">
+                  {tr("academicReportDesc")}
                 </p>
               </div>
               <Link
                 href={`/enrollments/${p.id}/report`}
                 className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-all shadow-xs shrink-0 cursor-pointer"
               >
-                <span>Buka Rapor Semester</span>
+                <span>{tr("openSemesterReport")}</span>
               </Link>
             </div>
           </div>
@@ -531,18 +534,18 @@ export default async function EnrollmentDetailPage({
         {/* KONDISI 3: STATUS TERTUNGGAK (ALERT DENGAN TOMBOL BAYAR INSTAN) */}
         {/* ============================================================== */}
         {status === "tertunggak" && (
-          <div className="mt-6 rounded-2xl border-2 border-rose-200 bg-rose-50/90 p-5 sm:p-6 shadow-xs">
+          <div className="mt-6 rounded-2xl border-2 border-rose-200 dark:border-rose-500/30 bg-rose-50/90 dark:bg-rose-500/10 p-5 sm:p-6 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-start gap-3.5">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-rose-600 text-white">
                   <AlertTriangle className="size-5" />
                 </span>
                 <div>
-                  <h3 className="text-base font-bold text-rose-950">
-                    Terdapat Tagihan Tertunggak
+                  <h3 className="text-base font-bold text-rose-950 dark:text-rose-200">
+                    {tr("overdueBillTitle")}
                   </h3>
-                  <p className="text-xs sm:text-sm text-rose-900/85 mt-0.5 max-w-xl">
-                    Segera lakukan pembayaran untuk tagihan yang telah melewati jatuh tempo agar pendaftaran dan kuota kelas tidak dibatalkan otomatis.
+                  <p className="text-xs sm:text-sm text-rose-900/85 dark:text-rose-300/85 mt-0.5 max-w-xl">
+                    {tr("overdueBillDesc")}
                   </p>
                 </div>
               </div>
@@ -553,7 +556,7 @@ export default async function EnrollmentDetailPage({
                     href={`/enrollments/${pid}/pay`}
                     className="min-h-11 px-5 bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs rounded-xl shadow-xs"
                   >
-                    Bayar Tunggakan ({rupiah(Number(nextBill.jumlah))})
+                    {tr("payOverdueAmount", { amount: rupiah(Number(nextBill.jumlah)) })}
                   </ButtonLink>
                 </div>
               )}
@@ -565,19 +568,19 @@ export default async function EnrollmentDetailPage({
         {/* KONDISI 4: STATUS DIBATALKAN                                   */}
         {/* ============================================================== */}
         {status.startsWith("dibatalkan") && (
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs text-center max-w-lg mx-auto">
-            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 text-slate-500 mb-3">
+          <div className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs text-center max-w-lg mx-auto">
+            <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 mb-3">
               <Clock className="size-6" />
             </span>
-            <h3 className="text-base font-bold text-slate-900">
-              Pendaftaran Tidak Aktif
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+              {tr("enrollmentInactive")}
             </h3>
-            <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">
+            <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {alasanBatal}
             </p>
             <div className="mt-5">
               <ButtonLink href="/classes" variant="default" className="min-h-10 px-5 text-xs font-bold">
-                Jelajahi Kelas Lain
+                {tr("exploreOtherClasses")}
               </ButtonLink>
             </div>
           </div>
@@ -589,23 +592,23 @@ export default async function EnrollmentDetailPage({
         {nextBill && aktif && status !== "menunggu_pembayaran" && (
           <section className="mt-8">
             <div className="flex items-center justify-between gap-2 pb-2">
-              <h3 className="text-base font-bold text-slate-900">
-                Tagihan Pembayaran Mendatang
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                {tr("upcomingBills")}
               </h3>
-              <Badge tone="brand">Cicilan Aktif</Badge>
+              <Badge tone="brand">{tr("activeInstallment")}</Badge>
             </div>
 
-            <div className="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-xs">
+            <div className="rounded-2xl border border-blue-200/80 dark:border-blue-500/30 bg-white dark:bg-slate-900 p-5 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                  <span className="text-xs font-bold text-blue-700 uppercase tracking-wider">
+                  <span className="text-xs font-bold text-blue-700 dark:text-blue-300 uppercase tracking-wider">
                     {labelTagihan(nextBill)}
                   </span>
-                  <p className="text-xl font-black text-slate-900 tabular-nums mt-0.5">
+                  <p className="text-xl font-black text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
                     {rupiah(Number(nextBill.jumlah))}
                   </p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Jatuh Tempo: <strong>{nextBill.jatuhTempo ? tanggal(nextBill.jatuhTempo) : "Sesuai Jadwal"}</strong>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    {tr("billDueOn")} <strong>{nextBill.jatuhTempo ? tanggal(nextBill.jatuhTempo) : tr("dueAccordingSchedule")}</strong>
                   </p>
                 </div>
 
@@ -615,7 +618,7 @@ export default async function EnrollmentDetailPage({
                     size="lg"
                     className="min-h-11 px-5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-xs"
                   >
-                    Bayar Cicilan ({rupiah(Number(nextBill.jumlah))})
+                    {tr("payInstallmentAmount", { amount: rupiah(Number(nextBill.jumlah)) })}
                   </ButtonLink>
                 </div>
               </div>
@@ -628,41 +631,41 @@ export default async function EnrollmentDetailPage({
         {/* ============================================================== */}
         {riwayat.length > 0 && (
           <section className="mt-8">
-            <h3 className="text-base font-bold text-slate-900 pb-2">
-              Riwayat Pembayaran & Kuitansi
+            <h3 className="text-base font-bold text-slate-900 dark:text-slate-100 pb-2">
+              {tr("paymentReceiptHistory")}
             </h3>
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <ul className="divide-y divide-slate-100">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {riwayat.map((b) => (
                   <li
                     key={b.id}
-                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-6 hover:bg-slate-50/50 transition-colors"
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4 sm:px-6 hover:bg-slate-50/50 dark:hover:bg-slate-900/40 transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900">
+                      <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
                         {labelTagihan(b)}
                       </p>
-                      <p className="text-xs text-slate-500 mt-0.5">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                         {b.dibayarPada
-                          ? `Dibayar pada: ${tanggal(b.dibayarPada)}`
+                          ? tr("paidOnLabel", { date: tanggal(b.dibayarPada) })
                           : b.jatuhTempo
-                            ? `Jatuh tempo: ${tanggal(b.jatuhTempo)}`
-                            : "Pembayaran terdaftar"}
+                            ? `${tr("billDueOn")} ${tanggal(b.jatuhTempo)}`
+                            : tr("paymentRecorded")}
                       </p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-black text-slate-900 tabular-nums">
+                      <span className="text-sm font-black text-slate-900 dark:text-slate-100 tabular-nums">
                         {rupiah(Number(b.jumlah))}
                       </span>
                       <Badge tone={b.status === "berhasil" ? "emerald" : "red"}>
-                        {b.status === "berhasil" ? "Lunas" : "Gagal"}
+                        {b.status === "berhasil" ? tr("text148") : tr("text150")}
                       </Badge>
                       {b.status === "berhasil" && (
                         <Link
                           href={`/enrollments/${p.id}/receipt/${b.id}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-blue-300 hover:text-blue-600 shadow-2xs transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-blue-300 dark:hover:border-blue-500/40 hover:text-blue-600 dark:hover:text-blue-400 shadow-2xs transition-colors"
                         >
-                          <span>Kuitansi</span>
+                          <span>{tr("receiptLinkLabel")}</span>
                         </Link>
                       )}
                     </div>

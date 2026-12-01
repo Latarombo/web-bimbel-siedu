@@ -77,7 +77,7 @@ export default async function HeroSection() {
                                 </Link>
                                 <Link
                                     href="/classes"
-                                    className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3.5 font-semibold text-foreground transition-colors duration-200 hover:bg-slate-100 sm:min-w-[180px]"
+                                    className="inline-flex items-center justify-center rounded-lg bg-white px-8 py-3.5 font-semibold text-slate-900 transition-colors duration-200 hover:bg-slate-100 sm:min-w-[180px]"
                                 >
                                     {tr('text145')}
                                 </Link>

@@ -42,11 +42,14 @@ export default async function AdminReportsPage() {
       timeZone: 'Asia/Jakarta',
     });
 
-  const [periode, pendaftaran, pembayaran] = await Promise.all([
+  const [periode, pendaftaran, pembayaran, kelas] = await Promise.all([
     collect(db.orm.public.PeriodePendaftaran.all()),
     collect(db.orm.public.Pendaftaran.all()),
     collect(db.orm.public.Pembayaran.all()),
+    collect(db.orm.public.Kelas.all()),
   ]);
+  // Periode pendaftaran diturunkan dari kelas yang dipilih.
+  const periodeKelas = new Map(kelas.map((k) => [k.id, k.periodeId]));
 
   const urut = periode.toSorted((a, b) =>
     b.tanggalMulai.localeCompare(a.tanggalMulai),
@@ -85,7 +88,7 @@ export default async function AdminReportsPage() {
   ];
 
   const periods: AdminReportPeriodRow[] = urut.map((pr) => {
-    const pP = pendaftaran.filter((p) => p.periodeId === pr.id);
+    const pP = pendaftaran.filter((p) => periodeKelas.get(p.kelasId) === pr.id);
     const byStatus = (s: string) => pP.filter((p) => p.status === s).length;
     const tagihanIds = new Set(pP.map((p) => p.id));
     const bP = pembayaran.filter((b) => tagihanIds.has(b.pendaftaranId));

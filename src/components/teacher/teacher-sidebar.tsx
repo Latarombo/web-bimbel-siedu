@@ -96,19 +96,19 @@ export function TeacherSidebar({
     },
     {
       id: 'schedule',
-      name: t('navSchedule') || 'Jadwal',
+      name: t('navSchedule'),
       href: '/teacher/calendar',
       icon: Calendar,
     },
     {
       id: 'attendance',
-      name: t('navAttendance') || 'Presensi',
+      name: t('navAttendance'),
       href: '/teacher/attendance',
       icon: ClipboardCheck,
     },
     {
       id: 'grades',
-      name: t('navGrades') || 'Nilai & Rapor',
+      name: t('navGrades'),
       href: '/teacher/grades',
       icon: Award,
     },
@@ -151,13 +151,13 @@ export function TeacherSidebar({
       >
         {/* Circular Toggle Button straddling the right border */}
         <SimpleTooltip
-          content={isCollapsed ? "Buka sidebar" : t("sidebarClose")}
+          content={isCollapsed ? t("tSidebarOpen") : t("sidebarClose")}
           side="right"
         >
           <button
             type="button"
             onClick={onToggleCollapse}
-            aria-label={isCollapsed ? "Buka sidebar" : t("sidebarClose")}
+            aria-label={isCollapsed ? t("tSidebarOpen") : t("sidebarClose")}
             className="absolute -right-3 top-5 z-50 grid size-7 place-items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 shadow-md transition-all duration-200 hover:scale-110 hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             {isCollapsed ? (
@@ -182,7 +182,7 @@ export function TeacherSidebar({
             <Link
               href="/teacher/dashboard"
               className="flex size-10 items-center justify-center rounded-lg transition-colors hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
-              title="Siedu Portal Guru"
+              title={t("tSidebarBrandTitle")}
             >
               <Image
                 src="/svg/symbol_siedu.svg"
@@ -212,7 +212,7 @@ export function TeacherSidebar({
             <Link
               href="/teacher/dashboard"
               className="flex items-center transition-opacity hover:opacity-90 shrink-0"
-              title="Siedu Portal Guru"
+              title={t("tSidebarBrandTitle")}
             >
               <Image
                 src="/images/Logo.png"
@@ -301,7 +301,7 @@ export function TeacherSidebar({
             {!isCollapsed && (
               <div className="space-y-1">
                 <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
-                  {t('navClasses') || 'Kelas'}
+                  {t('navClasses')}
                 </div>
                 {teacherClasses.length > 0 ? (
                   <ul className="space-y-0.5">
@@ -384,8 +384,8 @@ export function TeacherSidebar({
               <button
                 type="button"
                 onClick={handleCloseDrawer}
-                className="grid size-8 place-items-center rounded-md text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-                aria-label="Tutup navigasi"
+                className="grid size-8 place-items-center rounded-md text-slate-400 dark:text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                aria-label={t("tSidebarCloseNav")}
               >
                 <X className="size-5" />
               </button>
@@ -437,7 +437,7 @@ export function TeacherSidebar({
                 {/* Classes Navigation below main menu in Mobile Drawer */}
                 <div className="space-y-1">
                   <div className="px-3 pb-1 text-sm font-medium text-slate-800 dark:text-slate-300">
-                    {t('navClasses') || 'Kelas'}
+                    {t('navClasses')}
                   </div>
                   {teacherClasses.length > 0 ? (
                     <ul className="space-y-0.5">

@@ -26,6 +26,7 @@ import {
   getStatusViewers,
   type StatusViewerItem,
 } from '@/app/actions/teacher';
+import { useTranslations } from 'next-intl';
 import { formatWhatsAppTime } from '@/lib/whatsapp-time';
 
 export interface StorySlide {
@@ -69,6 +70,7 @@ export function WhatsAppStoryViewerModal({
   onSlideViewed,
   isViewerParent = false,
 }: WhatsAppStoryViewerModalProps) {
+  const t = useTranslations('common.storyViewer');
   const [currentIdx, setCurrentIdx] = useState(initialSlideIdx);
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -229,24 +231,24 @@ export function WhatsAppStoryViewerModal({
       {/* 2. OUTSIDE CONTROLS: TOP-LEFT BACK ARROW (←) & TOP-RIGHT CLOSE (✕)      */}
       {/* ======================================================================= */}
       {/* Pojok Kiri Atas Viewport Luar Card: Tombol Panah Kembali (←) */}
-      <SimpleTooltip content="Kembali" side="right">
+      <SimpleTooltip content={t('back')} side="right">
         <button
           type="button"
           onClick={onClose}
           className="fixed top-3 left-4 sm:top-4 sm:left-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Kembali"
+          aria-label={t('back')}
         >
           <ArrowLeft className="size-6" />
         </button>
       </SimpleTooltip>
 
       {/* Pojok Kanan Atas Viewport Luar Card: Tombol Silang Tutup (✕) */}
-      <SimpleTooltip content="Tutup (Esc)" side="left">
+      <SimpleTooltip content={t('closeTooltip')} side="left">
         <button
           type="button"
           onClick={onClose}
           className="fixed top-3 right-4 sm:top-4 sm:right-6 z-50 grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Tutup penampil status"
+          aria-label={t('closeAria')}
         >
           <X className="size-6" />
         </button>
@@ -256,12 +258,12 @@ export function WhatsAppStoryViewerModal({
       {/* 3. DESKTOP FLOATING NAVIGATION ARROWS (Left < and Right >)              */}
       {/* ======================================================================= */}
       {currentIdx > 0 ? (
-        <SimpleTooltip content="Status sebelumnya" side="right">
+        <SimpleTooltip content={t('prevStatus')} side="right">
           <button
             type="button"
             onClick={goToPrevSlide}
             className="hidden md:grid absolute left-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-            aria-label="Status sebelumnya"
+            aria-label={t('prevStatus')}
           >
             <ChevronLeft className="size-6" />
           </button>
@@ -269,12 +271,12 @@ export function WhatsAppStoryViewerModal({
       ) : null}
 
       {currentIdx < slides.length - 1 ? (
-        <SimpleTooltip content="Status berikutnya" side="left">
+        <SimpleTooltip content={t('nextStatus')} side="left">
           <button
             type="button"
             onClick={goToNextSlide}
             className="hidden md:grid absolute right-6 z-40 size-11 place-items-center rounded-full bg-black/60 hover:bg-black/90 text-white backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
-            aria-label="Status berikutnya"
+            aria-label={t('nextStatus')}
           >
             <ChevronRight className="size-6" />
           </button>
@@ -326,7 +328,7 @@ export function WhatsAppStoryViewerModal({
                 >
                   <div
                     key={`story-bar-${currentIdx}-${idx}`}
-                    className="h-full bg-white rounded-full"
+                    className="h-full bg-white dark:bg-slate-900 rounded-full"
                     style={{
                       width: isFilled ? '100%' : isCurrent ? '100%' : '0%',
                       animation: isCurrent
@@ -373,7 +375,7 @@ export function WhatsAppStoryViewerModal({
               <div className="min-w-0 text-left">
                 <div className="flex items-center gap-2">
                   <span className="font-bold text-sm sm:text-base text-white truncate">
-                    {!isViewerParent ? 'Anda' : currentSlide.authorName}
+                    {!isViewerParent ? t('authorYou') : currentSlide.authorName}
                   </span>
                   {currentSlide.authorRoleOrClass ? (
                     <span className="hidden sm:inline text-xs text-white/75 truncate">
@@ -389,23 +391,23 @@ export function WhatsAppStoryViewerModal({
 
             {/* SISI KANAN: Pause/Play, Mute/Unmute, Three Dots Menu */}
             <div className="flex items-center gap-1 sm:gap-2 relative shrink-0">
-              <SimpleTooltip content={isPaused ? 'Lanjutkan (Spasi)' : 'Jeda (Spasi)'} side="bottom">
+              <SimpleTooltip content={isPaused ? t('resumeTooltip') : t('pauseTooltip')} side="bottom">
                 <button
                   type="button"
                   onClick={() => setIsPaused((prev) => !prev)}
                   className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  aria-label={isPaused ? 'Lanjutkan status' : 'Jeda status'}
+                  aria-label={isPaused ? t('resumeAria') : t('pauseAria')}
                 >
                   {isPaused ? <Play className="size-4.5" /> : <Pause className="size-4.5" />}
                 </button>
               </SimpleTooltip>
 
-              <SimpleTooltip content={isMuted ? 'Nyalakan suara' : 'Bisukan suara'} side="bottom">
+              <SimpleTooltip content={isMuted ? t('unmute') : t('mute')} side="bottom">
                 <button
                   type="button"
                   onClick={() => setIsMuted((prev) => !prev)}
                   className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                  aria-label={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
+                  aria-label={isMuted ? t('unmute') : t('mute')}
                 >
                   {isMuted ? <VolumeX className="size-4.5" /> : <Volume2 className="size-4.5" />}
                 </button>
@@ -413,12 +415,12 @@ export function WhatsAppStoryViewerModal({
 
               {/* Three Dots More Menu */}
               <div className="relative">
-                <SimpleTooltip content="Menu lainnya" side="bottom">
+                <SimpleTooltip content={t('moreMenu')} side="bottom">
                   <button
                     type="button"
                     onClick={() => setShowMenu((prev) => !prev)}
                     className="grid size-9 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                    aria-label="Menu lainnya"
+                    aria-label={t('moreMenu')}
                   >
                     <MoreVertical className="size-4.5" />
                   </button>
@@ -433,10 +435,10 @@ export function WhatsAppStoryViewerModal({
                           setShowMenu(false);
                           handleDownloadActivePhoto();
                         }}
-                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-slate-200 hover:bg-[#202c33] transition-colors cursor-pointer"
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-slate-200 dark:text-slate-500 hover:bg-[#202c33] transition-colors cursor-pointer"
                       >
                         <Download className="size-4 text-[#8696a0]" />
-                        <span>Unduh Foto</span>
+                        <span>{t('downloadPhoto')}</span>
                       </button>
                     ) : null}
 
@@ -451,7 +453,7 @@ export function WhatsAppStoryViewerModal({
                         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-rose-400 hover:bg-rose-950/40 transition-colors cursor-pointer"
                       >
                         <Trash2 className="size-4 text-rose-400" />
-                        <span>Hapus Status</span>
+                        <span>{t('deleteStatus')}</span>
                       </button>
                     ) : null}
                   </div>
@@ -469,14 +471,14 @@ export function WhatsAppStoryViewerModal({
           <div
             onClick={goToPrevSlide}
             className="absolute left-0 inset-y-0 w-1/3 z-20 cursor-pointer"
-            aria-label="Slide sebelumnya"
+            aria-label={t('prevSlide')}
           />
 
           {/* Click Right zone (Next slide) */}
           <div
             onClick={goToNextSlide}
             className="absolute right-0 inset-y-0 w-2/3 z-20 cursor-pointer"
-            aria-label="Slide berikutnya"
+            aria-label={t('nextSlide')}
           />
 
           {/* Slide Body: Text Status vs Photo Status */}
@@ -492,7 +494,7 @@ export function WhatsAppStoryViewerModal({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={currentSlide.imageUrl}
-                  alt={currentSlide.text || 'Dokumentasi pembelajaran'}
+                  alt={currentSlide.text || t('imageAltFallback')}
                   className="max-h-[75vh] w-auto max-w-full object-contain rounded-sm shadow-2xl"
                 />
               ) : null}
@@ -518,22 +520,22 @@ export function WhatsAppStoryViewerModal({
             {isViewerParent ? (
               // WhatsApp Reply Bar for Parents
               <div className="w-full flex items-center gap-3">
-                <SimpleTooltip content="Emoji">
+                <SimpleTooltip content={t('emoji')}>
                   <button
                     type="button"
-                    aria-label="Emoji"
+                    aria-label={t('emoji')}
                     className="grid size-10 place-items-center rounded-full text-white/70 hover:text-white transition-colors"
                   >
                     <Smile className="size-6" />
                   </button>
                 </SimpleTooltip>
                 <div className="flex-1 flex items-center h-11 px-4 rounded-full bg-white/20 text-white/70 text-xs sm:text-sm backdrop-blur-md border border-white/10">
-                  <span>Ketik balasan...</span>
+                  <span>{t('replyPlaceholder')}</span>
                 </div>
-                <SimpleTooltip content="Sukai">
+                <SimpleTooltip content={t('like')}>
                   <button
                     type="button"
-                    aria-label="Sukai"
+                    aria-label={t('like')}
                     className="grid size-10 place-items-center rounded-full text-white/70 hover:text-rose-400 transition-colors"
                   >
                     <Heart className="size-6" />
@@ -542,11 +544,11 @@ export function WhatsAppStoryViewerModal({
               </div>
             ) : (
               // WhatsApp Eye View Indicator for Teacher (Direct match: 👁 0)
-              <SimpleTooltip content="Klik untuk melihat siapa saja yang telah membuka status ini">
+              <SimpleTooltip content={t('viewCountTooltip')}>
                 <button
                   type="button"
                   onClick={handleOpenViewers}
-                  aria-label="Lihat daftar penonton status"
+                  aria-label={t('viewCountAria')}
                   className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/55 hover:bg-black/80 backdrop-blur-md text-white text-xs font-semibold border border-white/15 transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-lg"
                 >
                   <Eye className="size-4 text-white/90" />
@@ -566,17 +568,17 @@ export function WhatsAppStoryViewerModal({
               <div>
                 <h3 className="text-sm font-bold flex items-center gap-2 text-white">
                   <Eye className="size-4 text-[#00a884]" />
-                  <span>Dilihat oleh {viewersList.length}</span>
+                  <span>{t('viewersTitle', { count: viewersList.length })}</span>
                 </h3>
                 <p className="text-[11px] text-[#8696a0] mt-0.5">
-                  Wali murid yang telah membuka status kegiatan ini
+                  {t('viewersSubtitle')}
                 </p>
               </div>
-              <SimpleTooltip content="Tutup daftar penonton">
+              <SimpleTooltip content={t('viewersClose')}>
                 <button
                   type="button"
                   onClick={() => setIsViewersOpen(false)}
-                  aria-label="Tutup daftar penonton"
+                  aria-label={t('viewersClose')}
                   className="grid size-8 place-items-center rounded-full hover:bg-white/10 text-[#8696a0] hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="size-4" />
@@ -588,11 +590,11 @@ export function WhatsAppStoryViewerModal({
               {isLoadingViewers ? (
                 <div className="py-8 flex flex-col items-center justify-center text-[#8696a0]">
                   <Loader2 className="size-6 animate-spin text-[#00a884] mb-2" />
-                  <span className="text-xs">Memuat penonton status...</span>
+                  <span className="text-xs">{t('viewersLoading')}</span>
                 </div>
               ) : viewersList.length === 0 ? (
                 <div className="py-8 text-center text-[#8696a0] text-xs">
-                  <p>Belum ada yang melihat status ini.</p>
+                  <p>{t('viewersEmpty')}</p>
                 </div>
               ) : (
                 viewersList.map((viewer) => (
@@ -609,7 +611,7 @@ export function WhatsAppStoryViewerModal({
                           {viewer.userName}
                         </p>
                         <p className="text-[10px] text-[#8696a0]">
-                          {viewer.role === 'orang_tua' ? 'Wali Siswa' : viewer.role}
+                          {viewer.role === 'orang_tua' ? t('guardianRole') : viewer.role}
                         </p>
                       </div>
                     </div>

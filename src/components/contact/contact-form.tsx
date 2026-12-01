@@ -18,14 +18,14 @@ const initial: KontakState = {};
 const JENJANG = ['TK', 'SD', 'SMP', 'SMA'] as const;
 
 const fieldBase =
-  'h-11 w-full px-3.5 text-base sm:text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400';
+  'h-11 w-full px-3.5 text-base sm:text-sm text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500';
 
 const textareaBase =
-  'w-full px-3.5 py-2.5 text-base sm:text-sm text-slate-800 bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 resize-y';
+  'w-full px-3.5 py-2.5 text-base sm:text-sm text-slate-800 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand/15 focus:border-brand transition-colors placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-y';
 
 function Label({ htmlFor, children, required }: { htmlFor: string; children: React.ReactNode; required?: boolean }) {
  return (
-  <label htmlFor={htmlFor} className="block text-sm font-semibold text-slate-700 mb-1.5">
+  <label htmlFor={htmlFor} className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
    {children} {required ? <span className="text-danger">*</span> : null}
   </label>
  );
@@ -103,13 +103,13 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
  if (state.ok) {
   return (
    <div
-    className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-slate-200 bg-white p-10 text-center sm:p-12"
+    className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-10 text-center sm:p-12"
     role="status"
    >
-    <CheckCircle2 className="size-12 text-emerald-600" strokeWidth={1.8} aria-hidden="true" />
+    <CheckCircle2 className="size-12 text-emerald-600 dark:text-emerald-400" strokeWidth={1.8} aria-hidden="true" />
     <div>
-     <h3 className="text-lg font-bold text-slate-900">{tr("text162")}</h3>
-     <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+     <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">{tr("text162")}</h3>
+     <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
       {tr("text163")}</p>
     </div>
     <button
@@ -118,7 +118,7 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
       clearDraft();
       onReset();
      }}
-     className="h-11 inline-flex items-center justify-center rounded-xl border border-slate-200 px-5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer"
+     className="h-11 inline-flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 px-5 text-sm font-semibold text-slate-700 dark:text-slate-300 transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/40 cursor-pointer"
     >
      {tr("text164")}</button>
    </div>
@@ -126,15 +126,15 @@ function ContactFormInner({ onReset }: { onReset: () => void }) {
  }
 
   return (
-   <div className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 md:p-7 shadow-2xs">
-    <div className="pb-3.5 border-b border-slate-100">
-    <h3 className="text-lg font-bold text-slate-900">{tr("text165")}</h3>
-    <p className="mt-1 text-sm text-slate-500">{tr("text166")}</p>
+   <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-slate-900 p-5 sm:p-6 md:p-7 shadow-2xs">
+    <div className="pb-3.5 border-b border-slate-100 dark:border-slate-800/70">
+    <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">{tr("text165")}</h3>
+    <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{tr("text166")}</p>
    </div>
 
    {state.error ? (
     <p
-     className="mt-4 rounded-lg bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+     className="mt-4 rounded-lg bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300"
      role="alert"
     >
      {state.error}

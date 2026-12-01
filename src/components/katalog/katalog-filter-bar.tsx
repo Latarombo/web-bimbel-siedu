@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useTransition } from "react";
 import Form from "next/form";
 import { useRouter } from "@/i18n/navigation";
+import { useTranslations } from "next-intl";
 import { FilterKatalogModal } from "./filter-katalog-modal";
 import { Search, ChevronDown, Loader2, X } from "lucide-react";
 
@@ -44,6 +45,7 @@ export function KatalogFilterBar({
   actionUrl,
   translations,
 }: KatalogFilterBarProps) {
+  const tr = useTranslations("public");
   const router = useRouter();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(currentQ);
@@ -155,7 +157,7 @@ export function KatalogFilterBar({
         action={actionUrl}
         prefetch={false}
         onSubmit={() => setIsDropdownOpen(false)}
-        className="flex flex-col md:flex-row items-stretch gap-2.5 rounded-2xl border border-border bg-white p-2.5 shadow-sm"
+        className="flex flex-col md:flex-row items-stretch gap-2.5 rounded-2xl border border-border bg-white dark:bg-slate-900 p-2.5 shadow-sm"
       >
         <input type="hidden" name="sort" value={currentSort} />
         {currentJenjang !== "Semua" ? (
@@ -172,7 +174,7 @@ export function KatalogFilterBar({
             setIsDropdownOpen(false);
             setIsModalOpen(true);
           }}
-          className="flex items-center justify-between gap-3 rounded-xl border-2 border-brand bg-brand-soft px-4 py-2.5 text-sm font-bold text-brand hover:bg-blue-100 hover:border-brand-strong transition cursor-pointer md:min-w-[210px] shrink-0 shadow-2xs"
+          className="flex items-center justify-between gap-3 rounded-xl border-2 border-brand bg-brand-soft px-4 py-2.5 text-sm font-bold text-brand hover:bg-blue-100 dark:hover:bg-blue-500/15 hover:border-brand-strong transition cursor-pointer md:min-w-[210px] shrink-0 shadow-2xs"
         >
           <span className="truncate">{triggerLabel}</span>
           <span
@@ -184,7 +186,7 @@ export function KatalogFilterBar({
 
         {/* Kolom pencarian teks */}
         <div className="relative flex-1 flex flex-col justify-center">
-          <label className="flex items-center gap-2 rounded-xl border border-border bg-slate-50/80 px-3.5 py-1 focus-within:border-brand focus-within:bg-white focus-within:ring-2 focus-within:ring-brand/15 transition-all">
+          <label className="flex items-center gap-2 rounded-xl border border-border bg-slate-50/80 dark:bg-slate-900/40 px-3.5 py-1 focus-within:border-brand focus-within:bg-white dark:focus-within:bg-slate-900 focus-within:ring-2 focus-within:ring-brand/15 transition-all">
             {isLoadingSuggestions ? (
               <Loader2 className="h-4 w-4 shrink-0 text-brand animate-spin" />
             ) : (
@@ -214,8 +216,8 @@ export function KatalogFilterBar({
                   setSearchQuery("");
                   setIsDropdownOpen(false);
                 }}
-                aria-label="Hapus kata kunci pencarian"
-                className="shrink-0 rounded p-0.5 text-slate-400 hover:text-slate-600 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+                aria-label={tr("searchClearKeyword")}
+                className="shrink-0 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-400 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
               >
                 <X className="size-4" aria-hidden="true" />
               </button>
@@ -224,11 +226,11 @@ export function KatalogFilterBar({
 
           {/* Menu saran pencarian kelas */}
           {isDropdownOpen && searchQuery.trim().length >= 2 && (
-            <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 overflow-hidden rounded-xl border border-border bg-white shadow-lg animate-in fade-in-0 duration-100">
+            <div className="absolute top-[calc(100%+8px)] left-0 right-0 z-50 overflow-hidden rounded-xl border border-border bg-white dark:bg-slate-900 shadow-lg animate-in fade-in-0 duration-100">
               {suggestions.length > 0 ? (
                 <div className="divide-y divide-border/60">
-                  <div className="bg-slate-50 px-4 py-2 text-xs font-semibold text-muted">
-                    Pilihan Kelas
+                  <div className="bg-slate-50 dark:bg-slate-900/40 px-4 py-2 text-xs font-semibold text-muted">
+                    {tr("searchSuggestionsHeading")}
                   </div>
                   <div data-lenis-prevent className="max-h-72 overflow-y-auto overscroll-contain py-1 [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
                     {suggestions.map((item) => (
@@ -236,11 +238,11 @@ export function KatalogFilterBar({
                         key={item.id}
                         type="button"
                         onClick={() => handleSelectClass(item.id)}
-                        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 transition-colors group cursor-pointer"
+                        className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors group cursor-pointer"
                       >
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
-                            <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-foreground">
+                            <span className="inline-flex items-center rounded-md bg-slate-100 dark:bg-slate-800/60 px-2 py-0.5 text-xs font-medium text-foreground">
                               {item.jenjang}{item.tingkat ? ` • ${item.tingkat}` : ""}
                             </span>
                             <span className="font-semibold text-sm text-foreground truncate group-hover:text-brand transition-colors">
@@ -248,7 +250,7 @@ export function KatalogFilterBar({
                             </span>
                           </div>
                           <p className="mt-0.5 text-xs text-muted truncate">
-                            Guru: {item.guru} ({item.periode})
+                            {tr("searchTeacherLine", { name: item.guru, period: item.periode })}
                           </p>
                         </div>
                         <div className="text-right shrink-0">
@@ -256,7 +258,7 @@ export function KatalogFilterBar({
                             Rp {item.biayaPeriode.toLocaleString("id-ID")}
                           </span>
                           <span className="text-xs text-brand inline-flex items-center gap-0.5 group-hover:underline">
-                            Buka kelas
+                            {tr("searchOpenClass")}
                           </span>
                         </div>
                       </button>
@@ -265,16 +267,16 @@ export function KatalogFilterBar({
                   <button
                     type="button"
                     onClick={() => handleSelectKeyword(searchQuery.trim())}
-                    className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-brand transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-900/40 hover:bg-slate-100 dark:hover:bg-slate-800/60 text-xs font-semibold text-brand transition-colors cursor-pointer"
                   >
-                    <span>Lihat hasil lengkap untuk &quot;{searchQuery.trim()}&quot;</span>
+                    <span>{tr("searchViewAll", { query: searchQuery.trim() })}</span>
                   </button>
                 </div>
               ) : !isLoadingSuggestions ? (
                 <div className="p-4 text-center">
-                  <p className="text-sm font-medium text-foreground">Kelas belum ditemukan</p>
+                  <p className="text-sm font-medium text-foreground">{tr("catalogEmptyClasses")}</p>
                   <p className="text-xs text-muted mt-1">
-                    Coba kata kunci lain atau pilih jenjang di menu sebelah kiri.
+                    {tr("searchEmptyHint")}
                   </p>
                 </div>
               ) : null}

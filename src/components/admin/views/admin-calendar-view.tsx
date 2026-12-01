@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { motion, LayoutGroup, useReducedMotion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
@@ -93,6 +94,7 @@ export function AdminCalendarView({
 }: AdminCalendarViewProps) {
   const todayStr = useMemo(() => initialTodayStr || formatDate(new Date()), [initialTodayStr]);
   const shouldReduceMotion = useReducedMotion();
+  const t = useTranslations('admin');
 
   const [viewMode, setViewMode] = useState<AdminCalendarViewMode>('weekly');
   const [anchorDateStr, setAnchorDateStr] = useState<string>(todayStr);
@@ -299,7 +301,7 @@ export function AdminCalendarView({
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
               }`}
             >
-              Hari Ini
+              {t('calToday')}
             </button>
 
             {/* Jenjang Filter */}
@@ -308,14 +310,14 @@ export function AdminCalendarView({
                 value={selectedJenjang}
                 onChange={setSelectedJenjang}
                 options={[
-                  { value: 'all', label: 'Semua jenjang' },
+                  { value: 'all', label: t('calAllLevels') },
                   { value: 'TK', label: 'TK' },
                   { value: 'SD', label: 'SD' },
                   { value: 'SMP', label: 'SMP' },
                   { value: 'SMA', label: 'SMA' },
                 ]}
                 size="sm"
-                ariaLabel="Filter jenjang"
+                ariaLabel={t('calLevelFilter')}
               />
             </div>
 
@@ -326,14 +328,14 @@ export function AdminCalendarView({
                   value={selectedClassId}
                   onChange={setSelectedClassId}
                   options={[
-                    { value: 'all', label: 'Semua kelas' },
+                    { value: 'all', label: t('calAllClasses') },
                     ...classOptions.map((c) => ({
                       value: String(c.id),
                       label: c.label,
                     })),
                   ]}
                   size="sm"
-                  ariaLabel="Pilih kelas"
+                  ariaLabel={t('calPickClass')}
                 />
               </div>
             )}
@@ -342,11 +344,11 @@ export function AdminCalendarView({
           {/* Center: Navigation Stepper (Chevron Left + Date Range Label + Chevron Right) */}
           <div className="flex items-center justify-center">
             <div className="inline-flex items-center gap-1 sm:gap-2">
-              <SimpleTooltip content="Sebelumnya">
+              <SimpleTooltip content={t('calPrev')}>
                 <button
                   type="button"
                   onClick={handlePrev}
-                  aria-label="Periode sebelumnya"
+                  aria-label={t('calPrevAria')}
                   className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <ChevronLeft className="size-4" />
@@ -357,11 +359,11 @@ export function AdminCalendarView({
                 {rangeLabel}
               </h2>
 
-              <SimpleTooltip content="Berikutnya">
+              <SimpleTooltip content={t('calNext')}>
                 <button
                   type="button"
                   onClick={handleNext}
-                  aria-label="Periode berikutnya"
+                  aria-label={t('calNextAria')}
                   className="grid size-8 place-items-center rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <ChevronRight className="size-4" />
@@ -376,13 +378,13 @@ export function AdminCalendarView({
               <div
                 className="relative inline-flex items-center rounded-xl bg-slate-200/50 dark:bg-slate-900/60 p-1 border border-slate-300/60 dark:border-slate-800/80 backdrop-blur-md shadow-[inset_0_1px_2.5px_rgba(0,0,0,0.08)] dark:shadow-[inset_0_1.5px_3px_rgba(0,0,0,0.4)] gap-1"
                 role="group"
-                aria-label="Mode tampilan kalender"
+                aria-label={t('calViewModeAria')}
               >
                 {(
                   [
-                    { key: 'daily' as const, label: 'Harian' },
-                    { key: 'weekly' as const, label: 'Mingguan' },
-                    { key: 'monthly' as const, label: 'Bulanan' },
+                    { key: 'daily' as const, label: t('calDaily') },
+                    { key: 'weekly' as const, label: t('calWeekly') },
+                    { key: 'monthly' as const, label: t('calMonthly') },
                   ] as const
                 ).map((item) => {
                   const isActive = viewMode === item.key;
@@ -429,7 +431,7 @@ export function AdminCalendarView({
           {dailySessions.length === 0 ? (
             <div className="p-10 text-center space-y-3">
               <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">
-                Tidak ada slot jadwal belajar pada hari {dailyDayKey}.
+                {t('calEmptyDay', { day: dailyDayKey })}
               </p>
               {anchorDateStr !== todayStr && (
                 <button
@@ -437,7 +439,7 @@ export function AdminCalendarView({
                   onClick={handleToday}
                   className="inline-flex items-center gap-1 text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer"
                 >
-                  Kembali ke Hari Ini
+                  {t('calBackToToday')}
                 </button>
               )}
             </div>
@@ -457,12 +459,12 @@ export function AdminCalendarView({
                   </span>
                   {isDailyToday && (
                     <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[9px] font-bold text-white">
-                      HARI INI
+                      {t('calTodayBadge')}
                     </span>
                   )}
                 </div>
                 <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
-                  {dailySessions.length} Sesi Terjadwal
+                  {t('calSessionsCount', { count: dailySessions.length })}
                 </span>
               </div>
 
@@ -489,17 +491,20 @@ export function AdminCalendarView({
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
                             {session.guruNama}
-                            {session.tempat ? ` · Ruang ${session.tempat}` : ''}
+                            {session.tempat ? ` · ${t('calRoom', { room: session.tempat })}` : ''}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
                         <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
-                          {session.kuotaTerisi}/{session.kuotaMaksimum} siswa
+                          {t('calStudents', {
+                            filled: session.kuotaTerisi,
+                            total: session.kuotaMaksimum,
+                          })}
                         </span>
                         <span className="text-xs font-bold text-blue-600 dark:text-blue-400 group-hover:translate-x-0.5 transition-transform">
-                          Lihat Kelas →
+                          {t('calViewClass')}
                         </span>
                       </div>
                     </Link>

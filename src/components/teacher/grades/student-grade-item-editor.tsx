@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { saveSingleStudentGrade } from "@/app/actions/teacher";
 import { sanitizeDecimalDigits } from "@/lib/format/digits";
@@ -26,6 +27,7 @@ export function StudentGradeItemEditor({
   initialNilai,
   initialCatatan,
 }: StudentGradeItemEditorProps) {
+  const t = useTranslations("teacher");
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [statusHasil, setStatusHasil] = useState<"dinilai" | "tidak_ikut">(
@@ -42,7 +44,7 @@ export function StudentGradeItemEditor({
     if (statusHasil === "dinilai" && nilai.trim()) {
       const num = Number(nilai);
       if (isNaN(num) || num < 0 || num > nilaiMaksimum) {
-        setErrorMsg(`Nilai harus berupa angka antara 0 sampai ${nilaiMaksimum}.`);
+        setErrorMsg(t('qgdValueRange', { max: nilaiMaksimum }));
         return;
       }
     }
@@ -67,7 +69,7 @@ export function StudentGradeItemEditor({
       if (res?.error) {
         setErrorMsg(res.error);
       } else {
-        setSuccessMsg("Nilai berhasil disimpan!");
+        setSuccessMsg(t('qgdSaved'));
         router.refresh();
         setTimeout(() => setIsOpen(false), 600);
       }
@@ -121,7 +123,7 @@ export function StudentGradeItemEditor({
               className={`flex-1 py-2 px-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                 statusHasil === "dinilai"
                   ? "bg-blue-600 text-white border-blue-600"
-                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/40"
               }`}
             >
               Dinilai
@@ -132,7 +134,7 @@ export function StudentGradeItemEditor({
               className={`flex-1 py-2 px-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
                 statusHasil === "tidak_ikut"
                   ? "bg-rose-600 text-white border-rose-600"
-                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50"
+                  : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/40"
               }`}
             >
               Tidak Ikut
@@ -175,8 +177,8 @@ export function StudentGradeItemEditor({
           value={catatan}
           onChange={(e) => setCatatan(e.target.value)}
           disabled={isPending}
-          placeholder="Tuliskan catatan kemajuan atau catatan evaluasi untuk siswa ini…"
-          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 resize-none transition-colors"
+          placeholder={t('sgieNotePlaceholder')}
+          className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-base sm:text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 resize-none transition-colors"
         />
       </div>
 

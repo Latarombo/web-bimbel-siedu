@@ -39,6 +39,7 @@ export default async function AdminClassDetail({
 }) {
     const locale = await getLocale();
     const t = await getTranslations('admin');
+    const tf = await getTranslations('adminForms');
     const labelKelas = (value: string) =>
         t.has(`labelKelas_${value}`)
             ? t(`labelKelas_${value}`)
@@ -195,7 +196,7 @@ export default async function AdminClassDetail({
                             </span>
                             {p.tenorBulan ? (
                                 <span className="block text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
-                                    {p.tenorBulan}x cicilan
+                                    {t('installmentShort', { count: p.tenorBulan })}
                                 </span>
                             ) : null}
                         </div>
@@ -206,8 +207,10 @@ export default async function AdminClassDetail({
                                 {rupiah(totalBayar)}
                             </span>
                             <span className="block text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                                {tagihanBerhasil.length}/{tagihanSiswa.length}{' '}
-                                tagihan
+                                {t('invoicesRatio', {
+                                    paid: tagihanBerhasil.length,
+                                    total: tagihanSiswa.length,
+                                })}
                             </span>
                         </div>
                     ),
@@ -299,8 +302,14 @@ export default async function AdminClassDetail({
             <PageHeader
                 backHref="/admin/classes"
                 title={`${mapelNama} - ${kelas.jenjang}${kelas.tingkat ? ` · ${kelas.tingkat}` : ''}`}
-                desc={`Pengajar: ${guru?.name ?? '-'} · Ruang Kelas: ${ruanganRingkasan || 'Belum ditentukan'}`}
-                meta={`${terisi}/${kelas.kuotaMaksimum} kursi terisi`}
+                desc={t('classDetailDesc', {
+                    teacher: guru?.name ?? '-',
+                    room: ruanganRingkasan || t('roomNotSet'),
+                })}
+                meta={t('seatsFilled', {
+                    filled: terisi,
+                    total: kelas.kuotaMaksimum,
+                })}
             >
                 <div className="flex items-center gap-2">
                     <Badge
@@ -322,22 +331,22 @@ export default async function AdminClassDetail({
 
             <div className="mt-5">
                 <FilterTabs
-                    label="Tab Navigasi Detail Kelas"
+                    label={t('classTabsAria')}
                     tabs={[
                         {
-                            label: `Daftar Siswa`,
+                            label: t('tabRoster'),
                             href: `/admin/classes/${kelas.id}?tab=roster`,
                             count: pendaftaranAll.length,
                             aktif: tab === 'roster',
                         },
                         {
-                            label: `Jadwal & Presensi`,
+                            label: t('tabScheduleAttendance'),
                             href: `/admin/classes/${kelas.id}?tab=jadwal`,
                             count: jadwalAll.length,
                             aktif: tab === 'jadwal',
                         },
                         {
-                            label: `Info & Pengajar`,
+                            label: t('tabInfoTeacher'),
                             href: `/admin/classes/${kelas.id}?tab=info`,
                             aktif: tab === 'info',
                         },
@@ -350,11 +359,10 @@ export default async function AdminClassDetail({
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                                Daftar Siswa Terdaftar
+                                {t('rosterTitle')}
                             </h2>
                             <p className="text-xs text-slate-500 dark:text-slate-400">
-                                Siswa dan status administrasi pendaftaran pada
-                                kelas ini.
+                                {t('rosterDesc')}
                             </p>
                         </div>
                         <ButtonLink
@@ -365,15 +373,15 @@ export default async function AdminClassDetail({
                             variant="ghost"
                             size="sm"
                         >
-                            Lihat di Hub Pendaftaran ➔
+                            {t('viewInEnrollmentHub')}
                         </ButtonLink>
                     </div>
                     <DataTable
                         columns={rosterColumns}
                         rows={rosterRows}
-                        empty="Belum ada siswa yang mendaftar di kelas ini."
+                        empty={t('rosterEmpty')}
                         initialSort={{ key: 'tanggal', dir: 'desc' }}
-                        searchPlaceholder="Cari siswa atau orang tua..."
+                        searchPlaceholder={t('rosterSearch')}
                     />
                 </Panel>
             )}
@@ -383,15 +391,14 @@ export default async function AdminClassDetail({
                     {/* Slot Jadwal */}
                     <Panel className="p-5">
                         <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            Jadwal Sesi Mingguan
+                            {t('weeklyScheduleTitle')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                            Hari dan jam pelaksanaan kegiatan belajar mengajar
-                            per minggu.
+                            {t('weeklyScheduleDesc')}
                         </p>
                         {jadwalSorted.length === 0 ? (
                             <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                                Belum ada slot jadwal yang ditentukan.
+                                {t('noScheduleSlots')}
                             </p>
                         ) : (
                             <ul className="mt-4 divide-y divide-slate-100 dark:divide-slate-800">
@@ -416,7 +423,7 @@ export default async function AdminClassDetail({
                                             </div>
                                         </div>
                                         <span className="text-xs text-slate-600 dark:text-slate-300">
-                                            {j.tempat || 'Belum ditentukan'}
+                                            {j.tempat || t('roomNotSet')}
                                         </span>
                                     </li>
                                 ))}
@@ -427,11 +434,10 @@ export default async function AdminClassDetail({
                     {/* Rekap Presensi */}
                     <Panel className="p-5">
                         <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            Rekapitulasi Presensi Sesi
+                            {t('attendanceRecapTitle')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                            Total catatan kehadiran seluruh siswa pada sesi
-                            kelas ini.
+                            {t('attendanceRecapDesc')}
                         </p>
                         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
                             <div className="rounded-xl border border-emerald-100 dark:border-emerald-900/50 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-center">
@@ -439,7 +445,7 @@ export default async function AdminClassDetail({
                                     {countHadir}
                                 </p>
                                 <p className="mt-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                                    Hadir
+                                    {t('labelPresensi_hadir')}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-blue-100 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/30 p-3 text-center">
@@ -447,7 +453,7 @@ export default async function AdminClassDetail({
                                     {countIzin}
                                 </p>
                                 <p className="mt-1 text-xs font-medium text-blue-700 dark:text-blue-400">
-                                    Izin
+                                    {t('labelPresensi_izin')}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-amber-100 dark:border-amber-900/50 bg-amber-50/50 dark:bg-amber-950/30 p-3 text-center">
@@ -455,7 +461,7 @@ export default async function AdminClassDetail({
                                     {countSakit}
                                 </p>
                                 <p className="mt-1 text-xs font-medium text-amber-700 dark:text-amber-400">
-                                    Sakit
+                                    {t('labelPresensi_sakit')}
                                 </p>
                             </div>
                             <div className="rounded-xl border border-rose-100 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/30 p-3 text-center">
@@ -463,14 +469,14 @@ export default async function AdminClassDetail({
                                     {countAlpa}
                                 </p>
                                 <p className="mt-1 text-xs font-medium text-rose-700 dark:text-rose-300">
-                                    Alpa
+                                    {t('labelPresensi_alpa')}
                                 </p>
                             </div>
                         </div>
                         <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-                            Total entri presensi tercatat:{' '}
+                            {t('attendanceTotalEntries')}{' '}
                             <strong className="text-slate-700 dark:text-slate-300">
-                                {totalPresensi} entri
+                                {t('entryCount', { count: totalPresensi })}
                             </strong>
                             .
                         </p>
@@ -493,11 +499,10 @@ export default async function AdminClassDetail({
                     {/* Profil Guru */}
                     <Panel className="p-5">
                         <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            Pengajar / Guru Pengampu
+                            {t('teacherPanelTitle')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                            Informasi kontak guru yang ditugaskan mengampu kelas
-                            ini.
+                            {t('teacherPanelDesc')}
                         </p>
                         {guru ? (
                             <div className="mt-4 space-y-3">
@@ -520,7 +525,7 @@ export default async function AdminClassDetail({
                                 <div className="rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-700 dark:text-slate-300 space-y-1">
                                     <p>
                                         <span className="font-medium text-slate-500 dark:text-slate-400">
-                                            Nomor Telepon:
+                                            {tf('common.phoneNumber')}:
                                         </span>{' '}
                                         <span className="tabular-nums font-semibold">
                                             {formatPhoneDisplay(guru.nomorTelepon)}
@@ -528,7 +533,7 @@ export default async function AdminClassDetail({
                                     </p>
                                     <p>
                                         <span className="font-medium text-slate-500 dark:text-slate-400">
-                                            Alamat:
+                                            {tf('common.address')}:
                                         </span>{' '}
                                         <span>{guru.alamat || '-'}</span>
                                     </p>
@@ -538,14 +543,13 @@ export default async function AdminClassDetail({
                                         href={`/admin/classes?guruId=${guru.id}`}
                                         className="inline-flex text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline"
                                     >
-                                        Lihat seluruh kelas yang diampu guru ini
-                                        ➔
+                                        {t('viewAllTeacherClasses')}
                                     </Link>
                                 </div>
                             </div>
                         ) : (
                             <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
-                                Belum ada guru yang ditugaskan.
+                                {t('noTeacherAssigned')}
                             </p>
                         )}
                     </Panel>
@@ -553,32 +557,35 @@ export default async function AdminClassDetail({
                     {/* Kuota & Biaya */}
                     <Panel className="p-5">
                         <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-                            Konfigurasi Kuota & Keuangan
+                            {t('quotaFinanceTitle')}
                         </h2>
                         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                            Ketentuan biaya pendaftaran, cicilan, dan kapasitas
-                            ruang belajar.
+                            {t('quotaFinanceDesc')}
                         </p>
                         <div className="mt-4 space-y-3 text-sm">
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Kapasitas Kuota
+                                    {t('quotaCapacity')}
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                    {terisi}/{kelas.kuotaMaksimum} kursi ({pctKuota}%)
+                                    {t('quotaCapacityValue', {
+                                        filled: terisi,
+                                        total: kelas.kuotaMaksimum,
+                                        percent: pctKuota,
+                                    })}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Kuota Minimum
+                                    {tf('kelas.minQuota')}
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                                    {kelas.kuotaMinimum} kursi
+                                    {t('seatsCount', { count: kelas.kuotaMinimum })}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Biaya Periode Penuh
+                                    {t('fullPeriodFee')}
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                                     {rupiah(Number(kelas.biayaPeriode))}
@@ -586,21 +593,23 @@ export default async function AdminClassDetail({
                             </div>
                             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Uang Muka (DP)
+                                    {t('paymentTypeDp')}
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                                     {kelas.biayaDp
                                         ? rupiah(Number(kelas.biayaDp))
-                                        : 'Tidak tersedia'}
+                                        : t('notAvailable')}
                                 </span>
                             </div>
                             <div className="flex items-center justify-between pb-1">
                                 <span className="text-slate-500 dark:text-slate-400">
-                                    Maksimal Tenor Cicilan
+                                    {t('maxTenor')}
                                 </span>
                                 <span className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                                     {kelas.tenorMaksimum
-                                        ? `${kelas.tenorMaksimum} bulan`
+                                        ? t('monthsCount', {
+                                              count: kelas.tenorMaksimum,
+                                          })
                                         : '-'}
                                 </span>
                             </div>
@@ -612,8 +621,10 @@ export default async function AdminClassDetail({
                                     {periode.nama}
                                 </p>
                                 <p className="mt-0.5 tabular-nums">
-                                    Rentang: {fmtTanggal(periode.tanggalMulai)}{' '}
-                                    – {fmtTanggal(periode.tanggalSelesai)}
+                                    {t('periodRange', {
+                                        start: fmtTanggal(periode.tanggalMulai),
+                                        end: fmtTanggal(periode.tanggalSelesai),
+                                    })}
                                 </p>
                             </div>
                         ) : null}
@@ -623,7 +634,7 @@ export default async function AdminClassDetail({
                             return (
                                 <div className="mt-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-600 dark:text-slate-300">
                                     <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                        Lokasi Belajar: {lokasi.nama}
+                                        {t('locationTitle', { name: lokasi.nama })}
                                     </p>
                                     <p className="mt-0.5 leading-relaxed">
                                         {lokasi.alamat}
@@ -634,10 +645,10 @@ export default async function AdminClassDetail({
 
                         <div className="mt-3 rounded-xl border border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs text-slate-600 dark:text-slate-300">
                             <p className="font-semibold text-slate-900 dark:text-slate-100">
-                                Deskripsi Kelas
+                                {t('classDescriptionTitle')}
                             </p>
                             <p className="mt-0.5 leading-relaxed whitespace-pre-line">
-                                {kelas.deskripsi?.trim() || 'Belum ada deskripsi kelas.'}
+                                {kelas.deskripsi?.trim() || t('noClassDescription')}
                             </p>
                         </div>
                     </Panel>

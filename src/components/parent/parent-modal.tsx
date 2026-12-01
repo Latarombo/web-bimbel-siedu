@@ -1,6 +1,7 @@
 'use client';
 
 import { useId } from 'react';
+import { useTranslations } from 'next-intl';
 import { X } from 'lucide-react';
 import { NativeDialog } from '@/components/common/native-dialog';
 
@@ -25,6 +26,7 @@ export function ParentModal({
   maxWidthClass = 'sm:max-w-xl',
   children,
 }: ParentModalProps) {
+  const t = useTranslations('parent');
   const titleId = useId();
 
   return (
@@ -52,7 +54,7 @@ export function ParentModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup dialog"
+            aria-label={t('closeDialog')}
             className="grid size-8 shrink-0 place-items-center rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100 transition-colors cursor-pointer"
           >
             <X className="size-4" aria-hidden="true" />

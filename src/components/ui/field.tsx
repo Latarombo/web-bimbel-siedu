@@ -42,7 +42,7 @@ export function Label({
             {children}
             {required ? (
                 <span
-                    className="text-rose-600 font-bold ml-0.5"
+                    className="text-rose-600 dark:text-rose-400 font-bold ml-0.5"
                     aria-hidden="true"
                 >
                     *
@@ -241,7 +241,7 @@ export function Select({
             />
             <ChevronDown
                 className={cn(
-                    'pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400',
+                    'pointer-events-none absolute top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500',
                     isSm ? 'right-2 size-4' : 'right-3 size-4',
                 )}
                 aria-hidden="true"

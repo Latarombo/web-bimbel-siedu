@@ -61,10 +61,10 @@ export default function ProfileForm({
       {state.ok ? (
         <div
           role="status"
-          className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="flex items-start gap-3 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-300"
         >
           <svg
-            className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5"
+            className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400 mt-0.5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -79,10 +79,10 @@ export default function ProfileForm({
       {state.error ? (
         <div
           role="alert"
-          className="flex items-start gap-3 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="flex items-start gap-3 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm text-rose-800 dark:text-rose-300"
         >
           <svg
-            className="h-5 w-5 shrink-0 text-rose-600 mt-0.5"
+            className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400 mt-0.5"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

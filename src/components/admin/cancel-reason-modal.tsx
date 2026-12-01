@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { AdminModal } from '@/components/admin/admin-table-kit';
 import {
@@ -17,8 +18,8 @@ export function AdminCancelReasonModal({
   description,
   warningNote,
   confirmLabel,
-  pendingLabel = 'Memproses…',
-  placeholder = 'Tuliskan alasan pembatalan (minimal 3 karakter)…',
+  pendingLabel,
+  placeholder,
   onConfirm,
 }: {
   isOpen: boolean;
@@ -33,6 +34,9 @@ export function AdminCancelReasonModal({
   onConfirm: (alasan: string) => Promise<{ ok?: boolean; error?: string }>;
 }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const resolvedPendingLabel = pendingLabel ?? t('processing');
+  const resolvedPlaceholder = placeholder ?? t('cancelReasonPlaceholder');
   const [alasan, setAlasan] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -50,7 +54,7 @@ export function AdminCancelReasonModal({
     e.preventDefault();
     const clean = alasan.trim();
     if (clean.length < 3) {
-      setError('Alasan pembatalan wajib diisi minimal 3 karakter.');
+      setError(t('cancelReasonMin'));
       return;
     }
     setError(null);
@@ -98,7 +102,7 @@ export function AdminCancelReasonModal({
             htmlFor="cancel-reason-input"
             className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
           >
-            Alasan Pembatalan <span className="text-rose-600">*</span>
+            {t('cancelReasonLabel')} <span className="text-rose-600 dark:text-rose-400">*</span>
           </label>
           <textarea
             id="cancel-reason-input"
@@ -108,8 +112,8 @@ export function AdminCancelReasonModal({
             maxLength={500}
             value={alasan}
             onChange={(e) => setAlasan(e.target.value)}
-            placeholder={placeholder}
-            className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20"
+            placeholder={resolvedPlaceholder}
+            className="mt-1.5 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-rose-600 focus:outline-none focus:ring-2 focus:ring-rose-600/20"
           />
           <p className="mt-1 text-right text-[11px] tabular-nums text-slate-400 dark:text-slate-500">
             {alasan.trim().length}/500
@@ -123,14 +127,14 @@ export function AdminCancelReasonModal({
             disabled={isPending}
             className="rounded-lg border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
           >
-            Kembali
+            {t('back')}
           </button>
           <button
             type="submit"
             disabled={isPending}
             className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
           >
-            {isPending ? pendingLabel : confirmLabel}
+            {isPending ? resolvedPendingLabel : confirmLabel}
           </button>
         </div>
       </form>
@@ -148,6 +152,7 @@ export function CancelEnrollmentButton({
   kelasNama: string;
 }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('admin');
 
   return (
     <>
@@ -156,24 +161,23 @@ export function CancelEnrollmentButton({
         onClick={() => setOpen(true)}
         className="inline-flex items-center rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 shadow-2xs transition-colors hover:bg-rose-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 dark:border-rose-900/60 dark:bg-slate-900 dark:text-rose-400 dark:hover:bg-rose-950/40 cursor-pointer"
       >
-        Batalkan Pendaftaran
+        {t('cancelEnrollmentTitle')}
       </button>
 
       <AdminCancelReasonModal
         isOpen={open}
         onClose={() => setOpen(false)}
-        title="Batalkan Pendaftaran"
+        title={t('cancelEnrollmentTitle')}
         subtitle={`Pendaftaran #${pendaftaranId} · ${anakNama}`}
-        description={
-          <>
-            Pendaftaran siswa <strong>{anakNama}</strong> pada kelas{' '}
-            <strong>{kelasNama}</strong> akan diubah menjadi{' '}
-            <strong>Dibatalkan</strong>.
-          </>
-        }
-        warningNote="Tagihan yang masih berstatus pending akan dibatalkan otomatis (gagal) dan 1 kuota kelas akan dilepaskan."
-        confirmLabel="Ya, Batalkan Pendaftaran"
-        placeholder="Contoh: Permintaan wali murid pindah jadwal / pembatalan administratif"
+        description={t.rich('cancelEnrollmentBodyStatus', {
+          anak: anakNama,
+          kelas: kelasNama,
+          status: t('text69'),
+          b: (chunks) => <strong>{chunks}</strong>,
+        })}
+        warningNote={t('cancelEnrollmentWarning')}
+        confirmLabel={t('confirmCancelEnrollment')}
+        placeholder={t('cancelEnrollmentReasonPlaceholder')}
         onConfirm={(alasan) => batalkanPendaftaranAdmin(pendaftaranId, alasan)}
       />
     </>
@@ -193,6 +197,7 @@ export function CancelPaymentButton({
 }) {
   const [open, setOpen] = useState(false);
   const isPaid = status === 'berhasil';
+  const t = useTranslations('admin');
 
   return (
     <>
@@ -201,39 +206,30 @@ export function CancelPaymentButton({
         onClick={() => setOpen(true)}
         className="inline-flex items-center rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 dark:border-rose-900/60 dark:bg-rose-950/30 dark:text-rose-300 dark:hover:bg-rose-950/60 cursor-pointer"
       >
-        {isPaid ? 'Void' : 'Batalkan'}
+        {isPaid ? t('voidAction') : t('cancelAction')}
       </button>
 
       <AdminCancelReasonModal
         isOpen={open}
         onClose={() => setOpen(false)}
-        title={isPaid ? 'Void Pembayaran Berhasil' : 'Batalkan Tagihan Pembayaran'}
+        title={isPaid ? t('voidPaidTitle') : t('cancelBillTitle')}
         subtitle={`${labelTermin} · ${rupiah(nominal)}`}
-        description={
-          isPaid ? (
-            <>
-              Pembayaran <strong>{labelTermin}</strong> sebesar{' '}
-              <strong>{rupiah(nominal)}</strong> yang sudah berhasil akan
-              dibatalkan (status menjadi <strong>gagal</strong>).
-            </>
-          ) : (
-            <>
-              Tagihan <strong>{labelTermin}</strong> sebesar{' '}
-              <strong>{rupiah(nominal)}</strong> akan dibatalkan (status menjadi{' '}
-              <strong>gagal</strong>).
-            </>
-          )
-        }
+        description={t.rich(isPaid ? 'voidBodyAmount' : 'cancelBillBodyAmount', {
+          termin: labelTermin,
+          amount: rupiah(nominal),
+          status: t('statusFailedLower'),
+          b: (chunks) => <strong>{chunks}</strong>,
+        })}
         warningNote={
           isPaid
-            ? 'Nominal masuk akan berkurang dan status pendaftaran terkait akan dievaluasi ulang secara otomatis.'
+            ? t('voidWarningShort')
             : undefined
         }
-        confirmLabel={isPaid ? 'Ya, Void Pembayaran' : 'Ya, Batalkan Tagihan'}
+        confirmLabel={isPaid ? t('confirmVoid') : t('confirmCancelBill')}
         placeholder={
           isPaid
-            ? 'Contoh: Kesalahan konfirmasi manual pada termin yang salah'
-            : 'Contoh: Tagihan diganti atau dibatalkan oleh admin'
+            ? t('voidReasonPlaceholderShort')
+            : t('cancelBillReasonPlaceholder')
         }
         onConfirm={(alasan) => batalkanPembayaranAdmin(pembayaranId, alasan)}
       />

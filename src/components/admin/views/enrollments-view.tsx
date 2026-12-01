@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Eye, Ban } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -46,6 +47,7 @@ export function AdminEnrollmentsView({
   initialStatusFilter?: string;
   initialKelasId?: number;
 }) {
+  const t = useTranslations('admin');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
   const [page, setPage] = useState(1);
@@ -115,8 +117,8 @@ export function AdminEnrollmentsView({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Daftar Pendaftaran"
-        description="Pantau pendaftaran kelas siswa, metode pembayaran, dan status tagihan terkini."
+        title={t('enrollmentsTitle')}
+        description={t('enrollmentsDesc')}
       />
 
       <AdminTableShell
@@ -125,24 +127,24 @@ export function AdminEnrollmentsView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari siswa, orang tua, atau kelas…"
-        searchAriaLabel="Cari pendaftaran"
-        tableAriaLabel="Tabel pendaftaran siswa"
+        searchPlaceholder={t('enrollmentsSearch')}
+        searchAriaLabel={t('enrollmentsSearchAria')}
+        tableAriaLabel={t('enrollmentsTableAria')}
         minWidthClass="min-w-[1040px]"
         totalRawCount={enrollments.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="pendaftaran"
+        itemLabel={t('enrollmentsItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setStatusFilter('all');
           setPage(1);
         }}
-        emptyTitle="Belum ada pendaftaran"
-        emptyDescription="Pendaftaran siswa baru akan tampil di sini."
+        emptyTitle={t('enrollmentsEmptyTitle')}
+        emptyDescription={t('enrollmentsEmptyDesc')}
         toolbarRight={
           <FilterDropdown
             value={statusFilter}
@@ -151,26 +153,26 @@ export function AdminEnrollmentsView({
               setPage(1);
             }}
             size="sm"
-            prefixLabel="Status:"
+            prefixLabel={t('statusFilter')}
             options={[
-              { value: 'all', label: 'Semua' },
-              { value: 'terdaftar', label: 'Terdaftar' },
-              { value: 'menunggu_pembayaran', label: 'Menunggu Bayar' },
-              { value: 'bermasalah', label: 'Tertunggak / Batal' },
+              { value: 'all', label: t('text67') },
+              { value: 'terdaftar', label: t('labelPendaftaran_terdaftar') },
+              { value: 'menunggu_pembayaran', label: t('enrollmentAwaitingPay') },
+              { value: 'bermasalah', label: t('enrollmentProblem') },
             ]}
           />
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[175px] max-w-[230px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Nama Orang Tua"
+                label={t('parentName')}
                 active={sort?.key === 'orangTua'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('orangTua')}
@@ -178,7 +180,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Nama Anak"
+                label={t('studentName')}
                 active={sort?.key === 'anak'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('anak')}
@@ -186,7 +188,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Kelas yang Diambil"
+                label={t('colClassTaken')}
                 active={sort?.key === 'kelas'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('kelas')}
@@ -194,7 +196,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Mapel yang Diambil"
+                label={t('colSubjectTaken')}
                 active={sort?.key === 'mapel'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('mapel')}
@@ -202,7 +204,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
-                label="Metode Bayar"
+                label={t('colPaymentMethod')}
                 align="center"
                 active={sort?.key === 'metode'}
                 dir={sort?.dir}
@@ -211,7 +213,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 text-center whitespace-nowrap">
               <AdminSortHeader
-                label="Status Pembayaran"
+                label={t('colPaymentStatus')}
                 align="center"
                 active={sort?.key === 'status'}
                 dir={sort?.dir}
@@ -220,7 +222,7 @@ export function AdminEnrollmentsView({
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Tanggal Daftar"
+                label={t('colRegisteredAt')}
                 align="right"
                 active={sort?.key === 'tanggal'}
                 dir={sort?.dir}
@@ -229,9 +231,9 @@ export function AdminEnrollmentsView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -277,7 +279,7 @@ export function AdminEnrollmentsView({
             </td>
             <td className="px-4 py-3 text-center whitespace-nowrap">
               <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                {e.metodeBayar === 'dp_cicilan' ? 'DP + Cicilan' : 'Lunas'}
+                {e.metodeBayar === 'dp_cicilan' ? t('labelMetode_dp_cicilan') : t('labelMetode_lunas')}
               </span>
               {e.tenorBulan ? (
                 <span className="block text-[11px] tabular-nums text-slate-500 dark:text-slate-400">
@@ -291,12 +293,12 @@ export function AdminEnrollmentsView({
             <td className="px-4 py-3 text-right tabular-nums text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
               {e.tanggalDaftarLabel}
             </td>
-            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-end gap-1">
-                <SimpleTooltip content="Lihat detail pendaftaran">
+                <SimpleTooltip content={t('viewEnrollmentDetail')}>
                   <Link
                     href={`/admin/enrollments/${e.id}`}
-                    aria-label={`Lihat detail pendaftaran ${e.anakNama}`}
+                    aria-label={t('viewEnrollmentDetailAria', { name: e.anakNama })}
                     className="grid size-8 place-items-center rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   >
                     <Eye className="size-4" aria-hidden="true" />
@@ -305,8 +307,8 @@ export function AdminEnrollmentsView({
                 {e.rawStatus !== 'dibatalkan' ? (
                   <RowActionIconBtn
                     onClick={() => setCancelling(e)}
-                    ariaLabel={`Batalkan pendaftaran ${e.anakNama}`}
-                    title="Batalkan pendaftaran"
+                    ariaLabel={t('cancelEnrollmentAria', { name: e.anakNama })}
+                    title={t('cancelEnrollment')}
                     tone="danger"
                   >
                     <Ban className="size-4" aria-hidden="true" />
@@ -321,7 +323,7 @@ export function AdminEnrollmentsView({
       <AdminCancelReasonModal
         isOpen={Boolean(cancelling)}
         onClose={() => setCancelling(null)}
-        title="Batalkan Pendaftaran"
+        title={t('cancelEnrollmentTitle')}
         subtitle={
           cancelling
             ? `Pendaftaran #${cancelling.id} · ${cancelling.anakNama} (${cancelling.kelasNama})`
@@ -329,19 +331,20 @@ export function AdminEnrollmentsView({
         }
         description={
           cancelling ? (
-            <>
-              Pendaftaran siswa <strong>{cancelling.anakNama}</strong> di kelas{' '}
-              <strong>{cancelling.kelasNama}</strong> akan dibatalkan.
-            </>
+            t.rich('cancelEnrollmentBody', {
+              anak: cancelling.anakNama,
+              kelas: cancelling.kelasNama,
+              b: (chunks) => <strong>{chunks}</strong>,
+            })
           ) : null
         }
-        warningNote="Seluruh tagihan berstatus pending akan dibatalkan otomatis (gagal) dan 1 kuota kelas akan dilepaskan."
-        confirmLabel="Ya, Batalkan Pendaftaran"
-        placeholder="Contoh: Permintaan wali murid pindah jadwal / pembatalan administratif"
+        warningNote={t('cancelEnrollmentWarning')}
+        confirmLabel={t('confirmCancelEnrollment')}
+        placeholder={t('cancelEnrollmentReasonPlaceholder')}
         onConfirm={(alasan) =>
           cancelling
             ? batalkanPendaftaranAdmin(cancelling.id, alasan)
-            : Promise.resolve({ error: 'Data pendaftaran tidak ditemukan' })
+            : Promise.resolve({ error: t('enrollmentNotFound') })
         }
       />
     </div>

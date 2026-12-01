@@ -47,7 +47,7 @@ export default function HeroIllustrationVisual({
                 </motion.div>
 
                 {/* 2. Piringan Latar Halus (Backdrop Disk) agar kontras di atas latar putih murni */}
-                <div className="absolute w-[74%] sm:w-[78%] aspect-square rounded-full bg-gradient-to-tr from-blue-100/70 via-sky-50/40 to-blue-50/60" />
+                <div className="absolute w-[74%] sm:w-[78%] aspect-square rounded-full bg-gradient-to-tr from-blue-100/70 dark:from-blue-500/10 via-sky-50/40 dark:via-sky-500/10 to-blue-50/60 dark:to-blue-500/10" />
 
                 {/* 3. Cincin Konsentris Dalam (Solid Ring — Rotasi Searah Jarum Jam ~52s) */}
                 <motion.div
@@ -61,12 +61,12 @@ export default function HeroIllustrationVisual({
                 >
                     {/* Satelit 1 (Kiri Atas ~10:00): Biru Brand dengan Cincin Biru Tegas */}
                     <span className="absolute top-[12%] left-[8%] flex size-4 sm:size-5 items-center justify-center rounded-full bg-blue-600 border-2 border-white ring-2 sm:ring-4 ring-blue-500 shadow-md shadow-blue-600/45">
-                        <span className="size-1 sm:size-1.5 rounded-full bg-white" />
+                        <span className="size-1 sm:size-1.5 rounded-full bg-white dark:bg-slate-900" />
                     </span>
 
                     {/* Satelit 2 (Kanan Atas ~2:00): Aksen Amber Emas dengan Cincin Amber Tegas */}
                     <span className="absolute top-[18%] right-[6%] flex size-3.5 sm:size-4.5 items-center justify-center rounded-full bg-amber-500 border-2 border-white ring-2 sm:ring-4 ring-amber-400 shadow-md shadow-amber-500/40">
-                        <span className="size-1 rounded-full bg-white" />
+                        <span className="size-1 rounded-full bg-white dark:bg-slate-900" />
                     </span>
 
                     {/* Satelit 3 (Kiri Bawah ~7:30): Sky Blue dengan Cincin Sky Blue */}
@@ -85,7 +85,7 @@ export default function HeroIllustrationVisual({
                 >
                     {/* Satelit 4 (Kanan Tengah ~3:30): Amber Utama — Terbuka bebas tidak tertutup gambar */}
                     <span className="absolute top-[56%] -right-1.5 sm:-right-2.5 flex size-4.5 sm:size-5.5 items-center justify-center rounded-full bg-amber-500 border-2 border-white ring-2 sm:ring-4 ring-amber-400 shadow-md shadow-amber-500/50">
-                        <span className="size-1 sm:size-1.5 rounded-full bg-white" />
+                        <span className="size-1 sm:size-1.5 rounded-full bg-white dark:bg-slate-900" />
                     </span>
 
                     {/* Satelit 5 (Kiri Tengah ~9:00): Biru Brand dengan Cincin Biru Tegas */}

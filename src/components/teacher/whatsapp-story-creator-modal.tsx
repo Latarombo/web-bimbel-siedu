@@ -847,7 +847,7 @@ export function WhatsappStoryCreatorModal({
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
     if (photos.length + files.length > 5) {
-      setErrorMsg('Maksimal 5 foto per status kegiatan.');
+      setErrorMsg(t("storyEditorMaxPhotos"));
       return;
     }
     setErrorMsg(null);
@@ -864,7 +864,7 @@ export function WhatsappStoryCreatorModal({
         return updated;
       });
     } catch {
-      setErrorMsg('Gagal memproses berkas foto tambahan.');
+      setErrorMsg(t("storyEditorPhotoProcessFailed"));
     } finally {
       setIsCompressing(false);
       if (e.target) e.target.value = '';
@@ -1088,15 +1088,15 @@ export function WhatsappStoryCreatorModal({
     if (!finalContent && (creatorMode === 'text' || photos.length === 0)) {
       setErrorMsg(
         creatorMode === 'photo'
-          ? 'Sertakan minimal 1 foto kegiatan atau keterangan pembelajaran.'
-          : 'Ketik pesan atau pengumuman status sebelum mengirim.',
+          ? t("storyEditorNeedPhotoOrCaption")
+          : t("storyEditorNeedText"),
       );
       return;
     }
 
     const finalRecipients = currentClass?.students.map((s) => s.pendaftaranId) ?? [];
     if (finalRecipients.length === 0) {
-      setErrorMsg('Tidak ada murid terdaftar pada kelas yang dipilih.');
+      setErrorMsg(t("storyEditorNoStudents"));
       return;
     }
 
@@ -1138,7 +1138,7 @@ export function WhatsappStoryCreatorModal({
         className="fixed inset-0 z-50 flex flex-col bg-[#0c1317] text-white select-none animate-in fade-in duration-200"
         role="dialog"
         aria-modal="true"
-        aria-label="Editor Status Foto WhatsApp"
+        aria-label={t("storyEditorPhotoAria")}
       >
         {/* Hidden File Input untuk tambah foto */}
         <input
@@ -1156,12 +1156,12 @@ export function WhatsappStoryCreatorModal({
         <header className="h-16 px-4 sm:px-6 flex items-center justify-between z-30 shrink-0 border-b border-white/5 bg-[#0c1317]">
           {/* Sisi Kiri: Tombol Tutup X */}
           <div className="flex items-center">
-            <SimpleTooltip content="Tutup editor" side="bottom">
+            <SimpleTooltip content={t("storyEditorCloseTooltip")} side="bottom">
               <button
                 type="button"
                 onClick={onClose}
                 className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                aria-label="Tutup editor"
+                aria-label={t("storyEditorCloseTooltip")}
               >
                 <X className="size-5" />
               </button>
@@ -1171,7 +1171,7 @@ export function WhatsappStoryCreatorModal({
           {/* Sisi Tengah: Grouped Creative Toolbar (Persis Screenshot) */}
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Undo */}
-            <SimpleTooltip content="Batalkan perubahan (Undo)" side="bottom">
+            <SimpleTooltip content={t("storyEditorUndo")} side="bottom">
               <button
                 type="button"
                 onClick={handleUndo}
@@ -1184,7 +1184,7 @@ export function WhatsappStoryCreatorModal({
             </SimpleTooltip>
 
             {/* Redo */}
-            <SimpleTooltip content="Ulangi perubahan (Redo)" side="bottom">
+            <SimpleTooltip content={t("storyEditorRedo")} side="bottom">
               <button
                 type="button"
                 onClick={handleRedo}
@@ -1197,7 +1197,7 @@ export function WhatsappStoryCreatorModal({
             </SimpleTooltip>
 
             {/* Rotate / Crop */}
-            <SimpleTooltip content="Potong & Putar Foto (Crop & Rotate)" side="bottom">
+            <SimpleTooltip content={t("storyEditorCropRotate")} side="bottom">
               <button
                 type="button"
                 onClick={() => {
@@ -1210,7 +1210,7 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-white bg-[#00a884]'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Potong dan putar foto"
+                aria-label={t("storyEditorCropRotateAria")}
               >
                 <Crop className="size-5" />
               </button>
@@ -1230,14 +1230,14 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-[#00a884] bg-white/15'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Filter warna kamera"
+                aria-label={t("storyEditorColorFilterAria")}
               >
                 <Sparkles className="size-5" />
               </button>
             </SimpleTooltip>
 
             {/* Pencil / Draw Tool */}
-            <SimpleTooltip content="Alat Gambar / Pensil" side="bottom">
+            <SimpleTooltip content={t("storyEditorDrawTool")} side="bottom">
               <button
                 type="button"
                 onClick={() => {
@@ -1254,14 +1254,14 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-white bg-[#00a884]'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Alat gambar pensil"
+                aria-label={t("storyEditorDrawToolAria")}
               >
                 <Pencil className="size-5" />
               </button>
             </SimpleTooltip>
 
             {/* Text Overlay Tool (Aa) */}
-            <SimpleTooltip content="Tambahkan Teks di atas Foto (Aa)" side="bottom">
+            <SimpleTooltip content={t("storyEditorAddText")} side="bottom">
               <button
                 type="button"
                 onClick={handleAddTextElement}
@@ -1270,7 +1270,7 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-white bg-[#00a884]'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Tambahkan teks"
+                aria-label={t("storyEditorAddTextAria")}
               >
                 <Type className="size-5" />
               </button>
@@ -1278,7 +1278,7 @@ export function WhatsappStoryCreatorModal({
 
             {/* Shape Tool (Square, Circle, Line, Arrow) with 2x2 Popover (Screenshot 2026-11-24 230459.png) */}
             <div className="relative">
-              <SimpleTooltip content="Pilih Bentuk Penyorot (Kotak, Lingkaran, Garis, Panah)" side="bottom">
+              <SimpleTooltip content={t("storyEditorShapePicker")} side="bottom">
                 <button
                   type="button"
                   onClick={() => {
@@ -1293,7 +1293,7 @@ export function WhatsappStoryCreatorModal({
                       ? 'text-white bg-[#00a884]'
                       : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                   }`}
-                  aria-label="Pilih bentuk penyorot"
+                  aria-label={t("storyEditorShapePickerAria")}
                 >
                   <Square className="size-5" />
                 </button>
@@ -1301,12 +1301,12 @@ export function WhatsappStoryCreatorModal({
 
               {/* Popover 2x2 Shape Picker matching Screenshot 2026-11-24 230459.png */}
               {showShapePicker ? (
-                <div className="absolute top-12 left-1/2 -translate-x-1/2 z-50 p-2 rounded-2xl bg-white text-[#3b4a54] shadow-2xl border border-black/10 animate-in fade-in zoom-in-95 grid grid-cols-2 gap-1.5 w-32">
+                <div className="absolute top-12 left-1/2 -translate-x-1/2 z-50 p-2 rounded-2xl bg-white dark:bg-slate-900 text-[#3b4a54] shadow-2xl border border-black/10 animate-in fade-in zoom-in-95 grid grid-cols-2 gap-1.5 w-32">
                   <button
                     type="button"
                     onClick={() => handleSelectShape('rect')}
                     className="grid size-12 place-items-center rounded-xl hover:bg-neutral-100 transition-colors cursor-pointer"
-                    title="Kotak"
+                    title={t("storyEditorShapeBox")}
                   >
                     <Square className="size-6 stroke-[2.2]" />
                   </button>
@@ -1314,7 +1314,7 @@ export function WhatsappStoryCreatorModal({
                     type="button"
                     onClick={() => handleSelectShape('circle')}
                     className="grid size-12 place-items-center rounded-xl hover:bg-neutral-100 transition-colors cursor-pointer"
-                    title="Lingkaran"
+                    title={t("storyEditorShapeCircle")}
                   >
                     <Circle className="size-6 stroke-[2.2]" />
                   </button>
@@ -1322,7 +1322,7 @@ export function WhatsappStoryCreatorModal({
                     type="button"
                     onClick={() => handleSelectShape('line')}
                     className="grid size-12 place-items-center rounded-xl hover:bg-neutral-100 transition-colors cursor-pointer"
-                    title="Garis Diagonal"
+                    title={t("storyEditorShapeLine")}
                   >
                     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                       <line x1="4" y1="20" x2="20" y2="4" />
@@ -1332,7 +1332,7 @@ export function WhatsappStoryCreatorModal({
                     type="button"
                     onClick={() => handleSelectShape('arrow')}
                     className="grid size-12 place-items-center rounded-xl hover:bg-neutral-100 transition-colors cursor-pointer"
-                    title="Panah Diagonal"
+                    title={t("storyEditorShapeArrow")}
                   >
                     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="5" y1="19" x2="19" y2="5" />
@@ -1344,7 +1344,7 @@ export function WhatsappStoryCreatorModal({
             </div>
 
             {/* Blur / Sensor Tool dengan WhatsApp Mosaic Icon */}
-            <SimpleTooltip content="Sensor / Buramkan area foto" side="bottom">
+            <SimpleTooltip content={t("storyEditorBlurTool")} side="bottom">
               <button
                 type="button"
                 onClick={handleToggleBlurTool}
@@ -1353,14 +1353,14 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-white bg-[#00a884]'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Sensor foto"
+                aria-label={t("storyEditorBlurAria")}
               >
                 <WhatsAppBlurIcon className="size-5" />
               </button>
             </SimpleTooltip>
 
             {/* Emoji Tool */}
-            <SimpleTooltip content="Pilih Stiker & Emoji" side="bottom">
+            <SimpleTooltip content={t("storyEditorStickerPicker")} side="bottom">
               <button
                 type="button"
                 onClick={() => {
@@ -1374,7 +1374,7 @@ export function WhatsappStoryCreatorModal({
                     ? 'text-[#00a884] bg-white/15'
                     : 'text-[#8696a0] hover:text-white hover:bg-white/10'
                 }`}
-                aria-label="Pilih stiker emoji"
+                aria-label={t("storyEditorStickerAria")}
               >
                 <Smile className="size-5" />
               </button>
@@ -1383,21 +1383,21 @@ export function WhatsappStoryCreatorModal({
 
           {/* Sisi Kanan: Columns / Layout Toggle & Unduh Foto */}
           <div className="flex items-center gap-1 sm:gap-2">
-            <SimpleTooltip content="Tata letak kanvas" side="bottom">
+            <SimpleTooltip content={t("storyEditorCanvasLayout")} side="bottom">
               <button
                 type="button"
                 className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                aria-label="Tata letak kanvas"
+                aria-label={t("storyEditorCanvasLayout")}
               >
                 <Columns className="size-5" />
               </button>
             </SimpleTooltip>
-            <SimpleTooltip content="Unduh foto" side="bottom">
+            <SimpleTooltip content={t("storyEditorDownloadPhoto")} side="bottom">
               <button
                 type="button"
                 onClick={handleDownloadActivePhoto}
                 className="grid size-10 place-items-center rounded-full text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-                aria-label="Unduh foto"
+                aria-label={t("storyEditorDownloadPhoto")}
               >
                 <Download className="size-5" />
               </button>
@@ -1410,7 +1410,7 @@ export function WhatsappStoryCreatorModal({
         {/* ------------------------------------------------------------- */}
         {showPenPalette ? (
           <div className="z-40 flex flex-wrap items-center justify-center gap-2 sm:gap-3 py-2 px-4 bg-[#111b21] border-b border-white/10 animate-in fade-in slide-in-from-top-1">
-            <span className="text-[11px] text-[#8696a0] mr-1">Warna:</span>
+            <span className="text-[11px] text-[#8696a0] mr-1">{t("storyEditorColorLabel")}</span>
             {PEN_COLORS.map((col) => (
               <button
                 key={col}
@@ -1426,7 +1426,7 @@ export function WhatsappStoryCreatorModal({
 
             <div className="h-4 w-px bg-white/20 mx-1 hidden sm:block" />
 
-            <span className="text-[11px] text-[#8696a0] mr-1">Ukuran Coretan:</span>
+            <span className="text-[11px] text-[#8696a0] mr-1">{t("storyEditorStrokeSize")}</span>
             {PEN_STROKE_SIZES.map((s) => (
               <button
                 key={s.size}
@@ -1451,25 +1451,25 @@ export function WhatsappStoryCreatorModal({
                 type="button"
                 onClick={handleRotateBackward}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors cursor-pointer"
-                title="Putar Kiri (-90°)"
+                title={t("storyEditorRotateLeft")}
               >
                 <RotateCcw className="size-4" />
-                <span className="hidden sm:inline">Putar Kiri (-90°)</span>
+                <span className="hidden sm:inline">{t("storyEditorRotateLeft")}</span>
               </button>
               <button
                 type="button"
                 onClick={handleRotateForward}
                 className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition-colors cursor-pointer"
-                title="Putar Kanan (+90° searah jarum jam terus)"
+                title={t("storyEditorRotateRightLong")}
               >
                 <RotateCw className="size-4" />
-                <span className="hidden sm:inline">Putar Kanan (+90°)</span>
+                <span className="hidden sm:inline">{t("storyEditorRotateRight")}</span>
               </button>
               <button
                 type="button"
                 onClick={handleResetCropAndRotation}
                 className="px-2.5 py-1.5 rounded-lg text-[#8696a0] hover:text-white hover:bg-white/10 transition-colors cursor-pointer font-medium"
-                title="Reset Potongan & Rotasi"
+                title={t("storyEditorResetCrop")}
               >
                 Reset
               </button>
@@ -1491,7 +1491,7 @@ export function WhatsappStoryCreatorModal({
                 className="inline-flex items-center gap-1 px-4 py-1.5 rounded-lg bg-[#00a884] hover:bg-[#02906f] text-white font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
               >
                 <Check className="size-4" />
-                <span>Selesai Potong</span>
+                <span>{t("storyEditorCropDone")}</span>
               </button>
             </div>
           </div>
@@ -1531,7 +1531,7 @@ export function WhatsappStoryCreatorModal({
                 <img
                   ref={imgRef}
                   src={activePhoto}
-                  alt="Foto kegiatan yang dipilih"
+                  alt={t("storyEditorSelectedPhotoAlt")}
                   onLoad={initCanvas}
                   style={{
                     transform: `rotate(${currentRotation}deg)`,
@@ -1590,35 +1590,35 @@ export function WhatsappStoryCreatorModal({
                       {/* 8 Drag Handles */}
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('tl', e)}
-                        className="absolute -top-1.5 -left-1.5 size-3.5 bg-white border border-black/40 rounded-full cursor-nwse-resize shadow-md"
+                        className="absolute -top-1.5 -left-1.5 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-nwse-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('t', e)}
-                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3.5 bg-white border border-black/40 rounded-full cursor-ns-resize shadow-md"
+                        className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-ns-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('tr', e)}
-                        className="absolute -top-1.5 -right-1.5 size-3.5 bg-white border border-black/40 rounded-full cursor-nesw-resize shadow-md"
+                        className="absolute -top-1.5 -right-1.5 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-nesw-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('r', e)}
-                        className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3.5 bg-white border border-black/40 rounded-full cursor-ew-resize shadow-md"
+                        className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-ew-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('br', e)}
-                        className="absolute -bottom-1.5 -right-1.5 size-3.5 bg-white border border-black/40 rounded-full cursor-nwse-resize shadow-md"
+                        className="absolute -bottom-1.5 -right-1.5 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-nwse-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('b', e)}
-                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3.5 bg-white border border-black/40 rounded-full cursor-ns-resize shadow-md"
+                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-ns-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('bl', e)}
-                        className="absolute -bottom-1.5 -left-1.5 size-3.5 bg-white border border-black/40 rounded-full cursor-nesw-resize shadow-md"
+                        className="absolute -bottom-1.5 -left-1.5 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-nesw-resize shadow-md"
                       />
                       <div
                         onPointerDown={(e) => handleCropHandlePointerDown('l', e)}
-                        className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3.5 bg-white border border-black/40 rounded-full cursor-ew-resize shadow-md"
+                        className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3.5 bg-white dark:bg-slate-900 border border-black/40 rounded-full cursor-ew-resize shadow-md"
                       />
                     </div>
                   </div>
@@ -1640,7 +1640,7 @@ export function WhatsappStoryCreatorModal({
                         onPointerDown={(e) => handleElementPointerDown(item.id, e)}
                         onClick={(e) => e.stopPropagation()}
                         className={`absolute z-30 select-none cursor-move animate-in fade-in zoom-in-95 max-w-[90%] rounded-2xl transition-shadow ${
-                          item.hasBackground ? 'bg-white shadow-2xl' : 'bg-transparent shadow-none'
+                          item.hasBackground ? 'bg-white dark:bg-slate-900 shadow-2xl' : 'bg-transparent shadow-none'
                         } ${isSelected ? 'border-2 border-[#25D366]' : 'border-2 border-transparent'}`}
                       >
                         {isSelected ? (
@@ -1653,8 +1653,8 @@ export function WhatsappStoryCreatorModal({
                                   e.stopPropagation();
                                   setShowEmojiPicker((prev) => !prev);
                                 }}
-                                className="grid size-8 place-items-center rounded-full bg-white text-[#54656f] hover:text-[#111b21] shadow-md border border-neutral-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
-                                title="Tambah stiker atau emoji"
+                                className="grid size-8 place-items-center rounded-full bg-white dark:bg-slate-900 text-[#54656f] hover:text-[#111b21] shadow-md border border-neutral-200 cursor-pointer transition-transform hover:scale-105 active:scale-95"
+                                title={t("storyEditorAddSticker")}
                                 onPointerDown={(e) => e.stopPropagation()}
                               >
                                 <Smile className="size-4" />
@@ -1665,9 +1665,9 @@ export function WhatsappStoryCreatorModal({
                             <div
                               onPointerDown={(e) => handleElementRotatePointerDown(item.id, e)}
                               className="absolute -top-6 right-2 flex flex-col items-center pointer-events-auto cursor-grab active:cursor-grabbing"
-                              title="Putar teks"
+                              title={t("storyEditorRotateText")}
                             >
-                              <div className="size-3 bg-white border-2 border-[#25D366] rounded-full shadow-md" />
+                              <div className="size-3 bg-white dark:bg-slate-900 border-2 border-[#25D366] rounded-full shadow-md" />
                               <div className="w-0.5 h-3 bg-[#25D366]" />
                             </div>
                           </>
@@ -1678,7 +1678,7 @@ export function WhatsappStoryCreatorModal({
                             type="text"
                             value={item.text}
                             onChange={(e) => updateElement(item.id, { text: e.target.value })}
-                            placeholder="Ketik sesuatu"
+                            placeholder={t("storyEditorTypeSomething")}
                             style={{
                               color: item.hasBackground
                                 ? item.color
@@ -1795,44 +1795,44 @@ export function WhatsappStoryCreatorModal({
                             <div
                               onPointerDown={(e) => handleElementRotatePointerDown(item.id, e)}
                               className="absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-auto cursor-grab active:cursor-grabbing"
-                              title="Putar bentuk"
+                              title={t("storyEditorRotateShape")}
                             >
-                              <div className="size-3 bg-white border-2 border-[#25D366] rounded-full shadow-md" />
+                              <div className="size-3 bg-white dark:bg-slate-900 border-2 border-[#25D366] rounded-full shadow-md" />
                               <div className="w-0.5 h-3 bg-[#25D366]" />
                             </div>
 
                             {/* 8 Circular White Handles */}
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tl', e)}
-                              className="absolute -top-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -top-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 't', e)}
-                              className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
+                              className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tr', e)}
-                              className="absolute -top-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -top-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'r', e)}
-                              className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
+                              className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'br', e)}
-                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'b', e)}
-                              className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'bl', e)}
-                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'l', e)}
-                              className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
+                              className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
                             />
                           </div>
                         ) : null}
@@ -1882,35 +1882,35 @@ export function WhatsappStoryCreatorModal({
                           <div className="absolute inset-0 border-2 border-[#25D366] pointer-events-none">
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tl', e)}
-                              className="absolute -top-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -top-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 't', e)}
-                              className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
+                              className="absolute -top-1.5 left-1/2 -translate-x-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tr', e)}
-                              className="absolute -top-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -top-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'r', e)}
-                              className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
+                              className="absolute top-1/2 -right-1.5 -translate-y-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'br', e)}
-                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'b', e)}
-                              className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ns-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'bl', e)}
-                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'l', e)}
-                              className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
+                              className="absolute top-1/2 -left-1.5 -translate-y-1/2 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-ew-resize pointer-events-auto"
                             />
                           </div>
                         ) : null}
@@ -1945,28 +1945,28 @@ export function WhatsappStoryCreatorModal({
                             <div
                               onPointerDown={(e) => handleElementRotatePointerDown(item.id, e)}
                               className="absolute -top-6 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-auto cursor-grab active:cursor-grabbing"
-                              title="Putar emoji"
+                              title={t("storyEditorRotateEmoji")}
                             >
-                              <div className="size-3 bg-white border-2 border-[#25D366] rounded-full shadow-md" />
+                              <div className="size-3 bg-white dark:bg-slate-900 border-2 border-[#25D366] rounded-full shadow-md" />
                               <div className="w-0.5 h-3 bg-[#25D366]" />
                             </div>
 
                             {/* Corner Resize Handles */}
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tl', e)}
-                              className="absolute -top-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -top-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'tr', e)}
-                              className="absolute -top-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -top-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'br', e)}
-                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -right-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nwse-resize pointer-events-auto"
                             />
                             <div
                               onPointerDown={(e) => handleElementHandlePointerDown(item.id, 'bl', e)}
-                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
+                              className="absolute -bottom-1.5 -left-1.5 size-3 bg-white dark:bg-slate-900 border border-neutral-600 rounded-full shadow-md cursor-nesw-resize pointer-events-auto"
                             />
                           </div>
                         ) : null}
@@ -1980,7 +1980,7 @@ export function WhatsappStoryCreatorModal({
             </div>
           ) : (
             <div className="text-center p-8 text-neutral-400 space-y-4">
-              <p className="text-sm">Belum ada foto yang dipilih.</p>
+              <p className="text-sm">{t("storyEditorNoPhoto")}</p>
               <button
                 type="button"
                 onClick={() => addPhotoInputRef.current?.click()}
@@ -2018,7 +2018,7 @@ export function WhatsappStoryCreatorModal({
           {isCompressing ? (
             <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/75 backdrop-blur-xs text-white">
               <Loader2 className="size-8 animate-spin text-[#00a884] mb-2" />
-              <p className="text-xs font-semibold">Mengompresi foto kegiatan...</p>
+              <p className="text-xs font-semibold">{t("storyEditorCompressing")}</p>
             </div>
           ) : null}
         </main>
@@ -2102,7 +2102,7 @@ export function WhatsappStoryCreatorModal({
                     });
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold cursor-pointer transition-colors"
-                  title="Ubah Gaya Font"
+                  title={t("storyEditorFontStyle")}
                 >
                   <span>A {selectedElement.fontName}</span>
                   <ChevronDown className="size-3 text-white/70" />
@@ -2118,13 +2118,13 @@ export function WhatsappStoryCreatorModal({
                   }
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
                     selectedElement.hasBackground
-                      ? 'bg-white text-black'
+                      ? 'bg-white dark:bg-slate-900 text-black'
                       : 'bg-white/10 text-white hover:bg-white/20'
                   }`}
-                  title="Aktifkan / nonaktifkan latar belakang teks"
+                  title={t("storyEditorTextBgToggle")}
                 >
                   {selectedElement.hasBackground ? <Check className="size-3.5 stroke-[3]" /> : null}
-                  <span>Latar belakang</span>
+                  <span>{t("storyEditorTextBg")}</span>
                 </button>
 
                 {/* Trash Button */}
@@ -2132,8 +2132,8 @@ export function WhatsappStoryCreatorModal({
                   type="button"
                   onClick={() => removeElement(selectedElement.id)}
                   className="grid size-8 place-items-center rounded-lg text-[#8696a0] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-colors"
-                  title="Hapus Teks"
-                  aria-label="Hapus teks"
+                  title={t("storyEditorDeleteText")}
+                  aria-label={t("storyEditorDeleteTextAria")}
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -2153,7 +2153,7 @@ export function WhatsappStoryCreatorModal({
                         ? 'bg-[#00a884] text-white'
                         : 'text-white/70 hover:text-white'
                     }`}
-                    title="Ubah ke Kotak"
+                    title={t("storyEditorToBox")}
                   >
                     <Square className="size-3.5" />
                   </button>
@@ -2165,7 +2165,7 @@ export function WhatsappStoryCreatorModal({
                         ? 'bg-[#00a884] text-white'
                         : 'text-white/70 hover:text-white'
                     }`}
-                    title="Ubah ke Lingkaran"
+                    title={t("storyEditorToCircle")}
                   >
                     <Circle className="size-3.5" />
                   </button>
@@ -2177,7 +2177,7 @@ export function WhatsappStoryCreatorModal({
                         ? 'bg-[#00a884] text-white'
                         : 'text-white/70 hover:text-white'
                     }`}
-                    title="Ubah ke Garis"
+                    title={t("storyEditorToLine")}
                   >
                     <Minus className="size-3.5" />
                   </button>
@@ -2189,14 +2189,14 @@ export function WhatsappStoryCreatorModal({
                         ? 'bg-[#00a884] text-white'
                         : 'text-white/70 hover:text-white'
                     }`}
-                    title="Ubah ke Panah"
+                    title={t("storyEditorToArrow")}
                   >
                     <ArrowRight className="size-3.5" />
                   </button>
                 </div>
 
                 {/* Warna Pinggir (Stroke) */}
-                <span className="text-[10px] text-[#8696a0] ml-1">Garis:</span>
+                <span className="text-[10px] text-[#8696a0] ml-1">{t("storyEditorLineLabel")}</span>
                 {SHAPE_PALETTE_COLORS.slice(0, 5).map((col) => (
                   <button
                     key={col}
@@ -2213,7 +2213,7 @@ export function WhatsappStoryCreatorModal({
                 ))}
 
                 {/* Warna Isi (Fill) */}
-                <span className="text-[10px] text-[#8696a0] ml-1">Isi:</span>
+                <span className="text-[10px] text-[#8696a0] ml-1">{t("storyEditorFillLabel")}</span>
                 <button
                   type="button"
                   onClick={() => updateElement(selectedElement.id, { fillColor: 'transparent' })}
@@ -2222,7 +2222,7 @@ export function WhatsappStoryCreatorModal({
                       ? 'border-[#25D366] bg-white/20 text-[#25D366] ring-1 ring-[#25D366]'
                       : 'border-white/30 text-white/60 hover:scale-105'
                   }`}
-                  title="Isi: Transparan"
+                  title={t("storyEditorFillTransparent")}
                 >
                   ⊘
                 </button>
@@ -2248,8 +2248,8 @@ export function WhatsappStoryCreatorModal({
                   type="button"
                   onClick={() => removeElement(selectedElement.id)}
                   className="grid size-8 place-items-center rounded-lg text-[#8696a0] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-colors"
-                  title="Hapus Bentuk Penyorot"
-                  aria-label="Hapus bentuk"
+                  title={t("storyEditorDeleteShape")}
+                  aria-label={t("storyEditorDeleteShapeAria")}
                 >
                   <Trash2 className="size-4" />
                 </button>
@@ -2259,7 +2259,7 @@ export function WhatsappStoryCreatorModal({
             /* BLUR TOOLBAR */
             <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3 py-2 px-4 rounded-xl bg-[#202c33]/95 backdrop-blur-md border border-white/10 shadow-lg animate-in fade-in slide-in-from-bottom-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#8696a0]">Jenis:</span>
+                <span className="text-xs text-[#8696a0]">{t("storyEditorTypeLabel")}</span>
                 <button
                   type="button"
                   onClick={() => updateElement(selectedElement.id, { blurType: 'pixelate' })}
@@ -2283,7 +2283,7 @@ export function WhatsappStoryCreatorModal({
                   Buram
                 </button>
 
-                <span className="text-xs text-[#8696a0] ml-2">Intensitas:</span>
+                <span className="text-xs text-[#8696a0] ml-2">{t("storyEditorIntensityLabel")}</span>
                 {[
                   { label: 'Halus', val: 8 },
                   { label: 'Sedang', val: 16 },
@@ -2295,7 +2295,7 @@ export function WhatsappStoryCreatorModal({
                     onClick={() => updateElement(selectedElement.id, { intensity: item.val })}
                     className={`px-2 py-1 rounded text-xs font-semibold cursor-pointer transition-colors ${
                       selectedElement.intensity === item.val
-                        ? 'bg-white text-black'
+                        ? 'bg-white dark:bg-slate-900 text-black'
                         : 'bg-white/10 text-white/70 hover:bg-white/20'
                     }`}
                   >
@@ -2309,8 +2309,8 @@ export function WhatsappStoryCreatorModal({
                 type="button"
                 onClick={() => removeElement(selectedElement.id)}
                 className="grid size-8 place-items-center rounded-lg text-[#8696a0] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-colors"
-                title="Hapus Sensor Blur"
-                aria-label="Hapus blur"
+                title={t("storyEditorDeleteBlur")}
+                aria-label={t("storyEditorDeleteBlurAria")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -2319,7 +2319,7 @@ export function WhatsappStoryCreatorModal({
             /* EMOJI TOOLBAR */
             <div className="max-w-2xl mx-auto w-full flex items-center justify-between gap-3 py-2 px-4 rounded-xl bg-[#202c33]/95 backdrop-blur-md border border-white/10 shadow-lg animate-in fade-in slide-in-from-bottom-2">
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#8696a0]">Ukuran:</span>
+                <span className="text-xs text-[#8696a0]">{t("storyEditorSizeLabel")}</span>
                 {[
                   { label: 'Kecil', val: 36 },
                   { label: 'Sedang', val: 52 },
@@ -2346,8 +2346,8 @@ export function WhatsappStoryCreatorModal({
                 type="button"
                 onClick={() => removeElement(selectedElement.id)}
                 className="grid size-8 place-items-center rounded-lg text-[#8696a0] hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer transition-colors"
-                title="Hapus Emoji"
-                aria-label="Hapus emoji"
+                title={t("storyEditorDeleteEmoji")}
+                aria-label={t("storyEditorDeleteEmojiAria")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -2366,14 +2366,14 @@ export function WhatsappStoryCreatorModal({
                     handleSubmit();
                   }
                 }}
-                placeholder="Tambah keterangan"
+                placeholder={t("storyEditorCaptionPlaceholder")}
                 className="flex-1 bg-transparent border-0 outline-none text-sm text-white placeholder:text-[#8696a0]"
               />
               <button
                 type="button"
                 onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                 className="text-[#8696a0] hover:text-white transition-colors cursor-pointer ml-2"
-                title="Sisipkan emoji ke keterangan"
+                title={t("storyEditorInsertEmojiCaption")}
               >
                 <Smile className="size-5" />
               </button>
@@ -2419,7 +2419,7 @@ export function WhatsappStoryCreatorModal({
                       >
                         <span className="truncate">{cls.nama}</span>
                         <span className="text-[10px] opacity-75 shrink-0 ml-2">
-                          {cls.students.length} murid
+                          {t("storyEditorStudentCount", { count: cls.students.length })}
                         </span>
                       </button>
                     ))}
@@ -2435,8 +2435,8 @@ export function WhatsappStoryCreatorModal({
                 type="button"
                 onClick={() => physicallyRotateActivePhoto('cw')}
                 className="grid size-11 sm:size-12 place-items-center rounded-md bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0 border border-white/10"
-                title="Putar Foto (+90° searah jarum jam)"
-                aria-label="Putar Foto Kanan"
+                title={t("storyEditorRotatePhoto")}
+                aria-label={t("storyEditorRotatePhotoAria")}
               >
                 <RotateCw className="size-5" />
               </button>
@@ -2460,7 +2460,7 @@ export function WhatsappStoryCreatorModal({
                       handleRemovePhoto(idx);
                     }}
                     className="absolute top-0.5 right-0.5 grid size-3.5 place-items-center rounded-full bg-black/80 text-white hover:bg-rose-600 transition-colors"
-                    title="Hapus foto"
+                    title={t("storyEditorRemovePhoto")}
                   >
                     <X className="size-2" />
                   </button>
@@ -2472,7 +2472,7 @@ export function WhatsappStoryCreatorModal({
                   type="button"
                   onClick={() => addPhotoInputRef.current?.click()}
                   className="grid size-11 sm:size-12 place-items-center rounded-md border border-[#8696a0]/40 bg-[#202c33] hover:bg-[#2a3942] text-white transition-colors cursor-pointer shrink-0"
-                  title="Tambah foto (Maks 5)"
+                  title={t("storyEditorAddPhoto")}
                 >
                   <Plus className="size-5 text-[#8696a0] hover:text-white" />
                 </button>
@@ -2486,8 +2486,8 @@ export function WhatsappStoryCreatorModal({
                 onClick={() => handleSubmit()}
                 disabled={isPending || isCompressing || photos.length === 0}
                 className="grid size-12 shrink-0 place-items-center rounded-full bg-[#00a884] hover:bg-[#02906f] text-white shadow-xl active:scale-95 transition-all disabled:opacity-40 disabled:scale-100 cursor-pointer"
-                title="Kirim status ke orang tua"
-                aria-label="Kirim status ke orang tua"
+                title={t("storyEditorSendToParents")}
+                aria-label={t("storyEditorSendToParents")}
               >
                 {isPending ? (
                   <Loader2 className="size-5 animate-spin" />
@@ -2514,19 +2514,19 @@ export function WhatsappStoryCreatorModal({
       className="fixed inset-0 z-50 flex flex-col text-white select-none transition-all duration-300 animate-in fade-in duration-200"
       role="dialog"
       aria-modal="true"
-      aria-label="Editor Status Teks WhatsApp"
+      aria-label={t("storyEditorTextAria")}
     >
       {/* ------------------------------------------------------------- */}
       {/* TOP BAR EDITOR TEKS WHATSAPP (Persis Screenshot)              */}
       {/* ------------------------------------------------------------- */}
       <header className="h-16 px-6 flex items-center justify-between z-30 shrink-0 bg-black/10 backdrop-blur-xs border-b border-white/10">
         {/* Sisi Kiri: Tombol Tutup X Putih Bersih */}
-        <SimpleTooltip content="Tutup editor" side="bottom">
+        <SimpleTooltip content={t("storyEditorCloseTooltip")} side="bottom">
           <button
             type="button"
             onClick={onClose}
             className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Tutup"
+            aria-label={t("storyEditorClose")}
           >
             <X className="size-6" />
           </button>
@@ -2535,11 +2535,11 @@ export function WhatsappStoryCreatorModal({
         {/* Sisi Kanan: Emoji, Ganti Font (Aa), Ganti Warna Latar (Palette) */}
         <div className="flex items-center gap-3">
           {/* Emoji Button */}
-          <SimpleTooltip content="Pilih Emoji" side="bottom">
+          <SimpleTooltip content={t("storyEditorPickEmoji")} side="bottom">
             <button
               type="button"
               onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-              aria-label="Pilih Emoji"
+              aria-label={t("storyEditorPickEmoji")}
               className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
                 showEmojiPicker ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
               }`}
@@ -2549,11 +2549,11 @@ export function WhatsappStoryCreatorModal({
           </SimpleTooltip>
 
           {/* Ganti Font (Aa) */}
-          <SimpleTooltip content={`Font: ${activeFont.name}`} side="bottom">
+          <SimpleTooltip content={t("storyEditorFont", { name: activeFont.name })} side="bottom">
             <button
               type="button"
               onClick={() => setTextFontIdx((prev) => (prev + 1) % TEXT_FONTS.length)}
-              aria-label={`Font: ${activeFont.name}`}
+              aria-label={t("storyEditorFont", { name: activeFont.name })}
               className="grid size-10 place-items-center rounded-full text-white/90 hover:text-white hover:bg-white/10 text-lg font-bold transition-colors cursor-pointer"
             >
               Aa
@@ -2561,13 +2561,13 @@ export function WhatsappStoryCreatorModal({
           </SimpleTooltip>
 
           {/* Ganti Tema Warna & Gradien Latar (Palette) */}
-          <SimpleTooltip content={`Tema: ${activeBg.name} (Klik untuk buka palet tema)`} side="bottom">
+          <SimpleTooltip content={t("storyEditorThemeTooltip", { name: activeBg.name })} side="bottom">
             <button
               type="button"
               onClick={() => {
                 setShowThemePalette(!showThemePalette);
               }}
-              aria-label={`Tema: ${activeBg.name}`}
+              aria-label={t("storyEditorThemeAria", { name: activeBg.name })}
               className={`grid size-10 place-items-center rounded-full transition-colors cursor-pointer ${
                 showThemePalette ? 'bg-white/20 text-white' : 'text-white/90 hover:text-white hover:bg-white/10'
               }`}
@@ -2581,7 +2581,7 @@ export function WhatsappStoryCreatorModal({
       {/* Floating Theme Palette Ribbon (Solid Colors & Gradients) */}
       {showThemePalette ? (
         <div className="z-30 flex items-center justify-center gap-2 py-2.5 px-4 bg-black/40 backdrop-blur-md border-b border-white/10 overflow-x-auto max-w-full animate-in fade-in slide-in-from-top-1">
-          <span className="text-[11px] text-white/80 mr-1 shrink-0 font-medium">Tema Warna & Gradien:</span>
+          <span className="text-[11px] text-white/80 mr-1 shrink-0 font-medium">{t("storyEditorThemeRibbon")}</span>
           {TEXT_BG_COLORS.map((theme, idx) => (
             <button
               key={theme.name}
@@ -2617,7 +2617,7 @@ export function WhatsappStoryCreatorModal({
               e.target.style.height = 'auto';
               e.target.style.height = `${e.target.scrollHeight}px`;
             }}
-            placeholder="Ketik status..."
+            placeholder={t("storyEditorTypeStatus")}
             className={`w-full text-center text-white placeholder-white/50 text-3xl sm:text-5xl md:text-6xl bg-transparent border-0 outline-none resize-none leading-normal overflow-hidden focus:ring-0 ${activeFont.className}`}
             style={{ minHeight: '1.3em' }}
           />
@@ -2660,7 +2660,7 @@ export function WhatsappStoryCreatorModal({
           >
             <WhatsAppStatusPillIcon className="size-3.5 text-white/90" />
             <span className="truncate max-w-[200px] sm:max-w-xs">
-              {currentClass ? `(Kontak) status · ${currentClass.nama}` : '(Kontak) status'}
+              {currentClass ? t("storyEditorContactStatusClass", { class: currentClass.nama }) : t("storyEditorContactStatus")}
             </span>
             <ChevronDown className="size-3 text-white/70" />
           </button>
@@ -2669,7 +2669,7 @@ export function WhatsappStoryCreatorModal({
           {showAudiencePicker ? (
             <div className="absolute bottom-full left-0 mb-2 w-72 rounded-2xl bg-[#111b21] border border-[#2a3942] p-3 shadow-2xl z-50 text-xs space-y-2">
               <p className="font-bold text-white text-xs border-b border-[#2a3942] pb-1.5">
-                Pilih Kelas Penerima Status
+                {t("storyEditorSelectRecipients")}
               </p>
               <div className="max-h-48 overflow-y-auto space-y-1">
                 {classes.map((cls) => (
@@ -2688,7 +2688,7 @@ export function WhatsappStoryCreatorModal({
                   >
                     <span className="truncate">{cls.nama}</span>
                     <span className="text-[10px] opacity-75 shrink-0 ml-2">
-                      {cls.students.length} murid
+                      {t("storyEditorStudentCount", { count: cls.students.length })}
                     </span>
                   </button>
                 ))}
@@ -2704,8 +2704,8 @@ export function WhatsappStoryCreatorModal({
             onClick={() => handleSubmit()}
             disabled={isPending || !textStatus.trim()}
             className="grid size-12 shrink-0 place-items-center rounded-full bg-[#00a884] hover:bg-[#02906f] text-white shadow-xl active:scale-95 transition-all disabled:opacity-40 disabled:scale-100 cursor-pointer"
-            title="Kirim status ke orang tua"
-            aria-label="Kirim status ke orang tua"
+            title={t("storyEditorSendToParents")}
+            aria-label={t("storyEditorSendToParents")}
           >
             {isPending ? (
               <Loader2 className="size-5 animate-spin" />

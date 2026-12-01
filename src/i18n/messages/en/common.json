@@ -37,6 +37,55 @@
     "digestLabel": "Reference ID:",
     "helpPrompt": "Issue persists?",
     "contactUs": "Contact Support"
+  },
+  "pagination": {
+    "showing": "Showing",
+    "of": "of",
+    "page": "Page",
+    "previous": "Previous",
+    "next": "Next",
+    "previousAria": "Previous page of {label}",
+    "nextAria": "Next page of {label}"
+  },
+  "selectPlaceholder": "Select an option...",
+  "tableAria": "Data table",
+  "datePicker": {
+    "placeholder": "Pick a date",
+    "dialogLabel": "Pick a date",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "selectYear": "Select year"
+  },
+  "storyViewer": {
+    "back": "Back",
+    "closeTooltip": "Close (Esc)",
+    "closeAria": "Close status viewer",
+    "prevStatus": "Previous status",
+    "nextStatus": "Next status",
+    "resumeTooltip": "Resume (Space)",
+    "pauseTooltip": "Pause (Space)",
+    "resumeAria": "Resume status",
+    "pauseAria": "Pause status",
+    "unmute": "Unmute",
+    "mute": "Mute",
+    "moreMenu": "More options",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "imageAltFallback": "Learning documentation",
+    "emoji": "Emoji",
+    "like": "Like",
+    "viewCountTooltip": "See who has opened this status",
+    "viewCountAria": "View status viewers",
+    "viewersTitle": "Viewed by {count}",
+    "viewersSubtitle": "Parents who have opened this activity status",
+    "viewersClose": "Close viewer list",
+    "viewersLoading": "Loading viewers...",
+    "viewersEmpty": "No one has viewed this status yet.",
+    "authorYou": "You",
+    "guardianRole": "Parent",
+    "downloadPhoto": "Download Photo",
+    "deleteStatus": "Delete Status",
+    "replyPlaceholder": "Type a reply..."
   }
 }
 

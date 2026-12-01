@@ -55,7 +55,7 @@ export default async function TestimonialsSection() {
     return (
         <section
             id="testimoni"
-            className="scroll-mt-20 bg-slate-50/70 border-y border-slate-100/80 py-16 sm:py-20"
+            className="scroll-mt-20 bg-slate-50/70 dark:bg-slate-900/40 border-y border-slate-100/80 dark:border-slate-800/70/80 py-16 sm:py-20"
         >
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="mx-auto max-w-2xl text-center">

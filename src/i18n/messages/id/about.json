@@ -49,6 +49,7 @@
     ]
   },
   "compare": {
+    "kicker": "Transformasi",
     "titleBefore": "Cara lama vs",
     "titleHighlight": "Siedu",
     "lead": "Bedanya bukan janji. Setiap sisi kanan adalah fitur yang sudah berjalan di sistem ini sekarang.",
@@ -112,6 +113,7 @@
     ]
   },
   "mission": {
+    "kicker": "Komitmen kami",
     "titleBefore": "Visi &",
     "titleHighlight": "Misi",
     "visionLabel": "Visi",

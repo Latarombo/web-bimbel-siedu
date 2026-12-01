@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type {
   EnrollmentBillingGroup,
@@ -46,8 +46,6 @@ export function PaymentCenterClient({
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const t = useTranslations("parent");
-  const locale = useLocale();
-  const isEn = locale === "en";
 
   // Tab state: "belum-lunas" or "riwayat"
   const [tab, setTab] = useState<"belum-lunas" | "riwayat">(
@@ -69,11 +67,11 @@ export function PaymentCenterClient({
   const [sortBy, setSortBy] = useState<"recent" | "oldest" | "highest" | "lowest">("recent");
 
   const sortOptions = useMemo(() => [
-    { value: "recent" as const, label: isEn ? "Recent" : "Terbaru" },
-    { value: "oldest" as const, label: isEn ? "Oldest" : "Terlama" },
-    { value: "highest" as const, label: isEn ? "Highest Amount" : "Nominal Tertinggi" },
-    { value: "lowest" as const, label: isEn ? "Lowest Amount" : "Nominal Terendah" },
-  ], [isEn]);
+    { value: "recent" as const, label: t("sortRecent") },
+    { value: "oldest" as const, label: t("sortOldest") },
+    { value: "highest" as const, label: t("sortHighest") },
+    { value: "lowest" as const, label: t("sortLowest") },
+  ], [t]);
 
   // Modals
   const [payModalBill, setPayModalBill] = useState<PaymentItem | null>(null);
@@ -252,7 +250,7 @@ export function PaymentCenterClient({
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  aria-label="Hapus pencarian"
+                  aria-label={t("clearSearch")}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 cursor-pointer"
                 >
                   <X className="size-3.5" />
@@ -266,7 +264,7 @@ export function PaymentCenterClient({
               onChange={setSortBy}
               options={sortOptions}
               icon={<ArrowUpDown className="size-3.5" />}
-              prefixLabel={isEn ? "Sort: " : "Urutkan: "}
+              prefixLabel={`${t("sortPrefix")} `}
               align="end"
               triggerClassName="h-10 text-xs sm:text-sm"
               contentClassName="min-w-[190px]"
@@ -360,9 +358,9 @@ export function PaymentCenterClient({
               <button
                 type="button"
                 onClick={() => handleTabChange("riwayat")}
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-900/40 transition-colors cursor-pointer"
               >
-                <Receipt className="size-4 text-slate-500" />
+                <Receipt className="size-4 text-slate-500 dark:text-slate-400" />
                 <span>{t("paymentsOpenReceipts")}</span>
               </button>
             </div>
@@ -382,7 +380,7 @@ export function PaymentCenterClient({
               <button
                 type="button"
                 onClick={() => handleTabChange("belum-lunas")}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
               >
                 <span>{t("paymentsViewBillsToPay")}</span>
                 <ArrowRight className="size-3.5" aria-hidden="true" />
@@ -407,7 +405,7 @@ export function PaymentCenterClient({
                   setSearchQuery("");
                   setSelectedAnak("all");
                 }}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
               >
                 {t("paymentsResetFilter")}
               </button>
@@ -417,7 +415,7 @@ export function PaymentCenterClient({
       ) : (
         /* Render Enrollment Groups */
         <div className="space-y-6">
-          <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+          <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
             <span>
               {t("paymentsShowing", {
                 count: filteredGroups.length,

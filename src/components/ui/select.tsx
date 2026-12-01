@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ChevronDown, Search, Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -46,7 +47,7 @@ export function Select<T extends string = string>({
   value,
   onChange,
   options,
-  placeholder = "Pilih opsi…",
+  placeholder,
   prefixLabel,
   ariaLabel,
   disabled = false,
@@ -60,6 +61,7 @@ export function Select<T extends string = string>({
   portal,
   container,
 }: SelectProps<T>) {
+  const t = useTranslations("common");
   const [searchQuery, setSearchQuery] = React.useState("");
   const isSm = size === "sm";
 
@@ -77,7 +79,7 @@ export function Select<T extends string = string>({
   }, [options, searchQuery, shouldSearch]);
 
   const selectedOption = options.find((opt) => opt.value === value);
-  const displayLabel = selectedOption?.label ?? placeholder;
+  const displayLabel = selectedOption?.label ?? placeholder ?? t("selectPlaceholder");
 
   return (
     <div className={cn("relative inline-block w-full", className)}>
@@ -126,7 +128,7 @@ export function Select<T extends string = string>({
               </span>
             </div>
             <ChevronDown
-              className="size-4 shrink-0 text-slate-400 transition-transform duration-150 group-data-[state=open]:rotate-180 group-data-[state=open]:text-brand"
+              className="size-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-150 group-data-[state=open]:rotate-180 group-data-[state=open]:text-brand"
               aria-hidden="true"
             />
           </button>
@@ -149,15 +151,15 @@ export function Select<T extends string = string>({
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => e.stopPropagation()}
             >
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" aria-hidden="true" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none" aria-hidden="true" />
               <input
                 type="text"
                 autoFocus
-                placeholder="Cari opsi…"
+                placeholder={t("searchOptions")}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onKeyDown={(e) => e.stopPropagation()} // Prevent closing/navigating Radix menu while typing in search
-                className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 py-2 pl-8 pr-3 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
+                className="w-full rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 py-2 pl-8 pr-3 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand"
               />
             </div>
           ) : null}
@@ -175,11 +177,11 @@ export function Select<T extends string = string>({
                   key={opt.value}
                   value={opt.value}
                   disabled={opt.disabled}
-                  className="rounded-md px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:white cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800"
+                  className="rounded-md px-3 py-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-50 dark:hover:white cursor-pointer focus:bg-slate-100 dark:focus:bg-slate-800"
                 >
                   <div className="flex flex-col gap-0.5 truncate min-w-0 pr-2">
                     <div className="flex items-center gap-2 truncate">
-                      {opt.icon && <span className="size-4 shrink-0 text-slate-400">{opt.icon}</span>}
+                      {opt.icon && <span className="size-4 shrink-0 text-slate-400 dark:text-slate-500">{opt.icon}</span>}
                       <span className="truncate font-medium">{opt.label}</span>
                     </div>
                     {opt.description && (
@@ -192,7 +194,7 @@ export function Select<T extends string = string>({
               ))
             ) : (
               <p className="px-3 py-3 text-center text-xs text-slate-400 dark:text-slate-500">
-                Tidak ada opsi yang cocok.
+                {t("noMatchingOptions")}
               </p>
             )}
           </DropdownMenuRadioGroup>

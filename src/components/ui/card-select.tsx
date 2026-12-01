@@ -240,19 +240,19 @@ export function CardSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedby}
         className={cn(
-          "w-full flex items-center justify-between text-left rounded-xl transition-all duration-200 cursor-pointer select-none bg-white",
+          "w-full flex items-center justify-between text-left rounded-xl transition-all duration-200 cursor-pointer select-none bg-white dark:bg-slate-900",
           size === "sm" ? "h-8.5 px-3 text-xs" : "h-11 px-3.5 text-base sm:text-sm",
-          "border border-slate-200 hover:border-slate-300",
+          "border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700",
           isOpen
             ? "border-brand ring-2 ring-brand/15 shadow-xs"
             : "focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15",
-          disabled && "bg-slate-50 opacity-60 cursor-not-allowed pointer-events-none",
+          disabled && "bg-slate-50 dark:bg-slate-900/40 opacity-60 cursor-not-allowed pointer-events-none",
           ariaInvalid && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
         )}
       >
         <div className="flex items-center gap-3 overflow-hidden min-w-0">
           {icon && (
-            <span className="shrink-0 text-slate-400 grid place-items-center">
+            <span className="shrink-0 text-slate-400 dark:text-slate-500 grid place-items-center">
               {icon}
             </span>
           )}
@@ -262,9 +262,9 @@ export function CardSelect({
               size === "sm" ? "text-xs" : "text-base sm:text-sm",
               selectedOption
                 ? size === "sm"
-                  ? "text-slate-800"
-                  : "text-slate-800 font-medium"
-                : "text-slate-400"
+                  ? "text-slate-800 dark:text-slate-200"
+                  : "text-slate-800 dark:text-slate-200 font-medium"
+                : "text-slate-400 dark:text-slate-500"
             )}
           >
             {selectedOption ? selectedOption.label : placeholder}
@@ -272,7 +272,7 @@ export function CardSelect({
         </div>
         <ChevronDown
           className={cn(
-            "size-4 text-slate-400 shrink-0 ml-2 transition-transform duration-200",
+            "size-4 text-slate-400 dark:text-slate-500 shrink-0 ml-2 transition-transform duration-200",
             isOpen && "rotate-180 text-brand"
           )}
           aria-hidden="true"
@@ -297,22 +297,22 @@ export function CardSelect({
             aria-label={modalTitle}
             className={cn(
               // Base styling
-              "bg-white z-50 transition-all flex flex-col",
+              "bg-white dark:bg-slate-900 z-50 transition-all flex flex-col",
               // Mobile (<640px): Bottom Sheet Modal
               "fixed inset-x-0 bottom-0 rounded-t-3xl p-5 max-h-[85vh] overflow-y-auto sm:max-h-none sm:overflow-visible shadow-2xl animate-in slide-in-from-bottom duration-200",
               // Desktop (>=640px): Popover Floating Card
-              "sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-full sm:rounded-2xl sm:p-2 sm:border sm:border-slate-200 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150"
+              "sm:absolute sm:inset-auto sm:top-full sm:left-0 sm:mt-2 sm:w-full sm:rounded-2xl sm:p-2 sm:border sm:border-slate-200 dark:sm:border-slate-800 sm:shadow-xl sm:shadow-slate-950/20 sm:animate-in sm:fade-in-0 sm:zoom-in-95 sm:duration-150"
             )}
           >
             {/* Mobile Handle & Close Bar */}
-            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 sm:hidden">
-              <span className="font-bold text-slate-800 text-base">
+            <div className="flex items-center justify-between pb-3 mb-2 border-b border-slate-100 dark:border-slate-800/70 sm:hidden">
+              <span className="font-bold text-slate-800 dark:text-slate-200 text-base">
                 {modalTitle}
               </span>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors cursor-pointer"
                 aria-label={t('close')}
               >
                 <X className="w-5 h-5" />
@@ -323,7 +323,7 @@ export function CardSelect({
             {isSearchable && (
               <div className="relative mb-2 shrink-0">
                 <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <Search className="size-4 text-slate-400" />
+                  <Search className="size-4 text-slate-400 dark:text-slate-500" />
                 </div>
                 <input
                   ref={searchInputRef}
@@ -334,7 +334,7 @@ export function CardSelect({
                     setActiveIndex(0);
                   }}
                   placeholder={t('searchOptions')}
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/15"
+                  className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-brand focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-brand/15"
                 />
               </div>
             )}
@@ -345,7 +345,7 @@ export function CardSelect({
               className="overflow-y-auto max-h-60 sm:max-h-64 space-y-1 pr-1 overscroll-contain [scrollbar-width:thin] [scrollbar-color:#cbd5e1_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
             >
               {filteredOptions.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-500">
+                <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
                   {t('noMatchingOptions')}
                 </div>
               ) : (
@@ -369,21 +369,21 @@ export function CardSelect({
                           : isSelected
                             ? "bg-brand/10 text-brand-strong font-bold border border-brand/20 shadow-2xs"
                             : isActive
-                              ? "bg-slate-100/80 text-slate-900 font-medium"
-                              : "hover:bg-slate-50 text-slate-700 font-medium"
+                              ? "bg-slate-100/80 dark:bg-slate-800/60 text-slate-900 dark:text-slate-100 font-medium"
+                              : "hover:bg-slate-50 dark:hover:bg-slate-900/40 text-slate-700 dark:text-slate-300 font-medium"
                       )}
                     >
                       <div className="min-w-0 flex-1 pr-2">
                         <div className="flex items-center gap-2">
                           <span className="truncate">{opt.label}</span>
                           {opt.badge && (
-                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600">
+                            <span className="rounded-md bg-slate-100 dark:bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-400">
                               {opt.badge}
                             </span>
                           )}
                         </div>
                         {opt.description && (
-                          <p className="text-xs text-slate-500 font-normal truncate mt-0.5">
+                          <p className="text-xs text-slate-500 dark:text-slate-400 font-normal truncate mt-0.5">
                             {opt.description}
                           </p>
                         )}

@@ -23,28 +23,28 @@ const JENJANG_BUTTONS = [
   { id: "SMA", label: "SMA" },
 ] as const;
 
-const KELAS_PER_JENJANG: Record<string, Array<{ value: string; label: string }>> = {
+const KELAS_PER_JENJANG: Record<string, Array<{ value: string; labelKey: string; labelValue: string | number }>> = {
   SD: [
-    { value: "Kelas 1", label: "Kelas 1" },
-    { value: "Kelas 2", label: "Kelas 2" },
-    { value: "Kelas 3", label: "Kelas 3" },
-    { value: "Kelas 4", label: "Kelas 4" },
-    { value: "Kelas 5", label: "Kelas 5" },
-    { value: "Kelas 6", label: "Kelas 6" },
+    { value: "Kelas 1", labelKey: "gradeLabel", labelValue: 1 },
+    { value: "Kelas 2", labelKey: "gradeLabel", labelValue: 2 },
+    { value: "Kelas 3", labelKey: "gradeLabel", labelValue: 3 },
+    { value: "Kelas 4", labelKey: "gradeLabel", labelValue: 4 },
+    { value: "Kelas 5", labelKey: "gradeLabel", labelValue: 5 },
+    { value: "Kelas 6", labelKey: "gradeLabel", labelValue: 6 },
   ],
   SMP: [
-    { value: "Kelas 7", label: "Kelas 7" },
-    { value: "Kelas 8", label: "Kelas 8" },
-    { value: "Kelas 9", label: "Kelas 9" },
+    { value: "Kelas 7", labelKey: "gradeLabel", labelValue: 7 },
+    { value: "Kelas 8", labelKey: "gradeLabel", labelValue: 8 },
+    { value: "Kelas 9", labelKey: "gradeLabel", labelValue: 9 },
   ],
   SMA: [
-    { value: "Kelas 10", label: "Kelas 10" },
-    { value: "Kelas 11", label: "Kelas 11" },
-    { value: "Kelas 12", label: "Kelas 12" },
+    { value: "Kelas 10", labelKey: "gradeLabel", labelValue: 10 },
+    { value: "Kelas 11", labelKey: "gradeLabel", labelValue: 11 },
+    { value: "Kelas 12", labelKey: "gradeLabel", labelValue: 12 },
   ],
   TK: [
-    { value: "TK A", label: "TK A" },
-    { value: "TK B", label: "TK B" },
+    { value: "TK A", labelKey: "kindergartenLabel", labelValue: "A" },
+    { value: "TK B", labelKey: "kindergartenLabel", labelValue: "B" },
   ],
 };
 
@@ -65,6 +65,7 @@ export function ModalPilihKelas({
   classes,
 }: Props) {
   const tCommon = useTranslations("common");
+  const tr = useTranslations("public");
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedJenjang, setSelectedJenjang] = useState<string>(currentJenjang || "SD");
@@ -154,11 +155,11 @@ export function ModalPilihKelas({
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-brand hover:text-brand hover:bg-blue-50/40 shadow-2xs transition-colors cursor-pointer"
-        aria-label="Ubah kelas yang dipilih"
+        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:border-brand hover:text-brand hover:bg-blue-50/40 dark:hover:bg-blue-500/10 shadow-2xs transition-colors cursor-pointer"
+        aria-label={tr("modalPickAria")}
       >
-        <SlidersHorizontal className="size-3.5 text-slate-500" aria-hidden="true" />
-        <span>Ubah Kelas</span>
+        <SlidersHorizontal className="size-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+        <span>{tr("modalPickButton")}</span>
       </button>
 
       {/* Modal Dialog Berdesain Mirip Filter Tab Katalog */}
@@ -169,14 +170,14 @@ export function ModalPilihKelas({
       >
         <div
           data-lenis-prevent
-          className="relative w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl transition-all border border-slate-100 max-h-[90vh] overflow-y-auto"
+          className="relative w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 p-6 sm:p-7 shadow-2xl transition-all border border-slate-100 dark:border-slate-800/70 max-h-[90vh] overflow-y-auto"
         >
             {/* Tombol Tutup Silang di pojok kanan atas */}
             <button
               type="button"
               onClick={() => setIsOpen(false)}
               aria-label={tCommon("closeDialog")}
-              className="absolute top-5 right-5 rounded-full p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
+              className="absolute top-5 right-5 rounded-full p-1.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/60 hover:text-slate-600 dark:hover:text-slate-400 transition cursor-pointer"
             >
               <X className="size-5" />
             </button>
@@ -187,10 +188,10 @@ export function ModalPilihKelas({
                 id="filter-detail-dialog-title"
                 className="text-lg sm:text-xl font-bold tracking-tight text-foreground"
               >
-                Pilih Jenjang & Kelas
+                {tr("selectLevelAndClass")}
               </h2>
               <p className="mt-1 text-sm text-muted">
-                Pilih jenjang dan tingkat kelas yang diinginkan
+                {tr("modalPickSubtitle")}
               </p>
             </div>
 
@@ -207,7 +208,7 @@ export function ModalPilihKelas({
                       className={`rounded-lg py-2.5 px-4 text-center text-sm font-semibold transition-colors cursor-pointer ${
                         isActive
                           ? "border-2 border-brand bg-brand-soft text-brand font-bold"
-                          : "border border-border bg-white text-foreground hover:bg-slate-50"
+                          : "border border-border bg-white dark:bg-slate-900 text-foreground hover:bg-slate-50 dark:hover:bg-slate-900/40"
                       }`}
                     >
                       {item.label}
@@ -220,7 +221,7 @@ export function ModalPilihKelas({
             {/* Bagian 2: Pilih Kelas (Sesuai Gaya Katalog) */}
             <div className="mt-6 pt-4 border-t border-border">
               <h3 className="text-sm font-semibold text-foreground mb-3">
-                Pilih kelas
+                {tr("chooseClass")}
               </h3>
 
               <div className="grid grid-cols-2 gap-2">
@@ -234,10 +235,10 @@ export function ModalPilihKelas({
                     return (
                       <div
                         key={opt.value}
-                        className="rounded-lg py-2 px-3 text-center text-sm font-medium border border-dashed border-border/70 bg-slate-50 text-slate-300 select-none cursor-not-allowed flex items-center justify-between"
+                        className="rounded-lg py-2 px-3 text-center text-sm font-medium border border-dashed border-border/70 bg-slate-50 dark:bg-slate-900/40 text-slate-300 dark:text-slate-600 select-none cursor-not-allowed flex items-center justify-between"
                       >
-                        <span>{opt.label}</span>
-                        <span className="text-[10px] text-slate-600">Belum ada</span>
+                        <span>{tr(opt.labelKey, { grade: opt.labelValue })}</span>
+                        <span className="text-[10px] text-slate-600 dark:text-slate-400">{tr("modalPickNotAvailable")}</span>
                       </div>
                     );
                   }
@@ -250,12 +251,12 @@ export function ModalPilihKelas({
                       className={`rounded-lg py-2 px-3 text-center text-sm font-medium transition-colors cursor-pointer flex items-center justify-between ${
                         isSelected
                           ? "border-2 border-brand bg-brand-soft text-brand font-bold"
-                          : "border border-border bg-white text-body hover:bg-slate-50"
+                          : "border border-border bg-white dark:bg-slate-900 text-body hover:bg-slate-50 dark:hover:bg-slate-900/40"
                       }`}
                     >
-                      <span>{opt.label}</span>
+                      <span>{tr(opt.labelKey, { grade: opt.labelValue })}</span>
                       {isCurrent ? (
-                        <span className="text-[10px] text-brand font-bold">Saat Ini</span>
+                        <span className="text-[10px] text-brand font-bold">{tr("modalPickCurrent")}</span>
                       ) : null}
                     </button>
                   );
@@ -270,14 +271,14 @@ export function ModalPilihKelas({
                 onClick={handleApply}
                 className="flex-1 rounded-lg bg-brand hover:bg-brand-strong text-white py-2.5 px-4 font-bold text-sm transition-colors cursor-pointer"
               >
-                Terapkan Pilihan
+                {tr("modalPickApply")}
               </button>
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg border border-border py-2.5 px-4 text-xs font-semibold text-muted hover:bg-slate-50 hover:text-foreground transition-colors cursor-pointer"
+                className="rounded-lg border border-border py-2.5 px-4 text-xs font-semibold text-muted hover:bg-slate-50 dark:hover:bg-slate-900/40 hover:text-foreground transition-colors cursor-pointer"
               >
-                Tutup
+                {tr("cardSelectClose")}
               </button>
             </div>
           </div>

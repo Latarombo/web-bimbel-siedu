@@ -411,9 +411,9 @@
   "searchPlaceholderCatalog": "Cari mata pelajaran, guru, materi...",
   "searchButtonCatalog": "Cari",
   "levelPAUD": "PAUD / TK",
-  "levelSD": "SD",
-  "levelSMP": "SMP",
-  "levelSMA": "SMA",
+  "levelSD": "SD (Sekolah Dasar)",
+  "levelSMP": "SMP (Sekolah Menengah Pertama)",
+  "levelSMA": "SMA (Sekolah Menengah Atas)",
   "allLevelsFull": "Semua Jenjang",
   "legalPrivacyTab": "Kebijakan Privasi",
   "legalTermsTab": "Syarat & Ketentuan",
@@ -555,7 +555,218 @@
   "contactFindNearest": "Cari cabang terdekat?",
   "contactSchoolPlaceholder": "Contoh: SMAN 1 Malang",
   "levelTK": "TK (Taman Kanak-kanak)",
-  "levelSD": "SD (Sekolah Dasar)",
-  "levelSMP": "SMP (Sekolah Menengah Pertama)",
-  "levelSMA": "SMA (Sekolah Menengah Atas)"
+  "langkahStepTab": "Langkah {n}",
+  "step1Judul": "Buat akun orang tua",
+  "step1Window": "Isi kredensial & domisili",
+  "step1Desc": "Daftar dengan email dan kata sandi, lalu lengkapi kontak WhatsApp serta alamat domisili untuk akses portal orang tua.",
+  "step1Note": "Belum ada biaya pada langkah ini.",
+  "step2Judul": "Pilih kelas",
+  "step2Window": "Pilih kelas sesuai jenjang",
+  "step2Desc": "Saring kelas berdasarkan jenjang dan mata pelajaran, lalu periksa sisa kuotanya. Kuota langsung terkunci begitu pendaftaran dilakukan.",
+  "step2Note": "Kelas yang sudah penuh tidak dapat dipilih, tanpa daftar tunggu tersembunyi.",
+  "step3Judul": "Selesaikan pembayaran",
+  "step3Window": "Lunas atau DP + cicilan",
+  "step3Desc": "Pembayaran melalui Midtrans, pilih lunas atau DP dengan cicilan manual. Tenggang bayar tujuh hari kerja, jatuh temponya terlihat di portal orang tua.",
+  "step3Note": "Tidak ada auto-debit, nominal tampil utuh sebelum membayar.",
+  "step4Judul": "Pantau progresnya",
+  "step4Window": "Presensi & nilai anak",
+  "step4Desc": "Guru mengisi presensi dan nilai setiap pertemuan. Semuanya langsung terlihat di akun Anda tanpa perlu bertanya melalui chat.",
+  "step4Note": "Riwayat nilai hanya dapat dikoreksi melalui alur resmi yang tercatat.",
+  "langkahPayMockTitle": "Selesaikan Pembayaran via QRIS",
+  "langkahPayMockSubtitle": "Pindai kode QRIS resmi dengan m-Banking atau e-Wallet untuk verifikasi instan",
+  "langkahPayTotalLabel": "Total Tagihan:",
+  "langkahPayExpiryLabel": "Batas:",
+  "langkahPayStepsTitle": "Langkah Pembayaran:",
+  "langkahPayStep1": "Buka m-Banking atau e-Wallet",
+  "langkahPayAllChannels": "+Semua",
+  "langkahPayStep2": "Pindai kode QR & pastikan nominal sesuai",
+  "langkahPayStep3": "Masukkan PIN untuk verifikasi otomatis",
+  "langkahPaySecureNote": "Verifikasi instan tanpa perlu unggah bukti transfer",
+  "langkahPayVerified": "Pembayaran Terverifikasi",
+  "langkahPayProduct": "Reguler 5 SD",
+  "langkahAria": "Langkah mulai di Siedu",
+  "langkahAccTitle": "Buat Akun Orang Tua",
+  "langkahAccSubtitle": "Lengkapi kredensial masuk, kontak pribadi, dan alamat domisili",
+  "langkahAccCredentials": "1. Kredensial Akun",
+  "langkahAccEmail": "Alamat Email",
+  "langkahAccPassword": "Kata Sandi",
+  "langkahAccPersonal": "2. Data Diri & Domisili",
+  "langkahAccFullName": "Nama Lengkap",
+  "langkahAccPhone": "Nomor HP / WhatsApp",
+  "langkahAccDistrict": "Kecamatan / Wilayah",
+  "langkahAccDistrictPlaceholder": "Pilih kecamatan / wilayah...",
+  "langkahAccStreet": "Detail Alamat Rumah",
+  "langkahAccStreetPlaceholder": "Contoh: Jl. Buring No. 15...",
+  "langkahPickTitle": "Pilih Jenjang & Kelas",
+  "langkahPickSubtitle": "Saring katalog kelas sesuai jenjang dan tingkat anak",
+  "langkahPickGradeHeading": "Tingkat Kelas SD",
+  "langkahEvalTitle": "Hasil Evaluasi Belajar #08",
+  "langkahEvalSubtitle": "Hasil evaluasi belajar siswa dengan nilai akhir 75.00%",
+  "langkahEvalCorrect": "Benar: 30 (75.00%)",
+  "langkahEvalWrong": "Salah: 10 (25.00%)",
+  "langkahEvalEmpty": "Kosong: 0",
+  "langkahEvalTopics": "Rekap tiap materi",
+  "langkahEvalTopic1": "Penalaran Umum",
+  "langkahEvalTopic2": "Literasi Bacaan",
+  "langkahEvalTopic3": "Penalaran Matematika",
+  "langkahEvalTopic4": "Pemahaman Kuantitatif",
+  "langkahCtaTitle": "Semua proses terintegrasi dalam satu portal orang tua",
+  "langkahCtaDesc": "Pantau jadwal kelas, presensi harian, dan capaian belajar anak secara transparan.",
+  "gradeLabel": "Kelas {grade}",
+  "kindergartenLabel": "TK {grade}",
+  "modalPickAria": "Ubah kelas yang dipilih",
+  "modalPickButton": "Ubah Kelas",
+  "modalPickSubtitle": "Pilih jenjang dan tingkat kelas yang diinginkan",
+  "modalPickNotAvailable": "Belum ada",
+  "modalPickCurrent": "Saat Ini",
+  "modalPickApply": "Terapkan Pilihan",
+  "filterAllClassesAndLevels": "Semua Kelas & Jenjang",
+  "searchClearKeyword": "Hapus kata kunci pencarian",
+  "searchSuggestionsHeading": "Pilihan Kelas",
+  "searchTeacherLine": "Guru: {name} ({period})",
+  "searchOpenClass": "Buka kelas",
+  "searchViewAll": "Lihat hasil lengkap untuk \"{query}\"",
+  "searchEmptyHint": "Coba kata kunci lain atau pilih jenjang di menu sebelah kiri.",
+  "enrollTitle": "Pendaftaran Kelas",
+  "enrollPurchaseTarget": "Tujuan Pembelian",
+  "enrollSelectStudent": "Pilih profil siswa",
+  "enrollLoginPrompt": "Masuk ke akun orang tua untuk memilih profil anak yang akan didaftarkan.",
+  "enrollParentOnlyNote": "Akun Anda terdaftar bukan sebagai Orang Tua. Pendaftaran kelas bimbel ditujukan untuk akun Orang Tua.",
+  "enrollNoChildTitle": "Belum Ada Profil Anak",
+  "enrollNoChildDesc": "Daftarkan profil putra-putri Anda terlebih dahulu untuk memilih kelas bimbel ini.",
+  "enrollAddChild": "Tambah Profil Anak Baru",
+  "enrollLevelPrefix": "Jenjang: {level}",
+  "enrollLevelUnset": "Belum diatur",
+  "enrollStatusRegistered": "Terdaftar",
+  "enrollStatusWaitingPayment": "Menunggu Bayar",
+  "enrollStatusActive": "Aktif / Terdaftar",
+  "enrollStatusWaitingFull": "Menunggu Pembayaran",
+  "enrollStatusConflict": "Bentrok",
+  "enrollAlreadyActive": "Sudah memiliki pendaftaran aktif di kelas ini",
+  "enrollConflictLine": "Bentrok: {class} ({day} {start} sampai {end})",
+  "enrollAlreadyTitle": "{name} Sudah Terdaftar di Kelas Ini",
+  "enrollAlreadyDesc": "Profil {name} sudah memiliki pendaftaran di kelas ini (status: <b>{status}</b>). Anda tidak perlu mendaftarkan kembali anak ini.",
+  "enrollOpenEnrollment": "Buka Detail Pendaftaran & Tiket Kelas",
+  "enrollConflictTitle": "Jadwal Bentrok dengan Kelas Lain",
+  "enrollConflictDesc": "{name} sudah terdaftar pada kelas <b>{class}</b> dengan jadwal hari <b>{day}</b> jam <b>{start} sampai {end} WIB</b>. Satu siswa tidak dapat mengikuti 2 kelas dengan jadwal yang beririsan.",
+  "enrollMismatchWarning": "Peringatan: jenjang profil {name} ({profileLevel}) berbeda dengan jenjang kelas ini ({classLevel}). Pendaftaran bisa ditolak sistem bila jenjang tidak sesuai.",
+  "enrollOr": "atau",
+  "enrollNewChildProfile": "Buat Profil Anak Baru",
+  "enrollLoginCta": "Masuk untuk Mendaftar",
+  "enrollParentOnlyCta": "Khusus Akun Orang Tua",
+  "enrollQuotaFull": "Kuota Kelas Penuh",
+  "enrollAddChildFirst": "Tambah Profil Anak Dulu",
+  "enrollAlreadyRegisteredCta": "Sudah Terdaftar di Kelas Ini",
+  "enrollViewEnrollment": "Lihat Detail Pendaftaran {name}",
+  "enrollStickyLogin": "Masuk",
+  "enrollStickyParentOnly": "Khusus Ortu",
+  "enrollStickyFull": "Penuh",
+  "enrollStickyAddChild": "+ Profil Anak",
+  "enrollStickyViewTicket": "Lihat Tiket",
+  "accountStep1Title": "Lengkapi Data Diri",
+  "accountStep1Desc": "Masukkan nama lengkap dan nomor telepon aktif Anda untuk keperluan konfirmasi pendaftaran.",
+  "accountStep2Desc": "Pilih wilayah kecamatan dan alamat domisili untuk pencocokan kelas & lokasi bimbingan belajar.",
+  "phoneVerifyFailed": "Gagal memverifikasi nomor telepon. Silakan coba lagi.",
+  "wilayahKlojen": "Klojen (Kota Malang)",
+  "wilayahLowokwaru": "Lowokwaru (Kota Malang)",
+  "wilayahBlimbing": "Blimbing (Kota Malang)",
+  "wilayahSukun": "Sukun (Kota Malang)",
+  "wilayahKedungkandang": "Kedungkandang (Kota Malang)",
+  "wilayahKabupatenMalang": "Kabupaten Malang",
+  "wilayahLuarKota": "Luar Kota / Lainnya",
+  "classDetailHeading": "Detail Pelaksanaan Kelas",
+  "classAboutHeading": "Tentang Kelas",
+  "classScheduleTitle": "Jadwal Sesi Belajar",
+  "classSessionsPerWeek": "{count} sesi per minggu",
+  "classSessionMinutes": "{minutes} menit",
+  "classSchedulePending": "Jadwal menyusul",
+  "classObjectivesHeading": "Target Pembelajaran",
+  "classFacilitiesHeading": "Fasilitas & Pendampingan Belajar",
+  "classLocationTitle": "Lokasi Belajar",
+  "classOpenMaps": "Buka di Maps",
+  "classTermsHeading": "Ketentuan Pendaftaran & Pembayaran",
+  "classLevelFallback": "Kelas",
+  "fasilitas": {
+    "tatapMuka": {
+      "title": "Tatap Muka Kelas Intensif",
+      "desc": "Ruang kelas ber-AC dengan rasio tutor dan murid terukur."
+    },
+    "modulCetak": {
+      "title": "Modul Cetak & Bank Soal",
+      "desc": "Bahan ajar kurikulum sekolah terkini dan latihan variatif."
+    },
+    "bimbinganPr": {
+      "title": "Bimbingan PR & Tugas Sekolah",
+      "desc": "Pendampingan langsung menyelesaikan kesulitan PR harian."
+    },
+    "laporanProgres": {
+      "title": "Laporan Progres ke Orang Tua",
+      "desc": "Presensi dan rekap nilai terpantau lewat portal wali."
+    },
+    "simulasiUjian": {
+      "title": "Simulasi Ujian & Tryout",
+      "desc": "Latihan berkala menjelang PTS, PAS, atau ujian sekolah."
+    },
+    "konsultasiPersonal": {
+      "title": "Konsultasi Personal & Remedial",
+      "desc": "Sesi tanya jawab ekstra untuk materi yang belum tuntas."
+    }
+  },
+  "ketentuan": {
+    "paymentDeadline": {
+      "title": "Batas Waktu Pembayaran",
+      "desc": "Pembayaran harus diselesaikan maksimal 24 jam setelah invoice dibuat agar pendaftaran tidak otomatis dibatalkan sistem."
+    },
+    "minQuota": {
+      "title": "Kuota Minimum Kelas",
+      "desc": "Kelas dimulai efektif setelah kuota minimum {count} siswa terpenuhi sebelum jadwal sesi perdana."
+    },
+    "modulePickup": {
+      "title": "Pengambilan Modul Materi",
+      "desc": "Buku panduan dan modul cetak dibagikan kepada siswa pada pertemuan tatap muka pertama di lokasi bimbel."
+    },
+    "installmentScheme": {
+      "title": "Skema Pelunasan & Cicilan",
+      "desc": "Pendaftar yang memilih opsi DP wajib melunasi angsuran berikutnya secara mandiri sebelum tanggal jatuh tempo tiap bulan."
+    }
+  },
+  "targets": {
+    "math": {
+      "tk": {
+        "0": "Pengenalan angka, hitung dasar, serta logika pola dan bentuk secara ceria dan interaktif.",
+        "1": "Stimulasi pemecahan masalah sederhana dan keterampilan motorik halus anak.",
+        "2": "Membangun rasa suka, percaya diri, dan antusiasme belajar berhitung sejak usia dini."
+      },
+      "sd": {
+        "0": "Penguasaan konsep berhitung esensial (pecahan, desimal, operasi hitung campuran, KPK & FPB).",
+        "1": "Kecakapan menalar soal cerita berbasis literasi numerasi AKM dan penerapan logika matematika.",
+        "2": "Kesiapan optimal menghadapi ulangan harian, ujian sekolah, dan asesmen kenaikan kelas."
+      },
+      "smp": {
+        "0": "Pemahaman mendalam aljabar, geometri, persamaan linear, statistika, dan fungsi relasi.",
+        "1": "Kemampuan menyelesaikan latihan soal analitis tipe HOTS (Higher Order Thinking Skills).",
+        "2": "Kesiapan menghadapi asesmen sumatif semester dan pemantapan dasar matematika SMA."
+      },
+      "sma": {
+        "0": "Penguasaan materi kalkulus, trigonometri analitik, matriks, dan peluang statistik.",
+        "1": "Latihan intensif pemecahan pola soal penalaran matematika untuk persiapan ujian dan seleksi PTN.",
+        "2": "Peningkatan penguasaan konsep penting guna mendukung peningkatan nilai rapor akademik."
+      }
+    },
+    "science": {
+      "0": "Pemahaman konsep fundamental sains & materi kurikulum sekolah jenjang {level}.",
+      "1": "Kemampuan analisis eksperimen, pemahaman rumus, dan penalaran ilmiah berbasis bukti.",
+      "2": "Kesiapan menghadapi ulangan harian, ujian semester, serta praktikum sekolah."
+    },
+    "english": {
+      "0": "Peningkatan kosakata (vocabulary), tata bahasa (grammar), dan kelancaran membaca teks.",
+      "1": "Kecakapan memahami teks bacaan (reading comprehension) dan menyusun kalimat terstruktur.",
+      "2": "Kesiapan menghadapi ujian sekolah, asesmen bahasa, dan tugas presentasi."
+    },
+    "general": {
+      "0": "Penguasaan konsep inti kurikulum mata pelajaran {subject} jenjang {level}.",
+      "1": "Pembahasan latihan soal variatif, penyelesaian tugas sekolah, dan konsultasi PR harian.",
+      "2": "Kesiapan matang menghadapi ulangan harian, asesmen tengah semester, dan ujian sekolah."
+    }
+  }
 }

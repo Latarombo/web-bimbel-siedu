@@ -97,7 +97,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
     if (photos.length + files.length > 5) {
-      setErrorMsg('Maksimal 5 foto per unggahan status.');
+      setErrorMsg(t('statusMaxPhotos'));
       return;
     }
     setErrorMsg(null);
@@ -110,7 +110,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
       }
       setPhotos((prev) => [...prev, ...newPhotos].slice(0, 5));
     } catch {
-      setErrorMsg('Gagal memproses berkas foto.');
+      setErrorMsg(t('statusFormPhotoProcessFailed'));
     } finally {
       setIsCompressing(false);
       if (e.target) e.target.value = '';
@@ -221,12 +221,12 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
         <p className="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-400">{t('statusSubtitle')}</p>
 
         {errorMsg && (
-          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+          <div className="mt-4 rounded-xl border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-xs text-red-800 dark:text-red-300">
             {errorMsg}
           </div>
         )}
         {successMsg && (
-          <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+          <div className="mt-4 rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-3 text-xs text-emerald-800 dark:text-emerald-300">
             {successMsg}
           </div>
         )}
@@ -243,7 +243,11 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
               onChange={(val) => handleClassChange(val ? Number(val) : '')}
               options={classes.map((cls) => ({
                 value: String(cls.id),
-                label: `${cls.nama} (${cls.jenjang}) · ${cls.students.length} murid`,
+                label: t('statusFormClassOption', {
+                  class: cls.nama,
+                  level: cls.jenjang,
+                  count: cls.students.length,
+                }),
               }))}
               placeholder={t('selectClassPlaceholder')}
               modalTitle={t('classSelect')}
@@ -258,7 +262,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                 <button
                   type="button"
                   onClick={handleSelectAll}
-                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700"
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
                 >
                   {selectedRecipients.length === currentClass.students.length
                     ? t('statusCancelAll')
@@ -286,7 +290,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => toggleRecipient(student.pendaftaranId)}
-                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                            className="h-4 w-4 rounded border-slate-300 dark:border-slate-700 text-blue-600 dark:text-blue-400 focus:ring-blue-500"
                           />
                           <span className="font-medium">{student.namaAnak}</span>
                         </div>
@@ -321,12 +325,12 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-                Dokumentasi Foto ({photos.length}/5)
+                {t('statusFormPhotoDocs', { count: photos.length })}
               </span>
               {isCompressing ? (
                 <span className="inline-flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400">
                   <Loader2 className="size-3.5 animate-spin" />
-                  <span>Memproses foto...</span>
+                  <span>{t('statusFormProcessingPhoto')}</span>
                 </span>
               ) : null}
             </div>
@@ -355,20 +359,20 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
                 disabled={photos.length >= 5 || isCompressing || isPending}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <Camera className="size-4" />
-                <span>Ambil Foto Kamera</span>
+                <span>{t('statusFormTakePhoto')}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => galleryInputRef.current?.click()}
                 disabled={photos.length >= 5 || isCompressing || isPending}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 disabled:opacity-50 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <ImageIcon className="size-4" />
-                <span>Pilih dari Galeri</span>
+                <span>{t('statusFormPickGallery')}</span>
               </button>
             </div>
 
@@ -383,13 +387,13 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={url}
-                      alt={`Foto kegiatan ${idx + 1}`}
+                      alt={t('statusFormPhotoAlt', { index: idx + 1 })}
                       className="size-full object-contain rounded-lg"
                     />
                     <button
                       type="button"
                       onClick={() => handleRemovePhoto(idx)}
-                      aria-label={`Hapus foto ${idx + 1}`}
+                      aria-label={t('statusFormRemovePhotoAria', { index: idx + 1 })}
                       className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full bg-slate-900/80 text-white hover:bg-rose-600 transition-colors cursor-pointer shadow-xs"
                     >
                       <Trash2 className="size-3.5" />
@@ -404,9 +408,9 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
           {(kontenTeks.trim() || photos.length > 0) && (
             <div className="rounded-xl border border-dashed border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-950/20 p-4">
               <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">{t('parentPreview')}</span>
-              <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-850 p-4 shadow-xs">
+              <div className="mt-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-xs">
                 <div className="text-xs text-slate-600 dark:text-slate-400">
-                  {currentClass?.nama} · Baru saja · Aktif 24 jam
+                  {t('statusFormPreviewMeta', { class: currentClass?.nama ?? '' })}
                 </div>
                 {kontenTeks && (
                   <p className="mt-2 text-sm whitespace-pre-line text-slate-800 dark:text-slate-200">{kontenTeks}</p>
@@ -418,7 +422,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={photos[0]}
-                          alt="Pratinjau foto dokumentasi"
+                          alt={t('statusFormPreviewPhotoAlt')}
                           className="max-h-68 w-auto max-w-full object-contain rounded-lg shadow-xs"
                         />
                       </div>
@@ -432,7 +436,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={url}
-                              alt={`Pratinjau foto ${i + 1}`}
+                              alt={t('statusFormPreviewPhotoAltIndexed', { index: i + 1 })}
                               className="size-full object-contain rounded-md"
                             />
                           </div>
@@ -488,14 +492,16 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                       </span>
                       <span className="mx-2 text-slate-300 dark:text-slate-700">·</span>
                       <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
-                        {item.penerimaCount} murid
+                        {t('statusFormRecipientCount', { count: item.penerimaCount })}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-2">
                       {isDeleted ? (
                         <span className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-0.5 text-xs text-slate-600 dark:text-slate-400">
-                          {item.status}
+                          {item.status === 'dihapus_guru'
+                            ? t('statusFormDeletedByTeacher')
+                            : t('statusFormWithdrawnByAdmin')}
                         </span>
                       ) : isExpired ? (
                         <span className="rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
@@ -538,7 +544,7 @@ export default function StatusForm({ classes, pastStatuses }: StatusFormProps) {
                           key={i}
                           className="rounded bg-slate-100 dark:bg-slate-800 px-2 py-1 text-xs text-slate-600 dark:text-slate-400"
                         >
-                          📷 [Foto {i + 1}]
+                          {t('statusFormPhotoChip', { count: i + 1 })}
                         </div>
                       ))}
                     </div>

@@ -1,10 +1,13 @@
 'use client';
 
 import { useActionState, useMemo, useState, useTransition } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Field, Input } from '@/components/ui/field';
 import { AdminModal } from '@/components/admin/admin-table-kit';
+import { fmtTanggal } from '@/lib/format/format';
+import type { DisplayLocale } from '@/lib/format/label';
 import { simpanRuangSesiPertemuan, type AdminState } from '@/app/actions/admin';
 
 export interface AdminSessionRoomRow {
@@ -21,15 +24,8 @@ export interface AdminSessionRoomRow {
 const initialState: AdminState = {};
 const PAGE_SIZE = 8;
 
-function formatTanggal(iso: string): string {
-  const [y, m, d] = iso.split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
+function formatTanggal(iso: string, locale: DisplayLocale): string {
+  return fmtTanggal(iso, locale);
 }
 
 function RoomOverrideForm({
@@ -42,6 +38,9 @@ function RoomOverrideForm({
   onSuccess: () => void;
 }) {
   const [roomValue, setRoomValue] = useState(session.overrideRoom ?? '');
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
+  const locale = useLocale() as DisplayLocale;
   const [isPendingTransition, startTransition] = useTransition();
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
@@ -75,30 +74,30 @@ function RoomOverrideForm({
     >
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3 text-xs space-y-1">
         <p className="font-semibold text-slate-900 dark:text-slate-100">
-          {session.hari}, {formatTanggal(session.tanggalPertemuan)}
+          {session.hari}, {formatTanggal(session.tanggalPertemuan, locale)}
         </p>
         <p className="tabular-nums text-slate-500 dark:text-slate-400">
           {session.jamMulai} – {session.jamSelesai} WIB
         </p>
         <p className="text-slate-600 dark:text-slate-300">
-          Ruang bawaan jadwal mingguan:{' '}
+          {t('roomDefaultPrefix')}{' '}
           <span className="font-semibold">
-            {session.defaultRoom || 'Belum ditentukan'}
+            {session.defaultRoom || t('roomNotSet')}
           </span>
         </p>
       </div>
 
       <Field
-        label="Ruang Kelas Khusus Tanggal Ini"
-        hint="Kosongkan untuk kembali mengikuti ruang jadwal mingguan."
+        label={t('roomOverrideLabel')}
+        hint={t('roomOverrideHint')}
       >
         <Input
           name="tempat"
           maxLength={150}
           placeholder={
             session.defaultRoom
-              ? `cth. Gedung B (bawaan: ${session.defaultRoom})`
-              : 'cth. Gedung B - Aula Lt. 2'
+              ? t('roomOverridePlaceholderDefault', { room: session.defaultRoom })
+              : t('roomOverridePlaceholder')
           }
           value={roomValue}
           onChange={(e) => setRoomValue(e.target.value)}
@@ -125,11 +124,11 @@ function RoomOverrideForm({
               submitRoom('');
             }}
           >
-            Reset ke Jadwal
+            {t('resetToSchedule')}
           </Button>
         ) : null}
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Menyimpan…' : 'Simpan Ruang Sesi'}
+          {isSubmitting ? tf('common.saving') : t('saveSessionRoom')}
         </Button>
       </div>
     </form>
@@ -146,6 +145,8 @@ export function SessionRoomOverridePanel({
   todayStr: string;
 }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const locale = useLocale() as DisplayLocale;
   const [scope, setScope] = useState<'upcoming' | 'all'>('upcoming');
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<AdminSessionRoomRow | null>(null);
@@ -170,10 +171,10 @@ export function SessionRoomOverridePanel({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            Penyesuaian Ruang per Tanggal Sesi
+            {t('roomPanelTitle')}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Atur ruang khusus untuk tanggal pertemuan tertentu bila berbeda dari jadwal mingguan.
+            {t('roomPanelDesc')}
           </p>
         </div>
 
@@ -190,7 +191,7 @@ export function SessionRoomOverridePanel({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
-            Mendatang
+            {t('roomScopeUpcoming')}
           </button>
           <button
             type="button"
@@ -204,14 +205,14 @@ export function SessionRoomOverridePanel({
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
             }`}
           >
-            Semua Tanggal
+            {t('roomScopeAll')}
           </button>
         </div>
       </div>
 
       {visibleSessions.length === 0 ? (
         <div className="mt-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-          Belum ada tanggal pertemuan dalam rentang periode kelas ini.
+          {t('roomEmpty')}
         </div>
       ) : (
         <>
@@ -219,10 +220,10 @@ export function SessionRoomOverridePanel({
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
-                  <th className="py-2.5 pr-3 font-semibold">Tanggal</th>
-                  <th className="py-2.5 px-3 font-semibold">Jadwal</th>
-                  <th className="py-2.5 px-3 font-semibold">Ruang Efektif</th>
-                  <th className="py-2.5 pl-3 text-right font-semibold">Aksi</th>
+                  <th className="py-2.5 pr-3 font-semibold">{t('colDate')}</th>
+                  <th className="py-2.5 px-3 font-semibold">{t('text58')}</th>
+                  <th className="py-2.5 px-3 font-semibold">{t('roomEffective')}</th>
+                  <th className="py-2.5 pl-3 text-right font-semibold">{t('text61')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/70">
@@ -234,7 +235,7 @@ export function SessionRoomOverridePanel({
                       className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
                     >
                       <td className="py-2.5 pr-3 font-medium tabular-nums text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                        {formatTanggal(s.tanggalPertemuan)}
+                        {formatTanggal(s.tanggalPertemuan, locale)}
                       </td>
                       <td className="py-2.5 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">
                         <span className="font-medium text-slate-800 dark:text-slate-200">
@@ -249,12 +250,12 @@ export function SessionRoomOverridePanel({
                           <span>{effective}</span>
                         ) : (
                           <span className="text-slate-400 dark:text-slate-500">
-                            Belum ditentukan
+                            {t('roomNotSet')}
                           </span>
                         )}
                         {s.overrideRoom ? (
                           <span className="ml-2 text-[11px] font-medium text-blue-700 dark:text-blue-400">
-                            (Khusus sesi ini)
+                            {t('roomOverrideTag')}
                           </span>
                         ) : null}
                       </td>
@@ -264,7 +265,7 @@ export function SessionRoomOverridePanel({
                           onClick={() => setEditing(s)}
                           className="rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                         >
-                          {s.overrideRoom ? 'Ubah Override' : 'Atur Ruang'}
+                          {s.overrideRoom ? t('roomChangeOverride') : t('roomSetButton')}
                         </button>
                       </td>
                     </tr>
@@ -277,7 +278,7 @@ export function SessionRoomOverridePanel({
           {totalPages > 1 ? (
             <div className="mt-3 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-3 text-xs text-slate-500 dark:text-slate-400">
               <span className="tabular-nums">
-                Halaman {safePage} dari {totalPages}
+                {t('pageOf', { page: safePage, total: totalPages })}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
@@ -286,7 +287,7 @@ export function SessionRoomOverridePanel({
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer disabled:cursor-default"
                 >
-                  Sebelumnya
+                  {t('calPrev')}
                 </button>
                 <button
                   type="button"
@@ -294,7 +295,7 @@ export function SessionRoomOverridePanel({
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   className="rounded-md border border-slate-200 dark:border-slate-700 px-2.5 py-1 font-medium text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer disabled:cursor-default"
                 >
-                  Berikutnya
+                  {t('calNext')}
                 </button>
               </div>
             </div>
@@ -305,8 +306,8 @@ export function SessionRoomOverridePanel({
       <AdminModal
         isOpen={Boolean(editing)}
         onClose={() => setEditing(null)}
-        title="Penyesuaian Ruang Sesi Pertemuan"
-        subtitle="Override ruang berlaku khusus untuk tanggal pertemuan yang dipilih."
+        title={t('roomModalTitle')}
+        subtitle={t('roomModalSubtitle')}
         maxWidthClass="sm:max-w-md"
       >
         {editing ? (

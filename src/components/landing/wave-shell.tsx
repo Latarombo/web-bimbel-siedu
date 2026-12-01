@@ -18,7 +18,7 @@ export async function WaveShell({ children }: { children: React.ReactNode }) {
 
             {/* Main — card centered */}
             <main className="grow flex items-center justify-center px-4 py-8 sm:px-6 lg:px-8 z-10">
-                <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
+                <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl p-8 sm:p-10 w-full max-w-md">
                     {children}
                 </div>
             </main>
@@ -52,8 +52,8 @@ export async function WaveShell({ children }: { children: React.ReactNode }) {
             </footer>
 
             {/* Decorative Background Blobs */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-100 rounded-full mix-blend-overlay filter blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2"></div>
-            <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-overlay filter blur-3xl opacity-80 translate-y-1/2 -translate-x-1/2"></div>
+            <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-100 dark:bg-cyan-500/15 rounded-full mix-blend-overlay filter blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2"></div>
+            <div className="absolute bottom-0 left-0 w-96 h-96 bg-blue-200 dark:bg-blue-500/20 rounded-full mix-blend-overlay filter blur-3xl opacity-80 translate-y-1/2 -translate-x-1/2"></div>
         </div>
     );
 }

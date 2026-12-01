@@ -119,29 +119,28 @@ export async function savePeriode(
 }
 
 export async function hapusPeriodeAction(periodeId: number): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(periodeId) || periodeId <= 0)
-        return { error: 'ID semester tidak valid.' };
+        return { error: t('crud.periodIdInvalid') };
 
-    const [kelasDipakai, pendaftaranDipakai] = await Promise.all([
-        collect(db.orm.public.Kelas.where((k) => k.periodeId.eq(periodeId)).all()),
-        collect(
-            db.orm.public.Pendaftaran.where((p) =>
-                p.periodeId.eq(periodeId),
-            ).all(),
-        ),
-    ]);
-    if (kelasDipakai.length > 0 || pendaftaranDipakai.length > 0) {
+    // Kelas dipakai sudah cukup: setiap pendaftaran menempel pada satu kelas,
+    // dan kelas menempel pada satu periode.
+    const kelasDipakai = await collect(
+        db.orm.public.Kelas.where((k) => k.periodeId.eq(periodeId)).all(),
+    );
+    if (kelasDipakai.length > 0) {
         return {
-            error: 'Semester tidak dapat dihapus karena masih memiliki kelas atau pendaftaran terkait.',
+            error: t('crud.periodInUse'),
         };
     }
 
     try {
         await db.orm.public.PeriodePendaftaran.where({ id: periodeId }).delete();
     } catch {
-        return { error: 'Semester tidak dapat dihapus karena masih digunakan.' };
+        return { error: t('crud.periodDeleteFailed') };
     }
     revalidatePath('/admin/periods');
     return { ok: true };
@@ -220,7 +219,7 @@ export async function saveGuru(
         return {
             error: t('validation.checkFields'),
             fieldErrors: {
-                nomor_telepon: 'Nomor telepon sudah digunakan akun lain.',
+                nomor_telepon: t('crud.phoneInUse'),
             },
         };
     }
@@ -294,9 +293,11 @@ export async function hapusGuru(formData: FormData): Promise<void> {
 }
 
 export async function hapusGuruAction(guruId: number): Promise<AdminState> {
-    if (!(await guardAdmin())) return { error: 'Sesi admin berakhir.' };
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
+    if (!(await guardAdmin())) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(guruId) || guruId <= 0)
-        return { error: 'ID guru tidak valid.' };
+        return { error: t('crud.teacherIdInvalid') };
 
     const [kelasDipakai, presensiDipakai, nilaiDipakai] = await Promise.all([
         collect(db.orm.public.Kelas.where((k) => k.guruId.eq(guruId)).all()),
@@ -313,14 +314,14 @@ export async function hapusGuruAction(guruId: number): Promise<AdminState> {
         nilaiDipakai.length > 0
     ) {
         return {
-            error: 'Guru tidak dapat dihapus karena masih mengampu kelas atau memiliki riwayat presensi/penilaian.',
+            error: t('crud.teacherInUse'),
         };
     }
 
     try {
         await db.orm.public.User.where({ id: guruId, role: 'guru' }).delete();
     } catch {
-        return { error: 'Gagal menghapus guru karena masih terikat data lain.' };
+        return { error: t('crud.teacherDeleteFailed') };
     }
     revalidatePath('/admin/teachers');
     return { ok: true };
@@ -368,7 +369,7 @@ const kelasSchema = (t: Translator) =>
             deskripsi: z
                 .string()
                 .trim()
-                .max(1000, 'Deskripsi kelas maksimal 1000 karakter')
+                .max(1000, t('validation.descriptionClassMax'))
                 .optional()
                 .or(z.literal('')),
             kuota_maksimum: z.coerce
@@ -400,29 +401,29 @@ const kelasSchema = (t: Translator) =>
             lokasi_nama: z
                 .string()
                 .trim()
-                .max(120, 'Nama lokasi maksimal 120 karakter')
+                .max(120, t('validation.locationNameMax'))
                 .optional()
                 .or(z.literal('')),
             lokasi_alamat: z
                 .string()
                 .trim()
-                .max(500, 'Alamat lokasi maksimal 500 karakter')
+                .max(500, t('validation.locationAddressMax'))
                 .optional()
                 .or(z.literal('')),
             lokasi_lat: z.coerce
                 .number()
-                .min(-90, 'Latitude harus antara -90 dan 90')
-                .max(90, 'Latitude harus antara -90 dan 90')
+                .min(-90, t('validation.latRange'))
+                .max(90, t('validation.latRange'))
                 .optional(),
             lokasi_lng: z.coerce
                 .number()
-                .min(-180, 'Longitude harus antara -180 dan 180')
-                .max(180, 'Longitude harus antara -180 dan 180')
+                .min(-180, t('validation.lngRange'))
+                .max(180, t('validation.lngRange'))
                 .optional(),
             lokasi_maps_url: z
                 .string()
                 .trim()
-                .max(500, 'Link Google Maps maksimal 500 karakter')
+                .max(500, t('validation.mapsUrlMax'))
                 .refine(
                     (val) => {
                         if (!val) return true;
@@ -433,7 +434,7 @@ const kelasSchema = (t: Translator) =>
                             return false;
                         }
                     },
-                    { message: 'Link Google Maps harus berupa URL http/https yang valid' },
+                    { message: t('validation.mapsUrlInvalid') },
                 )
                 .optional()
                 .or(z.literal('')),
@@ -519,11 +520,11 @@ export async function saveKelas(
         const fieldErrors: Record<string, string> = {};
         if (targetJson && targetJson.length > 4000)
             fieldErrors.target_pembelajaran_json =
-                'Daftar target pembelajaran terlalu panjang.';
+                t('crud.targetListTooLong');
         if (fasilitasJson && fasilitasJson.length > 6000)
-            fieldErrors.fasilitas_json = 'Daftar fasilitas terlalu panjang.';
+            fieldErrors.fasilitas_json = t('crud.facilityListTooLong');
         if (ketentuanJson && ketentuanJson.length > 6000)
-            fieldErrors.ketentuan_json = 'Daftar ketentuan terlalu panjang.';
+            fieldErrors.ketentuan_json = t('crud.termListTooLong');
         return { error: t('validation.checkFields'), fieldErrors };
     }
     // BR#12 dijaga CHECK DB: biaya_dp NULL ⇔ tenor_maksimum NULL
@@ -647,15 +648,8 @@ export async function saveKelas(
     if (kelasId > 0) {
         const existingJadwal = jadwalLama.filter((j) => j.kelasId === kelasId);
         const existingIds = existingJadwal.map((j) => j.id);
-        const [existingKelasArr, presensiAda, sesiAda] = await Promise.all([
+        const [existingKelasArr, sesiAda] = await Promise.all([
             collect(db.orm.public.Kelas.where({ id: kelasId }).all()),
-            existingIds.length
-                ? collect(
-                      db.orm.public.Presensi.where((p) =>
-                          p.jadwalItemId.in(existingIds),
-                      ).all(),
-                  )
-                : Promise.resolve([]),
             existingIds.length
                 ? collect(
                       db.orm.public.SesiPertemuan.where((s) =>
@@ -675,7 +669,7 @@ export async function saveKelas(
                 },
             };
         }
-        const hasHistory = presensiAda.length > 0 || sesiAda.length > 0;
+        const hasHistory = sesiAda.length > 0;
         const slotKey = (hari: string, mulai: string, selesai: string) =>
             `${hari}|${mulai.slice(0, 5)}|${selesai.slice(0, 5)}`;
         const existingByKey = new Map(
@@ -693,7 +687,7 @@ export async function saveKelas(
                 [...newKeys].every((k) => existingByKey.has(k));
             if (!sameSlots) {
                 return {
-                    error: 'Hari dan jam jadwal tidak dapat diubah karena kelas sudah memiliki catatan presensi atau sesi pertemuan. Anda tetap dapat memperbarui Ruang Kelas pada jadwal yang ada.',
+                    error: t('crud.scheduleLocked'),
                 };
             }
         }
@@ -745,10 +739,12 @@ export async function saveKelas(
 }
 
 export async function hapusKelasAction(kelasId: number): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(kelasId) || kelasId <= 0)
-        return { error: 'ID kelas tidak valid.' };
+        return { error: t('crud.classIdInvalid') };
 
     const [pendaftaranDipakai, penilaianDipakai, statusDipakai, jadwalKelas] =
         await Promise.all([
@@ -780,27 +776,20 @@ export async function hapusKelasAction(kelasId: number): Promise<AdminState> {
         statusDipakai.length > 0
     ) {
         return {
-            error: 'Kelas tidak dapat dihapus karena sudah memiliki data pendaftaran, penilaian, atau status pembelajaran terkait.',
+            error: t('crud.classInUse'),
         };
     }
 
     const jadwalIds = jadwalKelas.map((j) => j.id);
     if (jadwalIds.length > 0) {
-        const [presensiDipakai, sesiDipakai] = await Promise.all([
-            collect(
-                db.orm.public.Presensi.where((p) =>
-                    p.jadwalItemId.in(jadwalIds),
-                ).all(),
-            ),
-            collect(
-                db.orm.public.SesiPertemuan.where((s) =>
-                    s.jadwalItemId.in(jadwalIds),
-                ).all(),
-            ),
-        ]);
-        if (presensiDipakai.length > 0 || sesiDipakai.length > 0) {
+        const sesiDipakai = await collect(
+            db.orm.public.SesiPertemuan.where((s) =>
+                s.jadwalItemId.in(jadwalIds),
+            ).all(),
+        );
+        if (sesiDipakai.length > 0) {
             return {
-                error: 'Kelas tidak dapat dihapus karena jadwalnya sudah memiliki riwayat presensi atau sesi pertemuan.',
+                error: t('crud.classScheduleInUse'),
             };
         }
     }
@@ -808,7 +797,7 @@ export async function hapusKelasAction(kelasId: number): Promise<AdminState> {
     try {
         await db.orm.public.Kelas.where({ id: kelasId }).delete();
     } catch {
-        return { error: 'Kelas tidak dapat dihapus karena masih terikat data lain.' };
+        return { error: t('crud.classDeleteFailed') };
     }
     revalidatePath('/admin/classes');
     revalidatePath('/admin/schedule');
@@ -843,121 +832,19 @@ export async function hapusPesan(formData: FormData): Promise<void> {
     revalidatePath('/admin/dashboard');
 }
 
-// --- M2 proses pengajuan koreksi (admin) ---
-export async function prosesKoreksi(
-    prevOrFormData: AdminState | FormData,
-    maybeFormData?: FormData,
-): Promise<AdminState> {
-    const formData =
-        typeof FormData !== 'undefined' && maybeFormData instanceof FormData
-            ? maybeFormData
-            : typeof FormData !== 'undefined' &&
-                prevOrFormData instanceof FormData
-              ? prevOrFormData
-              : ((maybeFormData ?? prevOrFormData) as FormData);
-    const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
-
-    const koreksiId = Number(formData.get('koreksi_id'));
-    const keputusan = String(formData.get('keputusan') ?? ''); // 'setujui' | 'tolak'
-    const catatanAdmin = String(formData.get('catatan_admin') ?? '').trim();
-
-    if (
-        !Number.isInteger(koreksiId) ||
-        !['setujui', 'tolak'].includes(keputusan)
-    ) {
-        return { error: 'Parameter keputusan tidak valid.' };
-    }
-    if (catatanAdmin.length > 1000) {
-        return { error: 'Catatan admin maksimal 1000 karakter.' };
-    }
-
-    const [koreksi] = await collect(
-        db.orm.public.PengajuanKoreksi.where({ id: koreksiId }).all(),
-    );
-    if (!koreksi) return { error: 'Pengajuan koreksi tidak ditemukan.' };
-    if (koreksi.status !== 'menunggu') {
-        return { error: 'Pengajuan koreksi sudah pernah diproses.' };
-    }
-
-    await db.transaction(async (tx) => {
-        if (keputusan === 'setujui') {
-            let usulan: Record<string, unknown> = {};
-            try {
-                usulan = JSON.parse(koreksi.dataUsulan);
-            } catch {
-                usulan = { status: koreksi.dataUsulan };
-            }
-
-            if (koreksi.entitas === 'presensi') {
-                const updateData: Record<string, unknown> = {};
-                if (typeof usulan.status === 'string')
-                    updateData.status = usulan.status;
-                if (typeof usulan.catatan === 'string')
-                    updateData.catatan = usulan.catatan;
-                await tx.orm.public.Presensi.where({
-                    id: koreksi.entitasId,
-                }).update(updateData);
-            }
-
-            await tx.orm.public.PengajuanKoreksi.where({
-                id: koreksiId,
-            }).update({
-                status: 'disetujui',
-                diprosesOleh: adminId,
-                catatanAdmin: catatanAdmin || null,
-            });
-
-            await tx.orm.public.AuditPerubahan.create({
-                entitas: koreksi.entitas,
-                entitasId: koreksi.entitasId,
-                aksi: 'koreksi_disetujui',
-                sebelum: koreksi.dataSebelum,
-                sesudah: koreksi.dataUsulan,
-                alasan: catatanAdmin || koreksi.alasan,
-                aktorId: adminId,
-            });
-        } else {
-            await tx.orm.public.PengajuanKoreksi.where({
-                id: koreksiId,
-            }).update({
-                status: 'ditolak',
-                diprosesOleh: adminId,
-                catatanAdmin: catatanAdmin || null,
-            });
-
-            await tx.orm.public.AuditPerubahan.create({
-                entitas: koreksi.entitas,
-                entitasId: koreksi.entitasId,
-                aksi: 'koreksi_ditolak',
-                sebelum: koreksi.dataSebelum,
-                sesudah: koreksi.dataUsulan,
-                alasan: catatanAdmin || 'Ditolak admin',
-                aktorId: adminId,
-            });
-        }
-    });
-
-    revalidatePath('/[locale]/admin/corrections', 'page');
-    revalidatePath('/[locale]/teacher/corrections', 'page');
-    return { ok: true };
-}
-
-export async function prosesKoreksiAction(formData: FormData): Promise<void> {
-    await prosesKoreksi(formData);
-}
-
 export async function tarikStatusPembelajaranAdmin(
     statusId: number,
     alasan: string = 'Ditarik oleh admin',
 ): Promise<{ ok?: boolean; error?: string }> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
 
     const [existing] = await collect(
         db.orm.public.StatusPembelajaran.where({ id: statusId }).all(),
     );
-    if (!existing) return { error: 'Status pembelajaran tidak ditemukan' };
+    if (!existing) return { error: t('crud.statusNotFound') };
 
     const nowIso = new Date().toISOString();
     await db.orm.public.StatusPembelajaran.where({ id: statusId }).update({
@@ -986,24 +873,26 @@ export async function konfirmasiPembayaranManualAdmin(
     pembayaranId: number,
     catatan: string = 'Pembayaran manual dikonfirmasi oleh admin',
 ): Promise<{ ok?: boolean; error?: string }> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
 
     const [pembayaran] = await collect(
         db.orm.public.Pembayaran.where({ id: pembayaranId }).all(),
     );
-    if (!pembayaran) return { error: 'Data pembayaran tidak ditemukan' };
+    if (!pembayaran) return { error: t('crud.paymentNotFound') };
     if (pembayaran.status === 'berhasil')
-        return { error: 'Pembayaran sudah berstatus berhasil' };
+        return { error: t('crud.paymentAlreadyPaid') };
 
     const nowIso = new Date().toISOString();
     const [pendaftaran] = await collect(
         db.orm.public.Pendaftaran.where({ id: pembayaran.pendaftaranId }).all(),
     );
-    if (!pendaftaran) return { error: 'Data pendaftaran tidak ditemukan' };
+    if (!pendaftaran) return { error: t('crud.enrollmentNotFound') };
     if (pendaftaran.status === 'dibatalkan')
         return {
-            error: 'Pendaftaran sudah dibatalkan sehingga pembayaran tidak dapat dikonfirmasi',
+            error: t('crud.enrollmentCancelled'),
         };
 
     await db.transaction(async (tx) => {
@@ -1078,18 +967,20 @@ export async function batalkanPendaftaranAdmin(
     pendaftaranId: number,
     alasan: string,
 ): Promise<{ ok?: boolean; error?: string }> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(pendaftaranId) || pendaftaranId <= 0) {
-        return { error: 'ID pendaftaran tidak valid' };
+        return { error: t('crud.enrollmentIdInvalid') };
     }
 
     const cleanReason = alasan.trim();
     if (cleanReason.length < 3) {
-        return { error: 'Alasan pembatalan wajib diisi minimal 3 karakter' };
+        return { error: t('crud.reasonMin3') };
     }
     if (cleanReason.length > 500) {
-        return { error: 'Alasan pembatalan maksimal 500 karakter' };
+        return { error: t('crud.reasonMax500') };
     }
 
     const nowIso = new Date().toISOString();
@@ -1107,10 +998,10 @@ export async function batalkanPendaftaranAdmin(
             ),
         );
         if (!pendaftaran) {
-            return { error: 'Data pendaftaran tidak ditemukan' };
+            return { error: t('crud.enrollmentNotFound') };
         }
         if (pendaftaran.status === 'dibatalkan') {
-            return { error: 'Pendaftaran sudah berstatus dibatalkan' };
+            return { error: t('crud.enrollmentAlreadyCancelled') };
         }
 
         const pendingBills = await collect(
@@ -1176,18 +1067,20 @@ export async function batalkanPembayaranAdmin(
     pembayaranId: number,
     alasan: string,
 ): Promise<{ ok?: boolean; error?: string }> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(pembayaranId) || pembayaranId <= 0) {
-        return { error: 'ID pembayaran tidak valid' };
+        return { error: t('crud.paymentIdInvalid') };
     }
 
     const cleanReason = alasan.trim();
     if (cleanReason.length < 3) {
-        return { error: 'Alasan pembatalan wajib diisi minimal 3 karakter' };
+        return { error: t('crud.reasonMin3') };
     }
     if (cleanReason.length > 500) {
-        return { error: 'Alasan pembatalan maksimal 500 karakter' };
+        return { error: t('crud.reasonMax500') };
     }
 
     const nowIso = new Date().toISOString();
@@ -1209,10 +1102,10 @@ export async function batalkanPembayaranAdmin(
             ),
         );
         if (!lockedPay) {
-            return { error: 'Data pembayaran tidak ditemukan' };
+            return { error: t('crud.paymentNotFound') };
         }
         if (lockedPay.status === 'gagal') {
-            return { error: 'Pembayaran sudah berstatus gagal/dibatalkan' };
+            return { error: t('crud.paymentAlreadyFailed') };
         }
 
         const [existingPay] = await collect(
@@ -1232,7 +1125,7 @@ export async function batalkanPembayaranAdmin(
             ),
         );
         if (!lockedReg) {
-            return { error: 'Data pendaftaran tidak ditemukan' };
+            return { error: t('crud.enrollmentNotFound') };
         }
 
         const wasSuccess = lockedPay.status === 'berhasil';
@@ -1326,14 +1219,16 @@ export async function updateKontakWaliAdmin(
     nomorTelepon: string,
     alamat?: string,
 ): Promise<{ ok?: boolean; error?: string }> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
 
     const [user] = await collect(
         db.orm.public.User.where({ id: userId }).all(),
     );
     if (!user || user.role !== 'orang_tua')
-        return { error: 'Data wali murid tidak ditemukan' };
+        return { error: t('crud.parentNotFound') };
 
     const nowIso = new Date().toISOString();
     await db.orm.public.User.where({ id: userId }).update({
@@ -1438,7 +1333,7 @@ export async function saveOrangTuaAdmin(
             const [existing] = await collect(
                 db.orm.public.User.where({ id: userId, role: 'orang_tua' }).all(),
             );
-            if (!existing) return { error: 'Data orang tua tidak ditemukan.' };
+            if (!existing) return { error: t('crud.parentNotFound') };
             await db.orm.public.User.where({
                 id: userId,
                 role: 'orang_tua',
@@ -1475,7 +1370,7 @@ export async function saveOrangTuaAdmin(
         } else {
             if (!password) {
                 return {
-                    error: 'Password wajib diisi untuk akun orang tua baru.',
+                    error: t('crud.parentPasswordRequired'),
                     fieldErrors: { password: t('validation.required') },
                 };
             }
@@ -1504,7 +1399,7 @@ export async function saveOrangTuaAdmin(
     } catch (e) {
         if (e instanceof Error && e.message.includes('duplicate key')) {
             return {
-                error: 'Email atau nomor telepon sudah digunakan akun lain.',
+                error: t('crud.emailPhoneInUse'),
             };
         }
         throw e;
@@ -1516,15 +1411,17 @@ export async function saveOrangTuaAdmin(
 }
 
 export async function hapusOrangTuaAdmin(userId: number): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(userId) || userId <= 0)
-        return { error: 'ID orang tua tidak valid.' };
+        return { error: t('crud.parentIdInvalid') };
 
     const [existing] = await collect(
         db.orm.public.User.where({ id: userId, role: 'orang_tua' }).all(),
     );
-    if (!existing) return { error: 'Data orang tua tidak ditemukan.' };
+    if (!existing) return { error: t('crud.parentNotFound') };
 
     const anakList = await collect(
         db.orm.public.Anak.where((a) => a.orangTuaId.eq(userId)).all(),
@@ -1538,11 +1435,11 @@ export async function hapusOrangTuaAdmin(userId: number): Promise<AdminState> {
         );
         if (pendaftaranAnak.length > 0) {
             return {
-                error: 'Akun orang tua tidak dapat dihapus karena data anaknya sudah memiliki riwayat pendaftaran.',
+                error: t('crud.parentHasEnrollments'),
             };
         }
         return {
-            error: 'Akun orang tua masih memiliki data anak terkait. Hapus data anak terlebih dahulu.',
+            error: t('crud.parentHasChildren'),
         };
     }
 
@@ -1552,7 +1449,7 @@ export async function hapusOrangTuaAdmin(userId: number): Promise<AdminState> {
             role: 'orang_tua',
         }).delete();
     } catch {
-        return { error: 'Akun orang tua tidak dapat dihapus karena masih terikat data lain.' };
+        return { error: t('crud.parentDeleteFailed') };
     }
 
     await db.orm.public.AuditPerubahan.create({
@@ -1577,7 +1474,7 @@ export async function hapusOrangTuaAdmin(userId: number): Promise<AdminState> {
 // --- CRUD Anak (Admin) ---
 const anakSchema = (t: Translator) =>
     z.object({
-        orang_tua_id: z.coerce.number().int().positive('Pilih orang tua'),
+        orang_tua_id: z.coerce.number().int().positive(t('crud.parentRequired')),
         nama: z
             .string()
             .trim()
@@ -1586,7 +1483,7 @@ const anakSchema = (t: Translator) =>
         tanggal_lahir: z
             .string()
             .regex(/^\d{4}-\d{2}-\d{2}$/, t('validation.dateRequired'))
-            .refine((v) => new Date(v) <= new Date(), 'Tanggal lahir tidak boleh di masa depan'),
+            .refine((v) => new Date(v) <= new Date(), t('crud.birthDateFuture')),
         jenjang_terakhir: z.enum(['TK', 'SD', 'SMP', 'SMA'], t('validation.invalid')),
         tingkat: z
             .string()
@@ -1671,7 +1568,7 @@ export async function saveAnakAdmin(
     );
     if (dup) {
         return {
-            error: 'Anak dengan nama dan tanggal lahir yang sama sudah terdaftar pada akun orang tua tersebut.',
+            error: t('crud.childDuplicate'),
         };
     }
 
@@ -1679,7 +1576,7 @@ export async function saveAnakAdmin(
         const [existing] = await collect(
             db.orm.public.Anak.where({ id: anakId }).all(),
         );
-        if (!existing) return { error: 'Data anak tidak ditemukan.' };
+        if (!existing) return { error: t('crud.childNotFound') };
         await db.orm.public.Anak.where({ id: anakId }).update({
             orangTuaId: d.orang_tua_id,
             nama: d.nama,
@@ -1745,29 +1642,31 @@ export async function saveAnakAdmin(
 }
 
 export async function hapusAnakAdmin(anakId: number): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(anakId) || anakId <= 0)
-        return { error: 'ID anak tidak valid.' };
+        return { error: t('crud.childIdInvalid') };
 
     const [existing] = await collect(
         db.orm.public.Anak.where({ id: anakId }).all(),
     );
-    if (!existing) return { error: 'Data anak tidak ditemukan.' };
+    if (!existing) return { error: t('crud.childNotFound') };
 
     const pendaftaranAda = await collect(
         db.orm.public.Pendaftaran.where((p) => p.anakId.eq(anakId)).all(),
     );
     if (pendaftaranAda.length > 0) {
         return {
-            error: 'Data anak tidak dapat dihapus karena sudah memiliki riwayat pendaftaran kelas.',
+            error: t('crud.childHasEnrollments'),
         };
     }
 
     try {
         await db.orm.public.Anak.where({ id: anakId }).delete();
     } catch {
-        return { error: 'Data anak tidak dapat dihapus karena masih terikat data lain.' };
+        return { error: t('crud.childDeleteFailed') };
     }
 
     await db.orm.public.AuditPerubahan.create({
@@ -1792,23 +1691,23 @@ export async function hapusAnakAdmin(anakId: number): Promise<AdminState> {
 const jadwalSchema = (t: Translator) =>
     z
         .object({
-            kelas_id: z.coerce.number().int().positive('Pilih kelas'),
+            kelas_id: z.coerce.number().int().positive(t('crud.classRequired')),
             hari: z.enum(HARI, t('validation.invalid')),
             jam_mulai: z
                 .string()
-                .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Format jam mulai tidak valid'),
+                .regex(/^([01]\d|2[0-3]):[0-5]\d$/, t('crud.startTimeInvalid')),
             jam_selesai: z
                 .string()
-                .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Format jam selesai tidak valid'),
+                .regex(/^([01]\d|2[0-3]):[0-5]\d$/, t('crud.endTimeInvalid')),
             tempat: z
                 .string()
                 .trim()
-                .max(150, 'Tempat/alamat maksimal 150 karakter')
+                .max(150)
                 .optional()
                 .or(z.literal('')),
         })
         .refine((d) => d.jam_mulai < d.jam_selesai, {
-            message: 'Jam mulai harus sebelum jam selesai.',
+            message: t('crud.timeOrder'),
             path: ['jam_selesai'],
         });
 
@@ -1839,7 +1738,7 @@ export async function saveJadwalAdmin(
     const [kelas] = await collect(
         db.orm.public.Kelas.where({ id: d.kelas_id }).all(),
     );
-    if (!kelas) return { error: 'Kelas tidak ditemukan.' };
+    if (!kelas) return { error: t('crud.classNotFound') };
 
     // Cek bentrok BR#6 jika kelas aktif
     if (kelas.status === 'aktif') {
@@ -1893,7 +1792,7 @@ export async function saveJadwalAdmin(
         }
     } catch (e) {
         if (e instanceof Error && e.message.includes('duplicate key')) {
-            return { error: 'Slot jadwal yang sama sudah ada pada kelas ini.' };
+            return { error: t('crud.scheduleDuplicate') };
         }
         throw e;
     }
@@ -1904,33 +1803,26 @@ export async function saveJadwalAdmin(
 }
 
 export async function hapusJadwalAdmin(jadwalId: number): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
     if (!Number.isInteger(jadwalId) || jadwalId <= 0)
-        return { error: 'ID jadwal tidak valid.' };
+        return { error: t('crud.scheduleIdInvalid') };
 
-    const [presensiAda, sesiAda] = await Promise.all([
-        collect(
-            db.orm.public.Presensi.where((p) =>
-                p.jadwalItemId.eq(jadwalId),
-            ).all(),
-        ),
-        collect(
-            db.orm.public.SesiPertemuan.where((s) =>
-                s.jadwalItemId.eq(jadwalId),
-            ).all(),
-        ),
-    ]);
-    if (presensiAda.length > 0 || sesiAda.length > 0) {
+    const sesiAda = await collect(
+        db.orm.public.SesiPertemuan.where((s) => s.jadwalItemId.eq(jadwalId)).all(),
+    );
+    if (sesiAda.length > 0) {
         return {
-            error: 'Jadwal tidak dapat dihapus karena sudah memiliki catatan presensi atau sesi pertemuan.',
+            error: t('crud.scheduleInUse'),
         };
     }
 
     try {
         await db.orm.public.JadwalItem.where({ id: jadwalId }).delete();
     } catch {
-        return { error: 'Jadwal tidak dapat dihapus karena masih terikat data lain.' };
+        return { error: t('crud.scheduleDeleteFailed') };
     }
 
     revalidatePath('/[locale]/admin/schedule', 'page');
@@ -1945,7 +1837,7 @@ const ruangSesiSchema = z.object({
     tempat: z
         .string()
         .trim()
-        .max(150, 'Ruang kelas maksimal 150 karakter')
+        .max(150)
         .optional()
         .or(z.literal('')),
 });
@@ -1954,8 +1846,10 @@ export async function simpanRuangSesiPertemuan(
     _prev: AdminState,
     formData: FormData,
 ): Promise<AdminState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'adminForms' });
     const adminId = await guardAdmin();
-    if (!adminId) return { error: 'Sesi admin berakhir.' };
+    if (!adminId) return { error: t('crud.sessionExpired') };
 
     const parsed = ruangSesiSchema.safeParse({
         kelas_id: formData.get('kelas_id'),
@@ -1967,7 +1861,7 @@ export async function simpanRuangSesiPertemuan(
         return {
             error:
                 parsed.error.issues[0]?.message ??
-                'Isian penyesuaian ruang sesi tidak valid.',
+                t('crud.roomAdjustInvalid'),
         };
     }
 
@@ -1987,7 +1881,7 @@ export async function simpanRuangSesiPertemuan(
     const kelas = kelasArr[0];
     const slot = jadwalArr[0];
     if (!kelas || !slot || slot.kelasId !== kelas.id) {
-        return { error: 'Slot jadwal kelas tidak ditemukan.' };
+        return { error: t('crud.scheduleSlotNotFound') };
     }
 
     const [periode] = await collect(
@@ -2002,12 +1896,12 @@ export async function simpanRuangSesiPertemuan(
             tanggal_pertemuan > periode.tanggalSelesai
         ) {
             return {
-                error: 'Tanggal pertemuan berada di luar rentang periode kelas.',
+                error: t('crud.dateOutsidePeriod'),
             };
         }
         if (hariDariTanggal(tanggal_pertemuan) !== slot.hari) {
             return {
-                error: 'Tanggal pertemuan tidak sesuai dengan hari slot jadwal.',
+                error: t('crud.dateWrongWeekday'),
             };
         }
         if (tempatBersih === null) {

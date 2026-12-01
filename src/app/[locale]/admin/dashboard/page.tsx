@@ -490,7 +490,7 @@ export default async function AdminDashboard() {
                         </div>
                         <Link
                             href="/admin/enrollments/flagged"
-                            className="flex-shrink-0 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-amber-600 dark:bg-amber-600 dark:hover:bg-amber-500"
+                            className="flex-shrink-0 rounded-lg bg-amber-700 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-amber-800"
                         >
                             {t('text40')}
                         </Link>

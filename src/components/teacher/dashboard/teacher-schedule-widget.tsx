@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
@@ -32,21 +33,11 @@ interface TeacherScheduleWidgetProps {
   locale?: string;
 }
 
-const HARI_MAP: Record<number, string> = {
-  0: 'Minggu',
-  1: 'Senin',
-  2: 'Selasa',
-  3: 'Rabu',
-  4: 'Kamis',
-  5: 'Jumat',
-  6: 'Sabtu',
-};
-
 const JENJANG_TEMA: Record<string, { badge: string; text: string; border: string }> = {
-  TK: { badge: 'bg-pink-50 text-pink-700 border-pink-200', text: 'text-pink-600', border: 'border-l-pink-500' },
-  SD: { badge: 'bg-blue-50 text-blue-700 border-blue-200', text: 'text-blue-600', border: 'border-l-blue-500' },
-  SMP: { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', text: 'text-emerald-600', border: 'border-l-emerald-500' },
-  SMA: { badge: 'bg-amber-50 text-amber-800 border-amber-200', text: 'text-amber-600', border: 'border-l-amber-500' },
+  TK: { badge: 'bg-pink-50 dark:bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-500/30', text: 'text-pink-600', border: 'border-l-pink-500' },
+  SD: { badge: 'bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-500/30', text: 'text-blue-600', border: 'border-l-blue-500' },
+  SMP: { badge: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30', text: 'text-emerald-600', border: 'border-l-emerald-500' },
+  SMA: { badge: 'bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-500/30', text: 'text-amber-600', border: 'border-l-amber-500' },
 };
 
 export function TeacherScheduleWidget({
@@ -54,6 +45,16 @@ export function TeacherScheduleWidget({
   todayStr,
   locale = 'id',
 }: TeacherScheduleWidgetProps) {
+  const t = useTranslations("teacher");
+  const hariMap: Record<number, string> = {
+    0: t('day_Minggu'),
+    1: t('day_Senin'),
+    2: t('day_Selasa'),
+    3: t('day_Rabu'),
+    4: t('day_Kamis'),
+    5: t('day_Jumat'),
+    6: t('day_Sabtu'),
+  };
   // Selected date state, defaults to today
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
 
@@ -129,7 +130,7 @@ export function TeacherScheduleWidget({
 
   function checkHasSchedule(dateStr: string, sessionList: ScheduleSessionItem[]): boolean {
     const dayOfWeek = new Date(dateStr + 'T00:00:00').getDay();
-    const hariNama = HARI_MAP[dayOfWeek];
+    const hariNama = hariMap[dayOfWeek];
     return sessionList.some((s) => {
       if (s.hari !== hariNama) return false;
       return dateStr >= s.periodeMulai && dateStr <= s.periodeSelesai;
@@ -158,7 +159,7 @@ export function TeacherScheduleWidget({
   // Sessions for the currently selected date
   const activeSessionsForDate = useMemo(() => {
     const dayOfWeek = new Date(selectedDate + 'T00:00:00').getDay();
-    const hariNama = HARI_MAP[dayOfWeek];
+    const hariNama = hariMap[dayOfWeek];
     return sessions
       .filter((s) => {
         if (s.hari !== hariNama) return false;
@@ -169,7 +170,7 @@ export function TeacherScheduleWidget({
 
   // Selected date formatted for display
   const selectedDateLabel = useMemo(() => {
-    if (selectedDate === todayStr) return 'Hari Ini';
+    if (selectedDate === todayStr) return t('swToday');
     const d = new Date(selectedDate + 'T00:00:00');
     return d.toLocaleDateString(locale === 'en' ? 'en-US' : 'id-ID', {
       weekday: 'short',
@@ -190,11 +191,11 @@ export function TeacherScheduleWidget({
             {monthName}
           </h2>
           <div className="flex items-center gap-1">
-            <SimpleTooltip content="Bulan sebelumnya">
+            <SimpleTooltip content={t("swPrevMonth")}>
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                aria-label="Bulan sebelumnya"
+                aria-label={t("swPrevMonth")}
                 className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 <ChevronLeft className="size-4" />
@@ -212,11 +213,11 @@ export function TeacherScheduleWidget({
             >
               Hari Ini
             </button>
-            <SimpleTooltip content="Bulan berikutnya">
+            <SimpleTooltip content={t("swNextMonth")}>
               <button
                 type="button"
                 onClick={handleNextMonth}
-                aria-label="Bulan berikutnya"
+                aria-label={t("swNextMonth")}
                 className="grid size-7 place-items-center rounded-md text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-950 dark:hover:text-slate-100 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               >
                 <ChevronRight className="size-4" />
@@ -268,7 +269,7 @@ export function TeacherScheduleWidget({
                     aria-hidden="true"
                     className={`absolute bottom-1 size-1 rounded-full ${
                       isSelected
-                        ? 'bg-white'
+                        ? 'bg-white dark:bg-slate-900'
                         : isToday
                         ? 'bg-blue-600 dark:bg-blue-400'
                         : 'bg-blue-500'
@@ -335,7 +336,7 @@ export function TeacherScheduleWidget({
                   <div className="pt-1 flex items-center justify-between gap-2">
                     {isToday ? (
                       isAttendanceDone ? (
-                        <span className="inline-flex items-center gap-2 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-2 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                           <Check className="size-4 stroke-[2.5]" />
                           <span>Presensi Selesai ({session.terisiCount}/{session.totalSiswa})</span>
                         </span>
@@ -344,21 +345,21 @@ export function TeacherScheduleWidget({
                           href={`/teacher/classes/${session.kelasId}/sessions/${selectedDate}/attendance`}
                           className="inline-flex w-full items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 px-3 py-2 text-xs font-semibold text-white transition-colors cursor-pointer h-10"
                         >
-                          <span>Catat Presensi</span>
+                          <span>{t("attOverviewRecordAttendance")}</span>
                         </Link>
                       )
                     ) : isPast ? (
                       isAttendanceDone ? (
-                        <span className="inline-flex items-center gap-2 rounded bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-2 rounded bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-2 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                           <Check className="size-4 stroke-[2.5]" />
                           <span>Selesai ({session.terisiCount}/{session.totalSiswa})</span>
                         </span>
                       ) : (
                         <Link
                           href={`/teacher/classes/${session.kelasId}/sessions/${selectedDate}/attendance`}
-                          className="inline-flex items-center justify-center rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition-colors cursor-pointer h-9"
+                          className="inline-flex items-center justify-center rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-500/15 transition-colors cursor-pointer h-9"
                         >
-                          <span>Belum Presensi</span>
+                          <span>{t("classDetailNotRecorded")}</span>
                         </Link>
                       )
                     ) : (
@@ -387,9 +388,9 @@ export function TeacherScheduleWidget({
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <Link
             href="/teacher/calendar"
-            className="inline-flex items-center text-xs font-bold text-blue-600 hover:text-blue-700 transition-colors"
+            className="inline-flex items-center text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
           >
-            <span>Buka Kalender Lengkap</span>
+            <span>{t("swOpenFullCalendar")}</span>
           </Link>
           <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium">
             {sessions.length} sesi total

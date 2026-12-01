@@ -21,9 +21,9 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
       <WaveShell>
         <div className="text-center py-2">
           {/* Warning Icon */}
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 shadow-xs">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 dark:bg-rose-500/15 shadow-xs">
             <svg
-              className="h-7 w-7 text-rose-600"
+              className="h-7 w-7 text-rose-600 dark:text-rose-400"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -38,10 +38,10 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
             </svg>
           </div>
 
-          <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 mb-2 tracking-tight">
+          <h2 className="text-xl sm:text-[22px] font-bold text-slate-900 dark:text-slate-100 mb-2 tracking-tight">
             {t('tokenInvalidTitle')}
           </h2>
-          <p className="text-sm text-slate-600 mb-6 leading-relaxed max-w-sm mx-auto">
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 leading-relaxed max-w-sm mx-auto">
             {t('tokenInvalidDesc')}
           </p>
 

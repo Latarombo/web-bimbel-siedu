@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { QuickAssessmentModal } from "@/components/teacher/classes/quick-assessment-modal";
@@ -82,6 +83,7 @@ export function TeacherGradesView({
   initialTab = "tugas",
   stats,
 }: TeacherGradesViewProps) {
+  const t = useTranslations("teacher");
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"tugas" | "murid">(initialTab);
   const [isAssessmentModalOpen, setIsAssessmentModalOpen] = useState(false);
@@ -99,24 +101,24 @@ export function TeacherGradesView({
   const [studentPage, setStudentPage] = useState(1);
 
   const classFilterOptions = useMemo(() => [
-    { value: "all", label: "Semua Kelas" },
+    { value: "all", label: t("allClasses") },
     ...classes.map((c) => ({
       value: String(c.id),
       label: `${c.nama} · ${c.jenjang}`,
     })),
-  ], [classes]);
+  ], [classes, t]);
 
   const assessmentStatusOptions = useMemo(() => [
-    { value: "all", label: "Semua Status" },
-    { value: "terbit", label: "Diterbitkan" },
-    { value: "draf", label: "Draf" },
-  ], []);
+    { value: "all", label: t("gradesViewAllStatuses") },
+    { value: "terbit", label: t("gradesViewPublishedLabel") },
+    { value: "draf", label: t("gradesViewDraftLabel") },
+  ], [t]);
 
   const studentGradeStatusOptions = useMemo(() => [
-    { value: "all", label: "Semua Siswa" },
-    { value: "sudah", label: "Sudah Dinilai" },
-    { value: "belum", label: "Belum Ada Nilai" },
-  ], []);
+    { value: "all", label: t("gradesViewAllStudents") },
+    { value: "sudah", label: t("gradesViewGradedFilter") },
+    { value: "belum", label: t("gradesViewUngradedFilter") },
+  ], [t]);
 
   // Filtered Assessments
   const filteredAssessments = useMemo(() => {
@@ -189,10 +191,10 @@ export function TeacherGradesView({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
-            Penilaian & Nilai
+            {t("gradesViewTitle")}
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-            Kelola asesmen kelas, input capaian belajar, dan pantau rekapitulasi nilai murid.
+            {t("gradesViewDescription")}
           </p>
         </div>
 
@@ -202,7 +204,7 @@ export function TeacherGradesView({
             onClick={() => setIsAssessmentModalOpen(true)}
             className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] transition-all cursor-pointer"
           >
-            <span>Buat Tugas Baru</span>
+            <span>{t("gradesViewNewTask")}</span>
           </button>
         </div>
       </div>
@@ -213,7 +215,10 @@ export function TeacherGradesView({
           <div className="flex items-center gap-2">
             <span className="size-2 rounded-full bg-amber-500 animate-pulse shrink-0" />
             <p className="font-medium">
-              Terdapat <b>{stats.studentsUngraded} siswa</b> yang belum dinilai pada asesmen aktif.
+              {t.rich("gradesViewUngradedBanner", {
+                count: stats.studentsUngraded,
+                b: (chunks) => <b>{chunks}</b>,
+              })}
             </p>
           </div>
           <button
@@ -221,7 +226,7 @@ export function TeacherGradesView({
             onClick={() => setActiveTab("murid")}
             className="font-bold text-amber-800 dark:text-amber-300 hover:underline shrink-0 cursor-pointer"
           >
-            Buka Rekap Siswa →
+            {t("gradesViewOpenStudentRecap")}
           </button>
         </div>
       )}
@@ -229,12 +234,12 @@ export function TeacherGradesView({
       {/* 3. Propify Underline Tab Switcher with sliding animation */}
       <UnderlineTabs
         tabs={[
-          { id: "tugas", label: "Asesmen Kelas" },
-          { id: "murid", label: "Rekap Nilai Siswa" },
+          { id: "tugas", label: t("gradesViewTabAssessments") },
+          { id: "murid", label: t("gradesViewTabStudents") },
         ]}
         activeTab={activeTab}
         onChange={setActiveTab}
-        ariaLabel="Tabs Penilaian"
+        ariaLabel={t("gradesViewTabsAria")}
         layoutId="teacher-grades-tabs"
       />
 
@@ -247,22 +252,22 @@ export function TeacherGradesView({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {/* Search input */}
-              <div className="relative">
+              <div className="relative w-full sm:w-72">
                 <label htmlFor="search-assessment" className="sr-only">
-                  Cari nama tugas atau kelas
+                  {t("gradesViewSearchTaskLabel")}
                 </label>
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none" aria-hidden="true" />
                 <input
                   id="search-assessment"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari nama tugas atau kelas…"
+                  placeholder={t("gradesViewSearchTaskPlaceholder")}
                   value={assessmentSearch}
                   onChange={(e) => {
                     setAssessmentSearch(e.target.value);
                     setAssessmentPage(1);
                   }}
-                  className="h-10 sm:h-9 w-full sm:w-72 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                  className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
                 />
                 {assessmentSearch ? (
                   <button
@@ -271,8 +276,8 @@ export function TeacherGradesView({
                       setAssessmentSearch("");
                       setAssessmentPage(1);
                     }}
-                    aria-label="Hapus filter tugas atau kelas"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    aria-label={t("gradesViewClearTaskSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -287,7 +292,7 @@ export function TeacherGradesView({
                   setAssessmentPage(1);
                 }}
                 options={classFilterOptions}
-                ariaLabel="Filter kelas asesmen"
+                ariaLabel={t("gradesViewFilterClassAria")}
                 size="sm"
               />
 
@@ -299,7 +304,7 @@ export function TeacherGradesView({
                   setAssessmentPage(1);
                 }}
                 options={assessmentStatusOptions}
-                ariaLabel="Filter status publikasi asesmen"
+                ariaLabel={t("gradesViewFilterStatusAria")}
                 size="sm"
               />
             </div>
@@ -311,26 +316,26 @@ export function TeacherGradesView({
             <div
               tabIndex={0}
               role="region"
-              aria-label="Tabel rekap tugas dan asesmen kelas"
+              aria-label={t("gradesViewAssessmentTableAria")}
               className="hidden md:block overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-brand/30"
             >
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                    <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
-                    <th scope="col" className="sticky left-12 z-20 min-w-[160px] max-w-[240px] bg-blue-100 dark:bg-blue-950 py-3 px-4 sm:px-6 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">Nama Asesmen</th>
-                    <th scope="col" className="py-3 px-4 whitespace-nowrap">Kelas</th>
-                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Tanggal</th>
-                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Siswa Dinilai</th>
-                    <th scope="col" className="py-3 px-4 text-center whitespace-nowrap">Status</th>
-                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                    <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
+                    <th scope="col" className="sticky left-12 z-20 min-w-[160px] max-w-[240px] bg-blue-100 dark:bg-blue-950 py-3 px-4 sm:px-6 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">{t("gradesViewAssessmentNameColumn")}</th>
+                    <th scope="col" className="py-3 px-4 whitespace-nowrap">{t("gradesViewClassColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">{t("gradesViewDateColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">{t("gradesViewGradedStudentsColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-center whitespace-nowrap">{t("status")}</th>
+                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {paginatedAssessments.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-12 text-center text-slate-600 dark:text-slate-400 text-sm">
-                        Tidak ada asesmen yang sesuai dengan filter pencarian.
+                        {t("gradesViewNoAssessmentMatch")}
                       </td>
                     </tr>
                   ) : (
@@ -373,7 +378,7 @@ export function TeacherGradesView({
                           {/* 6. Status (1 Data) */}
                           <td className="py-3 px-4 text-center whitespace-nowrap">
                             <Badge tone={a.draf ? "amber" : "emerald"}>
-                              {a.draf ? "Draf" : "Terbit"}
+                              {a.draf ? t("gradesViewBadgeDraft") : t("gradesViewBadgePublished")}
                             </Badge>
                           </td>
 
@@ -382,16 +387,16 @@ export function TeacherGradesView({
                             <div className="flex items-center justify-end gap-1">
                               <TableActionIconLink
                                 href={`/teacher/classes/${a.kelasId}`}
-                                ariaLabel={`Buka detail kelas ${a.kelasNama}`}
-                                tooltip="Buka Detail Kelas"
+                                ariaLabel={t("gradesViewOpenClassAria", { class: a.kelasNama })}
+                                tooltip={t("gradesViewOpenClass")}
                               >
                                 <Eye className="size-4" aria-hidden="true" />
                               </TableActionIconLink>
 
                               <TableActionIconLink
                                 href={`/teacher/grades/assessment/${a.id}`}
-                                ariaLabel={`Input nilai ${a.nama}`}
-                                tooltip="Input Nilai Asesmen"
+                                ariaLabel={t("gradesViewEnterAssessmentGradeAria", { name: a.nama })}
+                                tooltip={t("gradesViewEnterAssessmentGrade")}
                                 tone="primary"
                               >
                                 <ClipboardCheck className="size-4" aria-hidden="true" />
@@ -410,7 +415,7 @@ export function TeacherGradesView({
             <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {paginatedAssessments.length === 0 ? (
                 <div className="py-12 text-center text-slate-600 dark:text-slate-400 text-sm px-4">
-                  Tidak ada asesmen yang sesuai dengan filter pencarian.
+                  {t("gradesViewNoAssessmentMatch")}
                 </div>
               ) : (
                 paginatedAssessments.map((a, idx) => {
@@ -441,7 +446,7 @@ export function TeacherGradesView({
 
                         <div className="shrink-0">
                           <Badge tone={a.draf ? "amber" : "emerald"}>
-                            {a.draf ? "Draf" : "Terbit"}
+                            {a.draf ? t("gradesViewBadgeDraft") : t("gradesViewBadgePublished")}
                           </Badge>
                         </div>
                       </div>
@@ -455,7 +460,7 @@ export function TeacherGradesView({
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-xs font-semibold">
                             <span className="text-slate-900 dark:text-slate-100 tabular-nums">
-                              {a.countDinilai}/{a.totalSiswa} Siswa dinilai
+                              {t("gradesViewGradedProgress", { graded: a.countDinilai, total: a.totalSiswa })}
                             </span>
                             <span className="text-slate-600 dark:text-slate-400 tabular-nums">{pct}%</span>
                           </div>
@@ -475,14 +480,14 @@ export function TeacherGradesView({
                           className="flex-1 h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors"
                         >
                           <BookOpen className="size-4" aria-hidden="true" />
-                          <span>Detail</span>
+                          <span>{t("gradesViewDetail")}</span>
                         </Link>
                         <Link
                           href={`/teacher/grades/assessment/${a.id}`}
                           className="flex-1 h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors"
                         >
                           <FileEdit className="size-4" aria-hidden="true" />
-                          <span>Input Nilai</span>
+                          <span>{t("gradesViewEnterGrade")}</span>
                         </Link>
                       </div>
                     </div>
@@ -497,7 +502,7 @@ export function TeacherGradesView({
               totalPages={totalAssessmentPages}
               totalItems={filteredAssessments.length}
               itemsPerPage={ITEMS_PER_PAGE}
-              itemLabel="asesmen"
+              itemLabel={t("gradesViewItemAssessments")}
               onPageChange={setAssessmentPage}
             />
           </div>
@@ -513,22 +518,22 @@ export function TeacherGradesView({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
               {/* Search input */}
-              <div className="relative">
+              <div className="relative w-full sm:w-72">
                 <label htmlFor="search-student-grade" className="sr-only">
-                  Cari nama siswa atau kelas
+                  {t("gradesViewSearchStudentLabel")}
                 </label>
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 pointer-events-none" aria-hidden="true" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400 dark:text-slate-500 pointer-events-none" aria-hidden="true" />
                 <input
                   id="search-student-grade"
                   type="search"
                   autoComplete="off"
-                  placeholder="Cari nama siswa atau kelas…"
+                  placeholder={t("gradesViewSearchStudentPlaceholder")}
                   value={studentSearch}
                   onChange={(e) => {
                     setStudentSearch(e.target.value);
                     setStudentPage(1);
                   }}
-                  className="h-10 sm:h-9 w-full sm:w-72 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+                  className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
                 />
                 {studentSearch ? (
                   <button
@@ -537,8 +542,8 @@ export function TeacherGradesView({
                       setStudentSearch("");
                       setStudentPage(1);
                     }}
-                    aria-label="Hapus filter nama siswa atau kelas"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
+                    aria-label={t("gradesViewClearStudentSearch")}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer"
                   >
                     <X className="size-3.5" aria-hidden="true" />
                   </button>
@@ -553,7 +558,7 @@ export function TeacherGradesView({
                   setStudentPage(1);
                 }}
                 options={classFilterOptions}
-                ariaLabel="Filter kelas siswa"
+                ariaLabel={t("gradesViewFilterStudentClassAria")}
                 size="sm"
               />
 
@@ -565,7 +570,7 @@ export function TeacherGradesView({
                   setStudentPage(1);
                 }}
                 options={studentGradeStatusOptions}
-                ariaLabel="Filter status nilai siswa"
+                ariaLabel={t("gradesViewFilterStudentGradeAria")}
                 size="sm"
               />
             </div>
@@ -577,26 +582,26 @@ export function TeacherGradesView({
             <div
               tabIndex={0}
               role="region"
-              aria-label="Tabel rekap nilai siswa per kelas"
+              aria-label={t("gradesViewStudentTableAria")}
               className="hidden md:block overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-brand/30"
             >
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
-                    <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">No</th>
-                    <th scope="col" className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-blue-100 dark:bg-blue-950 py-3 px-4 sm:px-6 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">Siswa</th>
-                    <th scope="col" className="py-3 px-4 whitespace-nowrap">Kelas</th>
-                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Tugas Dinilai</th>
-                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Rata-rata Nilai</th>
-                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">Terakhir Dinilai</th>
-                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">Aksi</th>
+                    <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
+                    <th scope="col" className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-blue-100 dark:bg-blue-950 py-3 px-4 sm:px-6 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">{t("gradesViewStudentColumn")}</th>
+                    <th scope="col" className="py-3 px-4 whitespace-nowrap">{t("gradesViewClassColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">{t("gradesViewGradedTasksColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">{t("gradesViewAverageColumn")}</th>
+                    <th scope="col" className="py-3 px-4 text-right whitespace-nowrap">{t("gradesViewLastGradedColumn")}</th>
+                    <th scope="col" className="sticky right-0 z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {paginatedStudents.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="py-12 text-center text-slate-600 dark:text-slate-400 text-sm">
-                        Tidak ada siswa yang sesuai dengan filter pencarian.
+                        {t("gradesViewNoStudentMatch")}
                       </td>
                     </tr>
                   ) : (
@@ -628,9 +633,9 @@ export function TeacherGradesView({
                           {/* 4. Tugas Dinilai */}
                           <td className="py-3 px-4 text-right tabular-nums text-slate-900 dark:text-slate-100 font-medium whitespace-nowrap">
                             {s.jumlahNilai > 0 ? (
-                              <span>{s.jumlahNilai} tugas</span>
+                              <span>{t("gradesViewTaskCount", { count: s.jumlahNilai })}</span>
                             ) : (
-                              <span className="text-slate-400 dark:text-slate-500">0 tugas</span>
+                              <span className="text-slate-400 dark:text-slate-500">{t("gradesViewTaskCount", { count: 0 })}</span>
                             )}
                           </td>
 
@@ -642,7 +647,7 @@ export function TeacherGradesView({
                               </span>
                             ) : (
                               <span className="text-xs text-slate-400 dark:text-slate-500">
-                                Belum dinilai
+                                {t("gradesViewNotGraded")}
                               </span>
                             )}
                           </td>
@@ -657,8 +662,12 @@ export function TeacherGradesView({
                             <div className="flex items-center justify-end gap-1">
                               <TableActionIconLink
                                 href={`/teacher/grades/${s.id}`}
-                                ariaLabel={`${s.jumlahNilai === 0 ? "Input" : "Kelola"} nilai ${s.nama}`}
-                                tooltip={s.jumlahNilai === 0 ? "Input Nilai" : "Kelola Nilai"}
+                                ariaLabel={
+                                  s.jumlahNilai === 0
+                                    ? t("gradesViewEnterStudentGradeAria", { name: s.nama })
+                                    : t("gradesViewManageStudentGradeAria", { name: s.nama })
+                                }
+                                tooltip={s.jumlahNilai === 0 ? t("gradesViewEnterGrade") : t("gradesViewManageGrade")}
                                 tone="primary"
                               >
                                 {s.jumlahNilai === 0 ? (
@@ -681,7 +690,7 @@ export function TeacherGradesView({
             <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
               {paginatedStudents.length === 0 ? (
                 <div className="py-12 text-center text-slate-600 dark:text-slate-400 text-sm px-4">
-                  Tidak ada siswa yang sesuai dengan filter pencarian.
+                  {t("gradesViewNoStudentMatch")}
                 </div>
               ) : (
                 paginatedStudents.map((s, idx) => {
@@ -719,7 +728,7 @@ export function TeacherGradesView({
                             {s.rataRata != null ? s.rataRata : "—"}
                           </span>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-                            {s.rataRata != null ? "Rata-rata kumulatif" : "Belum dinilai"}
+                            {s.rataRata != null ? t("gradesViewCumulativeAverage") : t("gradesViewNotGraded")}
                           </span>
                         </div>
 
@@ -728,7 +737,7 @@ export function TeacherGradesView({
                             Tugas Dinilai
                           </span>
                           <span className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums text-sm">
-                            {s.jumlahNilai} tugas
+                            {t("gradesViewTaskCount", { count: s.jumlahNilai })}
                           </span>
                           <span className="text-[10px] text-slate-500 dark:text-slate-400 block tabular-nums">
                             {s.nilaiTerakhir ? formatDate(s.nilaiTerakhir) : "—"}
@@ -741,7 +750,7 @@ export function TeacherGradesView({
                         href={`/teacher/grades/${s.id}`}
                         className="w-full h-10 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 flex items-center justify-center text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-colors"
                       >
-                        <span>{s.jumlahNilai === 0 ? "Input Nilai" : "Kelola"}</span>
+                        <span>{s.jumlahNilai === 0 ? t("gradesViewEnterGrade") : t("gradesViewManage")}</span>
                       </Link>
                     </div>
                   );
@@ -755,7 +764,7 @@ export function TeacherGradesView({
               totalPages={totalStudentPages}
               totalItems={filteredStudents.length}
               itemsPerPage={ITEMS_PER_PAGE}
-              itemLabel="siswa"
+              itemLabel={t("gradesViewItemStudents")}
               onPageChange={setStudentPage}
             />
           </div>

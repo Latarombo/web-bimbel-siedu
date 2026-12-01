@@ -45,10 +45,10 @@ export default function GuruProfilForm({
         />
       </Field>
       {state.error ? (
-        <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{state.error}</p>
+        <p className="rounded-xl bg-red-50 dark:bg-red-500/10 px-3 py-2 text-sm text-red-700 dark:text-red-300" role="alert">{state.error}</p>
       ) : null}
       {state.ok && !state.error ? (
-        <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700" role="status">{t("profileSaved")}</p>
+        <p className="rounded-xl bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300" role="status">{t("profileSaved")}</p>
       ) : null}
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={pending}>{pending ? t("saving") : t("saveProfile")}</Button>

@@ -47,16 +47,16 @@ export function RingProgres({
 
     const textColor = isLight
         ? tone === 'emerald'
-            ? 'text-emerald-700'
+            ? 'text-emerald-700 dark:text-emerald-300'
             : tone === 'blue'
-              ? 'text-blue-700'
+              ? 'text-blue-700 dark:text-blue-300'
               : tone === 'gold'
-                ? 'text-amber-700'
-                : 'text-amber-700'
+                ? 'text-amber-700 dark:text-amber-300'
+                : 'text-amber-700 dark:text-amber-300'
         : tone === 'emerald'
           ? 'text-emerald-200'
           : tone === 'blue'
-            ? 'text-blue-100'
+            ? 'text-blue-100 dark:text-blue-200'
             : tone === 'gold'
               ? 'text-amber-200'
               : 'text-amber-300';

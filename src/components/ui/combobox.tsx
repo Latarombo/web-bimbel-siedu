@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { useFieldContext } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -49,14 +50,15 @@ export function Combobox({
   defaultValue = "",
   onValueChange,
   options,
-  placeholder = "Pilih opsi…",
-  searchPlaceholder = "Ketik untuk mencari…",
-  emptyText = "Tidak ada data yang cocok.",
+  placeholder,
+  searchPlaceholder,
+  emptyText,
   disabled = false,
   required = false,
   className,
   portal,
 }: ComboboxProps) {
+  const t = useTranslations("common");
   const ctx = useFieldContext();
   const listboxId = React.useId();
   const resolvedId = id ?? ctx?.id;
@@ -123,10 +125,10 @@ export function Combobox({
                 !selectedOption && "text-slate-400 dark:text-slate-500"
               )}
             >
-              {selectedOption ? selectedOption.label : placeholder}
+              {selectedOption ? selectedOption.label : (placeholder ?? t("selectPlaceholder"))}
             </span>
             <ChevronsUpDown
-              className="size-4 shrink-0 text-slate-400"
+              className="size-4 shrink-0 text-slate-400 dark:text-slate-500"
               aria-hidden="true"
             />
           </button>
@@ -138,9 +140,9 @@ export function Combobox({
           className="w-[var(--radix-popover-trigger-width)] min-w-[14rem] p-0"
         >
           <Command>
-            <CommandInput placeholder={searchPlaceholder} />
+            <CommandInput placeholder={searchPlaceholder ?? t("searchOptions")} />
             <CommandList id={listboxId}>
-              <CommandEmpty>{emptyText}</CommandEmpty>
+              <CommandEmpty>{emptyText ?? t("noMatchingOptions")}</CommandEmpty>
               <CommandGroup>
                 {options.map((opt) => {
                   const isSelected = opt.value === currentValue;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { Search, X } from "lucide-react";
 
@@ -30,6 +31,7 @@ export function TeacherQuickSearch({
   classes,
   students,
 }: TeacherQuickSearchProps) {
+  const t = useTranslations("teacher");
   const router = useRouter();
   const [query, setQuery] = useState("");
 
@@ -98,13 +100,13 @@ export function TeacherQuickSearch({
       >
         {/* Search Input Bar */}
         <div className="flex items-center border-b border-slate-200 dark:border-slate-800 px-4 py-3 bg-white dark:bg-slate-900">
-          <Search className="size-5 text-slate-400 shrink-0 mr-3" aria-hidden="true" />
+          <Search className="size-5 text-slate-400 dark:text-slate-500 shrink-0 mr-3" aria-hidden="true" />
           <input
             id="quick-search-title"
             type="search"
             autoFocus
-            aria-label="Cari siswa atau rombongan belajar"
-            placeholder="Cari siswa atau kelas…"
+            aria-label={t("tQuickSearchAria")}
+            placeholder={t("tQuickSearchPlaceholder")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="w-full bg-transparent text-base sm:text-sm text-slate-950 dark:text-slate-50 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus-visible:outline-none"
@@ -113,8 +115,8 @@ export function TeacherQuickSearch({
             <button
               type="button"
               onClick={() => setQuery("")}
-              aria-label="Hapus kata kunci pencarian"
-              className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              aria-label={t("classDetailClearStudentSearch")}
+              className="text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 p-1 rounded-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
             >
               <X className="size-4" aria-hidden="true" />
             </button>
@@ -193,7 +195,7 @@ export function TeacherQuickSearch({
         {/* Footer Hint */}
         <div className="border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 px-4 py-2 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
           <span>Tekan ESC untuk menutup</span>
-          <span>Pilih hasil untuk membuka detail</span>
+          <span>{t("tQuickSearchHint")}</span>
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Sun, Moon } from 'lucide-react';
 import { SimpleTooltip } from '@/components/ui/tooltip';
 
@@ -31,6 +31,7 @@ export function TeacherThemeSwitch({
   isCollapsed = false,
   className = '',
 }: TeacherThemeSwitchProps) {
+  const t = useTranslations("teacher");
   const locale = useLocale();
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
@@ -88,18 +89,18 @@ export function TeacherThemeSwitch({
     <div
       className={`flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-800/80 p-1 text-xs font-semibold transition-colors ${className}`}
       role="group"
-      aria-label="Pengaturan Tema"
+      aria-label={t("tThemeSettings")}
     >
       <button
         type="button"
         onClick={() => setAppTheme('light')}
         className={`flex flex-1 items-center justify-center gap-2 rounded-md py-1 px-2 transition-all cursor-pointer ${
           isLightActive
-            ? 'bg-white text-slate-900 shadow-2xs font-bold'
+            ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs font-bold'
             : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
         }`}
       >
-        <Sun className={`size-4 ${isLightActive ? 'text-amber-500' : 'text-slate-400'}`} />
+        <Sun className={`size-4 ${isLightActive ? 'text-amber-500' : 'text-slate-400 dark:text-slate-500'}`} />
         <span>{lightLabel}</span>
       </button>
 
@@ -112,7 +113,7 @@ export function TeacherThemeSwitch({
             : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
         }`}
       >
-        <Moon className={`size-4 ${isDarkActive ? 'text-blue-400' : 'text-slate-400'}`} />
+        <Moon className={`size-4 ${isDarkActive ? 'text-blue-400' : 'text-slate-400 dark:text-slate-500'}`} />
         <span>{darkLabel}</span>
       </button>
     </div>

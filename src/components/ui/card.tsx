@@ -8,7 +8,7 @@ export function Card({
 }) {
     return (
         <div
-            className={`rounded-xl border border-slate-200/80 bg-surface shadow-sm transition-shadow ${className}`}
+            className={`rounded-xl border border-slate-200/80 dark:border-slate-800/80 bg-surface shadow-sm transition-shadow ${className}`}
         >
             {children}
         </div>

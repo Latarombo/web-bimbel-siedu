@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations, useLocale } from "next-intl";
 import { rupiah } from "@/lib/format/format";
 import type { PaymentStats } from "./payment-types";
 
@@ -8,12 +9,14 @@ interface Props {
 }
 
 export function PaymentSummaryStrip({ stats }: Props) {
+  const t = useTranslations("parent");
+  const locale = useLocale();
   const hasOverdue = stats.overdueCount > 0;
   const isUrgent =
     stats.daysUntilEarliestDue !== null && stats.daysUntilEarliestDue <= 3;
 
   const dueLabel = stats.earliestDueDate
-    ? new Date(stats.earliestDueDate).toLocaleDateString("id-ID", {
+    ? new Date(stats.earliestDueDate).toLocaleDateString(locale === "en" ? "en-US" : "id-ID", {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -25,13 +28,13 @@ export function PaymentSummaryStrip({ stats }: Props) {
       {/* 1. Total Tagihan Aktif */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs">
         <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-          Total Tagihan Aktif
+          {t("totalActiveBills")}
         </span>
         <p className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
           {rupiah(stats.totalPendingAmount)}
         </p>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          {stats.totalPendingCount} tagihan belum lunas
+          {t("billsUnpaid", { count: stats.totalPendingCount })}
         </p>
       </div>
 
@@ -54,7 +57,7 @@ export function PaymentSummaryStrip({ stats }: Props) {
                 : "text-slate-500 dark:text-slate-400"
           }`}
         >
-          Jatuh Tempo Terdekat
+          {t("nearestDue")}
         </span>
         <p
           className={`mt-2 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums ${
@@ -66,10 +69,10 @@ export function PaymentSummaryStrip({ stats }: Props) {
           }`}
         >
           {hasOverdue
-            ? `${stats.overdueCount} Tagihan Terlambat`
+            ? t("billsOverdue", { count: stats.overdueCount })
             : stats.earliestDueDate
               ? dueLabel
-              : "Semua Aman"}
+              : t("dashAllClear")}
         </p>
         <p
           className={`mt-1 text-xs ${
@@ -81,27 +84,27 @@ export function PaymentSummaryStrip({ stats }: Props) {
           }`}
         >
           {hasOverdue
-            ? "Segera selesaikan untuk menghindari pembatalan kelas"
+            ? t("settleNow")
             : isUrgent && stats.daysUntilEarliestDue !== null
               ? stats.daysUntilEarliestDue === 0
-                ? "Jatuh tempo hari ini"
-                : `Jatuh tempo dalam ${stats.daysUntilEarliestDue} hari lagi`
+                ? t("billDueToday")
+                : t("dueInDays", { n: stats.daysUntilEarliestDue })
               : stats.earliestDueDate
-                ? `Batas waktu: ${dueLabel}`
-                : "Tidak ada tagihan mendesak saat ini"}
+                ? t("deadlinePrefix", { date: dueLabel })
+                : t("noUrgentBills")}
         </p>
       </div>
 
       {/* 3. Total Terbayar */}
       <div className="rounded-2xl border border-slate-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-2xs">
         <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-          Total Terbayar
+          {t("totalPaid")}
         </span>
         <p className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
           {rupiah(stats.totalPaidAmount)}
         </p>
         <p className="mt-1 text-xs text-emerald-700 dark:text-emerald-400">
-          {stats.totalPaidCount} pembayaran selesai
+          {t("paymentsCompleted", { count: stats.totalPaidCount })}
         </p>
       </div>
     </section>

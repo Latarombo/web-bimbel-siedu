@@ -13,7 +13,6 @@ import { ringkasanRuanganJadwal } from '@/lib/format/ruangan';
 import { resolveLokasiKelas } from '@/lib/kelas-konten';
 import { midtransConfigured, snapStatus, isFinalStatus } from '@/lib/midtrans';
 import {
-    ORDER_ID,
     terapkanStatusMidtrans,
     tagihanBerikutinya,
 } from '@/lib/services/pembayaran';
@@ -22,18 +21,14 @@ import { ClassTicket } from '@/components/parent/class-ticket';
 export const dynamic = 'force-dynamic';
 
 // C5 — Halaman kembali (finish URL Midtrans) + ringkasan status & Tiket Kelas. Webhook adalah
-// sumber kebenaran; halaman ini hanya menyegar satu transaksi kalau Midtrans
-// mengirim order_id & statusnya final (praktik SNAP yang disarankan — webhook
-// bisa tertunda beberapa detik). Lookup sekali per halaman, bukan polling.
+// sumber kebenaran; halaman ini hanya menyegarkan satu transaksi lewat lookup status ke
+// gateway (webhook bisa tertunda beberapa detik). Order id diambil dari baris tagihan dan
+// status hanya dari respons gateway: query string tidak boleh menentukan status apa pun.
+// Lookup sekali per halaman, bukan polling.
 
 type Props = {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{
-        pembayaran?: string;
-        status?: string;
-        order_id?: string;
-        transaction_status?: string;
-    }>;
+    searchParams: Promise<{ pembayaran?: string }>;
 };
 
 export default async function PaymentResultPage({
@@ -43,8 +38,8 @@ export default async function PaymentResultPage({
     const tr = await getTranslations('parent');
 
     function labelBerikutnya(b: { tipe: string; cicilanKe: number | null }) {
-        if (b.tipe === 'cicilan') return `cicilan ke-${b.cicilanKe}`;
-        return b.tipe === 'dp' ? tr('text077') : 'pembayaran';
+        if (b.tipe === 'cicilan') return tr('billTypeInstallment', { n: b.cicilanKe ?? 1 });
+        return b.tipe === 'dp' ? tr('text077') : tr('paymentNoun');
     }
 
     const locale = await getLocale();
@@ -78,12 +73,14 @@ export default async function PaymentResultPage({
     const bill = bills.find((b) => b.id === pembayaranId) ?? bills[0] ?? null;
     if (!bill) redirect({ href: `/enrollments/${pid}`, locale });
 
-    const orderId = sp.order_id || bill.referensiGateway || ORDER_ID(bill.id);
-
-    // Segarkan dari gateway (hanya status final, hanya transaksi ini).
-    if (midtransConfigured()) {
+    // Order id HANYA dari baris tagihan yang kepemilikannya sudah dicek di atas, dan status
+    // HANYA dari respons gateway. Query string (?order_id, ?transaction_status) tidak
+    // menentukan apa pun: order_id sembarang bisa menyentuh tagihan keluarga lain, sedangkan
+    // status kiriman klien bisa melunaskan tagihan tanpa uang berpindah.
+    const orderId = bill.referensiGateway;
+    if (midtransConfigured() && orderId) {
         try {
-            const st = sp.transaction_status || (await snapStatus(orderId));
+            const st = await snapStatus(orderId);
             if (st && isFinalStatus(st))
                 await terapkanStatusMidtrans(orderId, st);
         } catch (e) {
@@ -105,7 +102,7 @@ export default async function PaymentResultPage({
     const isTerdaftar = pSegar?.status === 'terdaftar';
     const label =
         segar.tipe === 'cicilan'
-            ? `Cicilan ke-${segar.cicilanKe}`
+            ? tr('billTypeInstallment', { n: segar.cicilanKe ?? 1 })
             : segar.tipe === 'dp'
               ? tr('text045')
               : tr('text046');
@@ -133,8 +130,8 @@ export default async function PaymentResultPage({
           )
         : [];
 
-    const subjectName = kelasItem?.mapel ?? `Kelas #${p.kelasId}`;
-    const teacherName = guruRows[0]?.name ?? 'Pengajar Siedu';
+    const subjectName = kelasItem?.mapel ?? tr('classFallback', { id: p.kelasId });
+    const teacherName = guruRows[0]?.name ?? tr('teacherFallback');
 
     return (
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-10 space-y-8">
@@ -144,10 +141,10 @@ export default async function PaymentResultPage({
                     <p
                         className={`mx-auto grid size-12 place-items-center rounded-full text-2xl font-black ${
                             ok
-                                ? 'bg-emerald-100 text-emerald-700'
+                                ? 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                                 : gagal
-                                  ? 'bg-rose-100 text-rose-700'
-                                  : 'bg-amber-100 text-amber-700'
+                                  ? 'bg-rose-100 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                                  : 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         }`}
                         aria-hidden="true"
                     >
@@ -187,14 +184,14 @@ export default async function PaymentResultPage({
 
                     {/* Penjelasan tenang untuk tagihan cicilan berikutnya (jika ada) */}
                     {ok && isTerdaftar && tagihanLagi ? (
-                        <div className="mt-5 rounded-2xl border border-blue-200/80 bg-blue-50/70 p-4 text-left max-w-lg mx-auto">
+                        <div className="mt-5 rounded-2xl border border-blue-200/80 dark:border-blue-500/30 bg-blue-50/70 dark:bg-blue-500/10 p-4 text-left max-w-lg mx-auto">
                             <div className="flex items-center gap-2">
                                 <span className="size-2 rounded-full bg-blue-600 shrink-0" />
-                                <p className="text-xs font-bold text-blue-950 uppercase tracking-wider">
+                                <p className="text-xs font-bold text-blue-950 dark:text-blue-200 uppercase tracking-wider">
                                     {tr('nextInstallmentTitle')}
                                 </p>
                             </div>
-                            <p className="mt-1.5 text-xs text-blue-900 leading-relaxed">
+                            <p className="mt-1.5 text-xs text-blue-900 dark:text-blue-300 leading-relaxed">
                                 {tr('nextInstallmentNote', {
                                     installment: labelBerikutnya(tagihanLagi),
                                     amount: rupiah(Number(tagihanLagi.jumlah)),

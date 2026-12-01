@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useMemo, useState, useTransition } from 'react';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -59,6 +60,8 @@ function OrangTuaForm({
   onSuccess: () => void;
 }) {
   const [isPendingTransition, startTransition] = useTransition();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [state, formAction, pending] = useActionState(
     async (prev: AdminState, formData: FormData) => {
       const res = await saveOrangTuaAdmin(prev, formData);
@@ -83,11 +86,11 @@ function OrangTuaForm({
       noValidate
     >
       {parent ? <input type="hidden" name="user_id" value={parent.id} /> : null}
-      <Field label="Nama Orang Tua" required error={err('nama')}>
+      <Field label={t('parentName')} required error={err('nama')}>
         <Input name="nama" required maxLength={100} defaultValue={parent?.nama ?? ''} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Nomor Telepon" required error={err('nomor_telepon')}>
+        <Field label={tf('common.phoneNumber')} required error={err('nomor_telepon')}>
           <Input
             name="nomor_telepon"
             type="tel"
@@ -102,15 +105,15 @@ function OrangTuaForm({
             }}
           />
         </Field>
-        <Field label="Email" required error={err('email')}>
+        <Field label={tf('common.email')} required error={err('email')}>
           <Input type="email" name="email" required maxLength={255} defaultValue={parent?.email ?? ''} />
         </Field>
       </div>
-      <Field label="Alamat Lengkap" error={err('alamat')}>
-        <Input name="alamat" maxLength={500} placeholder="Jalan, RT/RW, Kelurahan, Kota" defaultValue={parent?.alamat ?? ''} />
+      <Field label={tf('common.fullAddress')} error={err('alamat')}>
+        <Input name="alamat" maxLength={500} placeholder={tf('common.addressPlaceholder')} defaultValue={parent?.alamat ?? ''} />
       </Field>
       <Field
-        label={parent ? 'Password baru (kosongkan bila tidak ganti)' : 'Password'}
+        label={parent ? tf('guru.passwordNew') : tf('guru.password')}
         required={!parent}
         error={err('password')}
       >
@@ -120,7 +123,7 @@ function OrangTuaForm({
           minLength={8}
           maxLength={72}
           required={!parent}
-          placeholder="Minimal 8 karakter"
+          placeholder={tf('guru.passwordHint')}
         />
       </Field>
       {state.error ? (
@@ -130,7 +133,7 @@ function OrangTuaForm({
       ) : null}
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Menyimpan…' : 'Simpan'}
+          {isSubmitting ? tf('common.saving') : tf('common.save')}
         </Button>
       </div>
     </form>
@@ -139,6 +142,8 @@ function OrangTuaForm({
 
 export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
   const router = useRouter();
+  const t = useTranslations('admin');
+  const tf = useTranslations('adminForms');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{
@@ -195,8 +200,8 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Data Orang Tua"
-        description="Kelola akun wali murid, kontak darurat, alamat lengkap, dan profil anak terkait."
+        title={t('parentsTitle')}
+        description={t('parentsDesc')}
       />
 
       <AdminTableShell
@@ -205,23 +210,23 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari orang tua, kontak, atau anak…"
-        searchAriaLabel="Cari orang tua"
-        tableAriaLabel="Tabel data orang tua"
+        searchPlaceholder={t('parentsSearch')}
+        searchAriaLabel={t('parentsSearchAria')}
+        tableAriaLabel={t('parentsTableAria')}
         minWidthClass="min-w-[880px]"
         totalRawCount={parents.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="orang tua"
+        itemLabel={t('parentsItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setPage(1);
         }}
-        emptyTitle="Belum ada data orang tua"
-        emptyDescription="Tambahkan akun orang tua atau tunggu pendaftar baru."
+        emptyTitle={t('parentsEmptyTitle')}
+        emptyDescription={t('parentsEmptyDesc')}
         toolbarRight={
           <button
             type="button"
@@ -231,20 +236,20 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             }}
             className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-xs sm:text-sm font-semibold text-white shadow-2xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
           >
-            Tambah Orang Tua
+            {t('addParent')}
           </button>
         }
         thead={
           <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
             <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[185px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Nama Orang Tua"
+                label={t('parentName')}
                 active={sort?.key === 'nama'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('nama')}
@@ -252,7 +257,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Nomor Telepon"
+                label={tf('common.phoneNumber')}
                 align="right"
                 active={sort?.key === 'telepon'}
                 dir={sort?.dir}
@@ -261,7 +266,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Email"
+                label={tf('common.email')}
                 active={sort?.key === 'email'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('email')}
@@ -269,7 +274,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Alamat Lengkap"
+                label={tf('common.fullAddress')}
                 active={sort?.key === 'alamat'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('alamat')}
@@ -277,9 +282,9 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -319,12 +324,12 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
               <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300 max-w-[260px]">
                 <TruncatedText text={p.alamat} maxWidthClass="max-w-[240px]" />
               </td>
-              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+              <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                 <div className="flex items-center justify-end gap-1">
                   <RowActionIconBtn
                     onClick={() => setDetailRow(p)}
-                    ariaLabel={`Lihat detail orang tua dan anak ${p.nama}`}
-                    title="Lihat detail orang tua & anak"
+                    ariaLabel={t('parentViewAria', { name: p.nama })}
+                    title={t('parentView')}
                   >
                     <Eye className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
@@ -333,15 +338,15 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                       setEditing(p);
                       setFormOpen(true);
                     }}
-                    ariaLabel={`Edit orang tua ${p.nama}`}
-                    title="Edit orang tua"
+                    ariaLabel={t('parentEditAria', { name: p.nama })}
+                    title={t('parentEdit')}
                   >
                     <Pencil className="size-4" aria-hidden="true" />
                   </RowActionIconBtn>
                   <RowActionIconBtn
                     onClick={() => setDeleting(p)}
-                    ariaLabel={`Hapus orang tua ${p.nama}`}
-                    title="Hapus orang tua"
+                    ariaLabel={t('parentDeleteAria', { name: p.nama })}
+                    title={t('parentDelete')}
                     tone="danger"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
@@ -356,8 +361,8 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
       <AdminModal
         isOpen={formOpen}
         onClose={() => setFormOpen(false)}
-        title={editing ? `Edit Orang Tua: ${editing.nama}` : 'Tambah Orang Tua Baru'}
-        subtitle="Kelola informasi kontak dan alamat wali murid."
+        title={editing ? t('editParentTitle', { name: editing.nama }) : t('addParentTitle')}
+        subtitle={t('parentFormSubtitle')}
         maxWidthClass="sm:max-w-lg"
       >
         <OrangTuaForm
@@ -373,8 +378,8 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
       <AdminModal
         isOpen={Boolean(detailRow)}
         onClose={() => setDetailRow(null)}
-        title={detailRow ? `Detail Orang Tua: ${detailRow.nama}` : 'Detail Orang Tua'}
-        subtitle="Profil lengkap wali murid beserta daftar anak yang terdaftar."
+        title={detailRow ? t('parentDetailTitle', { name: detailRow.nama }) : t('parentsTitle')}
+        subtitle={t('parentDetailSubtitle')}
         maxWidthClass="sm:max-w-2xl"
       >
         {detailRow ? (
@@ -382,31 +387,31 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
             <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 p-4">
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80 dark:border-slate-700/60">
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Data Orang Tua
+                  {t('parentsTitle')}
                 </h3>
                 <Badge tone={detailRow.emailVerified ? 'emerald' : 'amber'}>
-                  {detailRow.emailVerified ? 'Email Terverifikasi' : 'Belum Verifikasi'}
+                  {detailRow.emailVerified ? t('emailVerified') : t('emailUnverified')}
                 </Badge>
               </div>
               <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400">Nama Lengkap</dt>
+                  <dt className="text-slate-500 dark:text-slate-400">{tf('common.fullName')}</dt>
                   <dd className="mt-0.5 font-semibold text-slate-900 dark:text-slate-100">{detailRow.nama}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400">Nomor Telepon</dt>
+                  <dt className="text-slate-500 dark:text-slate-400">{tf('common.phoneNumber')}</dt>
                   <dd className="mt-0.5 font-semibold tabular-nums text-slate-900 dark:text-slate-100">{formatPhoneDisplay(detailRow.nomorTelepon)}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400">Email</dt>
+                  <dt className="text-slate-500 dark:text-slate-400">{tf('common.email')}</dt>
                   <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{detailRow.email}</dd>
                 </div>
                 <div>
-                  <dt className="text-slate-500 dark:text-slate-400">Tanggal Bergabung</dt>
+                  <dt className="text-slate-500 dark:text-slate-400">{t('joinedAt')}</dt>
                   <dd className="mt-0.5 tabular-nums text-slate-800 dark:text-slate-200">{detailRow.createdAtLabel}</dd>
                 </div>
                 <div className="sm:col-span-2">
-                  <dt className="text-slate-500 dark:text-slate-400">Alamat Lengkap</dt>
+                  <dt className="text-slate-500 dark:text-slate-400">{tf('common.fullAddress')}</dt>
                   <dd className="mt-0.5 text-slate-800 dark:text-slate-200">{detailRow.alamat || '—'}</dd>
                 </div>
               </dl>
@@ -414,7 +419,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
 
             <div className="space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Data Anak ({detailRow.anakList.length})
+                {t('childrenOfTitle', { count: detailRow.anakList.length })}
               </h3>
               {detailRow.anakList.length > 0 ? (
                 <div className="space-y-2.5">
@@ -432,25 +437,25 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                       </div>
                       <dl className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 text-slate-600 dark:text-slate-300">
                         <div>
-                          <dt className="text-[11px] text-slate-400">Tanggal Lahir</dt>
+                          <dt className="text-[11px] text-slate-400 dark:text-slate-500">{t('birthDate')}</dt>
                           <dd className="tabular-nums">{anak.tanggalLahirLabel}</dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-slate-400">Nomor Telepon</dt>
+                          <dt className="text-[11px] text-slate-400 dark:text-slate-500">{tf('common.phoneNumber')}</dt>
                           <dd className="tabular-nums">{formatPhoneDisplay(anak.nomorTelepon || detailRow.nomorTelepon)}</dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-slate-400">Email</dt>
+                          <dt className="text-[11px] text-slate-400 dark:text-slate-500">{tf('common.email')}</dt>
                           <dd>{anak.email || detailRow.email || '—'}</dd>
                         </div>
                         <div>
-                          <dt className="text-[11px] text-slate-400">Alamat</dt>
+                          <dt className="text-[11px] text-slate-400 dark:text-slate-500">{tf('common.address')}</dt>
                           <dd>{anak.alamat || detailRow.alamat || '—'}</dd>
                         </div>
                       </dl>
                       {anak.kelasAktif.length > 0 ? (
                         <div className="mt-2.5 pt-2.5 border-t border-slate-100 dark:border-slate-800">
-                          <span className="text-[11px] text-slate-400">Kelas terdaftar: </span>
+                          <span className="text-[11px] text-slate-400 dark:text-slate-500">{t('enrolledClasses')} </span>
                           <span className="font-medium text-slate-800 dark:text-slate-200">
                             {anak.kelasAktif.join(', ')}
                           </span>
@@ -461,7 +466,7 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
                 </div>
               ) : (
                 <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 p-6 text-center text-xs text-slate-500 dark:text-slate-400">
-                  Belum ada data anak yang terdaftar pada akun ini.
+                  {t('noChildren')}
                 </div>
               )}
             </div>
@@ -472,10 +477,10 @@ export function AdminParentsView({ parents }: { parents: AdminParentRow[] }) {
       <AdminDeleteModal
         isOpen={Boolean(deleting)}
         onClose={() => setDeleting(null)}
-        title="Hapus Akun Orang Tua"
+        title={t('deleteParentTitle')}
         itemName={deleting?.nama ?? ''}
         onConfirm={async () => {
-          if (!deleting) return { error: 'Data tidak valid.' };
+          if (!deleting) return { error: t('invalidData') };
           const res = await hapusOrangTuaAdmin(deleting.id);
           if (res.ok) router.refresh();
           return res;

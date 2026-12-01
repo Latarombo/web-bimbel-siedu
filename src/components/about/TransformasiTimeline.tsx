@@ -78,14 +78,14 @@ function TimelineRow({
             {/* Sticky Node & Aspek Label di Desktop */}
             <div className="sticky flex flex-col md:flex-row z-30 items-center top-32 sm:top-36 self-start w-auto md:w-56 lg:w-64 shrink-0">
                 {/* Dot Circle: left-0 di container, size-9 (36px) sm:size-10 (40px)
-            Sebelum tersentuh garis biru: dot abu-abu (bg-slate-300).
+            Sebelum tersentuh garis biru: dot abu-abu (bg-slate-300 dark:bg-slate-600).
             Setelah tersentuh garis biru: dot berubah menjadi biru (bg-blue-600) + ring glow biru halus + ripple ping */}
                 <div
                     ref={dotRef}
-                    className={`absolute left-0 size-9 sm:size-10 rounded-full bg-white flex items-center justify-center border shadow-xs ring-4 transition-all duration-300 ease-out ${
+                    className={`absolute left-0 size-9 sm:size-10 rounded-full bg-white dark:bg-slate-900 flex items-center justify-center border shadow-xs ring-4 transition-all duration-300 ease-out ${
                         isActive
-                            ? 'border-blue-400 ring-blue-100/90 shadow-blue-100'
-                            : 'border-slate-200 ring-slate-100/90'
+                            ? 'border-blue-400 ring-blue-100/90 dark:ring-blue-500/30 shadow-blue-100'
+                            : 'border-slate-200 dark:border-slate-800 ring-slate-100/90 dark:ring-slate-800'
                     }`}
                 >
                     {/* Ripple pulse saat dot aktif */}
@@ -103,7 +103,7 @@ function TimelineRow({
                         className={`size-3.5 sm:size-4 rounded-full shadow-xs transition-all duration-300 ease-out ${
                             isActive
                                 ? 'bg-blue-600 scale-100 ring-2 ring-blue-400/40'
-                                : 'bg-slate-300 scale-90'
+                                : 'bg-slate-300 dark:bg-slate-600 scale-90'
                         }`}
                     />
                 </div>
@@ -137,7 +137,7 @@ function TimelineRow({
                 </div>
 
                 {/* Comparison Content — Sequential Contrast & Strikethrough Sweep (Frameless & Clean) */}
-                <div className="space-y-4 sm:space-y-5 pb-8 sm:pb-10 lg:pb-12 border-b border-slate-200/70 last:border-b-0">
+                <div className="space-y-4 sm:space-y-5 pb-8 sm:pb-10 lg:pb-12 border-b border-slate-200/70 dark:border-slate-800/70 last:border-b-0">
                     {/* 1. Cara lama — Ikon persis di samping label, teks rapi di bawahnya */}
                     <div className="group transition-all duration-400 ease-out motion-reduce:transition-none">
                         <div className="flex items-center gap-2 sm:gap-2.5">
@@ -145,8 +145,8 @@ function TimelineRow({
                                 aria-hidden="true"
                                 className={`flex size-5 sm:size-5.5 shrink-0 items-center justify-center rounded-full border transition-all duration-400 ${
                                     isActive
-                                        ? 'bg-slate-100 text-slate-400 border-slate-200/60 scale-95'
-                                        : 'bg-rose-50 text-rose-500 border-rose-200/80 scale-100 shadow-2xs shadow-rose-500/5'
+                                        ? 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 border-slate-200/60 dark:border-slate-800/60 scale-95'
+                                        : 'bg-rose-50 dark:bg-rose-500/10 text-rose-500 border-rose-200/80 dark:border-rose-500/30 scale-100 shadow-2xs shadow-rose-500/5'
                                 }`}
                             >
                                 <X
@@ -157,8 +157,8 @@ function TimelineRow({
                             <span
                                 className={`text-xs font-semibold uppercase tracking-wider transition-colors duration-400 ${
                                     isActive
-                                        ? 'text-slate-400'
-                                        : 'text-rose-600/90'
+                                        ? 'text-slate-400 dark:text-slate-500'
+                                        : 'text-rose-600/90 dark:text-rose-400/90'
                                 }`}
                             >
                                 Cara lama
@@ -168,8 +168,8 @@ function TimelineRow({
                         <p
                             className={`mt-1.5 sm:mt-2 text-base sm:text-lg lg:text-xl font-medium leading-relaxed transition-all duration-500 ease-out line-through ${
                                 isActive
-                                    ? 'text-slate-400 decoration-rose-400/80 decoration-2'
-                                    : 'text-slate-700 decoration-transparent'
+                                    ? 'text-slate-400 dark:text-slate-500 decoration-rose-400/80 decoration-2'
+                                    : 'text-slate-700 dark:text-slate-300 decoration-transparent'
                             }`}
                         >
                             {item.lama}
@@ -189,8 +189,8 @@ function TimelineRow({
                                 aria-hidden="true"
                                 className={`flex size-5 sm:size-5.5 shrink-0 items-center justify-center rounded-full transition-all duration-500 ${
                                     isActive
-                                        ? 'bg-blue-100 text-brand ring-4 ring-blue-100/90 shadow-sm shadow-blue-500/10 scale-100'
-                                        : 'bg-slate-100 text-slate-400 scale-90 ring-0'
+                                        ? 'bg-blue-100 dark:bg-blue-500/15 text-brand ring-4 ring-blue-100/90 dark:ring-blue-500/30 shadow-sm shadow-blue-500/10 scale-100'
+                                        : 'bg-slate-100 dark:bg-slate-800/60 text-slate-400 dark:text-slate-500 scale-90 ring-0'
                                 }`}
                             >
                                 <Check
@@ -200,7 +200,7 @@ function TimelineRow({
                             </span>
                             <span
                                 className={`text-xs font-bold uppercase tracking-wider transition-colors duration-300 ${
-                                    isActive ? 'text-brand' : 'text-slate-400'
+                                    isActive ? 'text-brand' : 'text-slate-400 dark:text-slate-500'
                                 }`}
                             >
                                 Siedu
@@ -221,7 +221,7 @@ function TimelineRow({
                                 className={`text-base sm:text-lg lg:text-xl font-bold leading-snug tracking-tight transition-colors duration-300 ${
                                     isActive
                                         ? 'text-foreground'
-                                        : 'text-slate-400'
+                                        : 'text-slate-400 dark:text-slate-500'
                                 }`}
                             >
                                 {item.baru}
@@ -309,7 +309,7 @@ export default function TransformasiTimeline({
         <div
             id="evolusi"
             ref={containerRef}
-            className="relative w-full border-y border-slate-100 bg-slate-50/70 py-14 sm:py-18 lg:py-24"
+            className="relative w-full border-y border-slate-100 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/40 py-14 sm:py-18 lg:py-24"
         >
             {/* Container utama menyamakan persis padding Section halaman (max-w-7xl px-4 sm:px-6 lg:px-8) */}
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

@@ -15,10 +15,10 @@ import {
 
 const initial: GuruState = {};
 const STATUS_LIST = [
-  { key: 'hadir', label: 'H', fullLabel: 'Hadir', tone: 'emerald' },
-  { key: 'izin', label: 'I', fullLabel: 'Izin', tone: 'amber' },
-  { key: 'sakit', label: 'S', fullLabel: 'Sakit', tone: 'blue' },
-  { key: 'alpa', label: 'A', fullLabel: 'Alpa', tone: 'rose' },
+  { key: 'hadir', label: 'H', tone: 'emerald' },
+  { key: 'izin', label: 'I', tone: 'amber' },
+  { key: 'sakit', label: 'S', tone: 'blue' },
+  { key: 'alpa', label: 'A', tone: 'rose' },
 ] as const;
 
 export type SiswaPresensi = {
@@ -47,6 +47,13 @@ export function AttendanceTable({
 }: AttendanceTableProps) {
   const t = useTranslations('teacher');
   const [state, formAction, pending] = useActionState(savePresensi, initial);
+
+  const statusFullLabel: Record<string, string> = {
+    hadir: t('summaryPresent'),
+    izin: t('summaryExcused'),
+    sakit: t('summarySick'),
+    alpa: t('summaryAbsent'),
+  };
 
   const [search, setSearch] = useState('');
   const [statuses, setStatuses] = useState<Record<number, string | undefined>>(() => {
@@ -120,8 +127,8 @@ export function AttendanceTable({
 
   if (siswa.length === 0) {
     return (
-      <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 p-10 text-center">
-        <p className="text-sm font-medium text-slate-500">{t('noSessionStudents')}</p>
+      <div className="rounded-lg border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-10 text-center">
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{t('noSessionStudents')}</p>
       </div>
     );
   }
@@ -152,9 +159,9 @@ export function AttendanceTable({
       {state.error ? (
         <div
           role="alert"
-          className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-800"
+          className="flex items-center gap-2 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-xs font-medium text-rose-800 dark:text-rose-300"
         >
-          <AlertCircle className="size-4 shrink-0 text-rose-600" />
+          <AlertCircle className="size-4 shrink-0 text-rose-600 dark:text-rose-400" />
           <span>{state.error}</span>
         </div>
       ) : null}
@@ -162,17 +169,45 @@ export function AttendanceTable({
       {state.ok && !state.error ? (
         <div
           role="status"
-          className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800"
+          className="flex items-center gap-2 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-800 dark:text-emerald-300"
         >
-          <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />
+          <CheckCircle2 className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{t('attendanceSaved')}</span>
         </div>
       ) : null}
 
       {/* Spreadsheet Table Container with Integrated Toolbar & Footer */}
       <div className="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xs">
-        {/* Integrated Control Toolbar: Quick Actions + Search Bar */}
+        {/* Integrated Control Toolbar: Search Bar on Left, Quick Actions on Right */}
         <div className="flex flex-col gap-3 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* Live Search Input (Left) */}
+          <div className="relative w-full sm:w-72">
+            <label htmlFor="search-student" className="sr-only">
+              {t('attTableSearchLabel')}
+            </label>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400 dark:text-slate-500" aria-hidden="true" />
+            <input
+              id="search-student"
+              type="search"
+              autoComplete="off"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('attTableSearchPlaceholder')}
+              className="h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label={t('attTableClearSearch')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
+              >
+                <X className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Quick Actions (Right) */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -189,59 +224,32 @@ export function AttendanceTable({
               <span>{t('clearAll')}</span>
             </button>
           </div>
-
-          {/* Live Search Input */}
-          <div className="relative w-full sm:w-64">
-            <label htmlFor="search-student" className="sr-only">
-              Cari siswa
-            </label>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
-            <input
-              id="search-student"
-              type="search"
-              autoComplete="off"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama siswa…"
-              className="h-10 sm:h-9 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 pl-9 pr-8 text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-600 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => setSearch('')}
-                aria-label="Hapus filter nama siswa"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            )}
-          </div>
         </div>
 
         {/* Desktop Table View (>= md) */}
         <div
           tabIndex={0}
           role="region"
-          aria-label="Tabel presensi pertemuan siswa"
+          aria-label={t('attTableAria')}
           className="hidden md:block overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-brand/30"
         >
           <table className="w-full min-w-[700px] border-collapse text-left">
             <thead>
               <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100 uppercase tracking-wider">
                 <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">
-                  No
+                  {t('classDetailTableNo')}
                 </th>
                 <th scope="col" className="sticky left-12 z-20 min-w-[150px] max-w-[220px] bg-blue-100 dark:bg-blue-950 px-4 py-3 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                  Siswa
+                  {t('students')}
                 </th>
                 <th scope="col" className="w-64 px-4 py-3 text-center">
-                  Status Kehadiran
+                  {t('attTableAttendanceStatusColumn')}
                 </th>
                 <th scope="col" className="min-w-[200px] px-4 py-3">
                   {t('notesOptional')}
                 </th>
                 <th scope="col" className="sticky right-0 z-20 w-32 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center border-l border-blue-200/80 dark:border-blue-900/80 shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
-                  Status
+                  {t('status')}
                 </th>
               </tr>
             </thead>
@@ -252,7 +260,7 @@ export function AttendanceTable({
                     colSpan={5}
                     className="py-12 text-center text-slate-500 dark:text-slate-400"
                   >
-                    Tidak ada siswa yang cocok dengan pencarian &quot;{search}&quot;.
+                    {t('attTableNoMatch', { query: search })}
                   </td>
                 </tr>
               ) : (
@@ -292,12 +300,12 @@ export function AttendanceTable({
                         {STATUS_LIST.map((st) => {
                           const isSelected = currentStatus === st.key;
                           return (
-                            <SimpleTooltip key={st.key} content={st.fullLabel}>
+                            <SimpleTooltip key={st.key} content={statusFullLabel[st.key]}>
                               <button
                                 type="button"
                                 disabled={s.terkunci}
                                 onClick={() => handleStatusChange(s.pendaftaranId, st.key)}
-                                aria-label={`${s.nama}: ${st.fullLabel}`}
+                                aria-label={`${s.nama}: ${statusFullLabel[st.key]}`}
                                 className={`group relative flex size-9 cursor-pointer items-center justify-center rounded-md text-xs font-bold transition-all select-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                                   s.terkunci
                                     ? 'cursor-not-allowed opacity-50'
@@ -327,7 +335,7 @@ export function AttendanceTable({
                       <input
                         type="text"
                         maxLength={255}
-                        aria-label={`Catatan presensi untuk ${s.nama}`}
+                        aria-label={t('attTableNoteAria', { name: s.nama })}
                         value={notes[s.pendaftaranId] ?? ''}
                         onChange={(e) =>
                           setNotes((prev) => ({
@@ -372,7 +380,7 @@ export function AttendanceTable({
         <div className="block md:hidden divide-y divide-slate-100 dark:divide-slate-800">
           {filteredSiswa.length === 0 ? (
             <div className="py-12 text-center text-xs text-slate-500 dark:text-slate-400 px-4">
-              Tidak ada siswa yang cocok dengan pencarian &quot;{search}&quot;.
+              {t('attTableNoMatch', { query: search })}
             </div>
           ) : (
             filteredSiswa.map((s, idx) => {
@@ -429,7 +437,7 @@ export function AttendanceTable({
                       </span>
                     ) : (
                       <span className="text-xs text-slate-400 dark:text-slate-500">
-                        Belum diisi
+                        {t('attTableNotFilled')}
                       </span>
                     )}
                   </div>
@@ -466,7 +474,7 @@ export function AttendanceTable({
                           }`}
                         >
                           <span className="text-sm font-extrabold">{st.label}</span>
-                          <span className="text-[10px] font-normal opacity-90">{st.fullLabel}</span>
+                          <span className="text-[10px] font-normal opacity-90">{statusFullLabel[st.key]}</span>
                         </button>
                       );
                     })}
@@ -478,7 +486,7 @@ export function AttendanceTable({
                   <input
                     type="text"
                     maxLength={255}
-                    aria-label={`Catatan presensi untuk ${s.nama}`}
+                    aria-label={t('attTableNoteAria', { name: s.nama })}
                     value={notes[s.pendaftaranId] ?? ''}
                     onChange={(e) =>
                       setNotes((prev) => ({
@@ -502,16 +510,21 @@ export function AttendanceTable({
           <div className="text-xs text-slate-600 dark:text-slate-400 font-medium">
             {counts.belumDiisi > 0 ? (
               <span className="text-amber-600 dark:text-amber-400 font-semibold">
-                {counts.belumDiisi} dari {siswa.length} siswa belum diisi presensi
+                {t('attTableUnfilledSummary', { unfilled: counts.belumDiisi, total: siswa.length })}
               </span>
             ) : (
               <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
-                Semua siswa ({siswa.length}) telah terisi presensi
+                {t('attTableAllFilled', { total: siswa.length })}
               </span>
             )}
             <span className="mx-2 text-slate-300 dark:text-slate-600 hidden sm:inline">·</span>
             <span className="text-slate-500 dark:text-slate-400 block sm:inline mt-0.5 sm:mt-0">
-              Hadir: {counts.hadir} · Izin: {counts.izin} · Sakit: {counts.sakit} · Alpa: {counts.alpa}
+              {t('attTableCountsLine', {
+                present: counts.hadir,
+                excused: counts.izin,
+                sick: counts.sakit,
+                absent: counts.alpa,
+              })}
             </span>
           </div>
 

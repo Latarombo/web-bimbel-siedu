@@ -10,7 +10,7 @@
 */
 
 import { useState, useEffect } from "react";
-import { useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import {
   Lock,
@@ -31,53 +31,41 @@ type Langkah = {
   catatanKaki?: string;
 };
 
-function getLangkahData(isEn: boolean): Langkah[] {
+function getLangkahData(
+  t: (key: string, values?: Record<string, string | number>) => string,
+): Langkah[] {
   return [
     {
-      tab: isEn ? "Step 1" : "Langkah 1",
-      judul: isEn ? "Create parent account" : "Buat akun orang tua",
+      tab: t("langkahStepTab", { n: 1 }),
+      judul: t("step1Judul"),
       url: "siedu.id/register",
-      windowJudul: isEn ? "Enter credentials & address" : "Isi kredensial & domisili",
-      desc: isEn
-        ? "Sign up with email and password, then complete your WhatsApp contact and residential address for parent portal access."
-        : "Daftar dengan email dan kata sandi, lalu lengkapi kontak WhatsApp serta alamat domisili untuk akses portal orang tua.",
-      catatanKaki: isEn ? "No fees at this step." : "Belum ada biaya pada langkah ini.",
+      windowJudul: t("step1Window"),
+      desc: t("step1Desc"),
+      catatanKaki: t("step1Note"),
     },
     {
-      tab: isEn ? "Step 2" : "Langkah 2",
-      judul: isEn ? "Choose a class" : "Pilih kelas",
+      tab: t("langkahStepTab", { n: 2 }),
+      judul: t("step2Judul"),
       url: "siedu.id/classes",
-      windowJudul: isEn ? "Select class matching school level" : "Pilih kelas sesuai jenjang",
-      desc: isEn
-        ? "Filter classes by school level and subject, then check remaining seats. Seat quota is locked once enrolled."
-        : "Saring kelas berdasarkan jenjang dan mata pelajaran, lalu periksa sisa kuotanya. Kuota langsung terkunci begitu pendaftaran dilakukan.",
-      catatanKaki: isEn
-        ? "Full classes cannot be selected, no hidden waitlists."
-        : "Kelas yang sudah penuh tidak dapat dipilih, tanpa daftar tunggu tersembunyi.",
+      windowJudul: t("step2Window"),
+      desc: t("step2Desc"),
+      catatanKaki: t("step2Note"),
     },
     {
-      tab: isEn ? "Step 3" : "Langkah 3",
-      judul: isEn ? "Complete payment" : "Selesaikan pembayaran",
+      tab: t("langkahStepTab", { n: 3 }),
+      judul: t("step3Judul"),
       url: "siedu.id/pembayaran",
-      windowJudul: isEn ? "Full pay or DP + installments" : "Lunas atau DP + cicilan",
-      desc: isEn
-        ? "Pay via Midtrans, choose full payment or down payment with manual installments. Seven business days grace period with due dates tracked in parent portal."
-        : "Pembayaran melalui Midtrans, pilih lunas atau DP dengan cicilan manual. Tenggang bayar tujuh hari kerja, jatuh temponya terlihat di portal orang tua.",
-      catatanKaki: isEn
-        ? "No auto-debit, complete payment breakdown is shown upfront."
-        : "Tidak ada auto-debit, nominal tampil utuh sebelum membayar.",
+      windowJudul: t("step3Window"),
+      desc: t("step3Desc"),
+      catatanKaki: t("step3Note"),
     },
     {
-      tab: isEn ? "Step 4" : "Langkah 4",
-      judul: isEn ? "Track progress" : "Pantau progresnya",
+      tab: t("langkahStepTab", { n: 4 }),
+      judul: t("step4Judul"),
       url: "siedu.id/portal",
-      windowJudul: isEn ? "Attendance & grades" : "Presensi & nilai anak",
-      desc: isEn
-        ? "Teachers log attendance and grades every session. Everything is immediately visible on your account without having to ask in chat."
-        : "Guru mengisi presensi dan nilai setiap pertemuan. Semuanya langsung terlihat di akun Anda tanpa perlu bertanya melalui chat.",
-      catatanKaki: isEn
-        ? "Grade history can only be corrected through official logged workflows."
-        : "Riwayat nilai hanya dapat dikoreksi melalui alur resmi yang tercatat.",
+      windowJudul: t("step4Window"),
+      desc: t("step4Desc"),
+      catatanKaki: t("step4Note"),
     },
   ];
 }
@@ -125,7 +113,7 @@ function TypewriterPhone({ fullText = "081234567890" }: { fullText?: string }) {
 
   return (
     <div className="flex items-center truncate">
-      <span className="font-mono font-bold text-slate-900">
+      <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
         {text || <span className="opacity-0">0</span>}
       </span>
       <span
@@ -137,7 +125,8 @@ function TypewriterPhone({ fullText = "081234567890" }: { fullText?: string }) {
 }
 
 /* Komponen Mockup Langkah 3 (Pilihan Final): Midtrans SNAP Gateway & Instant Digital Settlement */
-function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
+function Step3PaymentMockup() {
+  const t = useTranslations("public");
   const [isSuccess, setIsSuccess] = useState(false);
 
   useEffect(() => {
@@ -168,13 +157,11 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
 
       {/* Header Dialog Sesuai Standar Langkah 1, 2, & 4 */}
       <div>
-        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-          {isEn ? "Complete Payment via QRIS" : "Selesaikan Pembayaran via QRIS"}
+        <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
+          {t("langkahPayMockTitle")}
         </h4>
-        <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 leading-normal">
-          {isEn
-            ? "Scan official QRIS code with m-Banking or e-Wallet for instant automated verification"
-            : "Pindai kode QRIS resmi dengan m-Banking atau e-Wallet untuk verifikasi instan"}
+        <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 leading-normal">
+          {t("langkahPayMockSubtitle")}
         </p>
       </div>
 
@@ -188,11 +175,11 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
         >
           {/* Sisi Kiri: Kotak QR Code dengan Garis Laser Pemindai & Timer Batas Bayar */}
           <div className="shrink-0 flex flex-col items-center gap-1.5">
-            <div className="relative size-26 sm:size-30 shrink-0 bg-white p-1.5 sm:p-2 rounded-xl border border-slate-200/90 flex items-center justify-center shadow-2xs">
+            <div className="relative size-26 sm:size-30 shrink-0 bg-white dark:bg-slate-900 p-1.5 sm:p-2 rounded-xl border border-slate-200/90 dark:border-slate-800/90 flex items-center justify-center shadow-2xs">
               {/* Matriks QRIS Resmi Standar ISO/IEC 18004 (Level H Error Correction, Dapat Discan Nyata) */}
               <svg
                 viewBox="0 0 33 33"
-                className="size-full text-slate-900"
+                className="size-full text-slate-900 dark:text-slate-100"
                 fill="currentColor"
                 shapeRendering="crispEdges"
                 aria-hidden="true"
@@ -224,18 +211,18 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
             {/* Total Tagihan & Timer Batas Bayar Bersanding Rapi di Bawah QR */}
             <div className="w-full flex flex-col items-center gap-1">
               <div className="text-center">
-                <span className="block text-[10px] font-bold text-slate-400 tracking-wider uppercase leading-tight">
-                  {isEn ? "Total Amount:" : "Total Tagihan:"}
+                <span className="block text-[10px] font-bold text-slate-400 dark:text-slate-500 tracking-wider uppercase leading-tight">
+                  {t("langkahPayTotalLabel")}
                 </span>
-                <span className="block text-xs sm:text-sm font-black text-slate-900 tabular-nums tracking-tight mt-0.5">
+                <span className="block text-xs sm:text-sm font-black text-slate-900 dark:text-slate-100 tabular-nums tracking-tight mt-0.5">
                   Rp 150.000
                 </span>
               </div>
 
-              <div className="flex items-center gap-1 rounded-md border border-slate-200/90 bg-slate-50 px-1.5 py-0.5 text-[10px] text-slate-700 font-bold">
-                <Clock className="size-3 text-slate-500 shrink-0" />
-                <span>{isEn ? "Expires: " : "Batas: "}</span>
-                <span className="font-extrabold text-slate-900 tabular-nums">14:59</span>
+              <div className="flex items-center gap-1 rounded-md border border-slate-200/90 dark:border-slate-800/90 bg-slate-50 dark:bg-slate-900/40 px-1.5 py-0.5 text-[10px] text-slate-700 dark:text-slate-300 font-bold">
+                <Clock className="size-3 text-slate-500 dark:text-slate-400 shrink-0" />
+                <span>{t("langkahPayExpiryLabel")}</span>
+                <span className="font-extrabold text-slate-900 dark:text-slate-100 tabular-nums">14:59</span>
               </div>
             </div>
           </div>
@@ -243,8 +230,8 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
           {/* Sisi Kanan: Panduan Langkah demi Langkah Langsung di Canvas */}
           <div className="min-w-0 flex-1 space-y-2.5 text-left">
             <div>
-              <span className="font-extrabold text-xs sm:text-sm text-slate-900">
-                {isEn ? "3 Easy Steps to Pay:" : "Langkah Pembayaran:"}
+              <span className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-slate-100">
+                {t("langkahPayStepsTitle")}
               </span>
             </div>
 
@@ -252,18 +239,18 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
             <div className="space-y-2 text-xs">
               {/* Langkah 1 */}
               <div className="flex items-start gap-2">
-                <span className="size-5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="size-5 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                   1
                 </span>
                 <div className="min-w-0 flex-1 space-y-1">
-                  <p className="text-slate-800 font-medium text-xs leading-snug">
-                    {isEn ? "Open m-Banking or e-Wallet" : "Buka m-Banking atau e-Wallet"}
+                  <p className="text-slate-800 dark:text-slate-200 font-medium text-xs leading-snug">
+                    {t("langkahPayStep1")}
                   </p>
                   <div className="flex items-center gap-1 flex-wrap">
-                    {["BCA", "Mandiri", "BRI", "GoPay", "OVO", "Dana", isEn ? "+All" : "+Semua"].map((b) => (
+                    {["BCA", "Mandiri", "BRI", "GoPay", "OVO", "Dana", t("langkahPayAllChannels")].map((b) => (
                       <span
                         key={b}
-                        className="rounded border border-slate-200/90 bg-slate-50 px-1.5 py-0.2 text-[9px] font-bold text-slate-700 shrink-0"
+                        className="rounded border border-slate-200/90 dark:border-slate-800/90 bg-slate-50 dark:bg-slate-900/40 px-1.5 py-0.2 text-[9px] font-bold text-slate-700 dark:text-slate-300 shrink-0"
                       >
                         {b}
                       </span>
@@ -274,34 +261,30 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
 
               {/* Langkah 2 */}
               <div className="flex items-start gap-2">
-                <span className="size-5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="size-5 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                   2
                 </span>
-                <p className="text-slate-800 font-medium text-xs leading-snug">
-                  {isEn
-                    ? "Scan QR code & verify the amount"
-                    : "Pindai kode QR & pastikan nominal sesuai"}
+                <p className="text-slate-800 dark:text-slate-200 font-medium text-xs leading-snug">
+                  {t("langkahPayStep2")}
                 </p>
               </div>
 
               {/* Langkah 3 */}
               <div className="flex items-start gap-2">
-                <span className="size-5 rounded-full bg-blue-100 text-blue-700 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
+                <span className="size-5 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 font-bold text-[10px] flex items-center justify-center shrink-0 mt-0.5">
                   3
                 </span>
-                <p className="text-slate-800 font-medium text-xs leading-snug">
-                  {isEn
-                    ? "Enter PIN for instant verification"
-                    : "Masukkan PIN untuk verifikasi otomatis"}
+                <p className="text-slate-800 dark:text-slate-200 font-medium text-xs leading-snug">
+                  {t("langkahPayStep3")}
                 </p>
               </div>
             </div>
 
             {/* Footer Note dengan Jaminan Keamanan (Strict 1 Line) */}
-            <div className="pt-1.5 border-t border-slate-100 flex items-center gap-1.5 text-[11px] text-slate-500">
-              <Lock className="size-3 text-slate-400 shrink-0" />
-              <span className="text-slate-600 font-semibold truncate">
-                {isEn ? "Instant clearing, no receipt upload required" : "Verifikasi instan tanpa perlu unggah bukti transfer"}
+            <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <Lock className="size-3 text-slate-400 dark:text-slate-500 shrink-0" />
+              <span className="text-slate-600 dark:text-slate-400 font-semibold truncate">
+                {t("langkahPaySecureNote")}
               </span>
             </div>
           </div>
@@ -317,31 +300,31 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
           }}
         >
           {/* Ikon Centang Sukses dengan Ring Halus */}
-          <div className="size-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center ring-4 ring-emerald-50 shrink-0">
+          <div className="size-12 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center ring-4 ring-emerald-50 shrink-0">
             <Check className="size-6 stroke-[2.75]" />
           </div>
 
           {/* Status & Nominal Besar */}
           <div className="mt-2.5">
-            <p className="text-[10px] sm:text-[11px] font-bold text-emerald-700 tracking-widest uppercase">
-              {isEn ? "Payment Verified" : "Pembayaran Terverifikasi"}
+            <p className="text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-300 tracking-widest uppercase">
+              {t("langkahPayVerified")}
             </p>
-            <h4 className="text-2xl sm:text-3xl font-black text-slate-900 tabular-nums tracking-tight mt-0.5">
+            <h4 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tabular-nums tracking-tight mt-0.5">
               Rp 150.000
             </h4>
           </div>
 
           {/* Rincian Transaksi Minimalis (Satu Baris Bersih) */}
-          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-slate-500 font-medium">
-            <span className="font-bold text-slate-800">
-              {isEn ? "Regular Grade 5" : "Reguler 5 SD"}
+          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-medium">
+            <span className="font-bold text-slate-800 dark:text-slate-200">
+              {t("langkahPayProduct")}
             </span>
-            <span className="text-slate-300 font-bold">•</span>
-            <span className="font-mono text-[11px] font-bold text-slate-600">
+            <span className="text-slate-300 dark:text-slate-600 font-bold">•</span>
+            <span className="font-mono text-[11px] font-bold text-slate-600 dark:text-slate-400">
               TRX-SDU-88192
             </span>
-            <span className="text-slate-300 font-bold">•</span>
-            <span className="text-[11px] font-medium text-slate-500">
+            <span className="text-slate-300 dark:text-slate-600 font-bold">•</span>
+            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
               QRIS Instant
             </span>
           </div>
@@ -352,9 +335,8 @@ function Step3PaymentMockup({ isEn }: { isEn: boolean }) {
 }
 
 export default function LangkahTabs() {
-  const locale = useLocale();
-  const isEn = locale === "en";
-  const steps = getLangkahData(isEn);
+  const t = useTranslations("public");
+  const steps = getLangkahData(t);
   const [aktif, setAktif] = useState(0);
   const s = steps[aktif];
 
@@ -363,7 +345,7 @@ export default function LangkahTabs() {
       {/* Tampilan Desktop (lg: 1024px ke atas): 4 Tab Folder Penuh */}
       <div
         role="tablist"
-        aria-label={isEn ? "Getting started steps at Siedu" : "Langkah mulai di Siedu"}
+        aria-label={t("langkahAria")}
         className="hidden lg:flex flex-wrap gap-1.5"
       >
         {steps.map((l, i) => {
@@ -398,7 +380,7 @@ export default function LangkahTabs() {
       {/* Tampilan iPad ke Mobile (< 1024px): Lingkaran-lingkaran Angka Saja (Aktif Tetap Lingkaran) */}
       <div
         role="tablist"
-        aria-label={isEn ? "Getting started steps at Siedu" : "Langkah mulai di Siedu"}
+        aria-label={t("langkahAria")}
         className="flex lg:hidden items-center gap-2 sm:gap-2.5 pb-2 sm:pb-2.5"
       >
         {steps.map((l, i) => {
@@ -413,7 +395,7 @@ export default function LangkahTabs() {
               aria-label={`${l.tab}: ${l.judul}`}
               className={`size-10 sm:size-11 rounded-full flex items-center justify-center font-extrabold text-xs sm:text-sm cursor-pointer select-none transition-all active:scale-95 ${
                 on
-                  ? "shadow-sm ring-4 ring-blue-200/90 scale-105"
+                  ? "shadow-sm ring-4 ring-blue-200/90 dark:ring-blue-500/30 scale-105"
                   : "shadow-2xs opacity-90 hover:opacity-100"
               }`}
               style={{
@@ -449,9 +431,9 @@ export default function LangkahTabs() {
           </div>
 
           {/* Sisi Kanan: Mock window ala referensi (Theme putih bersih, non-interaktif) */}
-          <div className="overflow-hidden rounded-2xl border border-white/60 bg-white shadow-2xl">
+          <div className="overflow-hidden rounded-2xl border border-white/60 bg-white dark:bg-slate-900 shadow-2xl">
             {/* Header Browser Window */}
-            <div className="relative flex items-center justify-between border-b border-slate-200 bg-slate-100/90 px-3.5 sm:px-4 py-2.5">
+            <div className="relative flex items-center justify-between border-b border-slate-200 dark:border-slate-800 bg-slate-100/90 dark:bg-slate-800/60 px-3.5 sm:px-4 py-2.5">
               {/* Sisi Kiri: Mac Dots + Tombol Navigasi Browser (Berdampingan secara horizontal, tidak bertumpuk) */}
               <div className="flex items-center gap-2.5 z-10 shrink-0">
                 <div className="flex items-center gap-1.5 shrink-0">
@@ -459,7 +441,7 @@ export default function LangkahTabs() {
                     <span key={c} className="size-2.5 rounded-full shrink-0" style={{ backgroundColor: c }} />
                   ))}
                 </div>
-                <div className="hidden sm:flex items-center gap-0.5 text-slate-400 shrink-0">
+                <div className="hidden sm:flex items-center gap-0.5 text-slate-400 dark:text-slate-500 shrink-0">
                   <ChevronLeft className="size-3.5 shrink-0" />
                   <ChevronRight className="size-3.5 opacity-40 shrink-0" />
                 </div>
@@ -467,15 +449,15 @@ export default function LangkahTabs() {
 
               {/* Sisi Tengah: Kapsul Alamat Safari Modern (Lock + URL + Reload Terintegrasi) */}
               <div className="absolute inset-x-0 flex items-center justify-center px-12 sm:px-24 pointer-events-none">
-                <div className="flex items-center justify-between gap-2 w-full max-w-[210px] sm:max-w-[270px] rounded-lg border border-slate-200 bg-white px-2.5 sm:px-3 py-1.5 shadow-2xs whitespace-nowrap">
-                  <Lock className="size-3 text-slate-400 shrink-0" />
+                <div className="flex items-center justify-between gap-2 w-full max-w-[210px] sm:max-w-[270px] rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 sm:px-3 py-1.5 shadow-2xs whitespace-nowrap">
+                  <Lock className="size-3 text-slate-400 dark:text-slate-500 shrink-0" />
                   <span className="text-[11px] leading-none inline-flex items-center">
-                    <span className="font-semibold text-slate-700">siedu.id</span>
-                    <span className="font-mono text-slate-400 font-medium">
+                    <span className="font-semibold text-slate-700 dark:text-slate-300">siedu.id</span>
+                    <span className="font-mono text-slate-400 dark:text-slate-500 font-medium">
                       {s.url.replace("siedu.id", "")}
                     </span>
                   </span>
-                  <RotateCw className="size-3 text-slate-400 shrink-0" />
+                  <RotateCw className="size-3 text-slate-400 dark:text-slate-500 shrink-0" />
                 </div>
               </div>
 
@@ -500,67 +482,65 @@ export default function LangkahTabs() {
 
                   {/* Header Dialog Sesuai Standar Langkah 2 & 4 */}
                   <div>
-                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                      {isEn ? "Create Parent Account" : "Buat Akun Orang Tua"}
+                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
+                      {t("langkahAccTitle")}
                     </h4>
-                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 leading-normal">
-                      {isEn
-                        ? "Enter login credentials, personal contact, and residential address"
-                        : "Lengkapi kredensial masuk, kontak pribadi, dan alamat domisili"}
+                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 leading-normal">
+                      {t("langkahAccSubtitle")}
                     </p>
                   </div>
 
                   {/* Blok 1: Kredensial Akun */}
                   <div>
-                    <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1.5">
-                      {isEn ? "1. Account Credentials" : "1. Kredensial Akun"}
+                    <p className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-1.5">
+                      {t("langkahAccCredentials")}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-                          {isEn ? "Email Address" : "Alamat Email"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          {t("langkahAccEmail")}
                         </span>
-                        <div className="flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs">
+                        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 shadow-2xs">
                           <span className="truncate">hendrawan@email.com</span>
                         </div>
                       </div>
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-                          {isEn ? "Password" : "Kata Sandi"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          {t("langkahAccPassword")}
                         </span>
-                        <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs">
-                          <span className="tracking-widest font-mono text-slate-800 text-xs sm:text-sm">••••••••••••</span>
-                          <Eye className="size-3.5 text-slate-500 shrink-0 ml-1.5" />
+                        <div className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 shadow-2xs">
+                          <span className="tracking-widest font-mono text-slate-800 dark:text-slate-200 text-xs sm:text-sm">••••••••••••</span>
+                          <Eye className="size-3.5 text-slate-500 dark:text-slate-400 shrink-0 ml-1.5" />
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Garis Pemisah Halus */}
-                  <div className="border-t border-slate-200/80" />
+                  <div className="border-t border-slate-200/80 dark:border-slate-800/80" />
 
                   {/* Blok 2: Data Diri & Domisili (Sedang Diisi dengan Kursor Berkedip) */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1.5">
-                      {isEn ? "2. Personal & Residential Details" : "2. Data Diri & Domisili"}
+                    <p className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-1.5">
+                      {t("langkahAccPersonal")}
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {/* Nama Lengkap: Terisi */}
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-                          {isEn ? "Full Name" : "Nama Lengkap"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          {t("langkahAccFullName")}
                         </span>
-                        <div className="flex items-center rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs">
+                        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 shadow-2xs">
                           <span className="truncate">Hendrawan Pratama</span>
                         </div>
                       </div>
 
                       {/* Nomor HP: Sedang Diisi dengan Efek Mengetik Otomatis (Live Typewriter) */}
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-blue-700 mb-1">
-                          {isEn ? "Phone Number" : "Nomor HP / WhatsApp"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-blue-700 dark:text-blue-300 mb-1">
+                          {t("langkahAccPhone")}
                         </span>
-                        <div className="flex items-center rounded-lg border border-blue-600 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 shadow-2xs ring-2 ring-blue-500/15">
+                        <div className="flex items-center rounded-lg border border-blue-600 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 shadow-2xs ring-2 ring-blue-500/15">
                           <TypewriterPhone fullText="081234567890" />
                         </div>
                       </div>
@@ -569,21 +549,21 @@ export default function LangkahTabs() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {/* Kecamatan / Wilayah: Placeholder */}
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-                          {isEn ? "District / Region" : "Kecamatan / Wilayah"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          {t("langkahAccDistrict")}
                         </span>
-                        <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-1.5 text-xs sm:text-sm text-slate-500 font-medium">
-                          <span className="truncate">{isEn ? "Select district / region..." : "Pilih kecamatan / wilayah..."}</span>
+                        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 px-2.5 py-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                          <span className="truncate">{t("langkahAccDistrictPlaceholder")}</span>
                         </div>
                       </div>
 
                       {/* Detail Alamat Rumah: Placeholder */}
                       <div>
-                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 mb-1">
-                          {isEn ? "Street Address" : "Detail Alamat Rumah"}
+                        <span className="block text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">
+                          {t("langkahAccStreet")}
                         </span>
-                        <div className="flex items-center rounded-lg border border-slate-200 bg-slate-50/60 px-2.5 py-1.5 text-xs sm:text-sm text-slate-500 font-medium">
-                          <span className="truncate">{isEn ? "e.g. Jl. Buring No. 15..." : "Contoh: Jl. Buring No. 15..."}</span>
+                        <div className="flex items-center rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 px-2.5 py-1.5 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+                          <span className="truncate">{t("langkahAccStreetPlaceholder")}</span>
                         </div>
                       </div>
                     </div>
@@ -598,13 +578,11 @@ export default function LangkahTabs() {
                 <div className="space-y-3.5 text-left py-1">
                   {/* Header Dialog Sesuai Web Siedu */}
                   <div>
-                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                      {isEn ? "Select Level & Grade" : "Pilih Jenjang & Kelas"}
+                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
+                      {t("langkahPickTitle")}
                     </h4>
-                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 leading-normal">
-                      {isEn
-                        ? "Filter class catalog matching school level and grade"
-                        : "Saring katalog kelas sesuai jenjang dan tingkat anak"}
+                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 leading-normal">
+                      {t("langkahPickSubtitle")}
                     </p>
                   </div>
 
@@ -638,8 +616,8 @@ export default function LangkahTabs() {
                               key={j}
                               className={`relative rounded-lg py-2 text-center text-xs font-bold transition-all ${
                                 isSelected
-                                  ? "border-2 border-blue-600 bg-blue-50 text-blue-800 font-extrabold shadow-2xs"
-                                  : "border border-slate-200 bg-white text-slate-800"
+                                  ? "border-2 border-blue-600 bg-blue-50 dark:bg-blue-500/10 text-blue-800 dark:text-blue-300 font-extrabold shadow-2xs"
+                                  : "border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200"
                               }`}
                             >
                               <span>{j}</span>
@@ -664,7 +642,7 @@ export default function LangkahTabs() {
 
                                   {/* Ghost Cursor: ujung panah (tip) tepat di (0,0) titik riak */}
                                   <svg
-                                    className="absolute size-4.5 text-slate-700 opacity-65 drop-shadow-2xs"
+                                    className="absolute size-4.5 text-slate-700 dark:text-slate-300 opacity-65 drop-shadow-2xs"
                                     style={{ top: "-1.5px", left: "-3px" }}
                                     viewBox="0 0 24 24"
                                     fill="currentColor"
@@ -685,29 +663,29 @@ export default function LangkahTabs() {
                     </div>
 
                     {/* Garis Pemisah */}
-                    <div className="border-t border-slate-200 my-3.5" />
+                    <div className="border-t border-slate-200 dark:border-slate-800 my-3.5" />
 
                     {/* Bagian 2: Pilihan Tingkat Kelas (6 Pilihan Sesuai Grid Referensi) */}
                     <div>
-                      <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase mb-1.5">
-                        {isEn ? "Elementary Grades (SD)" : "Tingkat Kelas SD"}
+                      <p className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase mb-1.5">
+                        {t("langkahPickGradeHeading")}
                       </p>
 
                       <div className="grid grid-cols-3 gap-2">
                         {[
-                          { label: isEn ? "Grade 1" : "Kelas 1", id: 1 },
-                          { label: isEn ? "Grade 2" : "Kelas 2", id: 2 },
-                          { label: isEn ? "Grade 3" : "Kelas 3", id: 3 },
-                          { label: isEn ? "Grade 4" : "Kelas 4", id: 4 },
-                          { label: isEn ? "Grade 5" : "Kelas 5", id: 5, selected: true },
-                          { label: isEn ? "Grade 6" : "Kelas 6", id: 6 },
+                          { label: t("gradeLabel", { grade: 1 }), id: 1 },
+                          { label: t("gradeLabel", { grade: 2 }), id: 2 },
+                          { label: t("gradeLabel", { grade: 3 }), id: 3 },
+                          { label: t("gradeLabel", { grade: 4 }), id: 4 },
+                          { label: t("gradeLabel", { grade: 5 }), id: 5, selected: true },
+                          { label: t("gradeLabel", { grade: 6 }), id: 6 },
                         ].map((k) => (
                           <div
                             key={k.id}
                             className={`rounded-lg py-2.5 text-center text-xs font-bold transition-all ${
                               k.selected
-                                ? "relative border-2 border-blue-600 bg-blue-50 text-blue-900 font-extrabold shadow-2xs z-10"
-                                : "border border-slate-200 bg-slate-50/70 text-slate-800"
+                                ? "relative border-2 border-blue-600 bg-blue-50 dark:bg-blue-500/10 text-blue-900 dark:text-blue-300 font-extrabold shadow-2xs z-10"
+                                : "border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 text-slate-800 dark:text-slate-200"
                             }`}
                           >
                             <span>{k.label}</span>
@@ -735,7 +713,7 @@ export default function LangkahTabs() {
 
                                 {/* Mouse Cursor Pointer: ujung panah (tip) tepat di (0,0) titik riak */}
                                 <svg
-                                  className="absolute size-5 text-slate-900 drop-shadow-sm"
+                                  className="absolute size-5 text-slate-900 dark:text-slate-100 drop-shadow-sm"
                                   style={{ top: "-1.67px", left: "-3.33px" }}
                                   viewBox="0 0 24 24"
                                   fill="currentColor"
@@ -760,7 +738,7 @@ export default function LangkahTabs() {
               {/* ============================================================== */}
               {/* MOCKUP LANGKAH 3: SIMULASI MIDTRANS SNAP & QRIS SCAN          */}
               {/* ============================================================== */}
-              {aktif === 2 && <Step3PaymentMockup isEn={isEn} />}
+              {aktif === 2 && <Step3PaymentMockup />}
 
               {/* ============================================================== */}
               {/* MOCKUP LANGKAH 4: EVALUASI & CAPAIAN BELAJAR (Referensi Zenius) */}
@@ -769,13 +747,11 @@ export default function LangkahTabs() {
                 <div className="space-y-3.5 text-left py-1">
                   {/* Header Hasil Evaluasi */}
                   <div>
-                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
-                      {isEn ? "Learning Assessment Result #08" : "Hasil Evaluasi Belajar #08"}
+                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-slate-100 leading-snug">
+                      {t("langkahEvalTitle")}
                     </h4>
-                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 leading-normal">
-                      {isEn
-                        ? "Student learning evaluation with final score of 75.00%"
-                        : "Hasil evaluasi belajar siswa dengan nilai akhir 75.00%"}
+                    <p className="mt-0.5 text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400 leading-normal">
+                      {t("langkahEvalSubtitle")}
                     </p>
                   </div>
 
@@ -808,7 +784,7 @@ export default function LangkahTabs() {
                         />
                       </svg>
                       {/* Angka Persentase di Tengah Donut Chart (Proporsional & Bernapas) */}
-                      <span className="absolute text-sm sm:text-base font-bold text-slate-800 tabular-nums">
+                      <span className="absolute text-sm sm:text-base font-bold text-slate-800 dark:text-slate-200 tabular-nums">
                         75%
                       </span>
                     </div>
@@ -817,32 +793,32 @@ export default function LangkahTabs() {
                     <div className="space-y-1.5 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="size-2.5 rounded-full bg-[#16a34a] shrink-0" />
-                        <span className="font-bold text-slate-800">
-                          {isEn ? "Correct: 30 (75.00%)" : "Benar: 30 (75.00%)"}
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {t("langkahEvalCorrect")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="size-2.5 rounded-full bg-[#e05347] shrink-0" />
-                        <span className="font-bold text-slate-800">
-                          {isEn ? "Incorrect: 10 (25.00%)" : "Salah: 10 (25.00%)"}
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {t("langkahEvalWrong")}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="size-2.5 rounded-full bg-slate-400 shrink-0" />
-                        <span className="font-bold text-slate-800">
-                          {isEn ? "Unanswered: 0" : "Kosong: 0"}
+                        <span className="font-bold text-slate-800 dark:text-slate-200">
+                          {t("langkahEvalEmpty")}
                         </span>
                       </div>
                     </div>
                   </div>
 
                   {/* Garis Pembatas */}
-                  <div className="border-t border-slate-200" />
+                  <div className="border-t border-slate-200 dark:border-slate-800" />
 
                   {/* Rekap Tiap Materi */}
                   <div className="space-y-2">
-                    <p className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
-                      {isEn ? "Topic breakdown" : "Rekap tiap materi"}
+                    <p className="text-[10px] font-bold tracking-wider text-slate-400 dark:text-slate-500 uppercase">
+                      {t("langkahEvalTopics")}
                     </p>
 
                     {/* Scoped CSS Keyframes untuk animasi entrance sekali jalan */}
@@ -859,13 +835,13 @@ export default function LangkahTabs() {
 
                     <div className="space-y-2">
                       {[
-                        { label: isEn ? "General Reasoning" : "Penalaran Umum", skor: 80, delay: "0.2s" },
-                        { label: isEn ? "Reading Literacy" : "Literasi Bacaan", skor: 75, delay: "0.35s" },
-                        { label: isEn ? "Mathematical Reasoning" : "Penalaran Matematika", skor: 70, delay: "0.5s" },
-                        { label: isEn ? "Quantitative Skill" : "Pemahaman Kuantitatif", skor: 60, delay: "0.65s" },
+                        { label: t("langkahEvalTopic1"), skor: 80, delay: "0.2s" },
+                        { label: t("langkahEvalTopic2"), skor: 75, delay: "0.35s" },
+                        { label: t("langkahEvalTopic3"), skor: 70, delay: "0.5s" },
+                        { label: t("langkahEvalTopic4"), skor: 60, delay: "0.65s" },
                       ].map((m) => (
                         <div key={m.label} className="flex items-center gap-3 text-xs">
-                          <span className="w-28 sm:w-36 shrink-0 font-bold text-slate-700 truncate">
+                          <span className="w-28 sm:w-36 shrink-0 font-bold text-slate-700 dark:text-slate-300 truncate">
                             {m.label}
                           </span>
                           <div className="flex h-2.5 flex-1 overflow-hidden rounded-full bg-[#e05347]">
@@ -877,7 +853,7 @@ export default function LangkahTabs() {
                               }}
                             />
                           </div>
-                          <span className="w-8 shrink-0 text-right font-bold text-slate-900 tabular-nums">
+                          <span className="w-8 shrink-0 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                             {m.skor}%
                           </span>
                         </div>
@@ -898,22 +874,18 @@ export default function LangkahTabs() {
       >
         <div className="max-w-2xl">
           <h3 className="text-base font-bold leading-snug sm:text-lg" style={{ color: BRAND_DEEP }}>
-            {isEn
-              ? "Everything runs seamlessly in one parent portal"
-              : "Semua proses terintegrasi dalam satu portal orang tua"}
+            {t("langkahCtaTitle")}
           </h3>
           <p className="mt-1 text-xs leading-relaxed sm:text-sm" style={{ color: "#3b5b91" }}>
-            {isEn
-              ? "Track class schedules, daily attendance, and learning progress transparently."
-              : "Pantau jadwal kelas, presensi harian, dan capaian belajar anak secara transparan."}
+            {t("langkahCtaDesc")}
           </p>
         </div>
         <Link
           href="/register"
-          className="shrink-0 rounded-lg border-2 px-6 py-2.5 text-sm font-bold hover:bg-blue-50"
+          className="shrink-0 rounded-lg border-2 px-6 py-2.5 text-sm font-bold hover:bg-blue-50 dark:hover:bg-blue-500/10"
           style={{ backgroundColor: "#ffffff", borderColor: BRAND, color: BRAND }}
         >
-          {isEn ? "Register now" : "Daftar sekarang"}
+          {t("text144")}
         </Link>
       </div>
     </div>

@@ -35,22 +35,22 @@ export function LegalHeader({
           <Link href="/" className="hover:text-brand transition-colors">
             Beranda
           </Link>
-          <ChevronRight className="size-3 text-slate-600" />
-          <span className="text-slate-500">Legal</span>
-          <ChevronRight className="size-3 text-slate-600" />
+          <ChevronRight className="size-3 text-slate-600 dark:text-slate-400" />
+          <span className="text-slate-500 dark:text-slate-400">Legal</span>
+          <ChevronRight className="size-3 text-slate-600 dark:text-slate-400" />
           <span className="font-semibold text-foreground">
             {currentDoc === "privacy" ? privacyLabel : termsLabel}
           </span>
         </nav>
 
         {/* Segmented Pill Switcher */}
-        <div className="inline-flex self-start rounded-xl border border-border bg-slate-100/80 p-1 shadow-2xs backdrop-blur-xs">
+        <div className="inline-flex self-start rounded-xl border border-border bg-slate-100/80 dark:bg-slate-800/60 p-1 shadow-2xs backdrop-blur-xs">
           <Link
             href="/privacy-policy"
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
               currentDoc === "privacy"
-                ? "bg-white text-brand shadow-xs"
-                : "text-slate-600 hover:text-foreground"
+                ? "bg-white dark:bg-slate-900 text-brand shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-foreground"
             }`}
           >
             <ShieldCheck className="size-3.5" />
@@ -60,8 +60,8 @@ export function LegalHeader({
             href="/terms"
             className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
               currentDoc === "terms"
-                ? "bg-white text-brand shadow-xs"
-                : "text-slate-600 hover:text-foreground"
+                ? "bg-white dark:bg-slate-900 text-brand shadow-xs"
+                : "text-slate-600 dark:text-slate-400 hover:text-foreground"
             }`}
           >
             <FileText className="size-3.5" />
@@ -84,11 +84,11 @@ export function LegalHeader({
       <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs text-muted">
         {pills ? (
           <>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/80 px-3 py-1 font-medium shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/80 dark:bg-slate-900/80 px-3 py-1 font-medium shadow-2xs">
               <Calendar className="size-3.5 text-brand" />
               <span>{lastUpdatedLabel} {updatedAt}</span>
             </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/80 px-3 py-1 font-medium shadow-2xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-white/80 dark:bg-slate-900/80 px-3 py-1 font-medium shadow-2xs">
               <Clock className="size-3.5 text-brand" />
               <span>{readTimeLabel} {readTime}</span>
             </div>

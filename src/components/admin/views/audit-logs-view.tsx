@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import { TruncatedText } from '@/components/ui/tooltip';
 import { FilterDropdown } from '@/components/ui/filter-dropdown';
@@ -28,13 +29,7 @@ export interface AdminAuditLogRow {
 
 const ITEMS_PER_PAGE = 10;
 
-const ENTITAS_OPTIONS = [
-  { value: 'all', label: 'Semua' },
-  { value: 'pembayaran', label: 'Pembayaran' },
-  { value: 'pendaftaran', label: 'Pendaftaran' },
-  { value: 'presensi', label: 'Presensi' },
-  { value: 'penilaian', label: 'Penilaian' },
-];
+const ENTITAS_VALUES = ['all', 'pembayaran', 'pendaftaran', 'presensi', 'penilaian'] as const;
 
 export function AdminAuditLogsView({
   logs,
@@ -43,7 +38,25 @@ export function AdminAuditLogsView({
   logs: AdminAuditLogRow[];
   initialEntitas?: string;
 }) {
-  const validInitial = ENTITAS_OPTIONS.some((o) => o.value === initialEntitas)
+  const t = useTranslations('admin');
+
+  const entitasLabel = (value: string) =>
+    value === 'pembayaran'
+      ? t('payments')
+      : value === 'pendaftaran'
+        ? t('text3')
+        : value === 'presensi'
+          ? t('text155')
+          : value === 'penilaian'
+            ? t('auditEntityGrade')
+            : value;
+
+  const entitasOptions = ENTITAS_VALUES.map((value) => ({
+    value,
+    label: value === 'all' ? t('text67') : entitasLabel(value),
+  }));
+
+  const validInitial = (ENTITAS_VALUES as readonly string[]).includes(initialEntitas)
     ? initialEntitas
     : 'all';
 
@@ -105,8 +118,8 @@ export function AdminAuditLogsView({
   return (
     <div className="space-y-6">
       <AdminPageHeader
-        title="Log Audit Sistem"
-        description="Jejak audit kronologis seluruh perubahan data penting pada sistem lembaga Siedu."
+        title={t('auditTitle')}
+        description={t('auditDesc')}
       />
 
       <AdminTableShell
@@ -115,26 +128,26 @@ export function AdminAuditLogsView({
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Cari aktor, entitas, atau kata kunci…"
-        searchAriaLabel="Cari log audit"
-        tableAriaLabel="Tabel log audit sistem"
+        searchPlaceholder={t('auditSearch')}
+        searchAriaLabel={t('auditSearchAria')}
+        tableAriaLabel={t('auditTableAria')}
         minWidthClass="min-w-[1040px]"
         totalRawCount={logs.length}
         filteredCount={filtered.length}
         currentPage={safePage}
         totalPages={totalPages}
         itemsPerPage={ITEMS_PER_PAGE}
-        itemLabel="rekaman"
+        itemLabel={t('auditItemLabel')}
         onPageChange={setPage}
         onResetFilters={() => {
           setSearch('');
           setEntitasFilter('all');
           setPage(1);
         }}
-        emptyTitle="Belum ada catatan log audit"
-        emptyDescription="Aktivitas perubahan data penting sistem akan tercatat di sini."
-        filteredEmptyTitle="Tidak ada log audit yang cocok"
-        filteredEmptyDescription="Belum ada catatan log audit untuk kategori atau kata kunci ini."
+        emptyTitle={t('auditEmptyTitle')}
+        emptyDescription={t('auditEmptyDesc')}
+        filteredEmptyTitle={t('auditFilteredEmptyTitle')}
+        filteredEmptyDescription={t('auditFilteredEmptyDesc')}
         toolbarRight={
           <FilterDropdown
             value={entitasFilter}
@@ -143,8 +156,8 @@ export function AdminAuditLogsView({
               setPage(1);
             }}
             size="sm"
-            prefixLabel="Entitas:"
-            options={ENTITAS_OPTIONS}
+            prefixLabel={t('auditEntityPrefix')}
+            options={entitasOptions}
           />
         }
         thead={
@@ -153,14 +166,14 @@ export function AdminAuditLogsView({
               scope="col"
               className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center"
             >
-              No
+              {t('colNo')}
             </th>
             <th
               scope="col"
               className="sticky left-12 z-20 min-w-[190px] max-w-[240px] bg-blue-100 dark:bg-blue-950 p-0 border-r border-blue-200/80 dark:border-blue-900/80 shadow-[2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
               <AdminSortHeader
-                label="Aktor Pelaksana"
+                label={t('auditActor')}
                 active={sort?.key === 'aktor'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('aktor')}
@@ -168,7 +181,7 @@ export function AdminAuditLogsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Entitas Terkait"
+                label={t('auditEntity')}
                 active={sort?.key === 'entitas'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('entitas')}
@@ -176,18 +189,18 @@ export function AdminAuditLogsView({
             </th>
             <th scope="col" className="p-0 whitespace-nowrap">
               <AdminSortHeader
-                label="Aksi Mutasi"
+                label={t('auditAction')}
                 active={sort?.key === 'aksi'}
                 dir={sort?.dir}
                 onClick={() => toggleSort('aksi')}
               />
             </th>
             <th scope="col" className="px-4 py-3 text-left whitespace-nowrap">
-              Catatan / Alasan
+              {t('auditNote')}
             </th>
             <th scope="col" className="p-0 text-right whitespace-nowrap">
               <AdminSortHeader
-                label="Waktu (WIB)"
+                label={t('auditTime')}
                 align="right"
                 active={sort?.key === 'waktu'}
                 dir={sort?.dir}
@@ -196,9 +209,9 @@ export function AdminAuditLogsView({
             </th>
             <th
               scope="col"
-              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
+              className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]"
             >
-              Aksi
+              {t('text61')}
             </th>
           </tr>
         }
@@ -222,7 +235,7 @@ export function AdminAuditLogsView({
             </td>
             <td className="px-4 py-3 whitespace-nowrap">
               <div className="flex items-center gap-1.5">
-                <Badge tone="brand">{log.entitas}</Badge>
+                <Badge tone="brand">{entitasLabel(log.entitas)}</Badge>
                 <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
                   #{log.entitasId}
                 </span>
@@ -245,7 +258,7 @@ export function AdminAuditLogsView({
             <td className="px-4 py-3 text-right font-mono text-xs tabular-nums text-slate-600 dark:text-slate-300 whitespace-nowrap">
               {log.createdAtLabel}
             </td>
-            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
+            <td className="md:sticky md:right-0 md:z-10 bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 py-3 px-4 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
               <div className="flex items-center justify-end">
                 <AuditDetailDialog
                   aksi={log.aksi}

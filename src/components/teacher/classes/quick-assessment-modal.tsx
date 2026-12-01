@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { X, Loader2 } from "lucide-react";
 import { savePenilaianBatch } from "@/app/actions/teacher";
 import { NativeDialog } from "@/components/common/native-dialog";
@@ -69,6 +70,7 @@ export function QuickAssessmentModal({
   initialData,
   onSuccess,
 }: QuickAssessmentModalProps) {
+  const t = useTranslations("teacher");
   const [selectedClassId, setSelectedClassId] = useState<number>(() => {
     return classId ?? (classes?.[0]?.id ?? 0);
   });
@@ -119,10 +121,10 @@ export function QuickAssessmentModal({
       const isToday = s.tanggalPertemuan === todayStr;
       return {
         value: String(s.id),
-        label: isToday ? `${s.label} · Hari ini` : s.label,
+        label: isToday ? t("qamTodaySuffix", { label: s.label }) : s.label,
       };
     });
-  }, [sessions]);
+  }, [sessions, t]);
 
   const classSelectOptions = useMemo<SelectOption[]>(() => {
     return (classes ?? []).map((c) => ({
@@ -137,15 +139,15 @@ export function QuickAssessmentModal({
     e.preventDefault();
     const effectiveClassId = classId ?? selectedClassId;
     if (!effectiveClassId) {
-      setErrorMsg("Pilih kelas terlebih dahulu.");
+      setErrorMsg(t("qamSelectClassRequired"));
       return;
     }
     if (!nama.trim()) {
-      setErrorMsg("Nama tugas wajib diisi.");
+      setErrorMsg(t("qamNameRequired"));
       return;
     }
     if (sessions.length > 0 && !sesiId) {
-      setErrorMsg("Pilih sesi pertemuan terlebih dahulu.");
+      setErrorMsg(t("qamSessionRequired"));
       return;
     }
 
@@ -190,20 +192,18 @@ export function QuickAssessmentModal({
               id="quick-assessment-title"
               className="text-base font-semibold text-slate-950 dark:text-slate-50 tracking-tight"
             >
-              {isEditMode ? "Ubah Tugas / Asesmen" : "Buat Tugas Baru"}
+              {isEditMode ? t("qamEditTitle") : t("qamCreateTitle")}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isEditMode
-                ? "Perbarui rincian, sesi pertemuan, atau catatan tugas ini."
-                : "Tambah tugas atau kuis baru untuk kelas ini secara cepat."}
+              {isEditMode ? t("qamEditSubtitle") : t("qamCreateSubtitle")}
             </p>
           </div>
           <button
             type="button"
             disabled={isPending}
             onClick={onClose}
-            aria-label="Tutup dialog tugas"
-            className="grid size-8 place-items-center rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 cursor-pointer"
+            aria-label={t("qamCloseAria")}
+            className="grid size-8 place-items-center rounded-md text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors disabled:opacity-40 cursor-pointer"
           >
             <X className="size-4" />
           </button>
@@ -228,7 +228,7 @@ export function QuickAssessmentModal({
                   htmlFor="assessment-class-select"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  Kelas / Rombongan Belajar <span className="text-red-500">*</span>
+                  {t("qamClassLabel")} <span className="text-red-500">*</span>
                 </label>
                 <Select
                   id="assessment-class-select"
@@ -236,7 +236,7 @@ export function QuickAssessmentModal({
                   onChange={(val) => setSelectedClassId(Number(val))}
                   options={classSelectOptions}
                   disabled={isPending}
-                  ariaLabel="Pilih kelas atau rombongan belajar"
+                  ariaLabel={t("qamClassSelectAria")}
                   portal={false}
                   contentClassName="w-[var(--radix-dropdown-menu-trigger-width)] max-w-lg"
                 />
@@ -249,14 +249,14 @@ export function QuickAssessmentModal({
                 htmlFor="assessment-nama"
                 className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                Nama Tugas / Asesmen <span className="text-red-500">*</span>
+                {t("qamNameLabel")} <span className="text-red-500">*</span>
               </label>
               <input
                 id="assessment-nama"
                 type="text"
                 required
                 maxLength={100}
-                placeholder="Contoh: Kuis Aljabar Bab 2, Tugas Proyek…"
+                placeholder={t("qamNamePlaceholder")}
                 value={nama}
                 onChange={(e) => setNama(e.target.value)}
                 disabled={isPending}
@@ -270,7 +270,7 @@ export function QuickAssessmentModal({
                 htmlFor="assessment-tanggal"
                 className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                Tanggal Pelaksanaan <span className="text-red-500">*</span>
+                {t("qamDateLabel")} <span className="text-red-500">*</span>
               </label>
               <DatePicker
                 id="assessment-tanggal"
@@ -288,15 +288,15 @@ export function QuickAssessmentModal({
                   htmlFor="assessment-sesi"
                   className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
                 >
-                  Sesi Pertemuan <span className="text-red-500">*</span>
+                  {t("qamSessionLabel")} <span className="text-red-500">*</span>
                 </label>
                 <Select
                   id="assessment-sesi"
                   value={sesiId ? String(sesiId) : ""}
                   onChange={(val) => setSesiId(val ? Number(val) : null)}
                   options={sessionSelectOptions}
-                  placeholder="Pilih sesi pertemuan…"
-                  ariaLabel="Pilih sesi pertemuan terkait tugas"
+                  placeholder={t("qamSessionPlaceholder")}
+                  ariaLabel={t("qamSessionAria")}
                   disabled={isPending}
                   portal={false}
                   contentClassName="w-[var(--radix-dropdown-menu-trigger-width)] max-w-lg"
@@ -310,12 +310,12 @@ export function QuickAssessmentModal({
                 htmlFor="assessment-catatan"
                 className="block text-xs font-semibold text-slate-700 dark:text-slate-300"
               >
-                Catatan / Instruksi Tugas (Opsional)
+                {t("qamNotesLabel")}
               </label>
               <textarea
                 id="assessment-catatan"
                 rows={3}
-                placeholder="Catatan pengerjaan, bab materi, atau instruksi untuk siswa..."
+                placeholder={t("qamNotesPlaceholder")}
                 value={catatan}
                 onChange={(e) => setCatatan(e.target.value)}
                 disabled={isPending}
@@ -331,10 +331,11 @@ export function QuickAssessmentModal({
                   checked={isDraft}
                   onChange={(e) => setIsDraft(e.target.checked)}
                   disabled={isPending}
-                  className="size-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300 dark:border-slate-700"
+                  className="size-4 rounded text-blue-600 dark:text-blue-400 focus:ring-blue-500 border-slate-300 dark:border-slate-700"
                 />
                 <span className="text-xs text-slate-700 dark:text-slate-300">
-                  Simpan sebagai <strong>Draf</strong> (belum dapat dilihat oleh orang tua / siswa)
+                  {t("qamSaveAsDraftBefore")} <strong>{t("qamSaveAsDraftAfter")}</strong>{" "}
+                  {t("qamSaveAsDraftHelp")}
                 </span>
               </label>
             </div>
@@ -348,7 +349,7 @@ export function QuickAssessmentModal({
               onClick={onClose}
               className="inline-flex items-center justify-center rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 transition-colors disabled:opacity-40 cursor-pointer"
             >
-              <span>Batal</span>
+              <span>{t("qamCancel")}</span>
             </button>
 
             <button
@@ -357,7 +358,7 @@ export function QuickAssessmentModal({
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-blue-700 px-4 py-2 text-xs sm:text-sm font-medium text-white shadow-xs transition-colors disabled:opacity-50 cursor-pointer"
             >
               {isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-              <span>{isPending ? "Menyimpan..." : isEditMode ? "Simpan Perubahan" : "Buat Tugas"}</span>
+              <span>{isPending ? t("qamSaving") : isEditMode ? t("qamSaveChanges") : t("qamCreate")}</span>
             </button>
           </div>
         </form>

@@ -1,4 +1,4 @@
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect, getPathname } from '@/i18n/navigation';
 import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
@@ -37,6 +37,7 @@ export default async function AdminClassesPage({
     searchParams: Promise<{ status?: string; guruId?: string; periodeId?: string }>;
 }) {
     const locale = await getLocale();
+    const t = await getTranslations('admin');
     const session = await auth();
     if (!session?.user) {
         return redirect({
@@ -94,7 +95,7 @@ export default async function AdminClassesPage({
                     ? jadwal
                           .map((j) => `${j.hari} ${j.jamMulai}-${j.jamSelesai}`)
                           .join(', ')
-                    : 'Belum dijadwalkan';
+                    : t('notScheduled');
 
             return {
                 id: k.id,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useTranslations, useLocale } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { ArrowLeft, Printer, Check, Loader2 } from "lucide-react";
 import { TruncatedText } from "@/components/ui/tooltip";
@@ -13,6 +14,8 @@ interface ReportEditorViewProps {
 }
 
 export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
+  const t = useTranslations("teacher");
+  const locale = useLocale();
   const router = useRouter();
   const [catatan, setCatatan] = useState(data.catatanRapor ?? "");
   const [isPending, startTransition] = useTransition();
@@ -34,8 +37,8 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
       } else {
         setSuccessMsg(
           terbitkan
-            ? "Rapor berhasil diterbitkan ke orang tua!"
-            : "Draf catatan rapor berhasil disimpan.",
+            ? t("reportEditorPublishedSuccess")
+            : t("reportEditorDraftSaved"),
         );
         router.refresh();
       }
@@ -43,7 +46,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
   };
 
   const handleUnpublish = () => {
-    if (!window.confirm("Tarik kembali rapor ini menjadi draf? Orang tua tidak akan dapat melihatnya hingga diterbitkan ulang.")) {
+    if (!window.confirm(t("reportEditorWithdrawConfirm"))) {
       return;
     }
     setErrorMsg(null);
@@ -56,7 +59,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
       if (res.error) {
         setErrorMsg(res.error);
       } else {
-        setSuccessMsg("Rapor berhasil ditarik menjadi draf.");
+        setSuccessMsg(t("reportEditorWithdrawn"));
         router.refresh();
       }
     });
@@ -76,13 +79,13 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
             className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
           >
             <ArrowLeft className="size-4" />
-            <span>Kembali ke Daftar Rapor Kelas</span>
+            <span>{t("reportEditorBack")}</span>
           </Link>
           <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-950 dark:text-slate-50">
-            Rapor Belajar Siswa
+            {t("reportEditorTitle")}
           </h1>
           <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            Evaluasi akhir semester untuk {data.namaSiswa} ({data.namaMapel})
+            {t("reportEditorSubtitle", { student: data.namaSiswa, subject: data.namaMapel })}
           </p>
         </div>
 
@@ -93,7 +96,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
             className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 transition-colors cursor-pointer"
           >
             <Printer className="size-4" />
-            <span>Cetak / Unduh PDF</span>
+            <span>{t("reportEditorPrint")}</span>
           </button>
 
           {data.isDiterbitkan ? (
@@ -103,7 +106,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
               onClick={handleUnpublish}
               className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 shadow-2xs hover:bg-amber-100 dark:hover:bg-amber-900/40 transition-colors disabled:opacity-50 cursor-pointer"
             >
-              <span>Tarik Jadi Draf</span>
+              <span>{t("reportEditorWithdraw")}</span>
             </button>
           ) : null}
 
@@ -113,7 +116,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
             onClick={() => handleSave(false)}
             className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 shadow-2xs hover:bg-slate-50 dark:hover:bg-slate-700 hover:text-slate-950 dark:hover:text-white hover:border-slate-400 dark:hover:border-slate-600 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            {isPending ? "Menyimpan..." : "Simpan Draf"}
+            {isPending ? t("reportEditorSaving") : t("reportEditorSaveDraft")}
           </button>
 
           <button
@@ -123,7 +126,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
             className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 transition-colors disabled:opacity-50 cursor-pointer"
           >
             {isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-            <span>{data.isDiterbitkan ? "Perbarui & Terbitkan" : "Terbitkan ke Orang Tua"}</span>
+            <span>{data.isDiterbitkan ? t("reportEditorUpdatePublish") : t("reportEditorPublish")}</span>
           </button>
         </div>
       </div>
@@ -141,79 +144,81 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
       ) : null}
 
       {/* Status Bar (Hidden during print) */}
-      <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-850 p-4 print:hidden">
+      <div className="flex items-center justify-between rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800 p-4 print:hidden">
         <div className="flex items-center gap-3">
           <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-            Status Rapor:
+            {t("reportEditorStatusLabel")}
           </span>
           {data.isDiterbitkan ? (
             <span className="inline-flex items-center gap-1.5 rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
               <span className="size-2 rounded-full bg-emerald-500" />
-              Diterbitkan ke Orang Tua
+              {t("reportEditorStatusPublished")}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 rounded bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
               <span className="size-2 rounded-full bg-amber-500" />
-              Draf Guru (Belum Terbit)
+              {t("reportEditorStatusDraft")}
             </span>
           )}
         </div>
         {data.raporDiterbitkanPada ? (
           <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            Diterbitkan: {new Date(data.raporDiterbitkanPada).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
+            {t("reportEditorPublishedOn", {
+              date: new Date(data.raporDiterbitkanPada).toLocaleDateString(locale === "en" ? "en-GB" : "id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              }),
             })}
           </span>
         ) : null}
       </div>
 
       {/* DOCUMENT CARD (Printed Area) */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm print:shadow-none print:border-none print:p-0">
+      <div className="print-doc rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 shadow-sm print:shadow-none print:border-none print:p-0">
         {/* Kop Resmi Bimbel / Institusi */}
         <div className="border-b-2 border-slate-900 dark:border-slate-100 pb-5 text-center">
           <h2 className="text-lg sm:text-xl font-black uppercase tracking-wider text-slate-950 dark:text-slate-50">
             Siedu Learning Hub
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Laporan Capaian Belajar & Perkembangan Siswa Semester
+            {t("reportEditorDocSubtitle")}
           </p>
           <span className="inline-block mt-2 font-mono text-2xs uppercase tracking-widest text-slate-500 dark:text-slate-400">
-            Periode: {data.periodeNama} ({data.tanggalMulai} s.d. {data.tanggalSelesai})
+            {t("reportEditorPeriodLine", { period: data.periodeNama, start: data.tanggalMulai, end: data.tanggalSelesai })}
           </span>
         </div>
 
         {/* Identitas Siswa & Kelas */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-850/50 p-4 text-xs">
+        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/50 p-4 text-xs">
           <div className="space-y-1.5">
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">Nama Siswa:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorStudentName")}</span>
               <span className="font-bold text-slate-900 dark:text-slate-100">{data.namaSiswa}</span>
             </div>
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">Jenjang / Tingkat:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorLevel")}</span>
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 {data.jenjang} {data.tingkat ? `· ${data.tingkat}` : ""}
               </span>
             </div>
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">Wali Murid:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorGuardian")}</span>
               <span className="font-semibold text-slate-900 dark:text-slate-100">{data.namaWali}</span>
             </div>
           </div>
 
           <div className="space-y-1.5">
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">Mata Pelajaran:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorSubject")}</span>
               <span className="font-bold text-slate-900 dark:text-slate-100">{data.namaMapel}</span>
             </div>
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">Guru Pengampu:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorTeacher")}</span>
               <span className="font-semibold text-slate-900 dark:text-slate-100">{data.namaGuru}</span>
             </div>
             <div className="flex">
-              <span className="w-28 text-slate-500 dark:text-slate-400">No. Pendaftaran:</span>
+              <span className="w-28 text-slate-500 dark:text-slate-400">{t("reportEditorRegistrationNo")}</span>
               <span className="font-mono font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                 REG#{data.pendaftaranId}
               </span>
@@ -224,23 +229,23 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
         {/* Bagian 1: Ringkasan Presensi Terhitung Otomatis */}
         <div className="mt-8 space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-            A. Rekapitulasi Presensi Belajar
+            {t("reportEditorAttendanceSection")}
           </h3>
           <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table className="w-full text-xs">
               <thead className="bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 font-semibold border-b border-blue-200 dark:border-blue-900">
                 <tr>
-                  <th className="py-2.5 px-4 text-left">Total Sesi Pertemuan</th>
-                  <th className="py-2.5 px-4 text-center">Hadir</th>
-                  <th className="py-2.5 px-4 text-center">Izin</th>
-                  <th className="py-2.5 px-4 text-center">Sakit</th>
-                  <th className="py-2.5 px-4 text-center">Alpa</th>
-                  <th className="py-2.5 px-4 text-right">Persentase Kehadiran</th>
+                  <th className="py-2.5 px-4 text-left">{t("reportEditorTotalSessions")}</th>
+                  <th className="py-2.5 px-4 text-center">{t("summaryPresent")}</th>
+                  <th className="py-2.5 px-4 text-center">{t("summaryExcused")}</th>
+                  <th className="py-2.5 px-4 text-center">{t("summarySick")}</th>
+                  <th className="py-2.5 px-4 text-center">{t("summaryAbsent")}</th>
+                  <th className="py-2.5 px-4 text-right">{t("reportEditorAttendancePct")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 <tr>
-                  <td className="py-2.5 px-4 font-semibold tabular-nums">{data.totalSesi} Sesi</td>
+                  <td className="py-2.5 px-4 font-semibold tabular-nums">{t("reportEditorSessionCount", { count: data.totalSesi })}</td>
                   <td className="py-2.5 px-4 text-center font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
                     {data.hadir}
                   </td>
@@ -260,10 +265,10 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
         <div className="mt-8 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-              B. Daftar Tugas & Penilaian Akademik
+              {t("reportEditorAssessmentSection")}
             </h3>
             <div className="text-xs text-slate-600 dark:text-slate-400">
-              Nilai Rata-rata Terhitung:{" "}
+              {t("reportEditorComputedAverage")}{" "}
               <span className="font-bold text-blue-600 dark:text-blue-400 tabular-nums text-sm">
                 {data.rataRataNilai != null ? `${data.rataRataNilai} / 100` : "—"}
               </span>
@@ -275,24 +280,24 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
               <thead className="bg-blue-100 dark:bg-blue-950 text-blue-900 dark:text-blue-100 font-semibold border-b border-blue-200 dark:border-blue-900">
                 <tr>
                   <th className="py-2.5 px-4 text-center w-12">#</th>
-                  <th className="py-2.5 px-4 text-left">Nama Tugas / Kuis</th>
-                  <th className="py-2.5 px-4 text-left">Tanggal</th>
-                  <th className="py-2.5 px-4 text-right">Nilai Maks.</th>
-                  <th className="py-2.5 px-4 text-right">Skor Siswa</th>
-                  <th className="py-2.5 px-4 text-left">Catatan Guru</th>
+                  <th className="py-2.5 px-4 text-left">{t("reportEditorTaskName")}</th>
+                  <th className="py-2.5 px-4 text-left">{t("gradesViewDateColumn")}</th>
+                  <th className="py-2.5 px-4 text-right">{t("reportEditorMaxScore")}</th>
+                  <th className="py-2.5 px-4 text-right">{t("reportEditorStudentScore")}</th>
+                  <th className="py-2.5 px-4 text-left">{t("reportEditorTeacherNote")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {data.assessments.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="py-6 text-center text-slate-500 dark:text-slate-400">
-                      Belum ada tugas atau asesmen yang dicatat pada kelas ini.
+                      {t("reportEditorNoAssessments")}
                     </td>
                   </tr>
                 ) : (
                   data.assessments.map((a, idx) => (
                     <tr key={a.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
-                      <td className="py-2.5 px-4 text-center font-medium text-slate-500 tabular-nums">
+                      <td className="py-2.5 px-4 text-center font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {idx + 1}
                       </td>
                       <td className="py-2.5 px-4 font-semibold text-slate-900 dark:text-slate-100 max-w-[220px]">
@@ -301,11 +306,11 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
                       <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 tabular-nums whitespace-nowrap">
                         {a.tanggal}
                       </td>
-                      <td className="py-2.5 px-4 text-right text-slate-500 tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-4 text-right text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
                         {a.nilaiMaksimum}
                       </td>
                       <td className="py-2.5 px-4 text-right font-bold text-slate-900 dark:text-slate-100 tabular-nums text-sm whitespace-nowrap">
-                        {a.nilai != null ? a.nilai : a.statusHasil === "tidak_ikut" ? "Tidak Ikut" : "—"}
+                        {a.nilai != null ? a.nilai : a.statusHasil === "tidak_ikut" ? t("reportEditorNotJoined") : "—"}
                       </td>
                       <td className="py-2.5 px-4 text-slate-600 dark:text-slate-400 italic max-w-[260px]">
                         <TruncatedText
@@ -324,7 +329,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
         {/* Bagian 3: Nilai Subjektif / Catatan Evaluasi Guru */}
         <div className="mt-8 space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
-            C. Catatan Perkembangan & Nilai Subjektif Guru
+            {t("reportEditorNotesSection")}
           </h3>
 
           {/* Form input (Hidden during print) */}
@@ -334,20 +339,20 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
               value={catatan}
               onChange={(e) => setCatatan(e.target.value)}
               disabled={isPending}
-              placeholder="Tuliskan evaluasi subjektif mengenai sikap, keaktifan, kemajuan belajar, dan saran peningkatan untuk siswa ini..."
-              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors resize-y leading-relaxed"
+              placeholder={t("reportEditorNotesPlaceholder")}
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 transition-colors resize-y leading-relaxed"
             />
-            <p className="text-right text-2xs text-slate-400 tabular-nums">
-              {catatan.length} / 2000 karakter
+            <p className="text-right text-2xs text-slate-400 dark:text-slate-500 tabular-nums">
+              {t("reportEditorCharCount", { count: catatan.length })}
             </p>
           </div>
 
           {/* Cetak Display (Hanya tampil saat dicetak atau pratinjau) */}
-          <div className="hidden print:block rounded-lg border border-slate-300 p-4 text-xs leading-relaxed text-slate-800">
+          <div className="hidden print:block rounded-lg border border-slate-300 dark:border-slate-700 p-4 text-xs leading-relaxed text-slate-800 dark:text-slate-200">
             {catatan.trim() ? (
               <p className="whitespace-pre-line">{catatan}</p>
             ) : (
-              <p className="italic text-slate-500">Siswa telah menyelesaikan pembelajaran semester ini dengan baik.</p>
+              <p className="italic text-slate-500 dark:text-slate-400">{t("reportEditorNotesFallback")}</p>
             )}
           </div>
         </div>
@@ -355,16 +360,16 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
         {/* Bagian 4: Lembar Tanda Tangan */}
         <div className="mt-14 hidden print:grid grid-cols-2 text-center text-xs">
           <div>
-            <p className="text-slate-600">Mengetahui,</p>
-            <p className="font-semibold text-slate-900 mt-0.5">Orang Tua / Wali Murid</p>
+            <p className="text-slate-600 dark:text-slate-400">{t("reportEditorAcknowledge")}</p>
+            <p className="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{t("reportEditorParentSignature")}</p>
             <div className="h-16" />
-            <p className="font-bold underline text-slate-900">{data.namaWali}</p>
+            <p className="font-bold underline text-slate-900 dark:text-slate-100">{data.namaWali}</p>
           </div>
           <div>
-            <p className="text-slate-600">Diberikan di Tempat,</p>
-            <p className="font-semibold text-slate-900 mt-0.5">Guru Pengajar</p>
+            <p className="text-slate-600 dark:text-slate-400">{t("reportEditorGivenAt")}</p>
+            <p className="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{t("reportEditorTeacherSignature")}</p>
             <div className="h-16" />
-            <p className="font-bold underline text-slate-900">{data.namaGuru}</p>
+            <p className="font-bold underline text-slate-900 dark:text-slate-100">{data.namaGuru}</p>
           </div>
         </div>
       </div>

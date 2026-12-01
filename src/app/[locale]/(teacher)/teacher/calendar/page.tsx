@@ -52,7 +52,11 @@ export default async function TeacherCalendarPage() {
     collect(db.orm.public.PeriodePendaftaran.where((p) => p.id.in(kelasList.map((k) => k.periodeId))).all()),
     collect(db.orm.public.JadwalItem.where((j) => j.kelasId.in(kelasIds)).all()),
     collect(db.orm.public.Pendaftaran.where((p) => p.kelasId.in(kelasIds)).all()),
-    collect(db.orm.public.Presensi.where((x) => x.dicatatOleh.eq(guruId)).all()),
+    collect(
+      db.orm.public.Presensi.where((x) => x.dicatatOleh.eq(guruId))
+        .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
+        .all(),
+    ),
     kelasIds.length > 0
       ? collect(db.orm.public.Penilaian.where((p) => p.kelasId.in(kelasIds)).all())
       : Promise.resolve([]),
@@ -71,7 +75,7 @@ export default async function TeacherCalendarPage() {
   // Map attendance by slot + date
   const attendanceBySlotAndDate = new Map<string, number>();
   for (const pres of presensiList) {
-    const key = `${pres.jadwalItemId}:${pres.tanggalPertemuan}`;
+    const key = `${pres.sesiPertemuan.jadwalItemId}:${pres.tanggalPertemuan}`;
     attendanceBySlotAndDate.set(key, (attendanceBySlotAndDate.get(key) ?? 0) + 1);
   }
 

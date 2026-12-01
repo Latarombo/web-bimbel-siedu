@@ -1,5 +1,5 @@
 import { notFound, redirect } from 'next/navigation';
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
@@ -12,6 +12,7 @@ export default async function ReceiptPage({
 }: {
   params: Promise<{ id: string; paymentId: string }>;
 }) {
+  const tr = await getTranslations('parent');
   const locale = await getLocale();
   const session = await auth();
   if (!session?.user) {
@@ -73,26 +74,29 @@ export default async function ReceiptPage({
   const monthStr = String(payDateObj.getMonth() + 1).padStart(2, '0');
   const nomorKuitansi = `KWT-${yearStr}${monthStr}-${String(pembayaran.id).padStart(5, '0')}`;
 
-  let tipeTagihan = 'Pembayaran Lunas';
+  let tipeTagihan = tr('receiptTypePaid');
   if (pembayaran.tipe === 'dp') {
-    tipeTagihan = 'Uang Muka (DP Pendaftaran)';
+    tipeTagihan = tr('receiptTypeDp');
   } else if (pembayaran.tipe === 'cicilan') {
-    tipeTagihan = `Cicilan Ke-${pembayaran.cicilanKe || 1} dari ${pendaftaran.tenorBulan || 1} bulan`;
+    tipeTagihan = tr('receiptTypeInstallment', {
+      number: pembayaran.cicilanKe || 1,
+      total: pendaftaran.tenorBulan || 1,
+    });
   }
 
   const receiptData: OfficialReceiptData = {
     nomorKuitansi,
     tanggalBayar: payDate,
     referensiGateway: pembayaran.referensiGateway,
-    namaOrangTua: ortu?.name || 'Wali Murid',
+    namaOrangTua: ortu?.name || tr('guardianFallback'),
     emailOrangTua: ortu?.email || '-',
     teleponOrangTua: ortu?.nomorTelepon || '-',
     namaSiswa: anak.nama,
     jenjangSiswa: kelas.jenjang,
     pendaftaranId: pendaftaran.id,
-    namaMapel: kelas.mapel || kelas.nama || `Kelas #${kelas.id}`,
-    namaGuru: guru?.name || 'Pengajar Siedu',
-    periodeNama: periode?.nama || 'Semester Aktif',
+    namaMapel: kelas.mapel || kelas.nama || tr('classFallback', { id: kelas.id }),
+    namaGuru: guru?.name || tr('teacherFallback'),
+    periodeNama: periode?.nama || tr('activeSemester'),
     tipeTagihan,
     cicilanKe: pembayaran.cicilanKe,
     totalCicilan: pendaftaran.tenorBulan,

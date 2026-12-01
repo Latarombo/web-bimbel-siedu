@@ -43,7 +43,7 @@ const SORTS = [
   const current = { ...filter, page };
 
   return (
-    <div className="bg-slate-50 min-h-full">
+    <div className="bg-slate-50 dark:bg-slate-900/40 min-h-full">
       {/* Hero: pola visual mengikuti hero detail produk */}
       <section className="relative overflow-hidden bg-[#1d4ed8] pt-6 pb-16 text-white shadow-xs sm:pt-8 sm:pb-20 lg:pt-10 lg:pb-24">
         {/* Gelombang sudut tanpa gradient */}
@@ -73,7 +73,7 @@ const SORTS = [
           <h1 className="max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl">
             {tr("text247")}{tr("text248")}
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100 sm:text-base">
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100 dark:text-blue-200 sm:text-base">
             {tr("text249")}
           </p>
         </Section>
@@ -112,7 +112,7 @@ const SORTS = [
                   href={urlKatalog(current, { sort: s.value, page: 1 })}
                   prefetch={false}
                   aria-pressed={sort === s.value}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${sort === s.value ? "bg-brand text-white border-brand" : "bg-white border-border text-muted hover:border-foreground hover:text-foreground"}`}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border transition-colors ${sort === s.value ? "bg-brand text-white border-brand" : "bg-white dark:bg-slate-900 border-border text-muted hover:border-foreground hover:text-foreground"}`}
                 >
                   {s.label}
                 </Link>

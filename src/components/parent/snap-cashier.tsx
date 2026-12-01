@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import Script from "next/script";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { mulaiPembayaran, konfirmasiManual, type PayState } from "@/app/actions/pembayaran";
 import { rupiah } from "@/lib/format/format";
@@ -48,6 +49,7 @@ export function SnapCashier({
   midtransReady,
   finishUrl,
 }: SnapCashierProps) {
+  const t = useTranslations("parent");
   const [payState, formAction, isPending] = useActionState<PayState, FormData>(
     mulaiPembayaran,
     { ok: false, error: "" },
@@ -122,7 +124,7 @@ export function SnapCashier({
             setMenungguBayar(true);
           },
           onError: () => {
-            setClientError("Pembayaran gagal atau dibatalkan oleh gateway.");
+            setClientError(t("gatewayFailed"));
           },
           onClose: () => {
             // Pengguna menutup modal tanpa bayar; tetap di kasir
@@ -138,10 +140,10 @@ export function SnapCashier({
 
   const labelTipe =
     tipe === "dp"
-      ? "Uang Muka (DP)"
+      ? t("billTypeDp")
       : tipe === "cicilan"
-        ? `Cicilan Ke-${cicilanKe ?? 1}`
-        : "Pelunasan Penuh";
+        ? t("billTypeInstallment", { n: cicilanKe ?? 1 })
+        : t("billTypeFull");
 
   return (
     <>
@@ -155,49 +157,49 @@ export function SnapCashier({
         />
       ) : null}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
         {/* Ringkasan Nominal */}
-        <div className="border-b border-slate-100 pb-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Total Tagihan ({labelTipe})
+        <div className="border-b border-slate-100 dark:border-slate-800/70 pb-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            {t("totalBillWithType", { type: labelTipe })}
           </p>
-          <p className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <p className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
             {rupiah(nominal)}
           </p>
         </div>
 
         {/* Timer Batas Waktu 1x24 Jam */}
         {sisaWaktu ? (
-          <div className="mt-4 rounded-lg bg-amber-50/70 border border-amber-200/60 p-3.5">
+          <div className="mt-4 rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/30 p-3.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-amber-900">Batas Waktu Pembayaran:</span>
-              <span className="font-semibold text-amber-950 tabular-nums">
+              <span className="font-medium text-amber-900 dark:text-amber-300">{t("paymentDeadlineLabel")}</span>
+              <span className="font-semibold text-amber-950 dark:text-amber-200 tabular-nums">
                 {sisaWaktu.expired ? (
-                  <span className="text-rose-600">Waktu Pembayaran Berakhir</span>
+                  <span className="text-rose-600 dark:text-rose-400">{t("paymentTimeExpired")}</span>
                 ) : (
                   `${String(sisaWaktu.jam).padStart(2, "0")}:${String(sisaWaktu.menit).padStart(2, "0")}:${String(sisaWaktu.detik).padStart(2, "0")}`
                 )}
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-amber-800/80 leading-relaxed">
-              Selesaikan transaksi sebelum batas waktu agar kuota kelas tidak dilepas otomatis oleh sistem.
+            <p className="mt-1 text-[11px] text-amber-800/80 dark:text-amber-300/80 leading-relaxed">
+              {t("snapDeadlineDesc")}
             </p>
           </div>
         ) : null}
 
         {/* Status Menunggu / Instruksi VA */}
         {menungguBayar ? (
-          <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/60 p-4 text-xs text-blue-900">
-            <p className="font-semibold">Menunggu Pembayaran</p>
-            <p className="mt-1 leading-relaxed text-blue-800">
-              Instruksi Virtual Account atau QRIS telah dibuat. Silakan selesaikan transfer dari aplikasi perbankan atau e-wallet Anda. Jika jendela tertutup, tekan tombol di bawah untuk membuka kembali kasir.
+          <div className="mt-4 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50/60 dark:bg-blue-500/10 p-4 text-xs text-blue-900 dark:text-blue-300">
+            <p className="font-semibold">{t("pendingPaymentTitle")}</p>
+            <p className="mt-1 leading-relaxed text-blue-800 dark:text-blue-300">
+              {t("vaInstruction")}
             </p>
           </div>
         ) : null}
 
         {/* Pesan Error */}
         {(!payState.ok && payState.error) || clientError ? (
-          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800" role="alert">
+          <div className="mt-4 rounded-lg border border-rose-200 dark:border-rose-500/30 bg-rose-50 dark:bg-rose-500/10 p-3.5 text-xs text-rose-800 dark:text-rose-300" role="alert">
             {clientError || (!payState.ok ? payState.error : "")}
           </div>
         ) : null}
@@ -215,20 +217,20 @@ export function SnapCashier({
                 {loadingCashier ? (
                   <span className="flex items-center justify-center gap-2">
                     <span className="size-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                    <span>Menghubungkan ke Kasir...</span>
+                    <span>{t("connectingCashier")}</span>
                   </span>
                 ) : (
-                  menungguBayar ? "Buka Kembali Jendela Kasir" : "Lanjutkan Pembayaran via Midtrans"
+                  menungguBayar ? t("reopenCashier") : t("continueMidtrans")
                 )}
               </Button>
             </form>
           ) : (
             /* Fallback Mode Dev: Konfirmasi Manual */
             <div className="space-y-3">
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-                <p className="font-semibold text-slate-900">Mode Pengembangan (Gateway Belum Dikonfigurasi)</p>
-                <p className="mt-1 text-[11px] text-slate-500">
-                  Untuk menguji alur lunas tanpa API key gateway nyata, Anda dapat menekan tombol konfirmasi langsung di bawah ini.
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-3.5 text-xs text-slate-600 dark:text-slate-400">
+                <p className="font-semibold text-slate-900 dark:text-slate-100">{t("devModeTitle")}</p>
+                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  {t("devModeDesc")}
                 </p>
               </div>
               <form action={konfirmasiManual}>
@@ -238,9 +240,9 @@ export function SnapCashier({
                 <Button
                   type="submit"
                   variant="outline"
-                  className="w-full min-h-11 rounded-lg font-medium text-xs border-slate-300 hover:bg-slate-50"
+                  className="w-full min-h-11 rounded-lg font-medium text-xs border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/40"
                 >
-                  Simulasikan Lunas (Khusus Dev)
+                  {t("devSimulatePaid")}
                 </Button>
               </form>
             </div>
@@ -248,9 +250,9 @@ export function SnapCashier({
         </div>
 
         {/* Garansi Keamanan & Kanal Info */}
-        <div className="mt-5 border-t border-slate-100 pt-4 text-center">
-          <p className="text-[11px] text-slate-400">
-            Metode resmi: Virtual Account Bank (BCA, Mandiri, BRI, BNI), QRIS, & GoPay.
+        <div className="mt-5 border-t border-slate-100 dark:border-slate-800/70 pt-4 text-center">
+          <p className="text-[11px] text-slate-400 dark:text-slate-500">
+            {t("officialChannels")}
           </p>
         </div>
       </div>

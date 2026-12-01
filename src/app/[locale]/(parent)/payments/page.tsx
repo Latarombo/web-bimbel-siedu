@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
@@ -18,6 +18,7 @@ export default async function PaymentsPage({
 }: {
   searchParams: Promise<{ tab?: string; anak?: string }>;
 }) {
+  const tr = await getTranslations("parent");
   const locale = await getLocale();
   const session = await auth();
   if (!session?.user) {
@@ -62,8 +63,8 @@ export default async function PaymentsPage({
 
   const paymentItems: PaymentItem[] = tagihanRaw.map((b) => {
     const p = pById.get(b.pendaftaranId);
-    const anakNama = p ? namaAnakMap.get(p.anakId) ?? "Anak" : "Anak";
-    const mapelNama = p ? (p.kelas.mapel || p.kelas.nama || `Kelas #${p.kelasId}`) : "-";
+    const anakNama = p ? namaAnakMap.get(p.anakId) ?? tr("text162") : tr("text162");
+    const mapelNama = p ? (p.kelas.mapel || p.kelas.nama || tr("classFallback", { id: p.kelasId })) : "-";
 
     const isOverdue =
       b.status === "pending" && !!b.jatuhTempo && b.jatuhTempo < nowIso;
@@ -125,8 +126,8 @@ export default async function PaymentsPage({
 
   // 7. Kelompokkan per Pendaftaran Kelas
   const groups: EnrollmentBillingGroup[] = milikSaya.map((p) => {
-    const childName = namaAnakMap.get(p.anakId) ?? "Anak";
-    const subjectName = p.kelas.mapel || p.kelas.nama || `Kelas #${p.kelasId}`;
+    const childName = namaAnakMap.get(p.anakId) ?? tr("text162");
+    const subjectName = p.kelas.mapel || p.kelas.nama || tr("classFallback", { id: p.kelasId });
     const pBills = paymentItems.filter((b) => b.pendaftaranId === p.id);
     const paidBills = pBills.filter((b) => b.status === "berhasil");
 
@@ -172,7 +173,7 @@ export default async function PaymentsPage({
       groups={groups}
       stats={stats}
       isGatewayConfigured={isGatewayConfigured}
-      parentName={session.user.name ?? "Orang Tua Siswa"}
+      parentName={session.user.name ?? tr("parentDefaultName")}
     />
   );
 }

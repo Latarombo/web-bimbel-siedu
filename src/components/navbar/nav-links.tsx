@@ -25,8 +25,8 @@ export function NavLinks({ pathname, locale }: NavLinksProps) {
         aria-current={isHomeActive ? 'page' : undefined}
         className={`inline-flex h-8 items-center px-3.5 text-xs font-semibold rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
           isHomeActive
-            ? 'bg-blue-600/10 text-blue-700 font-bold'
-            : 'text-slate-600 hover:text-blue-700 hover:bg-slate-100/70'
+            ? 'bg-blue-600/10 text-blue-700 dark:text-blue-300 font-bold'
+            : 'text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
         }`}
       >
         {t('home')}
@@ -41,8 +41,8 @@ export function NavLinks({ pathname, locale }: NavLinksProps) {
         aria-current={isAboutActive ? 'page' : undefined}
         className={`inline-flex h-8 items-center px-3.5 text-xs font-semibold rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
           isAboutActive
-            ? 'bg-blue-600/10 text-blue-700 font-bold'
-            : 'text-slate-600 hover:text-blue-700 hover:bg-slate-100/70'
+            ? 'bg-blue-600/10 text-blue-700 dark:text-blue-300 font-bold'
+            : 'text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
         }`}
       >
         {t('about')}
@@ -54,8 +54,8 @@ export function NavLinks({ pathname, locale }: NavLinksProps) {
         aria-current={isContactActive ? 'page' : undefined}
         className={`inline-flex h-8 items-center px-3.5 text-xs font-semibold rounded-full transition-all duration-200 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
           isContactActive
-            ? 'bg-blue-600/10 text-blue-700 font-bold'
-            : 'text-slate-600 hover:text-blue-700 hover:bg-slate-100/70'
+            ? 'bg-blue-600/10 text-blue-700 dark:text-blue-300 font-bold'
+            : 'text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/60'
         }`}
       >
         {t('contact')}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { useTranslations } from 'next-intl';
 import { Printer, ArrowLeft, CheckCircle2, ShieldCheck, QrCode, Share2 } from 'lucide-react';
 import { rupiah, fmtTanggal } from '@/lib/format/format';
 import { formatPhoneDisplay } from '@/lib/format/phone';
@@ -29,6 +30,7 @@ export interface OfficialReceiptData {
 }
 
 export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
+  const t = useTranslations('parent');
   const currentUrl = useSyncExternalStore(
     () => () => {},
     () => window.location.href,
@@ -50,18 +52,19 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
     amount: data.jumlah,
     paidDate: fmtTanggal(data.tanggalBayar, "id"),
     receiptUrl: currentUrl || data.backUrl,
+    t,
   });
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
       {/* Action Bar (Hidden on Print) */}
-      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+      <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
         <a
           href={data.backUrl}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
         >
           <ArrowLeft className="size-4" />
-          <span>Kembali</span>
+          <span>{t('backLabel')}</span>
         </a>
 
         <div className="flex items-center gap-2">
@@ -72,7 +75,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
             className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-emerald-700 active:scale-[0.98] transition-all"
           >
             <Share2 className="size-4" />
-            <span>Bagikan ke WhatsApp</span>
+            <span>{t('shareWhatsapp')}</span>
           </a>
 
           <button
@@ -81,13 +84,13 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
             className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-blue-700 active:scale-[0.98] transition-all cursor-pointer"
           >
             <Printer className="size-4" />
-            <span>Cetak / Simpan PDF</span>
+            <span>{t('receiptPrintPdf')}</span>
           </button>
         </div>
       </div>
 
       {/* Main Printable Receipt Card */}
-      <div className="receipt-paper relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-lg text-slate-900">
+      <div className="print-doc receipt-paper relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-10 shadow-lg text-slate-900">
         {/* Kop Lembaga */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b-2 border-slate-900/80 pb-6 gap-4">
           <div className="flex items-center gap-3.5">
@@ -99,7 +102,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
                 SIEDU LEARNING CENTER
               </h1>
               <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Pusat Pembelajaran & Bimbingan Belajar Terpadu
+                {t('receiptTagline2')}
               </p>
               <p className="text-[11px] text-slate-400">
                 Jl. Pendidikan No. 42, Jakarta · support@siedu.id · (021) 8765-4321
@@ -110,7 +113,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
           <div className="text-left sm:text-right">
             <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-bold text-emerald-700">
               <CheckCircle2 className="size-3.5 stroke-[2.5]" />
-              <span>PEMBAYARAN SAH / LUNAS</span>
+              <span>{t('paymentValidPaid')}</span>
             </span>
             <p className="mt-1.5 text-xs font-mono font-bold text-slate-700">
               {data.nomorKuitansi}
@@ -121,10 +124,10 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
         {/* Receipt Heading */}
         <div className="mt-6 text-center">
           <h2 className="text-base font-extrabold tracking-wider uppercase text-slate-900">
-            Kuitansi Pembayaran Resmi
+            {t('officialReceiptTitle')}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Tanggal Transaksi: {fmtTanggal(data.tanggalBayar)}
+            {t('receiptTransactionTime', { time: fmtTanggal(data.tanggalBayar) })}
           </p>
         </div>
 
@@ -132,7 +135,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
         <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-100 bg-slate-50/70 p-4 text-xs">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Diterima Dari
+              {t('receiptReceivedFrom')}
             </span>
             <p className="mt-1 font-bold text-slate-900 text-sm">{data.namaOrangTua}</p>
             <p className="text-slate-600 mt-0.5">{data.emailOrangTua}</p>
@@ -141,14 +144,14 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
 
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Data Murid & Pendaftaran
+              {t('receiptStudentData')}
             </span>
             <p className="mt-1 font-bold text-slate-900 text-sm">{data.namaSiswa}</p>
             <p className="text-slate-600 mt-0.5">
-              Jenjang: {data.jenjangSiswa} · ID #{data.pendaftaranId}
+              {t('levelBadge', { level: data.jenjangSiswa })} · ID #{data.pendaftaranId}
             </p>
             <p className="text-slate-600">
-              Periode: {data.periodeNama}
+              {t('periodLabel', { period: data.periodeNama })}
             </p>
           </div>
         </div>
@@ -156,12 +159,12 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
         {/* Transaction Table */}
         <div className="mt-6 overflow-hidden rounded-xl border border-slate-200">
           <table className="w-full text-left text-xs">
-            <caption className="sr-only">Rincian pembayaran kwitansi resmi</caption>
+            <caption className="sr-only">{t('receiptItemCaption')}</caption>
             <thead className="border-b border-slate-200 bg-slate-100/80 font-bold uppercase tracking-wider text-slate-600">
               <tr>
-                <th scope="col" className="px-4 py-3">Uraian Pembayaran</th>
-                <th scope="col" className="px-4 py-3 text-center">Metode</th>
-                <th scope="col" className="px-4 py-3 text-right">Jumlah</th>
+                <th scope="col" className="px-4 py-3">{t('receiptItemColumn')}</th>
+                <th scope="col" className="px-4 py-3 text-center">{t('receiptMethod')}</th>
+                <th scope="col" className="px-4 py-3 text-right">{t('receiptAmount')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -169,14 +172,14 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
                 <td className="px-4 py-3.5">
                   <p className="font-bold text-slate-900 text-sm">{data.namaMapel}</p>
                   <p className="text-slate-500 text-[11px] mt-0.5">
-                    Pengajar: {data.namaGuru}
+                    {t('teacherLine', { name: data.namaGuru })}
                   </p>
                   <p className="text-slate-500 text-[11px]">
-                    Rincian: {data.tipeTagihan}
+                    {t('detailsLine', { detail: data.tipeTagihan })}
                   </p>
                 </td>
                 <td className="px-4 py-3.5 text-center text-slate-600 font-medium">
-                  {data.metodeBayar === 'dp_cicilan' ? 'DP / Cicilan' : 'Pembayaran Lunas'}
+                  {data.metodeBayar === 'dp_cicilan' ? t('receiptMethodInstallment') : t('receiptTypePaid')}
                 </td>
                 <td className="px-4 py-3.5 text-right font-mono font-bold text-slate-900 text-sm tabular-nums">
                   {rupiah(data.jumlah)}
@@ -186,7 +189,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
             <tfoot className="border-t-2 border-slate-200 bg-slate-50/80">
               <tr>
                 <th scope="row" colSpan={2} className="px-4 py-3 text-right font-bold text-slate-700">
-                  Total Dibayar:
+                  {t('totalPaidLabel')}
                 </th>
                 <td className="px-4 py-3 text-right font-mono text-base font-black text-blue-700 tabular-nums">
                   {rupiah(data.jumlah)}
@@ -198,7 +201,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
 
         {/* Terbilang Block */}
         <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5 text-xs">
-          <span className="font-bold text-slate-700">Terbilang: </span>
+          <span className="font-bold text-slate-700">{t('terbilangLabel')} </span>
           <span className="italic font-medium text-slate-800 capitalize">
             {terbilangTeks}
           </span>
@@ -211,7 +214,7 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
           </span>
           <span className="inline-flex items-center gap-1 text-slate-500">
             <ShieldCheck className="size-3.5 text-emerald-600" />
-            <span>Verifikasi Keamanan Terenkripsi</span>
+            <span>{t('encryptedVerification')}</span>
           </span>
         </div>
 
@@ -222,20 +225,20 @@ export function OfficialReceipt({ data }: { data: OfficialReceiptData }) {
               <QrCode className="size-14 text-slate-800" />
             </div>
             <div className="text-[10px] leading-tight">
-              <p className="font-semibold text-slate-600">Verifikasi Dokumen Digital</p>
-              <p>Scan untuk validasi keaslian pembayaran di portal resmi Siedu.</p>
-              <p className="text-slate-400 mt-0.5">Berlaku tanpa tanda tangan basah.</p>
+              <p className="font-semibold text-slate-600">{t('digitalDocTitle')}</p>
+              <p>{t('digitalDocScan')}</p>
+              <p className="text-slate-400 mt-0.5">{t('noWetSignature')}</p>
             </div>
           </div>
 
           <div className="text-center sm:text-right min-w-[180px]">
-            <p className="text-xs text-slate-500">Jakarta, {fmtTanggal(data.tanggalBayar)}</p>
+            <p className="text-xs text-slate-500">{t('receiptIssuedAt', { date: fmtTanggal(data.tanggalBayar) })}</p>
             <div className="my-2 flex justify-center sm:justify-end">
               <div className="inline-flex items-center gap-1 rounded border border-emerald-400 bg-emerald-50/60 px-3 py-1 font-mono text-[10px] font-black uppercase text-emerald-800 tracking-widest rotate-[-4deg]">
-                LUNAS · SIEDU
+                {t('stampPaidBrand')}
               </div>
             </div>
-            <p className="text-xs font-bold text-slate-800">Bagian Keuangan Siedu</p>
+            <p className="text-xs font-bold text-slate-800">{t('financeDept')}</p>
             <p className="text-[10px] text-slate-400">Finance & Student Administration</p>
           </div>
         </div>

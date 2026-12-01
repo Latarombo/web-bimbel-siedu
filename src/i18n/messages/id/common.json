@@ -37,6 +37,55 @@
     "digestLabel": "ID Referensi:",
     "helpPrompt": "Kendala terus berlanjut?",
     "contactUs": "Hubungi Bantuan"
+  },
+  "pagination": {
+    "showing": "Menampilkan",
+    "of": "dari",
+    "page": "Halaman",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "previousAria": "Halaman {label} sebelumnya",
+    "nextAria": "Halaman {label} berikutnya"
+  },
+  "selectPlaceholder": "Pilih opsi...",
+  "tableAria": "Tabel data",
+  "datePicker": {
+    "placeholder": "Pilih tanggal",
+    "dialogLabel": "Pilih tanggal",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "selectYear": "Pilih tahun"
+  },
+  "storyViewer": {
+    "back": "Kembali",
+    "closeTooltip": "Tutup (Esc)",
+    "closeAria": "Tutup penampil status",
+    "prevStatus": "Status sebelumnya",
+    "nextStatus": "Status berikutnya",
+    "resumeTooltip": "Lanjutkan (Spasi)",
+    "pauseTooltip": "Jeda (Spasi)",
+    "resumeAria": "Lanjutkan status",
+    "pauseAria": "Jeda status",
+    "unmute": "Nyalakan suara",
+    "mute": "Bisukan suara",
+    "moreMenu": "Menu lainnya",
+    "prevSlide": "Slide sebelumnya",
+    "nextSlide": "Slide berikutnya",
+    "imageAltFallback": "Dokumentasi pembelajaran",
+    "emoji": "Emoji",
+    "like": "Sukai",
+    "viewCountTooltip": "Klik untuk melihat siapa saja yang telah membuka status ini",
+    "viewCountAria": "Lihat daftar penonton status",
+    "viewersTitle": "Dilihat oleh {count}",
+    "viewersSubtitle": "Wali murid yang telah membuka status kegiatan ini",
+    "viewersClose": "Tutup daftar penonton",
+    "viewersLoading": "Memuat penonton status...",
+    "viewersEmpty": "Belum ada yang melihat status ini.",
+    "authorYou": "Anda",
+    "guardianRole": "Wali Siswa",
+    "downloadPhoto": "Unduh Foto",
+    "deleteStatus": "Hapus Status",
+    "replyPlaceholder": "Ketik balasan..."
   }
 }
 

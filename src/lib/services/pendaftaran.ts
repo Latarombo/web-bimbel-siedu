@@ -176,11 +176,12 @@ export async function createPendaftaran(input: {
                     db.raw.sql`select exists (
               select 1
               from pendaftaran p2
+              join kelas k2 on k2.id = p2.kelas_id
               join jadwal_item j2 on j2.kelas_id = p2.kelas_id
               join jadwal_item j1 on j1.kelas_id = ${input.kelasId}
               where p2.anak_id = ${input.anakId}
                 and p2.kelas_id <> ${input.kelasId}
-                and p2.periode_id = ${kelas.periode_id}
+                and k2.periode_id = ${kelas.periode_id}
                 and p2.status = any(array['menunggu_pembayaran','terdaftar','tertunggak'])
                 and j1.hari = j2.hari
                 and j1.jam_mulai < j2.jam_selesai
@@ -201,14 +202,14 @@ export async function createPendaftaran(input: {
             const insertPendaftaran =
                 input.metodeBayar === 'dp_cicilan'
                     ? db.raw
-                          .sql`insert into pendaftaran (anak_id, kelas_id, periode_id, jenjang_saat_daftar, metode_bayar, tenor_bulan, status, created_at, updated_at)
-              values (${input.anakId}, ${input.kelasId}, ${kelas.periode_id},
+                          .sql`insert into pendaftaran (anak_id, kelas_id, jenjang_saat_daftar, metode_bayar, tenor_bulan, status, created_at, updated_at)
+              values (${input.anakId}, ${input.kelasId},
                       ${anak.jenjang_terakhir}, ${input.metodeBayar}, ${input.tenorBulan ?? 0},
                       'menunggu_pembayaran', now(), now())
               returning id`
                     : db.raw
-                          .sql`insert into pendaftaran (anak_id, kelas_id, periode_id, jenjang_saat_daftar, metode_bayar, tenor_bulan, status, created_at, updated_at)
-              values (${input.anakId}, ${input.kelasId}, ${kelas.periode_id},
+                          .sql`insert into pendaftaran (anak_id, kelas_id, jenjang_saat_daftar, metode_bayar, tenor_bulan, status, created_at, updated_at)
+              values (${input.anakId}, ${input.kelasId},
                       ${anak.jenjang_terakhir}, ${input.metodeBayar}, null,
                       'menunggu_pembayaran', now(), now())
               returning id`;

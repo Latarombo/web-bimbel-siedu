@@ -50,7 +50,7 @@ export function AttendanceStickyBar({ counts, pending }: AttendanceStickyBarProp
           {/* Tombol Simpan Primary Blue */}
           <div className="flex items-center gap-3">
             {counts.belumDiisi > 0 && (
-              <span className="hidden text-xs font-medium text-amber-600 lg:inline">
+              <span className="hidden text-xs font-medium text-amber-600 dark:text-amber-400 lg:inline">
                 {t('unfilledWarning', { count: counts.belumDiisi })}
               </span>
             )}
