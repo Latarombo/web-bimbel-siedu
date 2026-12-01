@@ -11,9 +11,11 @@
  */
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
+import { hitungPersenHadir } from '@/lib/format/format';
 import type { DisplayLocale } from '@/lib/format/label';
 import { hariDariTanggal, type Hari } from '@/lib/format/hari';
 import { ringkasanRuanganJadwal } from '@/lib/format/ruangan';
+import { kelasMenungguKuota } from '@/lib/kelas-kuota';
 
 export const STATUS_AKTIF_DB = [
     'menunggu_pembayaran',
@@ -301,12 +303,15 @@ export async function dashboardOrangTua(
             };
         });
 
-        // --- Presensi
-        const pres = (presensiByP.get(p.id) ?? [])
-            .slice()
-            .sort((x, y) =>
-                y.tanggalPertemuan.localeCompare(x.tanggalPertemuan),
-            );
+        // --- Presensi & Nilai (hanya bila kelas sudah memenuhi kuota minimum)
+        const menungguKuota = kelasMenungguKuota(p.kelas);
+        const pres = menungguKuota
+            ? []
+            : (presensiByP.get(p.id) ?? [])
+                  .slice()
+                  .sort((x, y) =>
+                      y.tanggalPertemuan.localeCompare(x.tanggalPertemuan),
+                  );
         const hitung = (s: string) => pres.filter((x) => x.status === s).length;
         const presensi = {
             total: pres.length,
@@ -328,9 +333,11 @@ export async function dashboardOrangTua(
             : null;
 
         // --- Nilai + catatan guru terakhir (dari HasilPenilaian yang diterbitkan)
-        const hasilRows = (hasilByP.get(p.id) ?? []).filter(
-            (h) => h.nilai != null && penilaianById.has(h.penilaianId),
-        );
+        const hasilRows = menungguKuota
+            ? []
+            : (hasilByP.get(p.id) ?? []).filter(
+                  (h) => h.nilai != null && penilaianById.has(h.penilaianId),
+              );
 
         // Urutkan berdasarkan tanggal asesmen kelas
         const sortedHasil = hasilRows.sort((x, y) => {
@@ -396,9 +403,7 @@ export async function dashboardOrangTua(
             jadwal,
             presensi,
             presensiRiwayat,
-            persenHadir: pres.length
-                ? Math.round((presensi.hadir / pres.length) * 100)
-                : null,
+            persenHadir: hitungPersenHadir(presensi.hadir, pres.length),
             pertemuanTerakhir,
             nilai,
             catatanTerakhir: catatanGuru,

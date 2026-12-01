@@ -5,6 +5,7 @@ import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { rencanakanSesi } from "@/lib/rencana-sesi";
 import { tanggalWIB } from "@/lib/format/hari";
+import { kelasMemenuhiKuota } from "@/lib/kelas-kuota";
 import {
   TeacherCalendarView,
   type TeacherCalendarSessionItem,
@@ -93,7 +94,7 @@ export default async function TeacherCalendarPage() {
   const allSessions: TeacherCalendarSessionItem[] = [];
 
   for (const k of kelasList) {
-    if (k.status === "dibatalkan") continue;
+    if (!kelasMemenuhiKuota(k)) continue;
 
     const periode = periodeMap.get(k.periodeId);
     if (!periode) continue;

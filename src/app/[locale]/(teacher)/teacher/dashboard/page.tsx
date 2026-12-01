@@ -3,7 +3,9 @@ import { Link, redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
+import { hitungPersenHadir } from "@/lib/format/format";
 import { tanggalWIB, hariDariTanggal } from "@/lib/format/hari";
+import { kelasMemenuhiKuota } from "@/lib/kelas-kuota";
 import { TeacherScheduleWidget, type ScheduleSessionItem } from "@/components/teacher/dashboard/teacher-schedule-widget";
 import { TrenKehadiranCard } from "@/components/teacher/dashboard-charts";
 import {
@@ -84,8 +86,18 @@ export default async function TeacherDashboard() {
     siswaByKelas.set(p.kelasId ?? 0, list);
   }
 
-  // 4. Grading Queue
-  const penilaianIds = new Set(penilaian.map((p) => p.id));
+  // 4. Grading Queue (hanya kelas yang sudah memenuhi kuota minimum)
+  const kelasBerjalanIds = new Set(kelas.filter(kelasMemenuhiKuota).map((k) => k.id));
+  const jadwalBerjalanIds = new Set(
+    jadwal.filter((j) => kelasBerjalanIds.has(j.kelasId)).map((j) => j.id),
+  );
+  const presensiBerjalan = presensiSesi.filter((x) =>
+    jadwalBerjalanIds.has(x.sesiPertemuan.jadwalItemId),
+  );
+
+  const penilaianIds = new Set(
+    penilaian.filter((p) => kelasBerjalanIds.has(p.kelasId)).map((p) => p.id),
+  );
   const hasil = hasilAll.filter((h) => penilaianIds.has(h.penilaianId));
 
   const sudahDinilaiKeys = new Set(
@@ -105,6 +117,7 @@ export default async function TeacherDashboard() {
 
   const antreanPenilaian: AntreanItem[] = [];
   for (const pen of penilaian) {
+    if (!kelasBerjalanIds.has(pen.kelasId)) continue;
     const siswaKelas = siswaByKelas.get(pen.kelasId) ?? [];
     const k = kelasById.get(pen.kelasId);
     const m = k ? (k.mapel || k.nama) : t("class");
@@ -126,7 +139,7 @@ export default async function TeacherDashboard() {
   }
 
   // 5. Presensi sesi hari ini
-  const presensiHariIni = presensiSesi.filter((x) => x.tanggalPertemuan === hariIniStr);
+  const presensiHariIni = presensiBerjalan.filter((x) => x.tanggalPertemuan === hariIniStr);
   const terisiByItem = new Map<number, number>();
   for (const x of presensiHariIni) {
     const slotId = x.sesiPertemuan.jadwalItemId;
@@ -137,7 +150,7 @@ export default async function TeacherDashboard() {
   const scheduleSessions: ScheduleSessionItem[] = [];
   for (const j of jadwal) {
     const k = kelasById.get(j.kelasId);
-    if (!k || k.status !== "aktif") continue;
+    if (!k || !kelasMemenuhiKuota(k)) continue;
     const p = periodeById.get(k.periodeId);
     if (!p) continue;
     const nSiswa = (siswaByKelas.get(k.id) ?? []).length;
@@ -202,13 +215,13 @@ export default async function TeacherDashboard() {
       timeZone: "UTC",
     });
 
-    const records = presensiSesi.filter((p) => p.tanggalPertemuan === dStr);
+    const records = presensiBerjalan.filter((p) => p.tanggalPertemuan === dStr);
     const hadir = records.filter((p) => p.status === "hadir").length;
     const izin = records.filter((p) => p.status === "izin").length;
     const sakit = records.filter((p) => p.status === "sakit").length;
     const alpa = records.filter((p) => p.status === "alpa").length;
     const total = records.length;
-    const rate = total > 0 ? Math.round((hadir / total) * 100) : 100;
+    const rate = hitungPersenHadir(hadir, total) ?? 0;
 
     total7HariHadir += hadir;
     total7HariIzin += izin;
@@ -233,8 +246,7 @@ export default async function TeacherDashboard() {
   }
 
   const total7HariPresensi = total7HariHadir + total7HariIzin + total7HariSakit + total7HariAlpa;
-  const overallAttendanceRate =
-    total7HariPresensi > 0 ? Math.round((total7HariHadir / total7HariPresensi) * 100) : 100;
+  const overallAttendanceRate = hitungPersenHadir(total7HariHadir, total7HariPresensi);
 
   const firstUnfinishedSession = sesiHariIni.find((s) => s.terisiCount < s.totalSiswa || s.totalSiswa === 0);
   const uniqueStudentsCount = new Set(siswaAktif.map((s) => s.anakId)).size;

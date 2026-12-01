@@ -35,6 +35,7 @@ import { QuickGradeDrawer } from "./quick-grade-drawer";
 import { StudentProfileDrawer } from "./student-profile-drawer";
 import { WhatsappStoryCreatorModal } from "@/components/teacher/whatsapp-story-creator-modal";
 import { compressImageFile } from "@/lib/image-compress";
+import { kelasMenungguKuota } from "@/lib/kelas-kuota";
 import { UnderlineTabs } from "@/components/ui/underline-tabs";
 import { FilterDropdown } from "@/components/ui/filter-dropdown";
 import { TablePagination } from "@/components/ui/table-pagination";
@@ -589,22 +590,32 @@ export function ClassDetailView({
     router.refresh();
   };
 
+  const isWaitingQuota = kelasMenungguKuota({
+    status: classStatus,
+    kuotaTerisi,
+    kuotaMinimum,
+  });
+
   useSetTeacherHeaderAction(
     useMemo(
-      () => ({
-        type: 'create',
-        label: t('classDetailNewTask'),
-        onClick: () => setIsAssessmentModalOpen(true),
-      }),
-      [t]
+      () =>
+        isWaitingQuota
+          ? null
+          : {
+              type: 'create',
+              label: t('classDetailNewTask'),
+              onClick: () => setIsAssessmentModalOpen(true),
+            },
+      [isWaitingQuota, t]
     )
   );
 
   useEffect(() => {
+    if (isWaitingQuota) return;
     const handleCreateTask = () => setIsAssessmentModalOpen(true);
     window.addEventListener('teacher:create-task', handleCreateTask);
     return () => window.removeEventListener('teacher:create-task', handleCreateTask);
-  }, []);
+  }, [isWaitingQuota]);
 
   return (
     <div className="space-y-6">
@@ -676,28 +687,29 @@ export function ClassDetailView({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            {!isWaitingQuota ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/teacher/classes/${classId}/reports`}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150"
+                >
+                  <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                  <span>{t("classDetailReportCard")}</span>
+                </Link>
 
-              <Link
-                href={`/teacher/classes/${classId}/reports`}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150"
-              >
-                <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                <span>{t("classDetailReportCard")}</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setExportInitialType("summary");
-                  setIsExportModalOpen(true);
-                }}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 shadow-2xs transition-all duration-150 cursor-pointer"
-              >
-                <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                <span>{t("classDetailExport")}</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportInitialType("summary");
+                    setIsExportModalOpen(true);
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300 shadow-2xs transition-all duration-150 cursor-pointer"
+                >
+                  <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
+                  <span>{t("classDetailExport")}</span>
+                </button>
+              </div>
+            ) : null}
           </div>
 
           {students.length === 0 ? (
@@ -740,7 +752,7 @@ export function ClassDetailView({
                 className="w-full overflow-x-auto overscroll-x-contain focus:outline-hidden focus:ring-1 focus:ring-blue-600/30 touch-pan-x"
                 style={{ WebkitOverflowScrolling: "touch" }}
               >
-                <table className="w-full min-w-[760px] text-left text-sm border-collapse">
+                <table className={`w-full ${isWaitingQuota ? "" : "min-w-[760px]"} text-left text-sm border-collapse`}>
                   <thead>
                     <tr className="border-b border-blue-200 dark:border-blue-900 bg-blue-100 dark:bg-blue-950 text-xs font-semibold text-blue-900 dark:text-blue-100">
                       <th scope="col" className="sticky left-0 z-20 w-12 bg-blue-100 dark:bg-blue-950 px-4 py-3 text-center">{t("classDetailTableNo")}</th>
@@ -766,72 +778,76 @@ export function ClassDetailView({
                           )}
                         </button>
                       </th>
-                      <th
-                        scope="col"
-                        aria-sort={sortState?.key === "kehadiran" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="p-0 text-right whitespace-nowrap"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("kehadiran")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
-                        >
-                          <span>{t("classDetailAttendanceColumn")}</span>
-                          {sortState?.key === "kehadiran" ? (
-                            sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            )
-                          ) : (
-                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
-                          )}
-                        </button>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={sortState?.key === "tugas" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="p-0 text-right whitespace-nowrap"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("tugas")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
-                        >
-                          <span>{t("classDetailGradedTasksColumn")}</span>
-                          {sortState?.key === "tugas" ? (
-                            sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            )
-                          ) : (
-                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
-                          )}
-                        </button>
-                      </th>
-                      <th
-                        scope="col"
-                        aria-sort={sortState?.key === "nilai" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
-                        className="p-0 text-right whitespace-nowrap"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => toggleSort("nilai")}
-                          className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
-                        >
-                          <span>{t("classDetailAverageColumn")}</span>
-                          {sortState?.key === "nilai" ? (
-                            sortState.dir === "asc" ? (
-                              <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            ) : (
-                              <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
-                            )
-                          ) : (
-                            <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
-                          )}
-                        </button>
-                      </th>
+                      {!isWaitingQuota ? (
+                        <>
+                          <th
+                            scope="col"
+                            aria-sort={sortState?.key === "kehadiran" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
+                            className="p-0 text-right whitespace-nowrap"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => toggleSort("kehadiran")}
+                              className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                            >
+                              <span>{t("classDetailAttendanceColumn")}</span>
+                              {sortState?.key === "kehadiran" ? (
+                                sortState.dir === "asc" ? (
+                                  <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                ) : (
+                                  <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                )
+                              ) : (
+                                <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
+                              )}
+                            </button>
+                          </th>
+                          <th
+                            scope="col"
+                            aria-sort={sortState?.key === "tugas" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
+                            className="p-0 text-right whitespace-nowrap"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => toggleSort("tugas")}
+                              className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                            >
+                              <span>{t("classDetailGradedTasksColumn")}</span>
+                              {sortState?.key === "tugas" ? (
+                                sortState.dir === "asc" ? (
+                                  <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                ) : (
+                                  <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                )
+                              ) : (
+                                <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
+                              )}
+                            </button>
+                          </th>
+                          <th
+                            scope="col"
+                            aria-sort={sortState?.key === "nilai" ? (sortState.dir === "asc" ? "ascending" : "descending") : undefined}
+                            className="p-0 text-right whitespace-nowrap"
+                          >
+                            <button
+                              type="button"
+                              onClick={() => toggleSort("nilai")}
+                              className="inline-flex w-full items-center justify-end gap-1.5 py-3 px-4 text-xs font-semibold text-blue-900 dark:text-blue-100 hover:bg-blue-200/50 dark:hover:bg-blue-900/50 hover:text-blue-950 dark:hover:text-white transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-600"
+                            >
+                              <span>{t("classDetailAverageColumn")}</span>
+                              {sortState?.key === "nilai" ? (
+                                sortState.dir === "asc" ? (
+                                  <ArrowUp className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                ) : (
+                                  <ArrowDown className="size-3 text-blue-700 dark:text-blue-300 shrink-0" aria-hidden="true" />
+                                )
+                              ) : (
+                                <ArrowUpDown className="size-3 text-blue-500/70 dark:text-blue-300/60 shrink-0" aria-hidden="true" />
+                              )}
+                            </button>
+                          </th>
+                        </>
+                      ) : null}
                       <th scope="col" className="md:sticky md:right-0 md:z-20 py-3 px-4 text-right bg-blue-100 dark:bg-blue-950 md:border-l md:border-blue-200/80 dark:md:border-blue-500/30 md:dark:border-blue-900/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)]">
                         {t("actions")}
                       </th>
@@ -874,27 +890,31 @@ export function ClassDetailView({
                             </div>
                           </td>
 
-                          {/* 3. Kehadiran */}
-                          <td className="py-3 px-4 text-right whitespace-nowrap">
-                            <span className="font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm">
-                              {s.tercatat > 0 ? `${s.hadir}/${s.tercatat}` : "—"}
-                            </span>
-                            {s.tercatat > 0 ? (
-                              <span className="text-xs text-slate-500 dark:text-slate-400 ml-1.5 tabular-nums">
-                                ({attendancePct}%)
-                              </span>
-                            ) : null}
-                          </td>
+                          {!isWaitingQuota ? (
+                            <>
+                              {/* 3. Kehadiran */}
+                              <td className="py-3 px-4 text-right whitespace-nowrap">
+                                <span className="font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm">
+                                  {s.tercatat > 0 ? `${s.hadir}/${s.tercatat}` : "—"}
+                                </span>
+                                {s.tercatat > 0 ? (
+                                  <span className="text-xs text-slate-500 dark:text-slate-400 ml-1.5 tabular-nums">
+                                    ({attendancePct}%)
+                                  </span>
+                                ) : null}
+                              </td>
 
-                          {/* 4. Tugas Dinilai */}
-                          <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm whitespace-nowrap">
-                            {t("classDetailGradedTaskCount", { count: s.nNilai })}
-                          </td>
+                              {/* 4. Tugas Dinilai */}
+                              <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                                {t("classDetailGradedTaskCount", { count: s.nNilai })}
+                              </td>
 
-                          {/* 5. Nilai Rata-rata */}
-                          <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm whitespace-nowrap">
-                            {s.rata != null ? s.rata : "—"}
-                          </td>
+                              {/* 5. Nilai Rata-rata */}
+                              <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-slate-100 tabular-nums text-xs sm:text-sm whitespace-nowrap">
+                                {s.rata != null ? s.rata : "—"}
+                              </td>
+                            </>
+                          ) : null}
 
                           {/* 6. Aksi (Sticky Right on Desktop, Scrolls on Mobile) */}
                           <td className="md:sticky md:right-0 md:z-10 py-3 px-4 text-right bg-white dark:bg-slate-900 group-hover/row:bg-slate-50/90 dark:group-hover/row:bg-slate-800/50 md:border-l md:border-slate-200/80 dark:md:border-slate-800/80 md:dark:border-slate-800/80 md:shadow-[-2px_0_5px_-2px_rgba(15,23,42,0.06)] transition-colors">
@@ -907,14 +927,16 @@ export function ClassDetailView({
                                 <Eye className="size-4" aria-hidden="true" />
                               </TableActionIconButton>
 
-                              <TableActionIconButton
-                                onClick={() => setGradingStudentId(s.id)}
-                                ariaLabel={t("classDetailQuickGradeAria", { name: s.nama })}
-                                tooltip={t("classDetailQuickGradeTooltip")}
-                                tone="primary"
-                              >
-                                <Pencil className="size-4" aria-hidden="true" />
-                              </TableActionIconButton>
+                              {!isWaitingQuota ? (
+                                <TableActionIconButton
+                                  onClick={() => setGradingStudentId(s.id)}
+                                  ariaLabel={t("classDetailQuickGradeAria", { name: s.nama })}
+                                  tooltip={t("classDetailQuickGradeTooltip")}
+                                  tone="primary"
+                                >
+                                  <Pencil className="size-4" aria-hidden="true" />
+                                </TableActionIconButton>
+                              ) : null}
                             </div>
                           </td>
                         </tr>
@@ -940,57 +962,73 @@ export function ClassDetailView({
 
       {/* TAB 2: JADWAL & SESI PERTEMUAN */}
       {activeTab === "schedule" && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <FilterDropdown
-                value={scheduleStatusFilter}
-                onChange={(val) => setScheduleStatusFilter(val as typeof scheduleStatusFilter)}
-                options={[
-                  { value: "all", label: t("classDetailScheduleAllOptions") },
-                  { value: "terjadwal", label: t("classDetailScheduledSessions") },
-                  { value: "selesai", label: t("classDetailCompletedRecorded") },
-                  { value: "belum_presensi", label: t("classDetailNotRecorded") },
-                  { value: "dibatalkan", label: t("classDetailCancelledSessions") },
-                ]}
-                placeholder={t("classDetailFilterSessions")}
-                size="sm"
-                className="w-full sm:w-auto"
-              />
-            </div>
+        isWaitingQuota ? (
+          <div className="rounded-lg border border-dashed border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-8 sm:p-12 text-center">
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t("classDetailWaitingQuotaTitle")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+              {t("classDetailWaitingQuotaScheduleDesc", { filled: kuotaTerisi, minimum: kuotaMinimum })}
+            </p>
           </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2">
+                <FilterDropdown
+                  value={scheduleStatusFilter}
+                  onChange={(val) => setScheduleStatusFilter(val as typeof scheduleStatusFilter)}
+                  options={[
+                    { value: "all", label: t("classDetailScheduleAllOptions") },
+                    { value: "terjadwal", label: t("classDetailScheduledSessions") },
+                    { value: "selesai", label: t("classDetailCompletedRecorded") },
+                    { value: "belum_presensi", label: t("classDetailNotRecorded") },
+                    { value: "dibatalkan", label: t("classDetailCancelledSessions") },
+                  ]}
+                  placeholder={t("classDetailFilterSessions")}
+                  size="sm"
+                  className="w-full sm:w-auto"
+                />
+              </div>
+            </div>
 
-          <TeacherCalendarView
-            sessions={filteredCalendarSessions}
-            classes={[
-              {
-                id: classId,
-                name: className,
-                displayName: classDisplayName,
-                jenjang,
-                tingkat,
-              },
-            ]}
-            todayStr={todayStr}
-            locale={locale}
-            hideClassFilter={true}
-            allowedViews={["daily", "weekly", "monthly"]}
-            defaultView="weekly"
-          />
-        </div>
+            <TeacherCalendarView
+              sessions={filteredCalendarSessions}
+              classes={[
+                {
+                  id: classId,
+                  name: className,
+                  displayName: classDisplayName,
+                  jenjang,
+                  tingkat,
+                },
+              ]}
+              todayStr={todayStr}
+              locale={locale}
+              hideClassFilter={true}
+              allowedViews={["daily", "weekly", "monthly"]}
+              defaultView="weekly"
+            />
+          </div>
+        )
       )}
 
       {/* TAB 3: PRESENSI & KEHADIRAN KELAS */}
       {activeTab === "attendance" && (
-        <div className="space-y-4">
-          {kuotaTerisi < kuotaMinimum && (
-            <div
-              role="status"
-              className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
-            >
+        isWaitingQuota ? (
+          <div
+            role="status"
+            className="rounded-lg border border-dashed border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-8 sm:p-12 text-center"
+          >
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t("classDetailWaitingQuotaTitle")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
               {t("classDetailQuotaAttendanceWarning", { filled: kuotaTerisi, minimum: kuotaMinimum })}
-            </div>
-          )}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
           {/* Action & Filter Toolbar */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
@@ -1338,20 +1376,26 @@ export function ClassDetailView({
               />
             </div>
           )}
-        </div>
+          </div>
+        )
       )}
 
       {/* TAB 4: TUGAS & ASESMEN */}
       {activeTab === "assessments" && (
-        <div className="space-y-4">
-          {kuotaTerisi < kuotaMinimum && (
-            <div
-              role="status"
-              className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
-            >
+        isWaitingQuota ? (
+          <div
+            role="status"
+            className="rounded-lg border border-dashed border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-8 sm:p-12 text-center"
+          >
+            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {t("classDetailWaitingQuotaTitle")}
+            </h3>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
               {t("classDetailQuotaAssessmentWarning", { filled: kuotaTerisi, minimum: kuotaMinimum })}
-            </div>
-          )}
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
           {/* Section Toolbar: Search & Filter left, Create Action right */}
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
@@ -1747,7 +1791,8 @@ export function ClassDetailView({
               />
             </div>
           )}
-        </div>
+          </div>
+        )
       )}
 
       {/* TAB 4: RINGKASAN & AKSI KELAS */}
@@ -1777,18 +1822,22 @@ export function ClassDetailView({
                   {t("studentsCount", { count: stats.activeStudents })}
                 </dd>
               </div>
-              <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailGradeEntries")}</dt>
-                <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {t("entriesCount", { count: stats.totalGradeEntries })}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between py-2">
-                <dt className="text-slate-600 dark:text-slate-400">{t("classDetailAttendanceRecorded")}</dt>
-                <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
-                  {t("classDetailAttendanceRecordsValue", { count: stats.totalRecordedAttendance })}
-                </dd>
-              </div>
+              {!isWaitingQuota ? (
+                <>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-slate-600 dark:text-slate-400">{t("classDetailGradeEntries")}</dt>
+                    <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      {t("entriesCount", { count: stats.totalGradeEntries })}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between py-2">
+                    <dt className="text-slate-600 dark:text-slate-400">{t("classDetailAttendanceRecorded")}</dt>
+                    <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
+                      {t("classDetailAttendanceRecordsValue", { count: stats.totalRecordedAttendance })}
+                    </dd>
+                  </div>
+                </>
+              ) : null}
               <div className="flex items-center justify-between py-2">
                 <dt className="text-slate-600 dark:text-slate-400">{t("classDetailQuotaCapacity")}</dt>
                 <dd className="font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
@@ -1827,142 +1876,154 @@ export function ClassDetailView({
                 {t("classDetailActionsRecapTitle")}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {t("classDetailActionsRecapDesc")}
+                {isWaitingQuota ? t("classDetailWaitingQuotaActionsDesc") : t("classDetailActionsRecapDesc")}
               </p>
             </div>
 
-            <div className="space-y-2">
-              <Link
-                href={`/teacher/classes/${classId}/reports`}
-                className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"
-              >
-                <div className="flex items-start gap-2.5">
-                  <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      {t("classDetailReportCard")}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t("classDetailReportCardDesc")}
-                    </p>
+            {isWaitingQuota ? (
+              <div className="rounded-lg border border-dashed border-amber-300 dark:border-amber-800/70 bg-amber-50/40 dark:bg-amber-950/20 p-5 text-center">
+                <p className="text-xs font-medium text-amber-800 dark:text-amber-300">
+                  {t("classDetailWaitingQuota", { filled: kuotaTerisi, minimum: kuotaMinimum })}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Link
+                  href={`/teacher/classes/${classId}/reports`}
+                  className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {t("classDetailReportCard")}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t("classDetailReportCardDesc")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  {t("classDetailOpen")}
-                </span>
-              </Link>
+                  <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    {t("classDetailOpen")}
+                  </span>
+                </Link>
 
-              <Link
-                href="/teacher/status"
-                className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"
-              >
-                <div className="flex items-start gap-2.5">
-                  <Camera className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      {t("classDetailLearningDocs")}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t("classDetailLearningDocsDesc")}
-                    </p>
+                <Link
+                  href="/teacher/status"
+                  className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Camera className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {t("classDetailLearningDocs")}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t("classDetailLearningDocsDesc")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  {t("classDetailOpen")}
-                </span>
-              </Link>
+                  <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    {t("classDetailOpen")}
+                  </span>
+                </Link>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setExportInitialType("attendance");
-                  setIsExportModalOpen(true);
-                }}
-                className="w-full flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all text-left cursor-pointer"
-              >
-                <div className="flex items-start gap-2.5">
-                  <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      {t("exportAttendance")}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t("classDetailAttendanceRecapDesc")}
-                    </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportInitialType("attendance");
+                    setIsExportModalOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all text-left cursor-pointer"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {t("exportAttendance")}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t("classDetailAttendanceRecapDesc")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  {t("classDetailDownload")}
-                </span>
-              </button>
+                  <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    {t("classDetailDownload")}
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setExportInitialType("grades");
-                  setIsExportModalOpen(true);
-                }}
-                className="w-full flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all text-left cursor-pointer"
-              >
-                <div className="flex items-start gap-2.5">
-                  <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                      {t("exportGrades")}
-                    </p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {t("classDetailGradeRecapDesc")}
-                    </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExportInitialType("grades");
+                    setIsExportModalOpen(true);
+                  }}
+                  className="w-full flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all text-left cursor-pointer"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <Download className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <div>
+                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        {t("exportGrades")}
+                      </p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {t("classDetailGradeRecapDesc")}
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                  {t("classDetailDownload")}
-                </span>
-              </button>
-            </div>
+                  <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
+                    {t("classDetailDownload")}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
 
       {/* OVERLAYS: MODALS & SLIDE-OVER DRAWERS */}
-      {/* 1. ExportClassModal (Stripe style) */}
-      <ExportClassModal
-        isOpen={isExportModalOpen}
-        onClose={() => setIsExportModalOpen(false)}
-        classId={classId}
-        initialType={exportInitialType}
-      />
+      {!isWaitingQuota ? (
+        <>
+          {/* 1. ExportClassModal (Stripe style) */}
+          <ExportClassModal
+            isOpen={isExportModalOpen}
+            onClose={() => setIsExportModalOpen(false)}
+            classId={classId}
+            initialType={exportInitialType}
+          />
 
-      {/* 2. QuickAssessmentModal (Linear style) */}
-      <QuickAssessmentModal
-        isOpen={isAssessmentModalOpen || editingAssessment !== null}
-        onClose={() => {
-          setIsAssessmentModalOpen(false);
-          setEditingAssessment(null);
-        }}
-        classId={classId}
-        sessions={sessions}
-        initialData={editingAssessment}
-        onSuccess={() => {
-          setActiveTab("assessments");
-          setEditingAssessment(null);
-          router.refresh();
-        }}
-      />
+          {/* 2. QuickAssessmentModal (Linear style) */}
+          <QuickAssessmentModal
+            isOpen={isAssessmentModalOpen || editingAssessment !== null}
+            onClose={() => {
+              setIsAssessmentModalOpen(false);
+              setEditingAssessment(null);
+            }}
+            classId={classId}
+            sessions={sessions}
+            initialData={editingAssessment}
+            onSuccess={() => {
+              setActiveTab("assessments");
+              setEditingAssessment(null);
+              router.refresh();
+            }}
+          />
 
-      {/* 3. QuickGradeDrawer (Google Classroom SpeedGrader style) */}
-      <QuickGradeDrawer
-        isOpen={gradingStudentId != null}
-        onClose={() => setGradingStudentId(null)}
-        student={currentGradingStudent}
-        studentIndex={gradingStudentIndex}
-        totalStudents={filteredStudents.length}
-        onNextStudent={handleNextStudent}
-        onPrevStudent={handlePrevStudent}
-        classId={classId}
-        assessments={assessments}
-        onSavedSuccess={handleGradeSavedSuccess}
-      />
+          {/* 3. QuickGradeDrawer (Google Classroom SpeedGrader style) */}
+          <QuickGradeDrawer
+            isOpen={gradingStudentId != null}
+            onClose={() => setGradingStudentId(null)}
+            student={currentGradingStudent}
+            studentIndex={gradingStudentIndex}
+            totalStudents={filteredStudents.length}
+            onNextStudent={handleNextStudent}
+            onPrevStudent={handlePrevStudent}
+            classId={classId}
+            assessments={assessments}
+            onSavedSuccess={handleGradeSavedSuccess}
+          />
+        </>
+      ) : null}
 
       {/* 4. StudentProfileDrawer (Slide-over drawer) */}
       <StudentProfileDrawer
@@ -1970,6 +2031,7 @@ export function ClassDetailView({
         onClose={() => setProfileStudentId(null)}
         student={students.find((s) => s.id === profileStudentId) ?? null}
         classId={classId}
+        isWaitingQuota={isWaitingQuota}
         onOpenGrading={(pid) => setGradingStudentId(pid)}
       />
 

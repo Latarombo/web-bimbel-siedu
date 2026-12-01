@@ -8,26 +8,22 @@ import { Card, CardPad } from '@/components/ui/card';
 
 import { ScheduleTab } from '@/components/parent/schedule-attendance/schedule-tab';
 import { AttendanceTab } from '@/components/parent/schedule-attendance/attendance-tab';
-import { JadwalRecord } from '@/components/parent/schedule-attendance/schedule-context';
+import type {
+    ParentCalendarClassOption,
+    ParentCalendarSessionItem,
+} from '@/components/parent/schedule-attendance/schedule-context';
 import { PresensiRecord } from '@/components/parent/schedule-attendance/attendance-context';
 import { Award, Users } from 'lucide-react';
 import { StudentAvatar } from '@/components/parent/student-avatar';
+import { kelasMemenuhiKuota } from '@/lib/kelas-kuota';
+import { rencanakanSesi } from '@/lib/rencana-sesi';
+import { tanggalWIB } from '@/lib/format/hari';
 
 export const dynamic = 'force-dynamic';
 
 // C7 — Schedule & Attendance (tab gabungan via ?tab=, pola shadcn Tabs server-side).
-// Jadwal: JadwalItem kelas yang diikuti anak (pendaftaran aktif), dikelompokkan per hari.
+// Jadwal: Kalender sesi belajar aktual per anak berdasarkan PeriodePendaftaran, JadwalItem, dan SesiPertemuan.
 // Presensi: rows Presensi pendaftaran milik anak.
-
-const URUTAN_HARI = [
-    'Senin',
-    'Selasa',
-    'Rabu',
-    'Kamis',
-    'Jumat',
-    'Sabtu',
-    'Minggu',
-] as const;
 
 export default async function ScheduleAttendancePage({
     searchParams,
@@ -60,7 +56,18 @@ export default async function ScheduleAttendancePage({
 
     const pendaftaran = await collect(
         db.orm.public.Pendaftaran.include('kelas', (b) =>
-            b.select('id', 'nama', 'mapel', 'guruId'),
+            b.select(
+                'id',
+                'nama',
+                'mapel',
+                'guruId',
+                'periodeId',
+                'jenjang',
+                'tingkat',
+                'kuotaTerisi',
+                'kuotaMinimum',
+                'status',
+            ),
         ).all(),
     );
     const pendaftaranAktifSemua = pendaftaran.filter(
@@ -74,14 +81,7 @@ export default async function ScheduleAttendancePage({
         ? pendaftaranAktifSemua.filter((p) => p.anakId === anakTerpilihId)
         : pendaftaranAktifSemua;
 
-    // Nama guru per kelas.
     const guruIds = [...new Set(milikSaya.map((p) => p.kelas.guruId))];
-    const guruRows = guruIds.length
-        ? await collect(db.orm.public.User.where((u) => u.id.in(guruIds)).all())
-        : [];
-    const guru = new Map(guruRows.map((g) => [g.id, g.name]));
-
-    // Jadwal per kelas yang diikuti.
     const kelasIds = [
         ...new Set(
             milikSaya
@@ -89,62 +89,66 @@ export default async function ScheduleAttendancePage({
                 .filter((id): id is number => typeof id === 'number'),
         ),
     ];
-    const jadwalItems = kelasIds.length
-        ? await collect(
-              db.orm.public.JadwalItem.where((j) =>
-                  j.kelasId.in(kelasIds),
-              ).all(),
-          )
-        : [];
-    const jadwalRowsRaw: {
-        j: (typeof jadwalItems)[0];
-        p: (typeof milikSaya)[0];
-    }[] = [];
-    for (const p of milikSaya) {
-        for (const j of jadwalItems) {
-            if (j.kelasId === p.kelasId) {
-                jadwalRowsRaw.push({ j, p });
-            }
-        }
-    }
-    jadwalRowsRaw.sort(
-        (x, y) =>
-            URUTAN_HARI.indexOf(x.j.hari as (typeof URUTAN_HARI)[number]) -
-                URUTAN_HARI.indexOf(y.j.hari as (typeof URUTAN_HARI)[number]) ||
-            x.j.jamMulai.localeCompare(y.j.jamMulai),
-    );
-
-    const jadwalRecords: JadwalRecord[] = jadwalRowsRaw.map(({ j, p }) => ({
-        id: `${p.id}-${j.id}`,
-        hari: j.hari,
-        jamMulai: j.jamMulai,
-        jamSelesai: j.jamSelesai,
-        mapel: p.kelas.mapel ?? tr('classFallback', { id: p.kelasId }),
-        guru: guru.get(p.kelas.guruId) ?? '-',
-        ruangan: j.tempat ?? null,
-        anak: namaAnak.get(p.anakId) ?? tr('text162'),
-        jenjang: p.jenjangSaatDaftar,
-    }));
-
-    // Presensi & Penilaian terbit untuk pendaftaran anak milik saya (diproses paralel)
+    const periodeIds = [
+        ...new Set(
+            milikSaya
+                .map((p) => p.kelas.periodeId)
+                .filter((id): id is number => typeof id === 'number'),
+        ),
+    ];
     const pendaftaranIds = milikSaya.map((p) => p.id);
     const milikSayaIds = new Set(pendaftaranIds);
-    const [presensiItems, penilaianTerbit, semuaHasilPenilaian] =
-        await Promise.all([
-            pendaftaranIds.length
-                ? collect(
-                      db.orm.public.Presensi.where((s) =>
-                          s.pendaftaranId.in(pendaftaranIds),
-                      )
-                          .orderBy((s) => s.tanggalPertemuan.desc())
-                          .all(),
+
+    // Ambil data guru, jadwal, periode, presensi, dan penilaian secara paralel
+    const [
+        guruRows,
+        jadwalItems,
+        periodeRows,
+        presensiItems,
+        penilaianTerbit,
+        semuaHasilPenilaian,
+    ] = await Promise.all([
+        guruIds.length
+            ? collect(db.orm.public.User.where((u) => u.id.in(guruIds)).all())
+            : Promise.resolve([]),
+        kelasIds.length
+            ? collect(
+                  db.orm.public.JadwalItem.where((j) =>
+                      j.kelasId.in(kelasIds),
+                  ).all(),
+              )
+            : Promise.resolve([]),
+        periodeIds.length
+            ? collect(
+                  db.orm.public.PeriodePendaftaran.where((per) =>
+                      per.id.in(periodeIds),
+                  ).all(),
+              )
+            : Promise.resolve([]),
+        pendaftaranIds.length
+            ? collect(
+                  db.orm.public.Presensi.where((s) =>
+                      s.pendaftaranId.in(pendaftaranIds),
                   )
-                : Promise.resolve([]),
-            collect(
-                db.orm.public.Penilaian.where((p) => p.draf.eq(false)).all(),
-            ),
-            collect(db.orm.public.HasilPenilaian.all()),
-        ]);
+                      .orderBy((s) => s.tanggalPertemuan.desc())
+                      .all(),
+              )
+            : Promise.resolve([]),
+        collect(db.orm.public.Penilaian.where((p) => p.draf.eq(false)).all()),
+        collect(db.orm.public.HasilPenilaian.all()),
+    ]);
+
+    const guru = new Map(guruRows.map((g) => [g.id, g.name]));
+    const periodeMap = new Map(periodeRows.map((per) => [per.id, per]));
+    const slotMap = new Map(jadwalItems.map((j) => [j.id, j]));
+    const slotIds = jadwalItems.map((j) => j.id);
+
+    let jadwalSlotCount = 0;
+    for (const p of milikSaya) {
+        for (const j of jadwalItems) {
+            if (j.kelasId === p.kelasId) jadwalSlotCount++;
+        }
+    }
 
     const pendaftaranMap = new Map(milikSaya.map((p) => [p.id, p]));
     const presensiRaw: {
@@ -153,10 +157,10 @@ export default async function ScheduleAttendancePage({
     }[] = [];
     for (const s of presensiItems) {
         const p = pendaftaranMap.get(s.pendaftaranId);
-        if (p) presensiRaw.push({ s, p });
+        if (p && kelasMemenuhiKuota(p.kelas)) presensiRaw.push({ s, p });
     }
 
-    // Catatan pertemuan terbit (materi & PR) dan sesi untuk penilaian
+    // Catatan pertemuan terbit (materi & PR), sesi penilaian, serta sesi kalender per slot jadwal
     const sesiIds = [
         ...new Set([
             ...presensiRaw
@@ -167,15 +171,114 @@ export default async function ScheduleAttendancePage({
                 .filter((id): id is number => typeof id === 'number'),
         ]),
     ];
-    const sesiPertemuanList =
+    const [sesiPertemuanList, sesiJadwalList] = await Promise.all([
         sesiIds.length > 0
-            ? await collect(
+            ? collect(
                   db.orm.public.SesiPertemuan.where((s) =>
                       s.id.in(sesiIds),
                   ).all(),
               )
-            : [];
+            : Promise.resolve([]),
+        slotIds.length > 0
+            ? collect(
+                  db.orm.public.SesiPertemuan.where((s) =>
+                      s.jadwalItemId.in(slotIds),
+                  ).all(),
+              )
+            : Promise.resolve([]),
+    ]);
     const sesiById = new Map(sesiPertemuanList.map((s) => [s.id, s]));
+
+    // Bangun daftar sesi kalender berbasis tanggal periode & override SesiPertemuan
+    const hariIni = tanggalWIB(new Date());
+    const calendarSessions: ParentCalendarSessionItem[] = [];
+    const classOptionMap = new Map<number, string>();
+
+    for (const p of milikSaya) {
+        const mapelNama = p.kelas.mapel ?? tr('classFallback', { id: p.kelasId });
+        const jenjangStr = String(p.kelas.jenjang || p.jenjangSaatDaftar);
+        const formatTingkat = p.kelas.tingkat
+            ? p.kelas.tingkat.toLowerCase().startsWith('kelas')
+                ? p.kelas.tingkat
+                : `Kelas ${p.kelas.tingkat}`
+            : null;
+        if (!classOptionMap.has(p.kelas.id)) {
+            classOptionMap.set(
+                p.kelas.id,
+                `${mapelNama} · ${jenjangStr}${formatTingkat ? ` (${formatTingkat})` : ''}`,
+            );
+        }
+
+        const periode = periodeMap.get(p.kelas.periodeId);
+        if (!periode || periode.tanggalMulai > periode.tanggalSelesai) continue;
+
+        const classSlots = jadwalItems.filter((j) => j.kelasId === p.kelasId);
+        if (classSlots.length === 0) continue;
+
+        const classSlotIds = new Set(classSlots.map((j) => j.id));
+        const storedForClass = sesiJadwalList.filter((s) =>
+            classSlotIds.has(s.jadwalItemId),
+        );
+        const planned = rencanakanSesi(
+            periode.tanggalMulai,
+            periode.tanggalSelesai,
+            classSlots,
+            storedForClass,
+        );
+
+        const merged = [
+            ...storedForClass.map((s) => ({
+                jadwalItemId: s.jadwalItemId,
+                tanggalPertemuan: s.tanggalPertemuan,
+                jamMulai: s.jamMulai,
+                jamSelesai: s.jamSelesai,
+                ruangan: s.tempat ?? slotMap.get(s.jadwalItemId)?.tempat ?? null,
+                statusSesi: String(s.statusSesi),
+            })),
+            ...planned.map((plan) => ({
+                jadwalItemId: plan.jadwalItemId,
+                tanggalPertemuan: plan.tanggalPertemuan,
+                jamMulai: plan.jamMulai,
+                jamSelesai: plan.jamSelesai,
+                ruangan: slotMap.get(plan.jadwalItemId)?.tempat ?? null,
+                statusSesi: 'terjadwal',
+            })),
+        ];
+
+        const guruNama = guru.get(p.kelas.guruId) ?? '-';
+        const anakNama = namaAnak.get(p.anakId) ?? tr('text162');
+
+        for (const item of merged) {
+            calendarSessions.push({
+                id: `${p.id}-${item.jadwalItemId}-${item.tanggalPertemuan}`,
+                pendaftaranId: p.id,
+                kelasId: p.kelas.id,
+                jadwalItemId: item.jadwalItemId,
+                tanggalPertemuan: item.tanggalPertemuan,
+                jamMulai: item.jamMulai.slice(0, 5),
+                jamSelesai: item.jamSelesai.slice(0, 5),
+                mapel: mapelNama,
+                kelasNama: p.kelas.nama,
+                guru: guruNama,
+                ruangan: item.ruangan,
+                anak: anakNama,
+                jenjang: jenjangStr,
+                tingkat: p.kelas.tingkat ?? null,
+                statusSesi: item.statusSesi,
+            });
+        }
+    }
+
+    calendarSessions.sort((a, b) => {
+        if (a.tanggalPertemuan !== b.tanggalPertemuan) {
+            return a.tanggalPertemuan.localeCompare(b.tanggalPertemuan);
+        }
+        return a.jamMulai.localeCompare(b.jamMulai) || a.mapel.localeCompare(b.mapel);
+    });
+
+    const classOptions: ParentCalendarClassOption[] = [...classOptionMap.entries()]
+        .map(([id, label]) => ({ id, label }))
+        .sort((a, b) => a.label.localeCompare(b.label, 'id'));
 
     const presensiRecords: PresensiRecord[] = presensiRaw.map(({ s, p }) => {
         const sesi = s.sesiPertemuanId ? sesiById.get(s.sesiPertemuanId) : null;
@@ -193,11 +296,13 @@ export default async function ScheduleAttendancePage({
 
     const penilaianById = new Map(penilaianTerbit.map((p) => [p.id, p]));
     const hasilMilikSaya = semuaHasilPenilaian
-        .filter(
-            (h) =>
-                milikSayaIds.has(h.pendaftaranId) &&
-                penilaianById.has(h.penilaianId),
-        )
+        .filter((h) => {
+            if (!milikSayaIds.has(h.pendaftaranId) || !penilaianById.has(h.penilaianId)) {
+                return false;
+            }
+            const pend = pendaftaranMap.get(h.pendaftaranId);
+            return Boolean(pend && kelasMemenuhiKuota(pend.kelas));
+        })
         .map((h) => {
             const pen = penilaianById.get(h.penilaianId)!;
             const pend = milikSaya.find((p) => p.id === h.pendaftaranId)!;
@@ -245,7 +350,7 @@ export default async function ScheduleAttendancePage({
                                 {tr('saStatSessions')}
                             </dt>
                             <dd className="text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
-                                {jadwalRecords.length}
+                                {jadwalSlotCount}
                             </dd>
                         </div>
                         <div>
@@ -313,7 +418,7 @@ export default async function ScheduleAttendancePage({
                         {
                             key: 'jadwal',
                             label: tr('saTabSchedule'),
-                            count: jadwalRecords.length,
+                            count: jadwalSlotCount,
                         },
                         {
                             key: 'presensi',
@@ -353,7 +458,12 @@ export default async function ScheduleAttendancePage({
                 </nav>
 
                 {tabAktif === 'jadwal' ? (
-                    <ScheduleTab records={jadwalRecords} />
+                    <ScheduleTab
+                        sessions={calendarSessions}
+                        classes={classOptions}
+                        todayStr={hariIni}
+                        locale={locale}
+                    />
                 ) : tabAktif === 'presensi' ? (
                     <AttendanceTab records={presensiRecords} />
                 ) : (

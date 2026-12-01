@@ -6,6 +6,7 @@ import { getRaporKelas } from '@/lib/rapor';
 import { ArrowLeft, Eye, Pencil } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { TableActionIconLink } from '@/components/ui/table-action-button';
+import { WaitingQuotaNotice } from '@/components/teacher/waiting-quota-notice';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -28,6 +29,20 @@ export default async function TeacherClassReportsPage({
     const raporData = await getRaporKelas(kid, guruId);
     if (!raporData) notFound();
 
+    if (raporData.kelasBelumMulai) {
+        return (
+            <WaitingQuotaNotice
+                backHref={`/teacher/classes/${kid}`}
+                backLabel={t('reportListBack')}
+                title={t('classDetailWaitingQuotaTitle')}
+                description={t('classDetailWaitingQuotaReportDesc', {
+                    filled: raporData.kuotaTerisi,
+                    minimum: raporData.kuotaMinimum,
+                })}
+            />
+        );
+    }
+
     const totalSiswa = raporData.students.length;
     const totalDiterbitkan = raporData.students.filter(
         (s) => s.statusRapor === 'diterbitkan',
@@ -44,14 +59,16 @@ export default async function TeacherClassReportsPage({
               )
             : null;
 
-    const validKehadiran = raporData.students.map((s) => s.persenKehadiran);
+    const validKehadiran = raporData.students
+        .map((s) => s.persenKehadiran)
+        .filter((p): p is number => p != null);
     const rataKehadiranKelas =
         validKehadiran.length > 0
             ? Math.round(
                   validKehadiran.reduce((a, b) => a + b, 0) /
                       validKehadiran.length,
               )
-            : 100;
+            : null;
 
     return (
         <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-6">
@@ -121,7 +138,7 @@ export default async function TeacherClassReportsPage({
                         {t('reportListAttendance')}
                     </span>
                     <p className="mt-1 text-2xl font-bold text-slate-950 dark:text-slate-50 tabular-nums">
-                        {rataKehadiranKelas}%
+                        {rataKehadiranKelas != null ? `${rataKehadiranKelas}%` : "—"}
                     </p>
                     <span className="mt-1 block text-2xs text-slate-500 dark:text-slate-400">
                         {t('reportListAttendanceDesc')}
@@ -189,11 +206,13 @@ export default async function TeacherClassReportsPage({
                                         </td>
                                         <td className="py-3 px-4 text-right tabular-nums text-xs sm:text-sm">
                                             <span className="font-medium text-slate-900 dark:text-slate-100">
-                                                {s.hadir}/{s.totalSesi}
-                                            </span>{' '}
-                                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                                                ({s.persenKehadiran}%)
+                                                {s.totalSesi > 0 ? `${s.hadir}/${s.totalSesi}` : "—"}
                                             </span>
+                                            {s.persenKehadiran != null ? (
+                                                <span className="text-xs text-slate-500 dark:text-slate-400 ml-1">
+                                                    ({s.persenKehadiran}%)
+                                                </span>
+                                            ) : null}
                                         </td>
                                         <td className="py-3 px-4 text-right tabular-nums text-xs sm:text-sm text-slate-700 dark:text-slate-300">
                                             {t('gradesViewTaskCount', { count: s.totalTugasDinilai })}

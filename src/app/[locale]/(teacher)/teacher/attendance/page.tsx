@@ -3,7 +3,9 @@ import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
+import { hitungPersenHadir } from "@/lib/format/format";
 import { tanggalWIB, hariDariTanggal } from "@/lib/format/hari";
+import { kelasMemenuhiKuota } from "@/lib/kelas-kuota";
 import { rencanakanSesi } from "@/lib/rencana-sesi";
 import {
   TeacherAttendanceOverview,
@@ -33,14 +35,15 @@ export default async function TeacherAttendancePage({
   const guruId = Number(session.user.id);
   const todayStr = tanggalWIB();
 
-  // 1. Fetch teacher classes
-  const kelas = await collect(
+  // 1. Fetch teacher classes (hanya kelas aktif yang memenuhi kuota minimum)
+  const kelasRaw = await collect(
     db.orm.public.Kelas.where((k) => k.guruId.eq(guruId)).all(),
   );
+  const kelas = kelasRaw.filter(kelasMemenuhiKuota);
   const kelasIds = new Set(kelas.map((k) => k.id));
 
   // 2. Fetch parallel data
-  const [semuaPeriode, semuaPendaftaran, semuaAnak, semuaJadwal, semuaPresensi] = await Promise.all([
+  const [semuaPeriode, semuaPendaftaran, semuaAnak, semuaJadwal, semuaPresensiRaw] = await Promise.all([
     collect(db.orm.public.PeriodePendaftaran.all()),
     kelas.length
       ? collect(db.orm.public.Pendaftaran.where((p) => p.kelasId.in([...kelasIds])).all())
@@ -49,14 +52,19 @@ export default async function TeacherAttendancePage({
     kelas.length
       ? collect(db.orm.public.JadwalItem.where((j) => j.kelasId.in([...kelasIds])).all())
       : Promise.resolve([]),
-    collect(
-      db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId))
-        .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
-        .all(),
-    ),
+    kelas.length
+      ? collect(
+          db.orm.public.Presensi.where((p) => p.dicatatOleh.eq(guruId))
+            .include("sesiPertemuan", (b) => b.select("jadwalItemId"))
+            .all(),
+        )
+      : Promise.resolve([]),
   ]);
 
   const jadwalIds = new Set(semuaJadwal.map((j) => j.id));
+  const semuaPresensi = semuaPresensiRaw.filter((pr) =>
+    jadwalIds.has(pr.sesiPertemuan.jadwalItemId),
+  );
   const semuaSesi = semuaJadwal.length
     ? await collect(
         db.orm.public.SesiPertemuan.where((s) => s.jadwalItemId.in([...jadwalIds])).all(),
@@ -110,9 +118,15 @@ export default async function TeacherAttendancePage({
     }
 
     const totalPertemuan = hadir + izin + sakit + alpa;
-    const persentase = totalPertemuan > 0 ? Math.round((hadir / totalPertemuan) * 100) : 100;
+    const persentase = hitungPersenHadir(hadir, totalPertemuan);
     const statusKehadiran: StudentAttendanceRow["statusKehadiran"] =
-      persentase >= 90 ? "sangat_baik" : persentase >= 75 ? "cukup" : "perlu_perhatian";
+      persentase === null
+        ? "belum_ada"
+        : persentase >= 90
+          ? "sangat_baik"
+          : persentase >= 75
+            ? "cukup"
+            : "perlu_perhatian";
 
     return {
       pendaftaranId: p.id,
@@ -132,8 +146,13 @@ export default async function TeacherAttendancePage({
     };
   });
 
-  // Sort students: lowest attendance percentage first (to highlight those who need attention)
-  studentRows.sort((a, b) => a.persentase - b.persentase || a.nama.localeCompare(b.nama));
+  // Sort students: lowest attendance percentage first, placing unrecorded students at the end
+  studentRows.sort((a, b) => {
+    if (a.persentase === null && b.persentase === null) return a.nama.localeCompare(b.nama);
+    if (a.persentase === null) return 1;
+    if (b.persentase === null) return -1;
+    return a.persentase - b.persentase || a.nama.localeCompare(b.nama);
+  });
 
   // 5. Construct SessionAttendanceRows
   // Presensi by slot + date
@@ -255,8 +274,7 @@ export default async function TeacherAttendancePage({
     (p) => p.status === "izin" || p.status === "sakit",
   ).length;
   const totalAlpa = semuaPresensi.filter((p) => p.status === "alpa").length;
-  const rataRataKehadiran =
-    totalPresensiDicatat > 0 ? Math.round((totalHadir / totalPresensiDicatat) * 100) : 100;
+  const rataRataKehadiran = hitungPersenHadir(totalHadir, totalPresensiDicatat);
 
   const stats: AttendanceKPIStats = {
     totalPresensiDicatat,

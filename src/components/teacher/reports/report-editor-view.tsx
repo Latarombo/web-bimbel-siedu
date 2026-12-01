@@ -253,7 +253,7 @@ export function ReportEditorView({ data, classId }: ReportEditorViewProps) {
                   <td className="py-2.5 px-4 text-center tabular-nums text-slate-700 dark:text-slate-300">{data.sakit}</td>
                   <td className="py-2.5 px-4 text-center tabular-nums text-rose-600 dark:text-rose-400">{data.alpa}</td>
                   <td className="py-2.5 px-4 text-right font-bold text-slate-950 dark:text-slate-50 tabular-nums text-sm">
-                    {data.persenKehadiran}%
+                    {data.persenKehadiran != null ? `${data.persenKehadiran}%` : "—"}
                   </td>
                 </tr>
               </tbody>

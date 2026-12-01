@@ -6,7 +6,9 @@ import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { ChevronRight } from "lucide-react";
+import { kelasMenungguKuota } from "@/lib/kelas-kuota";
 import { PenilaianForm, type StudentAssessmentRow } from "@/components/teacher/penilaian-form";
+import { WaitingQuotaNotice } from "@/components/teacher/waiting-quota-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +62,20 @@ export default async function EditClassAssessment({
     ? `/teacher/classes/${assessment.kelasId}`
     : "/teacher/grades";
   const parentLabel = isFromClass ? t("class") : t("grades");
+
+  if (kelasMenungguKuota(kelas)) {
+    return (
+      <WaitingQuotaNotice
+        backHref={parentHref}
+        backLabel={parentLabel}
+        title={t("classDetailWaitingQuotaTitle")}
+        description={t("classDetailQuotaAssessmentWarning", {
+          filled: kelas.kuotaTerisi,
+          minimum: kelas.kuotaMinimum,
+        })}
+      />
+    );
+  }
 
   const mapelName = kelas ? (kelas.mapel || kelas.nama) : t("class");
   const kelasLabel = kelas ? `${mapelName} · ${kelas.jenjang}${kelas.tingkat ? ` (${kelas.tingkat})` : ""}` : "";

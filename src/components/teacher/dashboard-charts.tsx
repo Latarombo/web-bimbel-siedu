@@ -171,7 +171,7 @@ export function AktivitasMingguanBar({ data, label }: { data: HariAktivitas[]; l
                 const sakitVal = Number(p?.sakit ?? 0);
                 const alpaVal = Number(p?.alpa ?? 0);
                 const totalVal = Number(p?.total ?? hadirVal);
-                const rateVal = p?.rate !== undefined ? Number(p.rate) : (totalVal > 0 ? Math.round((hadirVal / totalVal) * 100) : 100);
+                const rateVal = p?.rate !== undefined ? Number(p.rate) : (totalVal > 0 ? Math.round((hadirVal / totalVal) * 100) : 0);
 
                 return (
                   <div className="flex flex-col gap-1.5 text-xs min-w-36">
@@ -238,7 +238,7 @@ export interface TrenKehadiranCardProps {
   aktivitasData: HariAktivitas[];
   title: string;
   subtitle: string;
-  overallAttendanceRate?: number;
+  overallAttendanceRate?: number | null;
   totalAktivitasHadir?: number;
   totalAktivitasIzinSakit?: number;
   totalAktivitasAlpa?: number;
@@ -253,7 +253,7 @@ export function TrenKehadiranCard({
   aktivitasData,
   title,
   subtitle,
-  overallAttendanceRate = 100,
+  overallAttendanceRate = null,
   totalAktivitasHadir = 0,
   totalAktivitasIzinSakit = 0,
   totalAktivitasAlpa = 0,
@@ -290,14 +290,16 @@ export function TrenKehadiranCard({
             <div className="flex items-baseline justify-end gap-1 mt-0.5">
               <span
                 className={`text-2xl sm:text-3xl font-extrabold tracking-tight tabular-nums ${
-                  overallAttendanceRate >= 90
-                    ? "text-emerald-700 dark:text-emerald-400"
-                    : overallAttendanceRate >= 75
-                    ? "text-amber-700 dark:text-amber-400"
-                    : "text-rose-700 dark:text-rose-400"
+                  overallAttendanceRate == null
+                    ? "text-slate-400 dark:text-slate-500"
+                    : overallAttendanceRate >= 90
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : overallAttendanceRate >= 75
+                        ? "text-amber-700 dark:text-amber-400"
+                        : "text-rose-700 dark:text-rose-400"
                 }`}
               >
-                {overallAttendanceRate}%
+                {overallAttendanceRate != null ? `${overallAttendanceRate}%` : "—"}
               </span>
             </div>
           </div>
@@ -438,7 +440,7 @@ export interface TeacherAnalyticsSectionProps {
   totalPresensi: number;
   aktivitasData: HariAktivitas[];
   totalAktivitasHadir?: number;
-  overallAttendanceRate?: number;
+  overallAttendanceRate?: number | null;
   labels: {
     distributionTitle: string;
     weeklyTrendTitle: string;

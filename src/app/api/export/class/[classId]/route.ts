@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
+import { hitungPersenHadir } from "@/lib/format/format";
 
 function escapeCsv(val: unknown): string {
   if (val == null) return '""';
@@ -45,6 +46,14 @@ export async function GET(
   const userRole = (session.user as { role?: string }).role;
   if (userRole !== "admin" && kelas.guruId !== userId) {
     return new Response("Forbidden", { status: 403 });
+  }
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return new Response(
+      JSON.stringify({
+        error: `Kelas masih menunggu kuota minimum (${kelas.kuotaTerisi}/${kelas.kuotaMinimum} siswa). Data kehadiran dan nilai belum tersedia.`,
+      }),
+      { status: 409, headers: { "Content-Type": "application/json" } },
+    );
   }
 
   const url = new URL(req.url);
@@ -179,7 +188,7 @@ export async function GET(
       const izin = prs.filter((pr) => pr.status === "izin").length;
       const sakit = prs.filter((pr) => pr.status === "sakit").length;
       const alpa = prs.filter((pr) => pr.status === "alpa").length;
-      const persen = totalSesi > 0 ? Math.round((hadir / totalSesi) * 100) : 100;
+      const persen = hitungPersenHadir(hadir, totalSesi) ?? "";
 
       const hps = hasilList.filter((h) => h.pendaftaranId === p.id && h.nilai != null);
 

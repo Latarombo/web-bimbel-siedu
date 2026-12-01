@@ -1,9 +1,14 @@
 'use server';
 import { getTranslations } from 'next-intl/server';
+import { revalidatePath } from 'next/cache';
+import bcrypt from 'bcryptjs';
 import { getLocaleDariCookie } from '@/i18n/locale';
+import { getPathname } from '@/i18n/navigation';
 
 import { z } from 'zod';
-import { auth } from '@/lib/auth';
+import { auth, signOut } from '@/lib/auth';
+import { hasPasswordHash } from '@/lib/auth/password';
+import { consumeRateLimit } from '@/lib/rate-limit-server';
 import { db } from '@/prisma/db';
 import {
     validateIndonesianPhone,
@@ -98,4 +103,106 @@ export async function updateProfile(
         alamat: raw.alamat,
         nomor_telepon: normalizedPhone,
     };
+}
+
+export type PasswordState = {
+    ok?: boolean;
+    mode?: 'created' | 'updated';
+    error?: string;
+    fieldErrors?: Record<string, string>;
+};
+
+export async function savePassword(
+    _prev: PasswordState,
+    formData: FormData,
+): Promise<PasswordState> {
+    const locale = await getLocaleDariCookie();
+    const t = await getTranslations({ locale, namespace: 'auth' });
+    const session = await auth();
+    if (!session?.user || session.user.role !== 'orang_tua') {
+        return { error: t('sessionExpired') };
+    }
+
+    const user = await db.orm.public.User.where({
+        id: Number(session.user.id),
+    }).first();
+    if (!user) {
+        return { error: t('sessionExpired') };
+    }
+
+    const alreadyHasPassword = hasPasswordHash(user.password);
+    const currentPassword = String(formData.get('current_password') ?? '');
+    const newPassword = String(formData.get('new_password') ?? '');
+    const confirmPassword = String(formData.get('confirm_password') ?? '');
+
+    const fieldErrors: Record<string, string> = {};
+    if (alreadyHasPassword && !currentPassword) {
+        fieldErrors.current_password = t('passwordSecurity.currentPasswordRequired');
+    }
+    if (newPassword.length < 8) {
+        fieldErrors.new_password = t('passwordMin');
+    } else if (newPassword.length > 72) {
+        fieldErrors.new_password = t('passwordMax');
+    }
+    if (newPassword !== confirmPassword) {
+        fieldErrors.confirm_password = t('passwordMismatch');
+    }
+    if (Object.keys(fieldErrors).length > 0) {
+        return { error: t('checkForm'), fieldErrors };
+    }
+
+    if (alreadyHasPassword) {
+        const rate = await consumeRateLimit(
+            `pwd_change:${user.id}`,
+            5,
+            15 * 60 * 1000,
+        );
+        if (!rate.allowed) {
+            return {
+                error: t('passwordSecurity.rateLimit', {
+                    seconds: rate.retryAfterSeconds,
+                }),
+            };
+        }
+        const matches = await bcrypt.compare(currentPassword, user.password);
+        if (!matches) {
+            return {
+                error: t('checkForm'),
+                fieldErrors: {
+                    current_password: t('passwordSecurity.currentPasswordWrong'),
+                },
+            };
+        }
+        if (newPassword === currentPassword) {
+            return {
+                error: t('checkForm'),
+                fieldErrors: {
+                    new_password: t('passwordSecurity.newPasswordMustDiffer'),
+                },
+            };
+        }
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    const nowIso = new Date().toISOString();
+
+    if (!alreadyHasPassword) {
+        await db.orm.public.User.where({ id: user.id }).update({
+            password: hashedPassword,
+            updatedAt: nowIso,
+        });
+        revalidatePath('/[locale]/profile', 'page');
+        return { ok: true, mode: 'created' };
+    }
+
+    await db.orm.public.User.where({ id: user.id }).update({
+        password: hashedPassword,
+        tokenVersion: (user.tokenVersion ?? 0) + 1,
+        updatedAt: nowIso,
+    });
+
+    await signOut({
+        redirectTo: `${getPathname({ href: '/login', locale })}?reset=success`,
+    });
+    return { ok: true, mode: 'updated' };
 }

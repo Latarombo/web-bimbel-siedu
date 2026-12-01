@@ -4,6 +4,7 @@ import React from "react";
 import { Pie, PieChart, Cell, ResponsiveContainer } from "recharts";
 import { useAttendance } from "./attendance-context";
 import { Card, CardPad } from "@/components/ui/card";
+import { hitungPersenHadir } from "@/lib/format/format";
 import { useTranslations } from "next-intl";
 
 const COLORS = {
@@ -24,9 +25,7 @@ export function AttendanceSnapshot() {
     { name: tr("text119"), value: state.summary.alpa, color: COLORS.alpa },
   ].filter((d) => d.value > 0);
 
-  const percentage = state.summary.total > 0
-    ? Math.round((state.summary.hadir / state.summary.total) * 100)
-    : 0;
+  const percentage = hitungPersenHadir(state.summary.hadir, state.summary.total);
 
   return (
     <div className="grid gap-4 sm:grid-cols-3">
@@ -53,7 +52,9 @@ export function AttendanceSnapshot() {
               </PieChart>
             </ResponsiveContainer>
             <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">{percentage}%</span>
+              <span className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+                {percentage !== null ? `${percentage}%` : "—"}
+              </span>
               <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-slate-400">{tr("text116")}</span>
             </div>
           </div>

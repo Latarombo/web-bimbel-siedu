@@ -5,8 +5,10 @@ import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { hariDariTanggal, tanggalValid } from "@/lib/format/hari";
+import { kelasMenungguKuota } from "@/lib/kelas-kuota";
 import { ArrowLeft } from "lucide-react";
 import { SessionStatStrip, TeacherAttendanceManager } from "@/components/teacher/attendance";
+import { WaitingQuotaNotice } from "@/components/teacher/waiting-quota-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,19 @@ export default async function AttendancePage({
       .all(),
   );
   if (!kelas || kelas.status === "dibatalkan") notFound();
+  if (kelasMenungguKuota(kelas)) {
+    return (
+      <WaitingQuotaNotice
+        backHref={`/teacher/classes/${kid}`}
+        backLabel={t("backToClass")}
+        title={t("classDetailWaitingQuotaTitle")}
+        description={t("classDetailQuotaAttendanceWarning", {
+          filled: kelas.kuotaTerisi,
+          minimum: kelas.kuotaMinimum,
+        })}
+      />
+    );
+  }
   const [periode] = await collect(
     db.orm.public.PeriodePendaftaran.where((p) => p.id.eq(kelas.periodeId)).all(),
   );

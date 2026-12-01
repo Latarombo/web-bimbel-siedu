@@ -6,6 +6,7 @@ import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { rencanakanSesi } from "@/lib/rencana-sesi";
 import { tanggalWIB } from "@/lib/format/hari";
+import { kelasMemenuhiKuota } from "@/lib/kelas-kuota";
 import { TeacherShell } from "@/components/teacher/teacher-shell";
 import type { NotificationItem } from "@/components/teacher/teacher-header";
 import type {
@@ -94,8 +95,12 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   let totalUnrecordedCount = 0;
   let todaySessionsCount = 0;
 
+  const kelasBerjalanIds = new Set(
+    kelas.filter(kelasMemenuhiKuota).map((k) => k.id),
+  );
+
   for (const k of kelas) {
-    if (k.status === "dibatalkan") continue;
+    if (!kelasMemenuhiKuota(k)) continue;
     const p = periodeMap.get(k.periodeId);
     if (!p) continue;
     const slots = jadwal.filter((j) => j.kelasId === k.id);
@@ -114,7 +119,9 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   }
 
   // Antrean penilaian tugas siswa yang belum dinilai
-  const penilaianIds = new Set(penilaian.map((p) => p.id));
+  const penilaianIds = new Set(
+    penilaian.filter((p) => kelasBerjalanIds.has(p.kelasId)).map((p) => p.id),
+  );
   const hasil = hasilPenilaian.filter((h) => penilaianIds.has(h.penilaianId));
   const sudahDinilaiKeys = new Set(
     hasil
@@ -131,6 +138,7 @@ export default async function TeacherLayout({ children }: { children: React.Reac
 
   let pendingGradingCount = 0;
   for (const pen of penilaian) {
+    if (!kelasBerjalanIds.has(pen.kelasId)) continue;
     const siswaKelas = siswaByKelas.get(pen.kelasId) ?? [];
     for (const s of siswaKelas) {
       if (!sudahDinilaiKeys.has(`${pen.id}:${s.id}`)) {

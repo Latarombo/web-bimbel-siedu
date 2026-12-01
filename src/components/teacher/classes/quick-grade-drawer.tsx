@@ -8,6 +8,7 @@ import { saveSingleStudentGrade } from "@/app/actions/teacher";
 import { NativeDialog } from "@/components/common/native-dialog";
 import { Select } from "@/components/ui/select";
 import { sanitizeDecimalDigits } from "@/lib/format/digits";
+import { hitungPersenHadir } from "@/lib/format/format";
 import type { StudentRosterItem, ClassAssessmentItem } from "./class-detail-view";
 
 interface QuickGradeDrawerProps {
@@ -93,10 +94,7 @@ export function QuickGradeDrawer({
   if (!isOpen || !student) return null;
 
   const initial = (student.nama?.[0] || "S").toUpperCase();
-  const attendancePct =
-    student.tercatat > 0
-      ? Math.round((student.hadir / student.tercatat) * 100)
-      : 0;
+  const attendancePct = hitungPersenHadir(student.hadir, student.tercatat);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -222,12 +220,14 @@ export function QuickGradeDrawer({
                 {student.nama}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {t("qgdStudentMeta", {
-                  id: student.id,
-                  percent: attendancePct,
-                  present: student.hadir,
-                  recorded: student.tercatat,
-                })}
+                {attendancePct !== null
+                  ? t("qgdStudentMeta", {
+                      id: student.id,
+                      percent: attendancePct,
+                      present: student.hadir,
+                      recorded: student.tercatat,
+                    })
+                  : t("qgdStudentMetaEmpty", { id: student.id })}
               </p>
             </div>
           </div>

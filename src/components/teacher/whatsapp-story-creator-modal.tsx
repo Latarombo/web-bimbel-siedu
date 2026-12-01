@@ -1111,8 +1111,13 @@ export function WhatsappStoryCreatorModal({
 
     const finalPhotos = [...photos];
     if (creatorMode === 'photo' && activePhoto) {
-      const flattened = await getFlattenedActivePhoto();
-      finalPhotos[activePhotoIdx] = flattened;
+      try {
+        finalPhotos[activePhotoIdx] = await getFlattenedActivePhoto();
+      } catch {
+        // Kanvas gagal diekspor: jangan diam-diam berhenti tanpa pesan.
+        setErrorMsg(t('storyEditorUploadFailed'));
+        return;
+      }
     }
 
     startTransition(async () => {

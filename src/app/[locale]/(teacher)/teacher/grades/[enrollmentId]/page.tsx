@@ -6,7 +6,9 @@ import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { Badge } from "@/components/ui/badge";
+import { kelasMenungguKuota } from "@/lib/kelas-kuota";
 import { StudentGradeItemEditor } from "@/components/teacher/grades/student-grade-item-editor";
+import { WaitingQuotaNotice } from "@/components/teacher/waiting-quota-notice";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,19 @@ export default async function GradeInputPage({
       .all(),
   );
   if (!kelas) notFound();
+  if (kelasMenungguKuota(kelas)) {
+    return (
+      <WaitingQuotaNotice
+        backHref={`/teacher/classes/${kelas.id}`}
+        backLabel={t("backToClass")}
+        title={t("classDetailWaitingQuotaTitle")}
+        description={t("classDetailQuotaAssessmentWarning", {
+          filled: kelas.kuotaTerisi,
+          minimum: kelas.kuotaMinimum,
+        })}
+      />
+    );
+  }
 
   const [
     anak,

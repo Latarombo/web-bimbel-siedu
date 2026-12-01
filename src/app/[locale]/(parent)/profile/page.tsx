@@ -1,10 +1,12 @@
 import { getTranslations, getLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { auth } from '@/lib/auth';
+import { hasPasswordHash } from '@/lib/auth/password';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { Card, CardPad } from '@/components/ui/card';
 import ProfileForm from '@/components/auth/profile-form';
+import ProfilePasswordForm from '@/components/auth/profile-password-form';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,10 +25,11 @@ export default async function ProfilePage() {
             u.id.eq(Number(session.user!.id)),
         ).all(),
     );
+    const hasPassword = hasPasswordHash(user?.password);
 
     return (
-        <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-10">
-            <header className="mb-6">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+            <header>
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
                     {tr('text166')}
                 </h1>
@@ -41,6 +44,12 @@ export default async function ProfilePage() {
                         alamat={user?.alamat ?? ''}
                         nomorTelepon={user?.nomorTelepon ?? ''}
                     />
+                </CardPad>
+            </Card>
+
+            <Card>
+                <CardPad>
+                    <ProfilePasswordForm hasPassword={hasPassword} />
                 </CardPad>
             </Card>
         </div>

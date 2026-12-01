@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '@/prisma/db';
 import { authConfig } from '@/lib/auth/auth.config';
 import { prismaNextAdapter } from '@/lib/auth/auth-adapter';
+import { DUMMY_BCRYPT_HASH, hasPasswordHash } from '@/lib/auth/password';
 import { getClientIp } from '@/lib/rate-limit';
 import { consumeRateLimit } from '@/lib/rate-limit-server';
 
@@ -127,9 +128,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
                 const user = await db.orm.public.User.where((u) =>
                     u.email.eq(email),
                 ).first();
-                if (!user) return null;
-                if (!(await bcrypt.compare(password, user.password)))
-                    return null;
+                const hasRealPassword = Boolean(user && hasPasswordHash(user.password));
+                const targetHash =
+                    user && hasRealPassword ? user.password : DUMMY_BCRYPT_HASH;
+                const passwordMatches = await bcrypt.compare(password, targetHash);
+                if (!user || !hasRealPassword || !passwordMatches) return null;
                 // Mode keras opsional: aktifkan REQUIRE_EMAIL_VERIFICATION=true
                 // untuk menolak login sebelum email diverifikasi.
                 if (

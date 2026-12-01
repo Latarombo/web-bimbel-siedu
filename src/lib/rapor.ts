@@ -1,5 +1,7 @@
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
+import { kelasMenungguKuota } from "@/lib/kelas-kuota";
+import { hitungPersenHadir } from "@/lib/format/format";
 
 export interface RaporStudentSummary {
   pendaftaranId: number;
@@ -8,7 +10,7 @@ export interface RaporStudentSummary {
   tingkat: string | null;
   hadir: number;
   totalSesi: number;
-  persenKehadiran: number;
+  persenKehadiran: number | null;
   rataRataNilai: number | null;
   totalTugasDinilai: number;
   catatanRapor: string | null;
@@ -23,6 +25,9 @@ export interface RaporKelasData {
   tingkat: string | null;
   namaGuru: string;
   namaPeriode: string;
+  kuotaTerisi: number;
+  kuotaMinimum: number;
+  kelasBelumMulai: boolean;
   students: RaporStudentSummary[];
 }
 
@@ -57,12 +62,15 @@ export interface RaporDetailData {
   izin: number;
   sakit: number;
   alpa: number;
-  persenKehadiran: number;
+  persenKehadiran: number | null;
   assessments: AssessmentReportItem[];
   rataRataNilai: number | null;
   catatanRapor: string | null;
   raporDiterbitkanPada: string | null;
   isDiterbitkan: boolean;
+  kuotaTerisi: number;
+  kuotaMinimum: number;
+  kelasBelumMulai: boolean;
 }
 
 export async function getRaporKelas(
@@ -90,10 +98,11 @@ export async function getRaporKelas(
 
   const guru = guruArr[0];
   const periode = periodeArr[0];
+  const kelasBelumMulai = kelasMenungguKuota(kelas);
 
   const anakMap = new Map(semuaAnak.map((a) => [a.id, a]));
   const penilaianIds = penilaianList.map((p) => p.id);
-  const hasilList = penilaianIds.length
+  const hasilList = !kelasBelumMulai && penilaianIds.length
     ? await collect(
         db.orm.public.HasilPenilaian.where((h) => h.penilaianId.in(penilaianIds)).all(),
       )
@@ -108,18 +117,36 @@ export async function getRaporKelas(
   }
 
   const presensiByPendaftaran = new Map<number, typeof presensiList>();
-  for (const pr of presensiList) {
-    const arr = presensiByPendaftaran.get(pr.pendaftaranId) ?? [];
-    arr.push(pr);
-    presensiByPendaftaran.set(pr.pendaftaranId, arr);
+  if (!kelasBelumMulai) {
+    for (const pr of presensiList) {
+      const arr = presensiByPendaftaran.get(pr.pendaftaranId) ?? [];
+      arr.push(pr);
+      presensiByPendaftaran.set(pr.pendaftaranId, arr);
+    }
   }
 
   const students: RaporStudentSummary[] = pendaftaranList.map((p) => {
     const anak = anakMap.get(p.anakId);
+    if (kelasBelumMulai) {
+      return {
+        pendaftaranId: p.id,
+        anakId: p.anakId,
+        nama: anak?.nama ?? `Siswa #${p.anakId}`,
+        tingkat: anak?.tingkat ?? null,
+        hadir: 0,
+        totalSesi: 0,
+        persenKehadiran: null,
+        rataRataNilai: null,
+        totalTugasDinilai: 0,
+        catatanRapor: null,
+        raporDiterbitkanPada: null,
+        statusRapor: "belum_diisi",
+      };
+    }
     const pPresensi = presensiByPendaftaran.get(p.id) ?? [];
     const totalSesi = pPresensi.length;
     const hadir = pPresensi.filter((pr) => pr.status === "hadir").length;
-    const persenKehadiran = totalSesi > 0 ? Math.round((hadir / totalSesi) * 100) : 100;
+    const persenKehadiran = hitungPersenHadir(hadir, totalSesi);
 
     const pHasil = hasilByPendaftaran.get(p.id) ?? [];
     const dinilaiList = pHasil.filter(
@@ -171,6 +198,9 @@ export async function getRaporKelas(
     tingkat: kelas.tingkat ?? null,
     namaGuru: guru?.name ?? "Pengajar Siedu",
     namaPeriode: periode?.nama ?? "Periode Belajar",
+    kuotaTerisi: kelas.kuotaTerisi,
+    kuotaMinimum: kelas.kuotaMinimum,
+    kelasBelumMulai,
     students,
   };
 }
@@ -217,6 +247,40 @@ export async function getRaporDetail(
 
   const guru = guruArr[0];
   const wali = waliArr[0];
+  const kelasBelumMulai = kelasMenungguKuota(kelas);
+
+  if (kelasBelumMulai) {
+    return {
+      pendaftaranId: pendaftaran.id,
+      anakId: anak.id,
+      namaSiswa: anak.nama,
+      tanggalLahir: anak.tanggalLahir ?? null,
+      jenjang: kelas.jenjang,
+      tingkat: kelas.tingkat ?? null,
+      namaMapel: kelas.mapel || kelas.nama || `Kelas #${kelas.id}`,
+      deskripsiMapel: null,
+      namaGuru: guru?.name ?? "Pengajar Siedu",
+      namaWali: wali?.name ?? "Orang Tua / Wali",
+      teleponWali: wali?.nomorTelepon ?? null,
+      periodeNama: periode.nama,
+      tanggalMulai: periode.tanggalMulai,
+      tanggalSelesai: periode.tanggalSelesai,
+      totalSesi: 0,
+      hadir: 0,
+      izin: 0,
+      sakit: 0,
+      alpa: 0,
+      persenKehadiran: null,
+      assessments: [],
+      rataRataNilai: null,
+      catatanRapor: null,
+      raporDiterbitkanPada: null,
+      isDiterbitkan: false,
+      kuotaTerisi: kelas.kuotaTerisi,
+      kuotaMinimum: kelas.kuotaMinimum,
+      kelasBelumMulai: true,
+    };
+  }
 
   const totalSesi = presensiList.length;
   let hadir = 0;
@@ -231,7 +295,7 @@ export async function getRaporDetail(
     else if (pr.status === "alpa") alpa++;
   }
 
-  const persenKehadiran = totalSesi > 0 ? Math.round((hadir / totalSesi) * 100) : 100;
+  const persenKehadiran = hitungPersenHadir(hadir, totalSesi);
 
   const penilaianMap = new Map(penilaianList.map((pn) => [pn.id, pn]));
   const assessmentItems: AssessmentReportItem[] = [];
@@ -295,5 +359,8 @@ export async function getRaporDetail(
     catatanRapor: pendaftaran.catatanRapor ?? null,
     raporDiterbitkanPada: pendaftaran.raporDiterbitkanPada ?? null,
     isDiterbitkan: Boolean(pendaftaran.raporDiterbitkanPada),
+    kuotaTerisi: kelas.kuotaTerisi,
+    kuotaMinimum: kelas.kuotaMinimum,
+    kelasBelumMulai: false,
   };
 }

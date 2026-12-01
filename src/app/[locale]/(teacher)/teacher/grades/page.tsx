@@ -3,6 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
+import { kelasMemenuhiKuota } from "@/lib/kelas-kuota";
 import {
   TeacherGradesView,
   type AssessmentItem,
@@ -23,22 +24,28 @@ export default async function TeacherGrades({
   const { tab = "tugas" } = await searchParams;
   const guruId = Number(session.user.id);
 
-  // 1. Fetch teacher classes
-  const kelas = await collect(
+  // 1. Fetch teacher classes (hanya kelas aktif yang memenuhi kuota minimum)
+  const kelasRaw = await collect(
     db.orm.public.Kelas.where((k) => k.guruId.eq(guruId)).all(),
   );
+  const kelas = kelasRaw.filter(kelasMemenuhiKuota);
   const kelasIds = new Set(kelas.map((k) => k.id));
   const kelasById = new Map(kelas.map((k) => [k.id, k]));
 
   // 2. Fetch enrollments, students, and grading records
-  const [semuaPendaftaran, semuaAnak, semuaPenilaian, semuaHasil] = await Promise.all([
+  const [semuaPendaftaran, semuaAnak, semuaPenilaianRaw, semuaHasil] = await Promise.all([
     kelas.length
       ? collect(db.orm.public.Pendaftaran.where((p) => p.kelasId.in([...kelasIds])).all())
       : Promise.resolve([]),
     collect(db.orm.public.Anak.all()),
-    collect(db.orm.public.Penilaian.where((p) => p.dibuatOleh.eq(guruId)).all()),
-    collect(db.orm.public.HasilPenilaian.all()),
+    kelas.length
+      ? collect(db.orm.public.Penilaian.where((p) => p.dibuatOleh.eq(guruId)).all())
+      : Promise.resolve([]),
+    kelas.length
+      ? collect(db.orm.public.HasilPenilaian.all())
+      : Promise.resolve([]),
   ]);
+  const semuaPenilaian = semuaPenilaianRaw.filter((p) => kelasIds.has(p.kelasId));
 
   const anakById = new Map(semuaAnak.map((a) => [a.id, a]));
 

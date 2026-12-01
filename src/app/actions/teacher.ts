@@ -584,6 +584,9 @@ export async function savePenilaianBatch(
   );
   if (!kelas) return { error: t("classNotOwned") };
   if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   // Sesi (opsional) harus milik jadwal kelas ini; tanpa cek, penilaian bisa
   // ditempel ke sesi kelas lain lewat `sesi_id` kiriman form.
@@ -599,10 +602,6 @@ export async function savePenilaianBatch(
     if (!jadwal || jadwal.kelasId !== kelasId) {
       return { error: t("invalidParameters") };
     }
-  }
-
-  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
-    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
   }
 
   // Validasi periode ajar kelas
@@ -922,6 +921,9 @@ export async function bagikanStatusPembelajaran(
   );
   if (!kelas) return { error: t("classNotOwned") };
   if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   const roster = await collect(
     db.orm.public.Pendaftaran.where({ kelasId })
@@ -1255,6 +1257,10 @@ export async function simpanRaporSiswa({
     db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
   );
   if (!kelas) return { error: t("classNotOwned") };
+  if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   const cleanedCatatan = catatanRapor.trim();
   if (cleanedCatatan.length > 2000) {
@@ -1293,6 +1299,10 @@ export async function tarikRaporSiswa({
     db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
   );
   if (!kelas) return { error: t("classNotOwned") };
+  if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
+  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
+    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
+  }
 
   await db.orm.public.Pendaftaran.where({ id: pendaftaranId }).update({
     raporDiterbitkanPada: null,

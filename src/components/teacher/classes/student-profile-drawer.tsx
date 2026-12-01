@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { X } from 'lucide-react';
 import { NativeDialog } from '@/components/common/native-dialog';
 import { formatPhoneDisplay, formatPhoneToWA } from '@/lib/format/phone';
+import { hitungPersenHadir } from '@/lib/format/format';
 import type { StudentRosterItem } from './class-detail-view';
 
 interface StudentProfileDrawerProps {
@@ -12,6 +13,7 @@ interface StudentProfileDrawerProps {
     onClose: () => void;
     student: StudentRosterItem | null;
     classId: number;
+    isWaitingQuota?: boolean;
     onOpenGrading: (pendaftaranId: number) => void;
 }
 
@@ -33,16 +35,14 @@ export function StudentProfileDrawer({
     onClose,
     student,
     classId,
+    isWaitingQuota = false,
     onOpenGrading,
 }: StudentProfileDrawerProps) {
     const t = useTranslations('teacher');
     if (!isOpen || !student) return null;
 
     const initial = (student.nama?.[0] || 'S').toUpperCase();
-    const attendancePct =
-        student.tercatat > 0
-            ? Math.round((student.hadir / student.tercatat) * 100)
-            : 0;
+    const attendancePct = hitungPersenHadir(student.hadir, student.tercatat);
     const umur = hitungUmur(student.tanggalLahir);
 
     return (
@@ -107,38 +107,40 @@ export function StudentProfileDrawer({
                 </div>
 
                 {/* Ringkasan Capaian Kelas Ini (Metrik Bersih) */}
-                <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
-                            {t('spdAverage')}
-                        </span>
-                        <div className="mt-1 flex items-baseline gap-1">
-                            <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                                {student.rata != null ? student.rata : "—"}
+                {!isWaitingQuota ? (
+                    <div className="grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                                {t('spdAverage')}
                             </span>
-                            <span className="text-xs text-slate-500 dark:text-slate-400">
-                                / 100
+                            <div className="mt-1 flex items-baseline gap-1">
+                                <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                                    {student.rata != null ? student.rata : "—"}
+                                </span>
+                                <span className="text-xs text-slate-500 dark:text-slate-400">
+                                    / 100
+                                </span>
+                            </div>
+                            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-1 block">
+                                {t('spdGradedTasks', { count: student.nNilai })}
                             </span>
                         </div>
-                        <span className="text-2xs text-slate-500 dark:text-slate-400 mt-1 block">
-                            {t('spdGradedTasks', { count: student.nNilai })}
-                        </span>
-                    </div>
 
-                    <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
-                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
-                            {t('spdAttendance')}
-                        </span>
-                        <div className="mt-1 flex items-baseline gap-1">
-                            <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                                {attendancePct}%
+                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 p-4">
+                            <span className="text-xs font-medium text-slate-500 dark:text-slate-400 block">
+                                {t('spdAttendance')}
+                            </span>
+                            <div className="mt-1 flex items-baseline gap-1">
+                                <span className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                                    {attendancePct !== null ? `${attendancePct}%` : '—'}
+                                </span>
+                            </div>
+                            <span className="text-2xs text-slate-500 dark:text-slate-400 mt-1 block">
+                                {t('spdAttendanceMeta', { present: student.hadir, recorded: student.tercatat })}
                             </span>
                         </div>
-                        <span className="text-2xs text-slate-500 dark:text-slate-400 mt-1 block">
-                            {t('spdAttendanceMeta', { present: student.hadir, recorded: student.tercatat })}
-                        </span>
                     </div>
-                </div>
+                ) : null}
 
                 {/* Biodata Lengkap Siswa */}
                 <div className="space-y-3">
@@ -221,47 +223,51 @@ export function StudentProfileDrawer({
                 </div>
 
                 {/* Tautan Cepat Riwayat */}
-                <div className="space-y-3">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        {t('spdHistorySection')}
-                    </h4>
-                    <div className="grid grid-cols-2 gap-2">
-                        <Link
-                            href={`/teacher/grades/${student.id}`}
-                            className="flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center shadow-2xs"
-                        >
-                            {t('spdGradeHistory')}
-                        </Link>
-                        <Link
-                            href={`/teacher/attendance?classId=${classId}`}
-                            className="flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center shadow-2xs"
-                        >
-                            {t('spdAttendanceRecap')}
-                        </Link>
+                {!isWaitingQuota ? (
+                    <div className="space-y-3">
+                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {t('spdHistorySection')}
+                        </h4>
+                        <div className="grid grid-cols-2 gap-2">
+                            <Link
+                                href={`/teacher/grades/${student.id}`}
+                                className="flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center shadow-2xs"
+                            >
+                                {t('spdGradeHistory')}
+                            </Link>
+                            <Link
+                                href={`/teacher/attendance?classId=${classId}`}
+                                className="flex items-center justify-center rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 hover:text-blue-600 dark:hover:text-blue-400 transition-colors text-center shadow-2xs"
+                            >
+                                {t('spdAttendanceRecap')}
+                            </Link>
+                        </div>
                     </div>
-                </div>
+                ) : null}
             </div>
 
             {/* Footer Aksi */}
-            <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-6 py-4 flex flex-col gap-2 sm:flex-row">
-                <button
-                    type="button"
-                    onClick={() => {
-                        onClose();
-                        onOpenGrading(student.id);
-                    }}
-                    className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors text-center"
-                >
-                    {t('spdQuickGrade')}
-                </button>
+            {!isWaitingQuota ? (
+                <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 px-6 py-4 flex flex-col gap-2 sm:flex-row">
+                    <button
+                        type="button"
+                        onClick={() => {
+                            onClose();
+                            onOpenGrading(student.id);
+                        }}
+                        className="flex-1 rounded-lg bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 transition-colors text-center"
+                    >
+                        {t('spdQuickGrade')}
+                    </button>
 
-                <Link
-                    href={`/teacher/classes/${classId}/reports/${student.id}`}
-                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-center"
-                >
-                    {t('spdOpenReport')}
-                </Link>
-            </div>
+                    <Link
+                        href={`/teacher/classes/${classId}/reports/${student.id}`}
+                        className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-4 py-2.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors text-center"
+                    >
+                        {t('spdOpenReport')}
+                    </Link>
+                </div>
+            ) : null}
         </NativeDialog>
     );
 }

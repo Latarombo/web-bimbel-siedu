@@ -17,3 +17,8 @@ export function fmtTanggal(iso: string, locale: DisplayLocale = "id") {
     timeZone: "Asia/Jakarta",
   });
 }
+
+/** Hitung persentase kehadiran (0-100); kembalikan null jika belum ada presensi tercatat. */
+export function hitungPersenHadir(hadir: number, total: number): number | null {
+  return total > 0 ? Math.round((hadir / total) * 100) : null;
+}

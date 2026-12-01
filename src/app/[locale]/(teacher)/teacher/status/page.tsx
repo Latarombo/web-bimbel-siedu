@@ -5,6 +5,7 @@ import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
 import { signPaths, storageConfigured } from '@/lib/storage';
 import { isStatusMediaPath } from '@/lib/status-media';
+import { kelasMemenuhiKuota } from '@/lib/kelas-kuota';
 import StatusHubView from '@/components/teacher/status-hub-view';
 import type {
   ClassOption,
@@ -21,12 +22,13 @@ export default async function TeacherStatusPage() {
   if (!session?.user) return redirect({ href: '/login?next=/teacher/status', locale });
   const guruId = Number(session.user.id);
 
-  // 1. Get active classes owned by this teacher
-  const [kelas, pendaftaran, anakList] = await Promise.all([
+  // 1. Get active classes owned by this teacher (only classes meeting minimum quota)
+  const [kelasRaw, pendaftaran, anakList] = await Promise.all([
     collect(db.orm.public.Kelas.where((k) => k.guruId.eq(guruId)).where((k) => k.status.eq('aktif')).all()),
     collect(db.orm.public.Pendaftaran.all()),
     collect(db.orm.public.Anak.all()),
   ]);
+  const kelas = kelasRaw.filter(kelasMemenuhiKuota);
 
   const anakMap = new Map(anakList.map((a) => [a.id, a]));
 

@@ -666,7 +666,10 @@ export default async function ParentHome({
                     {tr("text120")}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    {dipilih.pendaftaranId && (
+                    {dipilih.pendaftaranId &&
+                      (!dipilih.kelas ||
+                        dipilih.kelas.kuotaTerisi >=
+                          dipilih.kelas.kuotaMinimum) && (
                       <Link
                         href={`/enrollments/${dipilih.pendaftaranId}/report`}
                         className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"

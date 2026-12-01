@@ -198,15 +198,17 @@ export function TeacherGradesView({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setIsAssessmentModalOpen(true)}
-            className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] transition-all cursor-pointer"
-          >
-            <span>{t("gradesViewNewTask")}</span>
-          </button>
-        </div>
+        {classes.length > 0 ? (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsAssessmentModalOpen(true)}
+              className="inline-flex items-center justify-center rounded-md bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 active:scale-[0.99] transition-all cursor-pointer"
+            >
+              <span>{t("gradesViewNewTask")}</span>
+            </button>
+          </div>
+        ) : null}
       </div>
 
       {/* 2. Banner Perlu Dinilai (Hanya Muncul Saat Ada Antrean Siswa Belum Dinilai) */}

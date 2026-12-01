@@ -32,8 +32,8 @@ export interface StudentAttendanceRow {
   sakit: number;
   alpa: number;
   totalPertemuan: number;
-  persentase: number; // 0 - 100
-  statusKehadiran: "sangat_baik" | "cukup" | "perlu_perhatian";
+  persentase: number | null; // 0 - 100, or null if no sessions recorded
+  statusKehadiran: "sangat_baik" | "cukup" | "perlu_perhatian" | "belum_ada";
 }
 
 export interface SessionAttendanceRow {
@@ -54,7 +54,7 @@ export interface SessionAttendanceRow {
 
 export interface AttendanceKPIStats {
   totalPresensiDicatat: number;
-  rataRataKehadiran: number;
+  rataRataKehadiran: number | null;
   totalHadir: number;
   totalIzinSakit: number;
   totalAlpa: number;
@@ -181,6 +181,7 @@ export function TeacherAttendanceOverview({
     { value: "sangat_baik", label: t("attOverviewStatusVeryGood") },
     { value: "cukup", label: t("attOverviewStatusFair") },
     { value: "perlu_perhatian", label: t("attOverviewStatusAttention") },
+    { value: "belum_ada", label: t("attOverviewStatusNoData") },
   ];
 
   // Filtered Students
@@ -218,6 +219,9 @@ export function TeacherAttendanceOverview({
         } else if (key === "total") {
           cmp = a.totalPertemuan - b.totalPertemuan;
         } else if (key === "persentase") {
+          if (a.persentase === null && b.persentase === null) return 0;
+          if (a.persentase === null) return 1;
+          if (b.persentase === null) return -1;
           cmp = a.persentase - b.persentase;
         }
         return dir === "asc" ? cmp : -cmp;
@@ -311,7 +315,7 @@ export function TeacherAttendanceOverview({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-2xs">
           <div className="text-2xl sm:text-3xl font-display font-bold text-slate-950 dark:text-slate-50 tabular-nums">
-            {stats.rataRataKehadiran}%
+            {stats.rataRataKehadiran !== null ? `${stats.rataRataKehadiran}%` : "—"}
           </div>
           <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
             {t("attOverviewAvgAttendance")}
@@ -622,7 +626,7 @@ export function TeacherAttendanceOverview({
 
                         {/* 9. Persentase Kehadiran */}
                         <td className="px-4 py-3 text-right text-xs sm:text-sm font-bold text-slate-950 dark:text-slate-50 tabular-nums whitespace-nowrap">
-                          {s.persentase}%
+                          {s.persentase !== null ? `${s.persentase}%` : "—"}
                         </td>
 
                         {/* 10. Status (Sticky Right on Desktop) */}
@@ -633,14 +637,18 @@ export function TeacherAttendanceOverview({
                                 ? "emerald"
                                 : s.statusKehadiran === "cukup"
                                   ? "amber"
-                                  : "red"
+                                  : s.statusKehadiran === "perlu_perhatian"
+                                    ? "red"
+                                    : "slate"
                             }
                           >
                             {s.statusKehadiran === "sangat_baik"
                               ? t("attOverviewBadgeVeryGood")
                               : s.statusKehadiran === "cukup"
                                 ? t("attOverviewBadgeFair")
-                                : t("attOverviewBadgeAttention")}
+                                : s.statusKehadiran === "perlu_perhatian"
+                                  ? t("attOverviewBadgeAttention")
+                                  : t("attOverviewBadgeNoData")}
                           </Badge>
                         </td>
                       </tr>

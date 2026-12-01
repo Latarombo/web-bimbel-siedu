@@ -5,6 +5,7 @@ import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { tanggalWIB } from "@/lib/format/hari";
 import { rencanakanSesi } from "@/lib/rencana-sesi";
+import { kelasMemenuhiKuota, kelasMenungguKuota } from "@/lib/kelas-kuota";
 import {
   ClassDetailView,
   type StudentRosterItem,
@@ -36,6 +37,9 @@ export default async function TeacherClassDetail({
       .all(),
   );
   if (!kelas) notFound();
+
+  const isWaitingQuota = kelasMenungguKuota(kelas);
+  const kelasBerjalan = kelasMemenuhiKuota(kelas);
 
   const [jadwal, pendaftaran, semuaAnak, semuaWali, presensiByGuru, penilaianRaw] = await Promise.all([
     collect(db.orm.public.JadwalItem.where((j) => j.kelasId.eq(kid)).all()),
@@ -73,11 +77,13 @@ export default async function TeacherClassDetail({
     ...s,
     label: `Pertemuan #${idx + 1} (${s.tanggalPertemuan})`,
   }]));
-  const sessionOptions = semuaSesiKelas.map((s, idx) => ({
-    id: s.id,
-    label: `Pertemuan #${idx + 1} (${s.tanggalPertemuan} · ${s.jamMulai.slice(0, 5)}-${s.jamSelesai.slice(0, 5)})`,
-    tanggalPertemuan: s.tanggalPertemuan,
-  }));
+  const sessionOptions = isWaitingQuota
+    ? []
+    : semuaSesiKelas.map((s, idx) => ({
+        id: s.id,
+        label: `Pertemuan #${idx + 1} (${s.tanggalPertemuan} · ${s.jamMulai.slice(0, 5)}-${s.jamSelesai.slice(0, 5)})`,
+        tanggalPertemuan: s.tanggalPertemuan,
+      }));
 
   const hasilByPenilaian = new Map<number, typeof hasilPenilaianList>();
   for (const h of hasilPenilaianList) {
@@ -86,30 +92,32 @@ export default async function TeacherClassDetail({
     hasilByPenilaian.set(h.penilaianId, arr);
   }
 
-  const assessmentItems: ClassAssessmentItem[] = penilaianList.map((p) => {
-    const hList = hasilByPenilaian.get(p.id) ?? [];
-    const countDinilai = hList.filter((x) => x.statusHasil === "dinilai").length;
-    const countTidakIkut = hList.filter((x) => x.statusHasil === "tidak_ikut").length;
-    const countBelum = hList.filter((x) => x.statusHasil === "belum_dinilai").length;
-    const sesiInfo = p.sesiPertemuanId ? sesiMap.get(p.sesiPertemuanId) : null;
+  const assessmentItems: ClassAssessmentItem[] = isWaitingQuota
+    ? []
+    : penilaianList.map((p) => {
+        const hList = hasilByPenilaian.get(p.id) ?? [];
+        const countDinilai = hList.filter((x) => x.statusHasil === "dinilai").length;
+        const countTidakIkut = hList.filter((x) => x.statusHasil === "tidak_ikut").length;
+        const countBelum = hList.filter((x) => x.statusHasil === "belum_dinilai").length;
+        const sesiInfo = p.sesiPertemuanId ? sesiMap.get(p.sesiPertemuanId) : null;
 
-    return {
-      id: p.id,
-      nama: p.nama,
-      tanggal: p.tanggal,
-      nilaiMaksimum: Number(p.nilaiMaksimum),
-      draf: p.draf,
-      diterbitkanPada: p.diterbitkanPada,
-      countDinilai,
-      countTidakIkut,
-      countBelum,
-      totalSiswa: pendaftaran.length > 0 ? pendaftaran.length : hList.length,
-      sesiPertemuanId: p.sesiPertemuanId,
-      sesiLabel: sesiInfo ? sesiInfo.label : null,
-      tanggalPertemuan: sesiInfo ? sesiInfo.tanggalPertemuan : null,
-      catatan: p.catatan ?? null,
-    };
-  });
+        return {
+          id: p.id,
+          nama: p.nama,
+          tanggal: p.tanggal,
+          nilaiMaksimum: Number(p.nilaiMaksimum),
+          draf: p.draf,
+          diterbitkanPada: p.diterbitkanPada,
+          countDinilai,
+          countTidakIkut,
+          countBelum,
+          totalSiswa: pendaftaran.length > 0 ? pendaftaran.length : hList.length,
+          sesiPertemuanId: p.sesiPertemuanId,
+          sesiLabel: sesiInfo ? sesiInfo.label : null,
+          tanggalPertemuan: sesiInfo ? sesiInfo.tanggalPertemuan : null,
+          catatan: p.catatan ?? null,
+        };
+      });
 
   const anakById = new Map(semuaAnak.map((a) => [a.id, a]));
   const waliById = new Map(semuaWali.map((w) => [w.id, w]));
@@ -130,14 +138,14 @@ export default async function TeacherClassDetail({
 
   const awal = periode && periode.tanggalMulai > hariIniStr ? periode.tanggalMulai : hariIniStr;
   const rencana =
-    kelas.status === "aktif" && periode && awal <= periode.tanggalSelesai
+    kelasBerjalan && periode && awal <= periode.tanggalSelesai
       ? rencanakanSesi(awal, periode.tanggalSelesai, jadwal)
       : [];
 
   const byKey = new Map(tersimpan.map((s) => [`${s.jadwalItemId}:${s.tanggalPertemuan}`, s]));
   const berikutBySlot = new Map<number, (typeof rencana)[number]>();
   const kandidat =
-    kelas.status === "aktif" && periode
+    kelasBerjalan && periode
       ? [
           ...tersimpan.filter(
             (s) => s.tanggalPertemuan >= awal && s.tanggalPertemuan <= periode.tanggalSelesai,
@@ -172,7 +180,7 @@ export default async function TeacherClassDetail({
   )[0];
 
   let targetSesi = pertamaHariIni ?? sesiTerdekat;
-  if (!targetSesi && jadwal.length > 0 && periode) {
+  if (!targetSesi && kelasBerjalan && jadwal.length > 0 && periode) {
     const semuaRencana = rencanakanSesi(periode.tanggalMulai, periode.tanggalSelesai, jadwal);
     const sesiTerakhir = semuaRencana[semuaRencana.length - 1];
     if (sesiTerakhir) {
@@ -216,6 +224,16 @@ export default async function TeacherClassDetail({
   }
 
   const rows = pendaftaran.map((p) => {
+    if (isWaitingQuota) {
+      return {
+        p,
+        anak: anakById.get(p.anakId),
+        nNilai: 0,
+        rata: null,
+        hadir: 0,
+        tercatat: 0,
+      };
+    }
     const hasilSiswa = hasilByPendaftaran.get(p.id) ?? [];
     const dinilaiList = hasilSiswa.filter(
       (h) => h.statusHasil === "dinilai" && h.nilai != null,
@@ -300,7 +318,7 @@ export default async function TeacherClassDetail({
   }
 
   const calendarSessions: TeacherCalendarSessionItem[] = [];
-  if (periode && jadwal.length > 0) {
+  if (!isWaitingQuota && periode && jadwal.length > 0) {
     const planned = rencanakanSesi(
       periode.tanggalMulai,
       periode.tanggalSelesai,
@@ -411,10 +429,14 @@ export default async function TeacherClassDetail({
         locale={locale}
         stats={{
           activeStudents: rows.length,
-          totalGradeEntries: hasilPenilaianList.filter((h) => h.statusHasil === "dinilai").length,
-          totalRecordedAttendance: presensiByGuru.filter((x) =>
-            sesiIds.has(x.sesiPertemuan.jadwalItemId),
-          ).length,
+          totalGradeEntries: isWaitingQuota
+            ? 0
+            : hasilPenilaianList.filter((h) => h.statusHasil === "dinilai").length,
+          totalRecordedAttendance: isWaitingQuota
+            ? 0
+            : presensiByGuru.filter((x) =>
+                sesiIds.has(x.sesiPertemuan.jadwalItemId),
+              ).length,
         }}
       />
     </div>

@@ -165,7 +165,7 @@ export function ParentReportView({ rapor, locale }: Props) {
                 {t('attendancePct')}
               </p>
               <p className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-slate-100 tracking-tight tabular-nums mt-1">
-                {rapor.persenKehadiran}%
+                {rapor.persenKehadiran != null ? `${rapor.persenKehadiran}%` : "—"}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium">
                 {t('attendanceBreakdown', { present: rapor.hadir, total: rapor.totalSesi })}

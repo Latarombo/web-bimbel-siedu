@@ -31,10 +31,11 @@ SET row_security = off;
 
 CREATE FUNCTION public.set_updated_at() RETURNS trigger
     LANGUAGE plpgsql
+    SET search_path TO ''
     AS $$
 BEGIN
   IF NEW.updated_at IS NOT DISTINCT FROM OLD.updated_at THEN
-    NEW.updated_at := now();
+    NEW.updated_at := pg_catalog.now();
   END IF;
   RETURN NEW;
 END;
