@@ -17,18 +17,34 @@ const googleEnabled = Boolean(
 
 // Diagnostik sementara: Auth.js menyamarkan error callback menjadi
 // "Configuration". Simpan error asli agar penyebabnya terbaca dari database.
-function ringkasError(v: unknown): string {
+function ringkasError(v: unknown, depth = 0): string {
     if (v instanceof Error) {
         return JSON.stringify({
             name: v.name,
             message: v.message,
             stack: v.stack?.split('\n').slice(0, 6).join('\n'),
-            cause: v.cause ? ringkasError(v.cause) : undefined,
+            cause: v.cause ? ringkasError(v.cause, depth + 1) : undefined,
         });
     }
     if (v && typeof v === 'object') {
+        if (depth > 3) return '[deep]';
+        const out: Record<string, unknown> = Array.isArray(v) ? {} : {};
+        for (const k of Object.getOwnPropertyNames(v)) {
+            const val = (v as Record<string, unknown>)[k];
+            if (val instanceof Error) {
+                out[k] = {
+                    name: val.name,
+                    message: val.message,
+                    cause: val.cause ? ringkasError(val.cause, depth + 1) : undefined,
+                };
+            } else if (val && typeof val === 'object') {
+                out[k] = ringkasError(val, depth + 1);
+            } else {
+                out[k] = val;
+            }
+        }
         try {
-            return JSON.stringify(v, Object.getOwnPropertyNames(v));
+            return JSON.stringify(out);
         } catch {
             return String(v);
         }
