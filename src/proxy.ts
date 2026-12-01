@@ -119,6 +119,16 @@ export default auth((req) => {
     }
 
     if (redirectRes) return redirectRes;
+
+    // next-intl melakukan rewrite internal ke `/<locale-default><path>`. Di build
+    // production, permintaan hasil rewrite itu masuk proxy lagi, lalu next-intl
+    // me-redirect balik ke path tanpa prefix → loop 307 tak berujung.
+    // Path yang sudah berprefix locale default disajikan langsung; route
+    // `app/[locale]` tetap menangani parameternya.
+    if (prefix === `/${routing.defaultLocale}`) {
+        return NextResponse.next();
+    }
+
     return intlMiddleware(req);
 });
 

@@ -976,6 +976,8 @@
   "calViewSessionCount": "{count, plural, one {# session} other {# sessions}}",
   "calViewTaskCount": "{count, plural, one {# assignment} other {# assignments}}",
   "statusFormPhotoProcessFailed": "Failed to process the photo file.",
+  "statusPhotoStorageOff": "Photo storage is not configured. Ask an admin to enable Supabase Storage.",
+  "storyEditorUploadFailed": "Failed to upload the photo. Check your connection and try again.",
   "statusFormClassOption": "{class} ({level}) · {count} students",
   "statusFormPhotoDocs": "Photo documentation ({count}/5)",
   "statusFormProcessingPhoto": "Processing photos...",

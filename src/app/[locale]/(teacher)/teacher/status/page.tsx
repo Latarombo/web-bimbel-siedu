@@ -3,12 +3,14 @@ import { redirect } from '@/i18n/navigation';
 import { auth } from '@/lib/auth';
 import { db } from '@/prisma/db';
 import { collect } from '@/lib/collect';
+import { signPaths, storageConfigured } from '@/lib/storage';
+import { isStatusMediaPath } from '@/lib/status-media';
 import StatusHubView from '@/components/teacher/status-hub-view';
 import type {
   ClassOption,
   ExistingStatus,
   StudentRecipient,
-} from '@/components/teacher/status-form';
+} from '@/lib/status-types';
 
 export const dynamic = 'force-dynamic';
 
@@ -89,6 +91,12 @@ export default async function TeacherStatusPage() {
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 
+  // Tukar path storage menjadi signed URL sekali untuk semua status di halaman.
+  const allMediaPaths = statusList.flatMap((s) =>
+    Array.isArray(s.mediaUrls) ? s.mediaUrls.map(String) : [],
+  );
+  const signedMedia = await signPaths(allMediaPaths);
+
   const pastStatuses: ExistingStatus[] = statusList.map((s) => {
     const parsedMedia = Array.isArray(s.mediaUrls)
       ? s.mediaUrls.map(String).filter(Boolean)
@@ -99,7 +107,11 @@ export default async function TeacherStatusPage() {
       kelasId: s.kelasId,
       kelasNama: kelasMap.get(s.kelasId) ?? `Kelas #${s.kelasId}`,
       kontenTeks: s.kontenTeks,
-      mediaUrls: parsedMedia,
+      mediaUrls: parsedMedia
+        .map((value) =>
+          isStatusMediaPath(value) ? (signedMedia.get(value) ?? '') : value,
+        )
+        .filter((value) => value.length > 0),
       status: s.status,
       diterbitkanPada: s.diterbitkanPada,
       kadaluarsaPada: s.kadaluarsaPada,
@@ -123,6 +135,7 @@ export default async function TeacherStatusPage() {
         classes={classOptions}
         pastStatuses={pastStatuses}
         guruName={session.user.name ?? 'Guru'}
+        storageReady={storageConfigured()}
       />
     </div>
   );

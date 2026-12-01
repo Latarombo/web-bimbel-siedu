@@ -1,0 +1,45 @@
+name: Backup database harian
+
+# 19:00 UTC = 02:00 WIB. Butuh repository secret DIRECT_URL
+# (Settings > Secrets and variables > Actions > New repository secret).
+# Unduh hasil dari tab Actions > run terakhir > Artifacts.
+on:
+  schedule:
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: backup-db
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Cek secret
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error::Secret DIRECT_URL belum diisi"
+            exit 1
+          fi
+
+      - name: pg_dump (Postgres 17)
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+        run: |
+          mkdir -p out
+          docker run --rm \
+            -v "$PWD/out:/out" \
+            postgres:17-alpine \
+            pg_dump "$DIRECT_URL" --format=custom --compress=9 --no-owner --no-privileges -f /out/siedu.dump
+
+      - name: Unggah artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: siedu-db-${{ github.run_id }}
+          path: out/siedu.dump
+          retention-days: 30
+          if-no-files-found: error

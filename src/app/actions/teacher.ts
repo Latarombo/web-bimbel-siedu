@@ -12,6 +12,12 @@ import {
   validateIndonesianPhone,
   getPhoneLookupVariants,
 } from '@/lib/format/phone';
+import { deleteObjects } from '@/lib/storage';
+import {
+  isAllowedMediaValue,
+  isOwnedStatusMediaPath,
+  isStatusMediaPath,
+} from '@/lib/status-media';
 
 export type GuruState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string> };
 
@@ -841,20 +847,22 @@ export async function bagikanStatusPembelajaran(
     penerimaPendaftaranIds = penerimaRaw.map(Number).filter(Boolean);
   }
 
-  // Sanitasi skema URL foto: izinkan https://, http://, relative path aman, data:image/, atau token tema status teks bg:
-  mediaUrls = mediaUrls.filter(
-    (u) =>
-      typeof u === "string" &&
-      (/^https?:\/\//i.test(u) ||
-        (u.startsWith("/") && !u.startsWith("//") && !u.includes("\\")) ||
-        u.startsWith("data:image/") ||
-        u.startsWith("bg:"))
+  // Hanya path storage, token tema, atau URL eksternal lama. data: ditolak
+  // supaya database tidak kembali menyimpan base64.
+  mediaUrls = [...new Set(mediaUrls)].filter(
+    (u) => typeof u === "string" && isAllowedMediaValue(u)
   );
 
   const locale = await getLocaleDariCookie();
   const t = await getTranslations({ locale, namespace: "teacher" });
   const guruId = await guardGuru();
   if (!guruId) return { error: t("sessionExpired") };
+
+  // Path storage harus milik guru yang mengunggah.
+  const bukanMilikSendiri = mediaUrls.some(
+    (u) => isStatusMediaPath(u) && !isOwnedStatusMediaPath(u, guruId)
+  );
+  if (bukanMilikSendiri) return { error: t("invalidParameters") };
 
   if (!Number.isInteger(kelasId) || kelasId <= 0) {
     return { error: t("invalidParameters") };
@@ -1121,12 +1129,22 @@ export async function bersihkanRetensiStatus({
   const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
   const retentionCutoffIso = new Date(now.getTime() - ninetyDaysMs).toISOString();
 
-  const archivedStatuses = await collect(
-    db.orm.public.StatusPembelajaran.where({ status: "diarsipkan" }).all()
+  // Arsip, hapus guru, dan tarik admin semuanya berakhir di pembersihan yang sama,
+  // supaya objek storage tidak menumpuk tanpa pemilik.
+  const purgeableStatuses = await collect(
+    db.orm.public.StatusPembelajaran.where((s) =>
+      s.status.in(["diarsipkan", "dihapus_guru", "ditarik_admin"])
+    ).all()
   );
   let countPurged = 0;
-  for (const s of archivedStatuses) {
+  for (const s of purgeableStatuses) {
     if (s.diterbitkanPada <= retentionCutoffIso && s.mediaUrls !== null) {
+      const paths = Array.isArray(s.mediaUrls)
+        ? s.mediaUrls.map(String).filter(isStatusMediaPath)
+        : [];
+      if (paths.length > 0) {
+        await deleteObjects(paths);
+      }
       await db.orm.public.StatusPembelajaran.where({ id: s.id }).update({
         mediaUrls: null,
         updatedAt: nowIso,

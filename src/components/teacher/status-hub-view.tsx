@@ -8,7 +8,7 @@ import {
   getStatusViewers,
   type StatusViewerItem,
 } from '@/app/actions/teacher';
-import type { ClassOption, ExistingStatus } from '@/components/teacher/status-form';
+import type { ClassOption, ExistingStatus } from '@/lib/status-types';
 import { WhatsappStoryCreatorModal } from '@/components/teacher/whatsapp-story-creator-modal';
 import { WhatsAppStoryRing } from '@/components/common/whatsapp-story-ring';
 import {
@@ -42,6 +42,7 @@ interface Props {
   classes: ClassOption[];
   pastStatuses: ExistingStatus[];
   guruName: string;
+  storageReady?: boolean;
 }
 
 function buildSlidesFromStatuses(items: ExistingStatus[], authorFallback: string): StorySlide[] {
@@ -86,7 +87,7 @@ function buildSlidesFromStatuses(items: ExistingStatus[], authorFallback: string
   return slides;
 }
 
-export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
+export function StatusHubView({ classes, pastStatuses, guruName, storageReady = false }: Props) {
   const t = useTranslations('teacher');
   const [isCreatorOpen, setIsCreatorOpen] = useState(false);
   const [creatorInitialMode, setCreatorInitialMode] = useState<'photo' | 'text'>('photo');
@@ -714,6 +715,7 @@ export function StatusHubView({ classes, pastStatuses, guruName }: Props) {
         classes={classes}
         initialMode={creatorInitialMode}
         initialPhotos={creatorPhotos}
+        storageReady={storageReady}
         onSuccess={() => {
           setSuccessMsg(t("statusHubSharedSuccess"));
         }}

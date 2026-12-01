@@ -976,6 +976,8 @@
   "calViewSessionCount": "{count} sesi",
   "calViewTaskCount": "{count} tugas",
   "statusFormPhotoProcessFailed": "Gagal memproses berkas foto.",
+  "statusPhotoStorageOff": "Penyimpanan foto belum dikonfigurasi. Hubungi admin untuk mengaktifkan Supabase Storage.",
+  "storyEditorUploadFailed": "Gagal mengunggah foto. Periksa koneksi lalu coba lagi.",
   "statusFormClassOption": "{class} ({level}) · {count} murid",
   "statusFormPhotoDocs": "Dokumentasi Foto ({count}/5)",
   "statusFormProcessingPhoto": "Memproses foto...",

@@ -13,6 +13,8 @@ import { rupiah } from "@/lib/format/format";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { filterStatusForParent } from "@/lib/status-pembelajaran";
+import { signPaths } from "@/lib/storage";
+import { isStatusMediaPath } from "@/lib/status-media";
 import {
   LearningStatusInlineStory,
   type LearningStatusItem,
@@ -494,6 +496,12 @@ export default async function ParentHome({
   const kelasMap = new Map(allClasses.map((k) => [k.id, k]));
   const userMap = new Map(allUsers.map((u) => [u.id, u.name]));
 
+  const signedStatusMedia = await signPaths(
+    visibleStatuses.flatMap((s) =>
+      Array.isArray(s.mediaUrls) ? s.mediaUrls.map(String) : [],
+    ),
+  );
+
   const learningStatuses: LearningStatusItem[] = visibleStatuses.map((s) => {
     const k = kelasMap.get(s.kelasId);
     const kelasNama = k
@@ -506,9 +514,16 @@ export default async function ParentHome({
         ? enrolledChildren.join(", ")
         : undefined;
 
-    const mediaUrls = Array.isArray(s.mediaUrls)
+    const mediaUrls = (Array.isArray(s.mediaUrls)
       ? s.mediaUrls.map(String).filter(Boolean)
-      : [];
+      : []
+    )
+      .map((value) =>
+        isStatusMediaPath(value)
+          ? (signedStatusMedia.get(value) ?? "")
+          : value,
+      )
+      .filter((value) => value.length > 0);
     return {
       id: s.id,
       kelasId: s.kelasId,

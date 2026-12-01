@@ -3,8 +3,9 @@
 import { useState, useTransition, useRef, useEffect, useCallback } from 'react';
 import { useTranslations } from 'next-intl';
 import { bagikanStatusPembelajaran } from '@/app/actions/teacher';
-import type { ClassOption } from '@/components/teacher/status-form';
+import type { ClassOption } from '@/lib/status-types';
 import { compressImageFile } from '@/lib/image-compress';
+import { uploadStatusDataUrl } from '@/lib/upload-status-media';
 import { SimpleTooltip } from '@/components/ui/tooltip';
 import {
   X,
@@ -230,6 +231,8 @@ interface Props {
   initialMode?: 'photo' | 'text';
   initialPhotos?: string[];
   onSuccess?: () => void;
+  /** false kalau Supabase Storage belum dikonfigurasi di server. */
+  storageReady?: boolean;
 }
 
 export function WhatsappStoryCreatorModal({
@@ -240,6 +243,7 @@ export function WhatsappStoryCreatorModal({
   initialMode = 'photo',
   initialPhotos = [],
   onSuccess,
+  storageReady = false,
 }: Props) {
   const t = useTranslations('teacher');
   const [selectedClassId, setSelectedClassId] = useState<number>(
@@ -846,6 +850,11 @@ export function WhatsappStoryCreatorModal({
   const handleAddMoreFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (files.length === 0) return;
+    if (!storageReady) {
+      setErrorMsg(t('statusPhotoStorageOff'));
+      if (e.target) e.target.value = '';
+      return;
+    }
     if (photos.length + files.length > 5) {
       setErrorMsg(t("storyEditorMaxPhotos"));
       return;
@@ -1100,7 +1109,7 @@ export function WhatsappStoryCreatorModal({
       return;
     }
 
-    let finalPhotos = [...photos];
+    const finalPhotos = [...photos];
     if (creatorMode === 'photo' && activePhoto) {
       const flattened = await getFlattenedActivePhoto();
       finalPhotos[activePhotoIdx] = flattened;
@@ -1108,11 +1117,38 @@ export function WhatsappStoryCreatorModal({
 
     startTransition(async () => {
       setErrorMsg(null);
+
+      // Foto masih berupa data URL (hasil komposit canvas). Unggah ke storage,
+      // lalu kirim path-nya saja ke server action.
+      let mediaPayload: string[];
+      try {
+        if (creatorMode === 'photo') {
+          if (!storageReady) {
+            setErrorMsg(t('statusPhotoStorageOff'));
+            return;
+          }
+          const uploaded: string[] = [];
+          for (const photo of finalPhotos) {
+            uploaded.push(
+              photo.startsWith('data:')
+                ? await uploadStatusDataUrl(photo)
+                : photo,
+            );
+          }
+          mediaPayload = uploaded;
+        } else {
+          mediaPayload = [`bg:${TEXT_BG_COLORS[textBgIdx].value}`];
+        }
+      } catch {
+        setErrorMsg(t('storyEditorUploadFailed'));
+        return;
+      }
+
       const res = await bagikanStatusPembelajaran({
         kelasId: selectedClassId,
         kontenTeks: finalContent,
-        mediaUrls: creatorMode === 'photo' ? finalPhotos : [`bg:${TEXT_BG_COLORS[textBgIdx].value}`],
-        photos: creatorMode === 'photo' ? finalPhotos : [`bg:${TEXT_BG_COLORS[textBgIdx].value}`],
+        mediaUrls: mediaPayload,
+        photos: mediaPayload,
         penerimaPendaftaranIds: finalRecipients,
         recipientPendaftaranIds: finalRecipients,
       });
