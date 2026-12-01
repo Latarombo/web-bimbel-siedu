@@ -84,6 +84,22 @@ export default auth((req) => {
     const { base, prefix } = pisahkanLocale(nextUrl.pathname);
     const session = req.auth;
 
+    // Alias produksi *.vercel.app tidak boleh dipakai untuk login: cookie PKCE
+    // terikat host, sementara callback OAuth selalu ke domain kanonik. Arahkan
+    // halaman ke domain kanonik supaya alur Google tidak kehilangan cookie.
+    const host = req.headers.get('host') ?? '';
+    const aliasProduksi = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? '';
+    const situs = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://siedu.my.id';
+    if (aliasProduksi && host === aliasProduksi) {
+        const situsUrl = new URL(situs);
+        if (situsUrl.host !== host) {
+            return NextResponse.redirect(
+                new URL(nextUrl.pathname + nextUrl.search, situsUrl),
+                308,
+            );
+        }
+    }
+
     // Tujuan redirect selalu dibangun ulang dengan prefix locale aktif, supaya
     // user English tidak dilempar ke halaman Indonesia.
     const ke = (path: string, query?: string) => {
