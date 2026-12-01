@@ -1,4 +1,5 @@
 import NextAuth from 'next-auth';
+import { after } from 'next/server';
 import Credentials from 'next-auth/providers/credentials';
 import Google from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
@@ -45,7 +46,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig,
     logger: {
         error(error) {
-            void catatAuthError(error);
+            // after() menjaga function tetap hidup sampai insert selesai,
+            // tanpa menunda respons Auth.js.
+            try {
+                after(() => catatAuthError(error));
+            } catch {
+                void catatAuthError(error);
+            }
         },
     },
     // Adapter hanya dipakai alur OAuth (cabang credentials TIDAK menyentuh
