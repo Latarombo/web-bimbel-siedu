@@ -33,7 +33,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'021d3b74c7767372b87f0702e3c7b427554f61efb4ecd7d2e42a51d1cc68e7a4'>;
+  StorageHashBase<'aff6f65be1ae9695fec814be473798f8f720b8ccb3bbf39d77a91abcb1c5a159'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -326,7 +326,6 @@ export type FieldOutputTypes = {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly anakId: CodecTypes['pg/int4@1']['output'];
       readonly kelasId: CodecTypes['pg/int4@1']['output'];
-      readonly periodeId: CodecTypes['pg/int4@1']['output'];
       readonly jenjangSaatDaftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly metodeBayar: 'lunas' | 'dp_cicilan';
       readonly tenorBulan: CodecTypes['pg/int4@1']['output'] | null;
@@ -389,8 +388,7 @@ export type FieldOutputTypes = {
     readonly Presensi: {
       readonly id: CodecTypes['pg/int4@1']['output'];
       readonly pendaftaranId: CodecTypes['pg/int4@1']['output'];
-      readonly jadwalItemId: CodecTypes['pg/int4@1']['output'];
-      readonly sesiPertemuanId: CodecTypes['pg/int4@1']['output'] | null;
+      readonly sesiPertemuanId: CodecTypes['pg/int4@1']['output'];
       readonly dicatatOleh: CodecTypes['pg/int4@1']['output'];
       readonly tanggalPertemuan: CodecTypes['pg/date-string@1']['output'];
       readonly status: 'hadir' | 'izin' | 'sakit' | 'alpa';
@@ -533,7 +531,6 @@ export type FieldInputTypes = {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly anakId: CodecTypes['pg/int4@1']['input'];
       readonly kelasId: CodecTypes['pg/int4@1']['input'];
-      readonly periodeId: CodecTypes['pg/int4@1']['input'];
       readonly jenjangSaatDaftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly metodeBayar: 'lunas' | 'dp_cicilan';
       readonly tenorBulan: CodecTypes['pg/int4@1']['input'] | null;
@@ -596,8 +593,7 @@ export type FieldInputTypes = {
     readonly Presensi: {
       readonly id: CodecTypes['pg/int4@1']['input'];
       readonly pendaftaranId: CodecTypes['pg/int4@1']['input'];
-      readonly jadwalItemId: CodecTypes['pg/int4@1']['input'];
-      readonly sesiPertemuanId: CodecTypes['pg/int4@1']['input'] | null;
+      readonly sesiPertemuanId: CodecTypes['pg/int4@1']['input'];
       readonly dicatatOleh: CodecTypes['pg/int4@1']['input'];
       readonly tanggalPertemuan: CodecTypes['pg/date-string@1']['input'];
       readonly status: 'hadir' | 'izin' | 'sakit' | 'alpa';
@@ -744,7 +740,6 @@ export type StorageColumnTypes = {
       readonly jenjang_saat_daftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly kelas_id: CodecTypes['pg/int4@1']['output'];
       readonly metode_bayar: 'lunas' | 'dp_cicilan';
-      readonly periode_id: CodecTypes['pg/int4@1']['output'];
       readonly rapor_diterbitkan_pada: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly tenor_bulan: CodecTypes['pg/int4@1']['output'] | null;
@@ -805,9 +800,8 @@ export type StorageColumnTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly dicatat_oleh: CodecTypes['pg/int4@1']['output'];
       readonly id: CodecTypes['pg/int4@1']['output'];
-      readonly jadwal_item_id: CodecTypes['pg/int4@1']['output'];
       readonly pendaftaran_id: CodecTypes['pg/int4@1']['output'];
-      readonly sesi_pertemuan_id: CodecTypes['pg/int4@1']['output'] | null;
+      readonly sesi_pertemuan_id: CodecTypes['pg/int4@1']['output'];
       readonly status: 'hadir' | 'izin' | 'sakit' | 'alpa';
       readonly tanggal_pertemuan: CodecTypes['pg/date-string@1']['output'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -951,7 +945,6 @@ export type StorageColumnInputTypes = {
       readonly jenjang_saat_daftar: 'TK' | 'SD' | 'SMP' | 'SMA';
       readonly kelas_id: CodecTypes['pg/int4@1']['input'];
       readonly metode_bayar: 'lunas' | 'dp_cicilan';
-      readonly periode_id: CodecTypes['pg/int4@1']['input'];
       readonly rapor_diterbitkan_pada: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly status: 'menunggu_pembayaran' | 'terdaftar' | 'tertunggak' | 'dibatalkan';
       readonly tenor_bulan: CodecTypes['pg/int4@1']['input'] | null;
@@ -1012,9 +1005,8 @@ export type StorageColumnInputTypes = {
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly dicatat_oleh: CodecTypes['pg/int4@1']['input'];
       readonly id: CodecTypes['pg/int4@1']['input'];
-      readonly jadwal_item_id: CodecTypes['pg/int4@1']['input'];
       readonly pendaftaran_id: CodecTypes['pg/int4@1']['input'];
-      readonly sesi_pertemuan_id: CodecTypes['pg/int4@1']['input'] | null;
+      readonly sesi_pertemuan_id: CodecTypes['pg/int4@1']['input'];
       readonly status: 'hadir' | 'izin' | 'sakit' | 'alpa';
       readonly tanggal_pertemuan: CodecTypes['pg/date-string@1']['input'];
       readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -1769,11 +1761,6 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
-                readonly periode_id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
                 readonly jenjang_saat_daftar: {
                   readonly nativeType: 'text';
                   readonly codecId: 'pg/text@1';
@@ -1837,12 +1824,6 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'pendaftaran_periode_id_idx_37f33a53';
-                  readonly prefix: 'pendaftaran_periode_id_idx';
-                  readonly columns: readonly ['periode_id'];
-                  readonly unique: false;
-                },
-                {
                   readonly name: 'pendaftaran_cron_timeout_c6400a54';
                   readonly prefix: 'pendaftaran_cron_timeout';
                   readonly columns: readonly ['created_at'];
@@ -1850,9 +1831,9 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'pendaftaran_aktif_unique_06df9fd6';
+                  readonly name: 'pendaftaran_aktif_unique_ace3b486';
                   readonly prefix: 'pendaftaran_aktif_unique';
-                  readonly columns: readonly ['anak_id', 'kelas_id', 'periode_id'];
+                  readonly columns: readonly ['anak_id', 'kelas_id'];
                   readonly where: "(status NOT IN ('dibatalkan'))";
                   readonly unique: true;
                 },
@@ -1879,18 +1860,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'kelas';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'pendaftaran';
-                    readonly columns: readonly ['periode_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'periode_pendaftaran';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2324,15 +2293,10 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
                 };
-                readonly jadwal_item_id: {
-                  readonly nativeType: 'int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                };
                 readonly sesi_pertemuan_id: {
                   readonly nativeType: 'int4';
                   readonly codecId: 'pg/int4@1';
-                  readonly nullable: true;
+                  readonly nullable: false;
                 };
                 readonly dicatat_oleh: {
                   readonly nativeType: 'int4';
@@ -2369,25 +2333,13 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
-                {
-                  readonly columns: readonly [
-                    'pendaftaran_id',
-                    'tanggal_pertemuan',
-                    'jadwal_item_id',
-                  ];
-                },
+                { readonly columns: readonly ['pendaftaran_id', 'sesi_pertemuan_id'] },
               ];
               indexes: readonly [
                 {
                   readonly name: 'presensi_dicatat_oleh_idx_c21fd364';
                   readonly prefix: 'presensi_dicatat_oleh_idx';
                   readonly columns: readonly ['dicatat_oleh'];
-                  readonly unique: false;
-                },
-                {
-                  readonly name: 'presensi_jadwal_item_id_idx_0812e48c';
-                  readonly prefix: 'presensi_jadwal_item_id_idx';
-                  readonly columns: readonly ['jadwal_item_id'];
                   readonly unique: false;
                 },
                 {
@@ -2413,18 +2365,6 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'pendaftaran';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'presensi';
-                    readonly columns: readonly ['jadwal_item_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'jadwal_item';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -2841,10 +2781,6 @@ type ContractBase = Omit<
                 'dibatalkan',
               ];
             };
-            readonly StatusPengajuan: {
-              readonly kind: 'valueSet';
-              readonly values: readonly ['menunggu', 'disetujui', 'ditolak'];
-            };
             readonly StatusPengajuanKoreksi: {
               readonly kind: 'valueSet';
               readonly values: readonly ['menunggu', 'disetujui', 'ditolak'];
@@ -3213,17 +3149,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly presensi: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Presensi';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['jadwalItemId'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'jadwal_item';
@@ -3534,10 +3459,6 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly periodeId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly jenjangSaatDaftar: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -3622,17 +3543,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['pendaftaranId'];
                 };
               };
-              readonly periode: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'PeriodePendaftaran';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['periodeId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly presensi: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3652,7 +3562,6 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly anakId: { readonly column: 'anak_id' };
                 readonly kelasId: { readonly column: 'kelas_id' };
-                readonly periodeId: { readonly column: 'periode_id' };
                 readonly jenjangSaatDaftar: { readonly column: 'jenjang_saat_daftar' };
                 readonly metodeBayar: { readonly column: 'metode_bayar' };
                 readonly tenorBulan: { readonly column: 'tenor_bulan' };
@@ -3929,17 +3838,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['periodeId'];
                 };
               };
-              readonly pendaftaran: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Pendaftaran';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['periodeId'];
-                };
-              };
             };
             readonly storage: {
               readonly table: 'periode_pendaftaran';
@@ -4037,12 +3935,8 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly jadwalItemId: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
               readonly sesiPertemuanId: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly dicatatOleh: {
@@ -4085,17 +3979,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
-              readonly jadwalItem: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'JadwalItem';
-                };
-                readonly cardinality: 'N:1';
-                readonly on: {
-                  readonly localFields: readonly ['jadwalItemId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
               readonly pendaftaran: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -4125,7 +4008,6 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly id: { readonly column: 'id' };
                 readonly pendaftaranId: { readonly column: 'pendaftaran_id' };
-                readonly jadwalItemId: { readonly column: 'jadwal_item_id' };
                 readonly sesiPertemuanId: { readonly column: 'sesi_pertemuan_id' };
                 readonly dicatatOleh: { readonly column: 'dicatat_oleh' };
                 readonly tanggalPertemuan: { readonly column: 'tanggal_pertemuan' };
@@ -4628,14 +4510,6 @@ type ContractBase = Omit<
               { readonly name: 'izin'; readonly value: 'izin' },
               { readonly name: 'sakit'; readonly value: 'sakit' },
               { readonly name: 'alpa'; readonly value: 'alpa' },
-            ];
-          };
-          readonly StatusPengajuan: {
-            readonly codecId: 'pg/text@1';
-            readonly members: readonly [
-              { readonly name: 'menunggu'; readonly value: 'menunggu' },
-              { readonly name: 'disetujui'; readonly value: 'disetujui' },
-              { readonly name: 'ditolak'; readonly value: 'ditolak' },
             ];
           };
           readonly StatusSesi: {

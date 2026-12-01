@@ -69,12 +69,6 @@ enum StatusPresensi {
   alpa
 }
 
-enum StatusPengajuan {
-  menunggu
-  disetujui
-  ditolak
-}
-
 model User {
   id                 Int                @id @default(autoincrement())
   role               Role
@@ -146,7 +140,6 @@ model PeriodePendaftaran {
   updatedAt      TimestamptzString @default(now()) @map("updated_at")
 
   kelas       Kelas[]
-  pendaftaran Pendaftaran[]
 
   @@index([status])
   @@check(expression: "tanggal_mulai < tanggal_selesai", name: "periode_range")
@@ -224,7 +217,6 @@ model JadwalItem {
   tempat     String?    @map("tempat")
 
   kelas    Kelas      @relation(fields: [kelasId], references: [id], onDelete: Cascade)
-  presensi Presensi[]
 
   @@unique([kelasId, hari, jamMulai, jamSelesai])
   @@index([hari])
@@ -237,7 +229,6 @@ model Pendaftaran {
   id                Int                  @id @default(autoincrement())
   anakId            Int                  @map("anak_id")
   kelasId           Int                  @map("kelas_id")
-  periodeId         Int                  @map("periode_id")
   jenjangSaatDaftar Jenjang              @map("jenjang_saat_daftar")
   metodeBayar       MetodeBayar          @map("metode_bayar")
   tenorBulan        Int?                 @map("tenor_bulan")
@@ -249,18 +240,17 @@ model Pendaftaran {
 
   anak                Anak                  @relation(fields: [anakId], references: [id], onDelete: Restrict)
   kelas               Kelas                 @relation(fields: [kelasId], references: [id], onDelete: Restrict)
-  periode             PeriodePendaftaran    @relation(fields: [periodeId], references: [id], onDelete: Restrict)
   pembayaran          Pembayaran[]
   presensi            Presensi[]
   hasilPenilaian      HasilPenilaian[]
 
   @@index([anakId])
   @@index([kelasId])
-  @@index([periodeId])
   // Cron BR#2: cuma baris menunggu_pembayaran yang discan tiap 5 menit
   @@index([createdAt], where: "(status = 'menunggu_pembayaran')", name: "pendaftaran_cron_timeout")
-  // BR#29: partial unique — anak boleh daftar ulang hanya kalau pendaftaran sebelumnya dibatalkan
-  @@index([anakId, kelasId, periodeId], unique: true, where: "(status NOT IN ('dibatalkan'))", name: "pendaftaran_aktif_unique")
+  // BR#29: partial unique — anak boleh daftar ulang hanya kalau pendaftaran sebelumnya dibatalkan.
+  // periode tidak perlu ikut: satu kelas hanya milik satu periode.
+  @@index([anakId, kelasId], unique: true, where: "(status NOT IN ('dibatalkan'))", name: "pendaftaran_aktif_unique")
   // BR#28: dp_cicilan wajib tenor; lunas tidak pakai tenor
   @@check(expression: "(metode_bayar = 'dp_cicilan' AND tenor_bulan IS NOT NULL AND tenor_bulan >= 2) OR (metode_bayar = 'lunas' AND tenor_bulan IS NULL)", name: "pendaftaran_tenor_konsisten")
   @@check(expression: "catatan_rapor IS NULL OR length(catatan_rapor) <= 2000", name: "pendaftaran_catatan_rapor_len")
@@ -297,8 +287,7 @@ model Pembayaran {
 model Presensi {
   id               Int               @id @default(autoincrement())
   pendaftaranId    Int               @map("pendaftaran_id")
-  jadwalItemId     Int               @map("jadwal_item_id")
-  sesiPertemuanId  Int?              @map("sesi_pertemuan_id")
+  sesiPertemuanId  Int               @map("sesi_pertemuan_id")
   dicatatOleh      Int               @map("dicatat_oleh")
   tanggalPertemuan DateString        @map("tanggal_pertemuan")
   status           StatusPresensi
@@ -307,13 +296,11 @@ model Presensi {
   updatedAt        TimestamptzString @default(now()) @map("updated_at")
 
   pendaftaran Pendaftaran @relation(fields: [pendaftaranId], references: [id], onDelete: Cascade)
-  jadwalItem  JadwalItem @relation(fields: [jadwalItemId], references: [id], onDelete: Restrict)
-  sesiPertemuan SesiPertemuan? @relation(fields: [sesiPertemuanId], references: [id], onDelete: SetNull)
+  sesiPertemuan SesiPertemuan @relation(fields: [sesiPertemuanId], references: [id], onDelete: Cascade)
   guru        User       @relation("GuruPresensi", fields: [dicatatOleh], references: [id], onDelete: Restrict)
 
-  @@unique([pendaftaranId, tanggalPertemuan, jadwalItemId])
+  @@unique([pendaftaranId, sesiPertemuanId])
   @@index([dicatatOleh])
-  @@index([jadwalItemId])
   @@check(expression: "catatan IS NULL OR length(catatan) <= 255", name: "presensi_catatan_len")
   @@map("presensi")
 }

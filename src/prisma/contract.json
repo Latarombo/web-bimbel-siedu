@@ -221,23 +221,6 @@
               }
             ]
           },
-          "StatusPengajuan": {
-            "codecId": "pg/text@1",
-            "members": [
-              {
-                "name": "menunggu",
-                "value": "menunggu"
-              },
-              {
-                "name": "disetujui",
-                "value": "disetujui"
-              },
-              {
-                "name": "ditolak",
-                "value": "ditolak"
-              }
-            ]
-          },
           "StatusPengajuanKoreksi": {
             "codecId": "pg/text@1",
             "members": [
@@ -836,21 +819,6 @@
                   "model": "Kelas",
                   "namespace": "public"
                 }
-              },
-              "presensi": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "jadwalItemId"
-                  ]
-                },
-                "to": {
-                  "model": "Presensi",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -1439,13 +1407,6 @@
                   "plane": "domain"
                 }
               },
-              "periodeId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "raporDiterbitkanPada": {
                 "nullable": true,
                 "type": {
@@ -1542,21 +1503,6 @@
                   "namespace": "public"
                 }
               },
-              "periode": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "periodeId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "PeriodePendaftaran",
-                  "namespace": "public"
-                }
-              },
               "presensi": {
                 "cardinality": "1:N",
                 "on": {
@@ -1595,9 +1541,6 @@
                 },
                 "metodeBayar": {
                   "column": "metode_bayar"
-                },
-                "periodeId": {
-                  "column": "periode_id"
                 },
                 "raporDiterbitkanPada": {
                   "column": "rapor_diterbitkan_pada"
@@ -2049,21 +1992,6 @@
                   "model": "Kelas",
                   "namespace": "public"
                 }
-              },
-              "pendaftaran": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "periodeId"
-                  ]
-                },
-                "to": {
-                  "model": "Pendaftaran",
-                  "namespace": "public"
-                }
               }
             },
             "storage": {
@@ -2257,13 +2185,6 @@
                   "kind": "scalar"
                 }
               },
-              "jadwalItemId": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
-                }
-              },
               "pendaftaranId": {
                 "nullable": false,
                 "type": {
@@ -2272,7 +2193,7 @@
                 }
               },
               "sesiPertemuanId": {
-                "nullable": true,
+                "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
@@ -2322,21 +2243,6 @@
                   "namespace": "public"
                 }
               },
-              "jadwalItem": {
-                "cardinality": "N:1",
-                "on": {
-                  "localFields": [
-                    "jadwalItemId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "JadwalItem",
-                  "namespace": "public"
-                }
-              },
               "pendaftaran": {
                 "cardinality": "N:1",
                 "on": {
@@ -2381,9 +2287,6 @@
                 },
                 "id": {
                   "column": "id"
-                },
-                "jadwalItemId": {
-                  "column": "jadwal_item_id"
                 },
                 "pendaftaranId": {
                   "column": "pendaftaran_id"
@@ -4194,11 +4097,6 @@
                     "plane": "storage"
                   }
                 },
-                "periode_id": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
                 "rapor_diterbitkan_pada": {
                   "codecId": "pg/timestamptz-string@1",
                   "nativeType": "timestamptz",
@@ -4268,33 +4166,15 @@
                     "namespaceId": "public",
                     "tableName": "kelas"
                   }
-                },
-                {
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "periode_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "pendaftaran"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "periode_pendaftaran"
-                  }
                 }
               ],
               "indexes": [
                 {
                   "columns": [
                     "anak_id",
-                    "kelas_id",
-                    "periode_id"
+                    "kelas_id"
                   ],
-                  "name": "pendaftaran_aktif_unique_06df9fd6",
+                  "name": "pendaftaran_aktif_unique_ace3b486",
                   "prefix": "pendaftaran_aktif_unique",
                   "unique": true,
                   "where": "(status NOT IN ('dibatalkan'))"
@@ -4322,14 +4202,6 @@
                   ],
                   "name": "pendaftaran_kelas_id_idx_933496b6",
                   "prefix": "pendaftaran_kelas_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "periode_id"
-                  ],
-                  "name": "pendaftaran_periode_id_idx_37f33a53",
-                  "prefix": "pendaftaran_periode_id_idx",
                   "unique": false
                 }
               ],
@@ -4996,11 +4868,6 @@
                   "nativeType": "int4",
                   "nullable": false
                 },
-                "jadwal_item_id": {
-                  "codecId": "pg/int4@1",
-                  "nativeType": "int4",
-                  "nullable": false
-                },
                 "pendaftaran_id": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
@@ -5009,7 +4876,7 @@
                 "sesi_pertemuan_id": {
                   "codecId": "pg/int4@1",
                   "nativeType": "int4",
-                  "nullable": true
+                  "nullable": false
                 },
                 "status": {
                   "codecId": "pg/text@1",
@@ -5056,24 +4923,7 @@
                   }
                 },
                 {
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "jadwal_item_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "presensi"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "jadwal_item"
-                  }
-                },
-                {
-                  "onDelete": "setNull",
+                  "onDelete": "cascade",
                   "source": {
                     "columns": [
                       "sesi_pertemuan_id"
@@ -5118,14 +4968,6 @@
                 },
                 {
                   "columns": [
-                    "jadwal_item_id"
-                  ],
-                  "name": "presensi_jadwal_item_id_idx_0812e48c",
-                  "prefix": "presensi_jadwal_item_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
                     "pendaftaran_id"
                   ],
                   "name": "presensi_pendaftaran_id_idx_0bda22e6",
@@ -5150,8 +4992,7 @@
                 {
                   "columns": [
                     "pendaftaran_id",
-                    "tanggal_pertemuan",
-                    "jadwal_item_id"
+                    "sesi_pertemuan_id"
                   ]
                 }
               ]
@@ -5731,14 +5572,6 @@
                 "dibatalkan"
               ]
             },
-            "StatusPengajuan": {
-              "kind": "valueSet",
-              "values": [
-                "menunggu",
-                "disetujui",
-                "ditolak"
-              ]
-            },
             "StatusPengajuanKoreksi": {
               "kind": "valueSet",
               "values": [
@@ -5803,7 +5636,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "021d3b74c7767372b87f0702e3c7b427554f61efb4ecd7d2e42a51d1cc68e7a4"
+    "storageHash": "aff6f65be1ae9695fec814be473798f8f720b8ccb3bbf39d77a91abcb1c5a159"
   },
   "capabilities": {
     "postgres": {
