@@ -68,6 +68,9 @@
     "modeDpDesc": "Tersedia opsi uang muka (DP) dan cicilan bulanan.",
     "tenorPresetLabel": "Pilih cepat tenor",
     "tenorUnit": "{count}x",
+    "semesterTooShortNote": "Sisa durasi semester tinggal {days} hari (< 30 hari) — cicilan bulanan tidak tersedia, hanya pembayaran Lunas.",
+    "semesterMaxTenorNote": "Sisa durasi semester tinggal {days} hari — tenor cicilan bulanan dibatasi maksimal {max}x.",
+    "tenorMaxHint": "Maksimal {max}x sesuai sisa durasi semester.",
     "dpPresetLabel": "Isi DP otomatis",
     "recalcDp": "Hitung proporsional",
     "dpAutoHint": "Terisi otomatis sesuai biaya & tenor; tetap bisa diubah manual.",
@@ -217,7 +220,9 @@
     "latRange": "Latitude harus antara -90 dan 90",
     "lngRange": "Longitude harus antara -180 dan 180",
     "mapsUrlMax": "Link Google Maps maksimal 500 karakter",
-    "mapsUrlInvalid": "Link Google Maps harus berupa URL http/https yang valid"
+    "mapsUrlInvalid": "Link Google Maps harus berupa URL http/https yang valid",
+    "semesterNoInstallment": "Sisa durasi semester kurang dari 30 hari; hanya pembayaran Lunas yang tersedia.",
+    "tenorExceedsSemester": "Tenor melebihi batas sisa durasi semester (maksimal {max}x)."
   },
   "payment": {
     "invalid": "Tagihan tidak valid.",
@@ -245,6 +250,7 @@
     "full": "Kuota kelas sudah penuh.",
     "periodClosed": "Pendaftaran semester ini tidak dibuka.",
     "installmentsUnavailable": "Metode cicilan tidak tersedia untuk kelas ini.",
+    "semesterTooShortForInstallment": "Sisa durasi semester kurang dari 1 bulan; hanya tersedia pembayaran lunas.",
     "minTerm": "Tenor minimal 2 (DP + minimal 1 cicilan).",
     "tenorLimit": "Tenor melebihi batas kelas ({months} bulan).",
     "termMethod": "Tenor hanya untuk metode DP+Cicilan.",

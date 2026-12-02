@@ -92,7 +92,7 @@ export function FilterDropdown<T extends string = string>({
               triggerClassName
             )}
           >
-            <div className="flex items-center gap-1.5 truncate">
+            <div className="flex min-w-0 items-center gap-1.5 truncate">
               {icon && (
                 <span className="text-slate-400 dark:text-slate-500 size-3.5 shrink-0 flex items-center justify-center" aria-hidden="true">
                   {icon}

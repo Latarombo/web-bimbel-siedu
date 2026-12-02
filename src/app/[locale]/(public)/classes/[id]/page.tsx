@@ -9,6 +9,7 @@ import {
 import { SkemaPembayaran } from "@/components/kelas/skema-pembayaran";
 import { hitungStatusKuota, kelasAktifPublik, toKelasKatalog } from "@/lib/kelas";
 import { labelHari } from "@/lib/format/label";
+import { tanggalWIB } from "@/lib/format/hari";
 import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
@@ -501,6 +502,8 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
             <SkemaPembayaran
               kelasId={kc.id}
               periode={kc.periode}
+              periodeSelesai={k.periode.tanggalSelesai}
+              hariIniWib={tanggalWIB()}
               biayaPeriode={kc.biayaPeriode}
               biayaDp={kc.biayaDp}
               tenorMaksimum={kc.tenorMaksimum}

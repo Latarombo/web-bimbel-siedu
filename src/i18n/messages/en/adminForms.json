@@ -68,6 +68,9 @@
     "modeDpDesc": "Offers down payment (DP) and monthly installments.",
     "tenorPresetLabel": "Quick term",
     "tenorUnit": "{count}x",
+    "semesterTooShortNote": "Only {days} days remain in this semester (< 30 days) — monthly installments are unavailable; full payment only.",
+    "semesterMaxTenorNote": "Remaining semester duration is {days} days — monthly installments are capped at {max}x.",
+    "tenorMaxHint": "Maximum {max}x based on remaining semester duration.",
     "dpPresetLabel": "Auto-fill DP",
     "recalcDp": "Proportional split",
     "dpAutoHint": "Auto-filled from fee & term; editable anytime.",
@@ -217,7 +220,9 @@
     "latRange": "Latitude must be between -90 and 90",
     "lngRange": "Longitude must be between -180 and 180",
     "mapsUrlMax": "Google Maps link must be at most 500 characters",
-    "mapsUrlInvalid": "Google Maps link must be a valid http or https URL"
+    "mapsUrlInvalid": "Google Maps link must be a valid http or https URL",
+    "semesterNoInstallment": "Less than 30 days remain in this semester; only full payment is available.",
+    "tenorExceedsSemester": "Term exceeds the remaining semester duration (maximum {max}x)."
   },
   "payment": {
     "invalid": "Invalid bill.",
@@ -245,6 +250,7 @@
     "full": "The class is full.",
     "periodClosed": "Enrollment is not open for this semester.",
     "installmentsUnavailable": "Installment payments are not available for this class.",
+    "semesterTooShortForInstallment": "Less than 1 month remains in this semester; only full payment is available.",
     "minTerm": "The minimum term is 2 (down payment + at least 1 installment).",
     "tenorLimit": "The term exceeds the class limit ({months} months).",
     "termMethod": "A term is only available for down payment + installments.",

@@ -11,6 +11,7 @@ import {
   parseJudulDeskripsiList,
   parseTargetPembelajaran,
 } from "@/lib/kelas-konten";
+import { tanggalWIB } from "@/lib/format/hari";
 import KelasForm from "@/components/admin/kelas-form";
 
 export const dynamic = "force-dynamic";
@@ -53,7 +54,14 @@ export default async function AdminClassesEdit({ params }: { params: Promise<{ c
         <KelasForm
           kelasId={kelas.id}
           guruOptions={guru.map((g) => ({ id: g.id, nama: g.name })).sort((a, b) => a.nama.localeCompare(b.nama))}
-          periodeOptions={periode.map((p) => ({ id: p.id, nama: p.nama, status: p.status }))}
+          periodeOptions={periode.map((p) => ({
+            id: p.id,
+            nama: p.nama,
+            status: p.status,
+            tanggalMulai: p.tanggalMulai,
+            tanggalSelesai: p.tanggalSelesai,
+          }))}
+          hariIniWib={tanggalWIB()}
           defaults={{
             nama: kelas.nama,
             mapel: kelas.mapel,

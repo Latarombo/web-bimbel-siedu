@@ -6,7 +6,9 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { ChevronRight, Plus, UserPlus, CheckCircle2, AlertTriangle, AlertCircle } from "lucide-react";
 import { daftarKelas, type DaftarState } from "@/app/actions/pendaftaran";
 import { rupiah } from "@/lib/format/format";
+import { tanggalWIB } from "@/lib/format/hari";
 import { hitungSkemaCicilan } from "@/lib/kelas-konten";
+import { batasTenorDariSemester } from "@/lib/tenor";
 
 export type PilihanAnak = {
   id: number;
@@ -31,6 +33,8 @@ type Skema = "lunas" | "dp";
 type Props = {
   kelasId: number;
   periode: string;
+  periodeSelesai?: string;
+  hariIniWib?: string;
   biayaPeriode: number;
   biayaDp: number | null;
   tenorMaksimum: number | null;
@@ -56,6 +60,8 @@ function persistSkema(skema: Skema, tenor: number) {
 
 export function SkemaPembayaran({
   kelasId,
+  periodeSelesai,
+  hariIniWib,
   biayaPeriode,
   biayaDp,
   tenorMaksimum,
@@ -94,6 +100,17 @@ export function SkemaPembayaran({
     anak.length > 0 ? String((matchingChild ?? anak[0]).id) : "";
   const resolvedAnakId = selectedAnakId || fallbackAnakId;
 
+  const batasSemester = batasTenorDariSemester(
+    periodeSelesai,
+    hariIniWib ?? tanggalWIB(),
+  );
+  const kelasPunyaDp =
+    biayaDp != null && tenorMaksimum != null && tenorMaksimum >= 2;
+  const cicilanDipotongSemester =
+    kelasPunyaDp &&
+    (!batasSemester.cicilanDiizinkan ||
+      batasSemester.maksTenor < tenorMaksimum);
+
   const [skema, setSkema] = useState<Skema>(() => globalSkemaState.skema);
   const [rawTenor, setRawTenor] = useState(() => globalSkemaState.tenor);
   const {
@@ -107,6 +124,7 @@ export function SkemaPembayaran({
     biayaDp,
     tenorMaksimum,
     tenorDipilih: rawTenor,
+    batasTenorSemester: batasSemester.maksTenor,
   });
 
   const handleSelectSkema = (s: Skema) => {
@@ -395,7 +413,7 @@ export function SkemaPembayaran({
                 type="button"
                 onClick={() => handleSelectSkema("lunas")}
                 className={`rounded-xl py-2.5 px-3 text-xs font-bold text-center border transition-all cursor-pointer ${
-                  skema === "lunas"
+                  !pakaiDp
                     ? "border-2 border-brand bg-brand-soft text-brand shadow-xs"
                     : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/40"
                 }`}
@@ -416,6 +434,11 @@ export function SkemaPembayaran({
                 </button>
               ) : null}
             </div>
+            {kelasPunyaDp && !batasSemester.cicilanDiizinkan ? (
+              <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                {tr("installmentClosedEndOfSemester")}
+              </p>
+            ) : null}
           </div>
 
           {/* Pilihan Tenor Cicilan jika memilih DP */}
@@ -443,6 +466,11 @@ export function SkemaPembayaran({
                   </button>
                 ))}
               </div>
+              {cicilanDipotongSemester ? (
+                <p className="mt-2 text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                  {tr("tenorClampedBySemester", { max: batasSemester.maksTenor })}
+                </p>
+              ) : null}
             </div>
           ) : null}
 

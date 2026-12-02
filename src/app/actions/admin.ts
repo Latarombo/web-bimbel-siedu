@@ -14,7 +14,8 @@ import {
     validateIndonesianPhone,
     getPhoneLookupVariants,
 } from '@/lib/format/phone';
-import { hariDariTanggal } from '@/lib/format/hari';
+import { hariDariTanggal, tanggalWIB } from '@/lib/format/hari';
+import { batasTenorDariSemester } from '@/lib/tenor';
 import {
     parseJudulDeskripsiList,
     parseTargetPembelajaran,
@@ -550,17 +551,57 @@ export async function saveKelas(
 
     // ponytail: cek bentrok BR#6 dibaca semua jadwal guru lalu dibanding di JS —
     // interval overlap SQL antar-baris baru+lama rumit; upgrade jadi satu SQL bila kelas >ratusan.
-    const kelasGuru = await collect(
-        db.orm.public.Kelas.where((k) => k.guruId.eq(d.guru_id))
-            .where((k) => k.periodeId.eq(d.periode_id))
-            .where((k) => k.status.eq('aktif'))
-            .all(),
+    const [kelasGuru, jadwalLama, periodeDipilihArr] = await Promise.all([
+        collect(
+            db.orm.public.Kelas.where((k) => k.guruId.eq(d.guru_id))
+                .where((k) => k.periodeId.eq(d.periode_id))
+                .where((k) => k.status.eq('aktif'))
+                .all(),
+        ),
+        collect(db.orm.public.JadwalItem.all()),
+        collect(
+            db.orm.public.PeriodePendaftaran.where((p) =>
+                p.id.eq(d.periode_id),
+            ).all(),
+        ),
+    ]);
+    const periodeDipilih = periodeDipilihArr[0];
+    if (!periodeDipilih) {
+        return {
+            error: t('validation.checkFields'),
+            fieldErrors: { periode_id: t('validation.invalid') },
+        };
+    }
+
+    const batasSemester = batasTenorDariSemester(
+        periodeDipilih.tanggalSelesai,
+        tanggalWIB(),
     );
+    if (d.biaya_dp != null && d.tenor_maksimum != null) {
+        if (!batasSemester.cicilanDiizinkan) {
+            return {
+                error: t('validation.checkFields'),
+                fieldErrors: {
+                    tenor_maksimum: t('validation.semesterNoInstallment'),
+                },
+            };
+        }
+        if (d.tenor_maksimum > batasSemester.maksTenor) {
+            return {
+                error: t('validation.checkFields'),
+                fieldErrors: {
+                    tenor_maksimum: t('validation.tenorExceedsSemester', {
+                        max: batasSemester.maksTenor,
+                    }),
+                },
+            };
+        }
+    }
+
     const kelasId = Number(formData.get('kelas_id') ?? 0);
     const kelasIds = new Set(
         kelasGuru.map((k) => k.id).filter((cid) => cid !== kelasId),
     );
-    const jadwalLama = await collect(db.orm.public.JadwalItem.all());
     const strip = (s: string) => s.slice(0, 5);
     for (const nl of jadwalBaru) {
         for (const ol of jadwalLama) {

@@ -86,20 +86,36 @@ export function targetPembelajaran(
   );
 }
 
+const TENOR_MAKS_GLOBAL = 12;
+
 /**
- * Menghitung opsi dan rincian cicilan berdasarkan batas tenor kelas.
- * Menjaga tenor selalu ter-clamp pada rentang [2, tenorMaksimum].
+ * Menghitung opsi dan rincian cicilan berdasarkan batas tenor kelas dan sisa semester.
+ * Menjaga tenor selalu ter-clamp pada rentang [2, efektifMaks].
  */
 export function hitungSkemaCicilan(params: {
   biayaPeriode: number;
   biayaDp: number | null;
   tenorMaksimum: number | null;
   tenorDipilih: number;
+  batasTenorSemester?: number;
 }) {
-  const { biayaPeriode, biayaDp, tenorMaksimum, tenorDipilih } = params;
+  const {
+    biayaPeriode,
+    biayaDp,
+    tenorMaksimum,
+    tenorDipilih,
+    batasTenorSemester,
+  } = params;
+  const batasSemester = batasTenorSemester ?? TENOR_MAKS_GLOBAL;
+  const efektifMaks =
+    tenorMaksimum != null ? Math.min(tenorMaksimum, batasSemester) : 0;
   const cicilanTersedia =
-    biayaDp != null && tenorMaksimum != null && tenorMaksimum >= 2;
-  const maxTenor = cicilanTersedia ? tenorMaksimum : 2;
+    biayaDp != null &&
+    tenorMaksimum != null &&
+    tenorMaksimum >= 2 &&
+    batasSemester >= 2 &&
+    efektifMaks >= 2;
+  const maxTenor = cicilanTersedia ? efektifMaks : 2;
   const tenorMentah = Number.isFinite(tenorDipilih)
     ? Math.trunc(tenorDipilih)
     : 2;

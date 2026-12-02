@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { db } from "@/prisma/db";
 import { collect } from "@/lib/collect";
 import { PageShell, PageHeader, Panel } from "@/components/admin/ui";
+import { tanggalWIB } from "@/lib/format/hari";
 import KelasForm from "@/components/admin/kelas-form";
 
 export const dynamic = "force-dynamic";
@@ -30,7 +31,14 @@ export default async function AdminClassesNew() {
       <Panel className="mt-6 p-6 sm:p-8">
         <KelasForm
           guruOptions={guru.map((g) => ({ id: g.id, nama: g.name })).sort((a, b) => a.nama.localeCompare(b.nama))}
-          periodeOptions={periode.map((p) => ({ id: p.id, nama: p.nama, status: p.status }))}
+          periodeOptions={periode.map((p) => ({
+            id: p.id,
+            nama: p.nama,
+            status: p.status,
+            tanggalMulai: p.tanggalMulai,
+            tanggalSelesai: p.tanggalSelesai,
+          }))}
+          hariIniWib={tanggalWIB()}
         />
       </Panel>
 

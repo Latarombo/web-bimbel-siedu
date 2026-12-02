@@ -26,6 +26,7 @@ const serviceErrorKeys: Record<string, string> = {
   "Pendaftaran periode ini tidak dibuka.": "enrollment.periodClosed",
   "Pendaftaran semester ini tidak dibuka.": "enrollment.periodClosed",
   "Metode cicilan tidak tersedia untuk kelas ini.": "enrollment.installmentsUnavailable",
+  "Sisa durasi semester kurang dari 1 bulan; hanya tersedia pembayaran lunas.": "enrollment.semesterTooShortForInstallment",
   "Tenor minimal 2 (DP + minimal 1 cicilan).": "enrollment.minTerm",
   "Tenor hanya untuk metode DP+Cicilan.": "enrollment.termMethod",
   "Jadwal bentrok dengan kelas aktif lain.": "enrollment.conflict",

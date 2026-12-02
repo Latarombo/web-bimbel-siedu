@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { rupiah } from "@/lib/format/format";
 import { sanitizeIntegerDigits } from "@/lib/format/digits";
+import { tanggalWIB } from "@/lib/format/hari";
+import { batasTenorDariSemester } from "@/lib/tenor";
 import {
   DEFAULT_LOKASI_KELAS,
   getFasilitasKelas,
@@ -193,13 +195,21 @@ export default function KelasForm({
   kelasId,
   guruOptions,
   periodeOptions,
+  hariIniWib,
   defaults,
   defaultJadwal = [],
   onSuccess,
 }: {
   kelasId?: number;
   guruOptions: { id: number; nama: string }[];
-  periodeOptions: { id: number; nama: string; status: string }[];
+  periodeOptions: {
+    id: number;
+    nama: string;
+    status: string;
+    tanggalMulai?: string;
+    tanggalSelesai?: string;
+  }[];
+  hariIniWib?: string;
   defaults?: {
     nama: string;
     mapel: string;
@@ -236,6 +246,17 @@ export default function KelasForm({
 
   const [mapelValue, setMapelValue] = useState(defaults?.mapel ?? "");
   const [jenjangValue, setJenjangValue] = useState(defaults?.jenjang ?? "SD");
+  const [selectedPeriodeId, setSelectedPeriodeId] = useState(
+    defaults?.periodeId ? String(defaults.periodeId) : "",
+  );
+  const resolvedTodayWib = hariIniWib ?? tanggalWIB();
+  const selectedPeriode = periodeOptions.find(
+    (p) => String(p.id) === selectedPeriodeId,
+  );
+  const batasSemester = batasTenorDariSemester(
+    selectedPeriode?.tanggalSelesai,
+    resolvedTodayWib,
+  );
   const [kuotaMinValue, setKuotaMinValue] = useState(
     defaults?.kuotaMinimum ? String(defaults.kuotaMinimum) : "",
   );
@@ -309,18 +330,47 @@ export default function KelasForm({
   const isSubmitting = pending || isPendingTransition;
   const err = (k: string) => state.fieldErrors?.[k];
 
+  function handlePeriodeChange(nextId: string) {
+    setSelectedPeriodeId(nextId);
+    const nextPeriode = periodeOptions.find((p) => String(p.id) === nextId);
+    const nextBatas = batasTenorDariSemester(
+      nextPeriode?.tanggalSelesai,
+      resolvedTodayWib,
+    );
+    if (!nextBatas.cicilanDiizinkan) {
+      if (paymentMode === "dp_cicilan") {
+        setPaymentMode("lunas");
+      }
+      return;
+    }
+    const curTenor = Number(tenorMaksimum);
+    if (Number.isInteger(curTenor) && curTenor > nextBatas.maksTenor) {
+      const clamped = String(Math.max(2, nextBatas.maksTenor));
+      setTenorMaksimum(clamped);
+      if (paymentMode === "dp_cicilan" && !dpEditedManually) {
+        const auto = computeAutoDp(biayaPeriode, clamped);
+        if (auto) setBiayaDp(auto);
+      }
+    }
+  }
+
   function handlePaymentModeChange(nextMode: PaymentMode) {
+    if (nextMode === "dp_cicilan" && !batasSemester.cicilanDiizinkan) return;
     setPaymentMode(nextMode);
     if (nextMode === "dp_cicilan") {
-      const resolvedTenor =
-        Number.isInteger(Number(tenorMaksimum)) && Number(tenorMaksimum) >= 2
-          ? tenorMaksimum
-          : DEFAULT_TENOR;
-      if (resolvedTenor !== tenorMaksimum) {
-        setTenorMaksimum(resolvedTenor);
+      const parsedTenor = Number(tenorMaksimum);
+      const baseTenor =
+        Number.isInteger(parsedTenor) && parsedTenor >= 2
+          ? parsedTenor
+          : Number(DEFAULT_TENOR);
+      const clampedTenor = String(
+        Math.max(2, Math.min(baseTenor, batasSemester.maksTenor)),
+      );
+      if (clampedTenor !== tenorMaksimum) {
+        setTenorMaksimum(clampedTenor);
       }
       if (!dpEditedManually || !biayaDp) {
-        const auto = computeAutoDp(biayaPeriode, resolvedTenor);
+        const auto = computeAutoDp(biayaPeriode, clampedTenor);
         if (auto) setBiayaDp(auto);
       }
     }
@@ -528,7 +578,8 @@ export default function KelasForm({
             <Combobox
               name="periode_id"
               required
-              defaultValue={defaults?.periodeId ? String(defaults.periodeId) : ""}
+              value={selectedPeriodeId}
+              onValueChange={handlePeriodeChange}
               placeholder={t("common.choose")}
               searchPlaceholder={t("common.search")}
               emptyText={t("common.notFound")}
@@ -682,10 +733,12 @@ export default function KelasForm({
             </label>
 
             <label
-              className={`relative flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-blue-600/30 ${
-                paymentMode === "dp_cicilan"
-                  ? "border-blue-600 bg-blue-50/60 dark:border-blue-500 dark:bg-blue-950/30"
-                  : "border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
+              className={`relative flex items-start gap-3 rounded-lg border p-3.5 transition-colors focus-within:ring-2 focus-within:ring-blue-600/30 ${
+                !batasSemester.cicilanDiizinkan && paymentMode !== "dp_cicilan"
+                  ? "cursor-not-allowed opacity-60 border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40"
+                  : paymentMode === "dp_cicilan"
+                    ? "cursor-pointer border-blue-600 bg-blue-50/60 dark:border-blue-500 dark:bg-blue-950/30"
+                    : "cursor-pointer border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600"
               }`}
             >
               <input
@@ -693,8 +746,9 @@ export default function KelasForm({
                 name="payment_mode"
                 value="dp_cicilan"
                 checked={paymentMode === "dp_cicilan"}
+                disabled={!batasSemester.cicilanDiizinkan && paymentMode !== "dp_cicilan"}
                 onChange={() => handlePaymentModeChange("dp_cicilan")}
-                className="mt-1 size-4 shrink-0 accent-blue-600 cursor-pointer"
+                className="mt-1 size-4 shrink-0 accent-blue-600 cursor-pointer disabled:cursor-not-allowed"
               />
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -706,13 +760,39 @@ export default function KelasForm({
               </span>
             </label>
           </div>
+          {selectedPeriode && Number.isFinite(batasSemester.sisaHari) ? (
+            !batasSemester.cicilanDiizinkan ? (
+              <p className="mt-2.5 text-xs text-amber-700 dark:text-amber-300">
+                {t("kelas.semesterTooShortNote", { days: batasSemester.sisaHari })}
+              </p>
+            ) : batasSemester.maksTenor < 12 ? (
+              <p className="mt-2.5 text-xs text-slate-500 dark:text-slate-400">
+                {t("kelas.semesterMaxTenorNote", {
+                  days: batasSemester.sisaHari,
+                  max: batasSemester.maksTenor,
+                })}
+              </p>
+            ) : null
+          ) : null}
         </fieldset>
 
         {paymentMode === "dp_cicilan" ? (
           <div className="space-y-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Field label={t("kelas.tenor")} required error={err("tenor_maksimum")}>
+                <Field
+                  label={t("kelas.tenor")}
+                  required
+                  hint={
+                    selectedPeriode &&
+                    Number.isFinite(batasSemester.sisaHari) &&
+                    batasSemester.cicilanDiizinkan &&
+                    batasSemester.maksTenor < 12
+                      ? t("kelas.tenorMaxHint", { max: batasSemester.maksTenor })
+                      : undefined
+                  }
+                  error={err("tenor_maksimum")}
+                >
                   <Input
                     type="text"
                     name="tenor_maksimum"
@@ -727,13 +807,16 @@ export default function KelasForm({
                 <div className="flex flex-wrap items-center gap-1.5" aria-label={t("kelas.tenorPresetLabel")}>
                   {TENOR_PRESETS.map((preset) => {
                     const active = tenorMaksimum === String(preset);
+                    const disabled =
+                      !batasSemester.cicilanDiizinkan || preset > batasSemester.maksTenor;
                     return (
                       <button
                         key={preset}
                         type="button"
+                        disabled={disabled}
                         aria-pressed={active}
                         onClick={() => handleTenorChange(String(preset))}
-                        className={`min-h-8 rounded-md border px-2.5 text-xs font-semibold tabular-nums transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        className={`min-h-8 rounded-md border px-2.5 text-xs font-semibold tabular-nums transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                           active
                             ? "border-blue-600 bg-blue-600 text-white"
                             : "border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"

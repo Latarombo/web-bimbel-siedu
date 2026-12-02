@@ -1,6 +1,7 @@
 // Service Pendaftaran — item roadmap 10-14 (BR#1,2,9,11,12,13,14,28,29)
 // Import relatif (bukan '@/') supaya bisa dijalankan langsung oleh node untuk self-check.
 import { db } from '../../prisma/db';
+import { batasTenorDariSemester } from '../tenor';
 
 export type Jenjang = 'TK' | 'SD' | 'SMP' | 'SMA';
 export type MetodeBayar = 'lunas' | 'dp_cicilan';
@@ -142,12 +143,21 @@ export async function createPendaftaran(input: {
                     error: 'Pendaftaran semester ini tidak dibuka.',
                 };
 
-            // --- BR#12 + BR#28 ---
+            // --- BR#12 + BR#28 + batas sisa semester ---
+            const batasSemester = batasTenorDariSemester(
+                periode.tanggal_selesai,
+                hariIniWib,
+            );
             if (input.metodeBayar === 'dp_cicilan') {
                 if (!kelas.biaya_dp)
                     return {
                         ok: false,
                         error: 'Metode cicilan tidak tersedia untuk kelas ini.',
+                    };
+                if (!batasSemester.cicilanDiizinkan)
+                    return {
+                        ok: false,
+                        error: 'Sisa durasi semester kurang dari 1 bulan; hanya tersedia pembayaran lunas.',
                     };
                 const tenor = input.tenorBulan ?? 0;
                 if (tenor < 2)
@@ -155,13 +165,17 @@ export async function createPendaftaran(input: {
                         ok: false,
                         error: 'Tenor minimal 2 (DP + minimal 1 cicilan).',
                     };
-                if (
-                    kelas.tenor_maksimum != null &&
-                    tenor > kelas.tenor_maksimum
-                )
+                const efektifMaks =
+                    kelas.tenor_maksimum != null
+                        ? Math.min(
+                              kelas.tenor_maksimum,
+                              batasSemester.maksTenor,
+                          )
+                        : batasSemester.maksTenor;
+                if (tenor > efektifMaks)
                     return {
                         ok: false,
-                        error: `Tenor melebihi batas kelas (${kelas.tenor_maksimum} bulan).`,
+                        error: `Tenor melebihi batas kelas (${efektifMaks} bulan).`,
                     };
             } else if (input.tenorBulan != null) {
                 return {

@@ -365,6 +365,8 @@
   "downBalance": "DP sekarang, sisanya {count} cicilan manual",
   "downCount": "DP + {count}x cicilan",
   "tenorSummary": "{tenor} bulan ({count}x cicilan)",
+  "installmentClosedEndOfSemester": "Opsi cicilan tidak tersedia karena sisa durasi semester kurang dari 30 hari.",
+  "tenorClampedBySemester": "Pilihan tenor dibatasi maksimal {max}x agar seluruh cicilan selesai sebelum semester berakhir.",
   "monthlyEstimate": "± {amount} / bln",
   "perDownPayment": "/ uang muka (DP)",
   "seatsPeriod": "Sisa {count} kursi.",

@@ -289,13 +289,13 @@ export function AdminCalendarView({
       {/* 1. TOP TOOLBAR (Filter, Stepper Nav, View Mode Switcher)   */}
       {/* ========================================================= */}
       <div className="flex flex-col gap-3 p-3 sm:p-4 border-b border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
           {/* Left: Quick Filters & Today Button */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={handleToday}
-              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-2xs transition-all cursor-pointer ${
+              className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold shadow-2xs transition-all cursor-pointer ${
                 anchorDateStr === todayStr
                   ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
@@ -305,7 +305,7 @@ export function AdminCalendarView({
             </button>
 
             {/* Jenjang Filter */}
-            <div className="w-32">
+            <div className="min-w-0 max-w-full shrink-0">
               <FilterDropdown
                 value={selectedJenjang}
                 onChange={setSelectedJenjang}
@@ -317,13 +317,15 @@ export function AdminCalendarView({
                   { value: 'SMA', label: 'SMA' },
                 ]}
                 size="sm"
+                className="max-w-full"
+                triggerClassName="max-w-full"
                 ariaLabel={t('calLevelFilter')}
               />
             </div>
 
             {/* Class Filter */}
             {classOptions.length > 0 && (
-              <div className="w-48 sm:w-56">
+              <div className="w-full sm:w-56 min-w-0">
                 <FilterDropdown
                   value={selectedClassId}
                   onChange={setSelectedClassId}
@@ -335,6 +337,8 @@ export function AdminCalendarView({
                     })),
                   ]}
                   size="sm"
+                  className="w-full"
+                  triggerClassName="w-full"
                   ariaLabel={t('calPickClass')}
                 />
               </div>

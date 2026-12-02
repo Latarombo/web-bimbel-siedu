@@ -37,7 +37,9 @@ export function hitungStatusKuota(kuota: { terisi: number; maksimum: number }) {
     return { terisi, maksimum, sisa, rasio, pct, penuh, hampirPenuh };
 }
 
-type RowKelas = Awaited<ReturnType<typeof kelasAktifPublik>>[number];
+type RowKelas = Omit<Awaited<ReturnType<typeof kelasAktifPublik>>[number], 'periode'> & {
+    periode: { id: number; nama: string };
+};
 
 function jamPendek(t: string) {
     return t.slice(0, 5);
@@ -83,7 +85,7 @@ export async function kelasAktifPublik() {
     return collect(
         db.orm.public.Kelas.where((k) => k.status.eq('aktif'))
             .include('guru', (b) => b.select('id', 'name'))
-            .include('periode', (b) => b.select('id', 'nama'))
+            .include('periode', (b) => b.select('id', 'nama', 'tanggalMulai', 'tanggalSelesai'))
             .include('jadwalItem', (b) =>
                 b
                     .select('id', 'hari', 'jamMulai', 'jamSelesai')

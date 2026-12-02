@@ -365,6 +365,8 @@
     "downBalance": "Down payment now, followed by {count} manual installments",
     "downCount": "{count, plural, one {Down payment + # installment} other {Down payment + # installments}}",
     "tenorSummary": "{tenor, plural, one {# month} other {# months}} ({count, plural, one {# installment} other {# installments}})",
+    "installmentClosedEndOfSemester": "Installment payments are unavailable because less than 30 days remain in this semester.",
+    "tenorClampedBySemester": "Term options are capped at {max}x so all installments finish before the semester ends.",
     "monthlyEstimate": "± {amount} / mo",
     "perDownPayment": "/ down payment",
     "seatsPeriod": "{count, plural, one {# seat remaining.} other {# seats remaining.}}",
