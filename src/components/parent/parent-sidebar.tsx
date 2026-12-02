@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   Users,
   CalendarDays,
+  Award,
   CreditCard,
   BookOpen,
   ChevronsLeft,
@@ -27,7 +28,7 @@ import {
 export interface ParentNavItem {
   name: string;
   href: string;
-  icon: 'grid' | 'users' | 'calendar' | 'creditCard' | 'book';
+  icon: 'grid' | 'users' | 'calendar' | 'award' | 'creditCard' | 'book';
 }
 
 export interface ParentNavSection {
@@ -39,6 +40,7 @@ const ICONS: Record<ParentNavItem['icon'], LucideIcon> = {
   grid: LayoutGrid,
   users: Users,
   calendar: CalendarDays,
+  award: Award,
   creditCard: CreditCard,
   book: BookOpen,
 };

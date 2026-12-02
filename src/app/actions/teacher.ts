@@ -321,6 +321,7 @@ export async function saveNilai(_prev: GuruState, formData: FormData): Promise<G
   revalidatePath('/teacher/classes', 'layout');
   revalidatePath('/[locale]/teacher/grades', 'page');
   revalidatePath('/[locale]/schedule-attendance', 'page');
+  revalidatePath('/[locale]/assessments', 'page');
   revalidatePath('/[locale]/home', 'page');
   return { ok: true };
 }
@@ -437,6 +438,7 @@ export async function saveSingleStudentGrade(
   revalidatePath("/[locale]/teacher/grades", "page");
   revalidatePath("/[locale]/teacher/grades/[enrollmentId]", "page");
   revalidatePath("/[locale]/schedule-attendance", "page");
+  revalidatePath("/[locale]/assessments", "page");
   revalidatePath("/[locale]/home", "page");
 
   return { ok: true };
@@ -724,6 +726,7 @@ export async function savePenilaianBatch(
   revalidatePath("/[locale]/teacher/grades", "page");
   revalidatePath("/[locale]/teacher/classes/[classId]", "page");
   revalidatePath("/[locale]/schedule-attendance", "page");
+  revalidatePath("/[locale]/assessments", "page");
   return { ok: true };
 }
 
@@ -767,6 +770,7 @@ export async function tarikPenilaian(
   revalidatePath("/[locale]/teacher/grades", "page");
   revalidatePath("/[locale]/teacher/classes/[classId]", "page");
   revalidatePath("/[locale]/schedule-attendance", "page");
+  revalidatePath("/[locale]/assessments", "page");
   return { ok: true };
 }
 
@@ -823,6 +827,7 @@ export async function hapusPenilaian(
   revalidatePath("/[locale]/teacher/grades", "page");
   revalidatePath("/[locale]/teacher/classes/[classId]", "page");
   revalidatePath("/[locale]/schedule-attendance", "page");
+  revalidatePath("/[locale]/assessments", "page");
   return { ok: true };
 }
 
@@ -1226,92 +1231,6 @@ export async function bersihkanRetensiStatus({
   }
 
   return { ok: true, countArchived, countPurged };
-}
-
-// --- Rapor Siswa Akhir Semester ---
-
-export async function simpanRaporSiswa({
-  pendaftaranId,
-  catatanRapor,
-  terbitkan = false,
-}: {
-  pendaftaranId: number;
-  catatanRapor: string;
-  terbitkan?: boolean;
-}): Promise<GuruState> {
-  const locale = await getLocaleDariCookie();
-  const t = await getTranslations({ locale, namespace: "teacher" });
-  const guruId = await guardGuru();
-  if (!guruId) return { error: t("sessionExpired") };
-
-  if (!Number.isInteger(pendaftaranId) || pendaftaranId <= 0) {
-    return { error: t("invalidParameters") };
-  }
-
-  const [pendaftaran] = await collect(
-    db.orm.public.Pendaftaran.where({ id: pendaftaranId }).all()
-  );
-  if (!pendaftaran) return { error: t("enrollmentNotFound") };
-
-  const [kelas] = await collect(
-    db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
-  );
-  if (!kelas) return { error: t("classNotOwned") };
-  if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
-  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
-    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
-  }
-
-  const cleanedCatatan = catatanRapor.trim();
-  if (cleanedCatatan.length > 2000) {
-    return { error: t("reportNoteMax") };
-  }
-
-  const nowIso = new Date().toISOString();
-  await db.orm.public.Pendaftaran.where({ id: pendaftaranId }).update({
-    catatanRapor: cleanedCatatan || null,
-    raporDiterbitkanPada: terbitkan ? nowIso : pendaftaran.raporDiterbitkanPada,
-    updatedAt: nowIso,
-  });
-
-  revalidatePath(`/[locale]/teacher/classes/${kelas.id}/reports`, "page");
-  revalidatePath(`/[locale]/teacher/classes/${kelas.id}/reports/${pendaftaranId}`, "page");
-  revalidatePath(`/[locale]/teacher/classes/${kelas.id}`, "page");
-  return { ok: true };
-}
-
-export async function tarikRaporSiswa({
-  pendaftaranId,
-}: {
-  pendaftaranId: number;
-}): Promise<GuruState> {
-  const locale = await getLocaleDariCookie();
-  const t = await getTranslations({ locale, namespace: "teacher" });
-  const guruId = await guardGuru();
-  if (!guruId) return { error: t("sessionExpired") };
-
-  const [pendaftaran] = await collect(
-    db.orm.public.Pendaftaran.where({ id: pendaftaranId }).all()
-  );
-  if (!pendaftaran) return { error: t("enrollmentNotFound") };
-
-  const [kelas] = await collect(
-    db.orm.public.Kelas.where({ id: pendaftaran.kelasId, guruId }).all()
-  );
-  if (!kelas) return { error: t("classNotOwned") };
-  if (kelas.status === "dibatalkan") return { error: t("classCancelled") };
-  if (kelas.kuotaTerisi < kelas.kuotaMinimum) {
-    return { error: t("classBelowMinQuota", { current: kelas.kuotaTerisi, min: kelas.kuotaMinimum }) };
-  }
-
-  await db.orm.public.Pendaftaran.where({ id: pendaftaranId }).update({
-    raporDiterbitkanPada: null,
-    updatedAt: new Date().toISOString(),
-  });
-
-  revalidatePath(`/[locale]/teacher/classes/${kelas.id}/reports`, "page");
-  revalidatePath(`/[locale]/teacher/classes/${kelas.id}/reports/${pendaftaranId}`, "page");
-  return { ok: true };
 }
 
 export interface StatusViewerItem {

@@ -22,6 +22,7 @@ const PARENT_PREFIXES = [
     '/payments',
     '/profile',
     '/schedule-attendance',
+    '/assessments',
 ];
 
 // Halaman publik dan autentikasi

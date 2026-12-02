@@ -108,51 +108,6 @@ export function createSessionNotesWaLink(params: {
 }
 
 /**
- * URL WhatsApp Generator untuk Pembagian E-Rapor Siswa
- */
-export function createReportCardWaLink(params: {
-  phone?: string | null;
-  parentName?: string;
-  studentName: string;
-  className: string;
-  averageScore?: number | null;
-  attendancePercent?: number;
-  reportUrl: string;
-  t: TranslateFn;
-}): string {
-  const targetPhone = formatPhoneNumberToWA(params.phone);
-  const t = params.t;
-
-  const lines = [
-    greeting(t, params.parentName),
-    "",
-    t("wa.report.intro", {
-      student: params.studentName,
-      className: params.className,
-    }),
-  ];
-
-  if (params.attendancePercent != null) {
-    lines.push(t("wa.report.attendance", { percent: params.attendancePercent }));
-  }
-  if (params.averageScore != null) {
-    lines.push(t("wa.report.average", { score: params.averageScore }));
-  }
-
-  lines.push(
-    "",
-    t("wa.report.download"),
-    params.reportUrl,
-    "",
-    t("wa.report.thanks"),
-    t("wa.signOff"),
-    t("wa.brand"),
-  );
-
-  return waUrl(targetPhone, lines.join("\n"));
-}
-
-/**
  * URL WhatsApp Generator untuk Pembagian Kuitansi Pembayaran Sah
  */
 export function createReceiptPaidWaLink(params: {

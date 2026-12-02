@@ -157,23 +157,25 @@ export function SnapCashier({
         />
       ) : null}
 
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-sm">
+      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900 p-5 sm:p-6">
         {/* Ringkasan Nominal */}
-        <div className="border-b border-slate-100 dark:border-slate-800/70 pb-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <div className="border-b border-slate-200/80 dark:border-slate-800 pb-5">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
             {t("totalBillWithType", { type: labelTipe })}
           </p>
-          <p className="mt-1 font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
+          <p className="mt-1.5 font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 dark:text-slate-50 tabular-nums">
             {rupiah(nominal)}
           </p>
         </div>
 
         {/* Timer Batas Waktu 1x24 Jam */}
         {sisaWaktu ? (
-          <div className="mt-4 rounded-lg bg-amber-50/70 dark:bg-amber-500/10 border border-amber-200/60 dark:border-amber-500/30 p-3.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-amber-900 dark:text-amber-300">{t("paymentDeadlineLabel")}</span>
-              <span className="font-semibold text-amber-950 dark:text-amber-200 tabular-nums">
+          <div className="mt-4 border-b border-slate-200/80 dark:border-slate-800 pb-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                {t("paymentDeadlineLabel")}
+              </span>
+              <span className="text-sm font-bold tabular-nums text-amber-700 dark:text-amber-400">
                 {sisaWaktu.expired ? (
                   <span className="text-rose-600 dark:text-rose-400">{t("paymentTimeExpired")}</span>
                 ) : (
@@ -181,18 +183,8 @@ export function SnapCashier({
                 )}
               </span>
             </div>
-            <p className="mt-1 text-[11px] text-amber-800/80 dark:text-amber-300/80 leading-relaxed">
+            <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
               {t("snapDeadlineDesc")}
-            </p>
-          </div>
-        ) : null}
-
-        {/* Status Menunggu / Instruksi VA */}
-        {menungguBayar ? (
-          <div className="mt-4 rounded-lg border border-blue-200 dark:border-blue-500/30 bg-blue-50/60 dark:bg-blue-500/10 p-4 text-xs text-blue-900 dark:text-blue-300">
-            <p className="font-semibold">{t("pendingPaymentTitle")}</p>
-            <p className="mt-1 leading-relaxed text-blue-800 dark:text-blue-300">
-              {t("vaInstruction")}
             </p>
           </div>
         ) : null}
@@ -205,14 +197,14 @@ export function SnapCashier({
         ) : null}
 
         {/* Form Aksi Bayar */}
-        <div className="mt-6">
+        <div className="mt-5">
           {midtransReady ? (
             <form action={formAction}>
               <input type="hidden" name="pembayaran_id" value={pembayaranId} />
               <Button
                 type="submit"
                 disabled={loadingCashier || (sisaWaktu?.expired ?? false)}
-                className="w-full min-h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm transition-all shadow-sm"
+                className="w-full min-h-12 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all cursor-pointer"
               >
                 {loadingCashier ? (
                   <span className="flex items-center justify-center gap-2">
@@ -227,9 +219,9 @@ export function SnapCashier({
           ) : (
             /* Fallback Mode Dev: Konfirmasi Manual */
             <div className="space-y-3">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 p-3.5 text-xs text-slate-600 dark:text-slate-400">
+              <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 p-3.5 text-xs text-slate-600 dark:text-slate-400">
                 <p className="font-semibold text-slate-900 dark:text-slate-100">{t("devModeTitle")}</p>
-                <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   {t("devModeDesc")}
                 </p>
               </div>
@@ -240,7 +232,7 @@ export function SnapCashier({
                 <Button
                   type="submit"
                   variant="outline"
-                  className="w-full min-h-11 rounded-lg font-medium text-xs border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-900/40"
+                  className="w-full min-h-11 rounded-lg font-medium text-xs border-slate-300 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800"
                 >
                   {t("devSimulatePaid")}
                 </Button>
@@ -249,12 +241,10 @@ export function SnapCashier({
           )}
         </div>
 
-        {/* Garansi Keamanan & Kanal Info */}
-        <div className="mt-5 border-t border-slate-100 dark:border-slate-800/70 pt-4 text-center">
-          <p className="text-[11px] text-slate-400 dark:text-slate-500">
-            {t("officialChannels")}
-          </p>
-        </div>
+        {/* Kanal Pembayaran Resmi */}
+        <p className="mt-4 text-center text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+          {t("officialChannels")}
+        </p>
       </div>
     </>
   );

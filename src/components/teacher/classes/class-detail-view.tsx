@@ -23,7 +23,6 @@ import {
   Camera,
   Plus,
   UserCheck,
-  FileSpreadsheet,
   Download,
   ClipboardCheck,
   BarChart3,
@@ -689,14 +688,6 @@ export function ClassDetailView({
 
             {!isWaitingQuota ? (
               <div className="flex flex-wrap items-center gap-2">
-                <Link
-                  href={`/teacher/classes/${classId}/reports`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 hover:border-slate-400 dark:hover:border-slate-600 hover:text-slate-950 dark:hover:text-white active:scale-[0.98] px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 shadow-2xs transition-all duration-150"
-                >
-                  <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0" aria-hidden="true" />
-                  <span>{t("classDetailReportCard")}</span>
-                </Link>
-
                 <button
                   type="button"
                   onClick={() => {
@@ -1888,26 +1879,6 @@ export function ClassDetailView({
               </div>
             ) : (
               <div className="space-y-2">
-                <Link
-                  href={`/teacher/classes/${classId}/reports`}
-                  className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <FileSpreadsheet className="size-4 text-slate-500 dark:text-slate-400 shrink-0 mt-0.5" aria-hidden="true" />
-                    <div>
-                      <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                        {t("classDetailReportCard")}
-                      </p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {t("classDetailReportCardDesc")}
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-medium text-blue-600 dark:text-blue-400">
-                    {t("classDetailOpen")}
-                  </span>
-                </Link>
-
                 <Link
                   href="/teacher/status"
                   className="flex items-center justify-between rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/60 hover:border-slate-400 dark:hover:border-slate-600 shadow-2xs active:scale-[0.99] transition-all"

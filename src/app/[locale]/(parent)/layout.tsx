@@ -106,6 +106,7 @@ export default async function ParentLayout({ children }: { children: React.React
       label: tr("navGroupLearning"),
       items: [
         { name: tr("text147"), href: "/schedule-attendance", icon: "calendar" },
+        { name: tr("navAssessments"), href: "/assessments", icon: "award" },
         { name: tr("text146"), href: "/payments", icon: "creditCard" },
         { name: tr("text145"), href: "/classes", icon: "book" },
       ],

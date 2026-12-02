@@ -63,7 +63,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     });
   }
 
-  // Grup nav: Operasional (antrean kerja) / Data Master / Komunikasi & Laporan.
+  // Grup nav: Operasional (antrean kerja) / Data Master / Komunikasi & Audit.
   const NAV_SECTIONS: NavSection[] = [
     {
       label: t("text1"),
@@ -76,6 +76,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         },
         { name: t("payments"), href: "/admin/payments", icon: "creditCard" },
         { name: t("scheduleMaster"), href: "/admin/schedule", icon: "clock" },
+        { name: t("text14"), href: "/admin/reports", icon: "chart" },
       ],
     },
     {
@@ -92,7 +93,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       label: t("text12"),
       items: [
         { name: t("text13"), href: "/admin/messages", icon: "mail" },
-        { name: t("text14"), href: "/admin/reports", icon: "chart" },
         { name: t("auditLogs"), href: "/admin/audit-logs", icon: "history" },
       ],
     },

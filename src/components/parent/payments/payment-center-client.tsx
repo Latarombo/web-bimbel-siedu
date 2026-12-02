@@ -14,6 +14,7 @@ import { EnrollmentGroupCard } from "./enrollment-group-card";
 import { QuickPayModal } from "./quick-pay-modal";
 import { ReceiptModal } from "./receipt-modal";
 import { FilterDropdown } from "@/components/ui/filter-dropdown";
+import { UnderlineTabs } from "@/components/ui/underline-tabs";
 import {
   Search,
   Receipt,
@@ -195,46 +196,54 @@ export function PaymentCenterClient({
 
         {/* Filter Controls: Underline Tabs + Search Bar (tanpa nested card) */}
         <section className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
-          {/* Status Tabs (Underline style per modern-web tabs) */}
-          <div role="tablist" aria-label={t("paymentsTabAria")} className="flex items-center gap-6 overflow-x-auto">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "belum-lunas"}
-              onClick={() => handleTabChange("belum-lunas")}
-              className={`relative shrink-0 pb-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                tab === "belum-lunas"
-                  ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-              }`}
-            >
-              <span>{t("paymentsTabUnpaid")}</span>
-              <span className="ml-1.5 text-xs tabular-nums opacity-75">
-                ({stats.totalPendingCount})
-              </span>
-            </button>
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 dark:border-slate-800">
+          {/* Status Tabs (Underline style dengan animasi spring selaras admin & guru) */}
+          <UnderlineTabs
+            tabs={[
+              {
+                id: "belum-lunas",
+                label: t("paymentsTabUnpaid"),
+                count: stats.totalPendingCount,
+              },
+              {
+                id: "riwayat",
+                label: t("paymentsTabPaid"),
+                count: stats.totalPaidCount,
+              },
+            ]}
+            activeTab={tab}
+            onChange={(nextTab) => handleTabChange(nextTab as "belum-lunas" | "riwayat")}
+            ariaLabel={t("paymentsTabAria")}
+            layoutId="parent-payments-tabs"
+            className="border-b-0 overflow-visible"
+          />
 
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "riwayat"}
-              onClick={() => handleTabChange("riwayat")}
-              className={`relative shrink-0 pb-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                tab === "riwayat"
-                  ? "text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-              }`}
-            >
-              <span>{t("paymentsTabPaid")}</span>
-              <span className="ml-1.5 text-xs tabular-nums opacity-75">
-                ({stats.totalPaidCount})
-              </span>
-            </button>
-          </div>
+          {/* Controls: Child Filter, Search Bar & Sort Dropdown */}
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto pb-3">
+            {anakList.length > 0 ? (
+              <FilterDropdown
+                value={selectedAnak === "all" ? "all" : String(selectedAnak)}
+                onChange={(val) =>
+                  handleAnakChange(val === "all" ? "all" : Number(val))
+                }
+                options={[
+                  {
+                    value: "all",
+                    label: t("paymentsAllChildren", { count: anakList.length }),
+                  },
+                  ...anakList.map((anak) => ({
+                    value: String(anak.id),
+                    label: anak.nama,
+                  })),
+                ]}
+                prefixLabel={`${t("paymentsFilterChild")} `}
+                ariaLabel={t("paymentsFilterChild")}
+                align="end"
+                triggerClassName="h-10 w-full sm:w-auto text-xs sm:text-sm"
+                contentClassName="min-w-[200px]"
+              />
+            ) : null}
 
-          {/* Controls: Search Bar & Sort Dropdown */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
             {/* Search Bar Input */}
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
@@ -271,42 +280,6 @@ export function PaymentCenterClient({
             />
           </div>
         </div>
-
-        {/* Child Filter Buttons (clean rectangular tabs, no pill bars) */}
-        {anakList.length > 0 && (
-          <div className="flex items-center flex-wrap gap-2">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 mr-1">
-              {t("paymentsFilterChild")}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => handleAnakChange("all")}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                selectedAnak === "all"
-                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                  : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-              }`}
-            >
-              {t("paymentsAllChildren", { count: anakList.length })}
-            </button>
-
-            {anakList.map((anak) => (
-              <button
-                key={anak.id}
-                type="button"
-                onClick={() => handleAnakChange(anak.id)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                  selectedAnak === anak.id
-                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
-                    : "border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800"
-                }`}
-              >
-                {anak.nama}
-              </button>
-            ))}
-          </div>
-        )}
       </section>
 
       {/* 4. Content Area: Grouped Cards or Empty States */}

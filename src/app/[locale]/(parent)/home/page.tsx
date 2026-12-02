@@ -576,7 +576,11 @@ export default async function ParentHome({
             </div>
             {t && t.belumDibayar > 0 && dipilih.pendaftaranId ? (
               <ButtonLink
-                href={`/enrollments/${dipilih.pendaftaranId}`}
+                href={
+                  dipilih.tertunggak
+                    ? `/enrollments/${dipilih.pendaftaranId}?pay=1`
+                    : `/enrollments/${dipilih.pendaftaranId}`
+                }
                 size="sm"
                 className={
                   alert.tone === "rose"
@@ -666,17 +670,6 @@ export default async function ParentHome({
                     {tr("text120")}
                   </h3>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    {dipilih.pendaftaranId &&
-                      (!dipilih.kelas ||
-                        dipilih.kelas.kuotaTerisi >=
-                          dipilih.kelas.kuotaMinimum) && (
-                      <Link
-                        href={`/enrollments/${dipilih.pendaftaranId}/report`}
-                        className="text-xs font-bold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
-                      >
-                        {tr("openSemesterReport")} →
-                      </Link>
-                    )}
                     {rataNilai != null && (
                       <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
                         {tr("dashOverall")}: <b className="text-slate-900 dark:text-slate-100">{rataNilai}</b>

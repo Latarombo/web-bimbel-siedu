@@ -86,7 +86,6 @@ export function TeacherHeader({
 
   const isClassDetail =
     pathname.includes('/teacher/classes/') &&
-    !pathname.includes('/reports') &&
     !pathname.includes('/attendance');
   const isStatusPage = pathname.includes('/teacher/status');
   const isAttendancePage =

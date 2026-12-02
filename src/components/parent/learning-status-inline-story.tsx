@@ -99,7 +99,16 @@ export function LearningStatusInlineStory({ statuses }: Props) {
 
       for (const item of items) {
         const isUnviewed = !localViewedIds.has(item.id);
-        if (!item.mediaUrls || item.mediaUrls.length === 0) {
+        // Token tema teks (`bg:...`) bukan foto: jangan pernah dipakai sebagai <img src>.
+        const bgToken = item.mediaUrls?.find(
+          (u) => typeof u === 'string' && u.startsWith('bg:'),
+        );
+        const photoUrls =
+          item.mediaUrls?.filter(
+            (u) => typeof u === 'string' && !u.startsWith('bg:'),
+          ) ?? [];
+
+        if (photoUrls.length === 0) {
           if (isUnviewed && firstUnviewedSlideIdx === -1) {
             firstUnviewedSlideIdx = slides.length;
           }
@@ -114,13 +123,15 @@ export function LearningStatusInlineStory({ statuses }: Props) {
             timestampFormatted: formatWhatsAppTime(item.diterbitkanPada),
             text: item.kontenTeks,
             isTextOnly: true,
-            bgGradient: 'bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950',
+            bgGradient: bgToken
+              ? bgToken.slice(3)
+              : 'bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950',
           });
         } else {
           if (!previewImageUrl) {
-            previewImageUrl = item.mediaUrls[0];
+            previewImageUrl = photoUrls[0];
           }
-          item.mediaUrls.forEach((photoUrl, pIdx) => {
+          photoUrls.forEach((photoUrl, pIdx) => {
             if (isUnviewed && firstUnviewedSlideIdx === -1) {
               firstUnviewedSlideIdx = slides.length;
             }

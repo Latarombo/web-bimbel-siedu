@@ -35,10 +35,7 @@ export function ChildrenBentoGrid({
 
   return (
     <>
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-        {/* Tile Tambah Profil Anak di Awal (Atas) Barisan Grid */}
-        <AddChildBentoTile onAdd={() => setIsCreateOpen(true)} />
-
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {childrenList.map((child) => (
           <ChildBentoCard
             key={child.id}
@@ -47,6 +44,9 @@ export function ChildrenBentoGrid({
             onEdit={setEditingChild}
           />
         ))}
+
+        {/* Tile Tambah Profil Anak selalu di paling akhir barisan grid */}
+        <AddChildBentoTile onAdd={() => setIsCreateOpen(true)} />
       </div>
 
       {/* Modal Quick View Detail Anak */}

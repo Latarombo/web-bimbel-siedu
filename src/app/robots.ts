@@ -21,6 +21,7 @@ export default function robots(): MetadataRoute.Robots {
           "/payments",
           "/profile",
           "/schedule-attendance",
+          "/assessments",
           "/teacher/",
           "/admin/",
         ],

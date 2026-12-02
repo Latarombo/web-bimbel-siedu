@@ -78,7 +78,7 @@ export function SkemaPembayaran({
   useEffect(() => {
     if (daftarState.ok && daftarState.pendaftaranId && !redirectedRef.current) {
       redirectedRef.current = true;
-      router.push(`/enrollments/${daftarState.pendaftaranId}/pay`);
+      router.push(`/enrollments/${daftarState.pendaftaranId}`);
     }
   }, [daftarState, router]);
 

@@ -3,6 +3,7 @@
    kartu tidak putih-di-atas-putih. Ikuti pola halaman dashboard (13 Sep). */
 import { Link } from '@/i18n/navigation';
 import { useTranslations } from 'next-intl';
+import { UnderlineTabs } from '@/components/ui/underline-tabs';
 
 /** Pembungkus halaman: latar sudah bg-slate-50 dari layout admin. */
 export function PageShell({
@@ -134,43 +135,21 @@ export function FilterTabs({
     label: string;
     className?: string;
 }) {
+    const activeTab = tabs.find((t) => t.aktif)?.href ?? tabs[0]?.href ?? '';
     return (
-        <div className={`border-b border-slate-200 dark:border-slate-800 overflow-x-auto scrollbar-none ${className}`}>
-            <nav
-                aria-label={label}
-                className="flex space-x-6 sm:space-x-8 min-w-max pb-px"
-            >
-                {tabs.map((t) => (
-                    <Link
-                        key={t.href}
-                        href={t.href}
-                        aria-current={t.aktif ? 'page' : undefined}
-                        className={`group relative flex items-center gap-2 pb-3 pt-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                            t.aktif
-                                ? t.attention
-                                    ? 'text-amber-700 dark:text-amber-400 font-bold border-b-2 border-amber-500'
-                                    : 'text-blue-700 dark:text-blue-400 font-bold border-b-2 border-blue-600 dark:border-blue-400'
-                                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 border-b-2 border-transparent'
-                        }`}
-                    >
-                        <span>{t.label}</span>
-                        {t.count !== undefined ? (
-                            <span
-                                className={`rounded-full px-2 py-0.5 text-xs font-bold tabular-nums transition-colors ${
-                                    t.aktif
-                                        ? t.attention
-                                            ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300'
-                                            : 'bg-blue-100 text-blue-800 dark:bg-blue-950/80 dark:text-blue-300'
-                                        : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200/70 dark:bg-slate-800 dark:text-slate-400 dark:group-hover:bg-slate-700'
-                                }`}
-                            >
-                                {t.count}
-                            </span>
-                        ) : null}
-                    </Link>
-                ))}
-            </nav>
-        </div>
+        <UnderlineTabs
+            tabs={tabs.map((t) => ({
+                id: t.href,
+                label: t.label,
+                href: t.href,
+                count: t.count,
+                attention: t.attention,
+            }))}
+            activeTab={activeTab}
+            ariaLabel={label}
+            className={className}
+            tabClassName="pt-1 text-sm"
+        />
     );
 }
 
